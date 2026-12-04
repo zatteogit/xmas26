@@ -1,35 +1,39 @@
 # Handoff · Cast XXXmas26
 
-**Esito di Matteo: Andrea M e Francesco OK. Cristina P KO.** Apri [Esiti_e_priorita.md](Esiti_e_priorita.md) per individuare le tavole da conservare, le copie d’archivio e le correzioni ancora aperte.
-
-Apri prima [Checklist_XXXmas26.md](Checklist_XXXmas26.md), poi [Registro_cast.csv](Registro_cast.csv). Il registro contiene **26 persone con gruppi nominati, 107 livelli foto nei gruppi individuali, 21 righe esistenti e 5 righe da aggiungere**. Ci sono inoltre due immagini di gruppo senza assegnazione individuale. L’OK dei due personaggi è registrato. La verifica tecnica delle singole righe resta aperta.
+**Stato al 4 dicembre 2026.** Il progetto ha 26 persone censite in «Foto sorgente». In «Scontornati» sono visibili 21 righe. Le altre cinque vanno ancora inserite. Usa gli esiti qui sotto per decidere quali asset conservare e quali ritoccare.
 
 - [Foto sorgente](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=8-2)
 - [Scontornati](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=8-10)
-- [Cristina P · prova da rivedere](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=254-8)
-- [Luigi · riferimento di materiale](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=202-2)
-- [Matteo · riferimento di materiale](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=202-4)
-- [Screenshot ufficiali GTA VI per gli outfit originali](https://www.rockstargames.com/VI/media/screenshots)
+- [Istantanea delle 21 righe](../assets/figma-attuale/) con tavole e ritagli PNG per persona
+- [Indice degli export e dei nodi Figma](../assets/figma-attuale/indice.csv) · [Registro delle 26 persone e delle foto](Registro_cast.csv)
+- [Checklist dei 13 controlli](Checklist_XXXmas26.md) · [Prove precedenti e pacchetti Figma](../assets/prove/)
 
-## Ripartenza
+## Esiti e prossimi interventi
 
-1. **Cristina P per prima.** Usa [ritratto originale](../assets/riferimenti-stile/Cristina_P_stile_originale.png) come riferimento principale di volto, occhi e materiale. È il PNG esatto del ritratto con il disco lime. Guarda anche `Cristina_P_nove_foto.png` e `Cristina_P_corpo.png` nel [pacchetto completo](https://chatgpt.com/library?file_id=libfile_598c411946a48191bd474b0c62bc0346&account_id=personal). La foto intera è il livello `245:37`. La forma del copricapo del ritratto resta un riferimento di silhouette. Per il materiale fa fede la correzione successiva di Matteo, cioè berretto in maglia nera, abiti in tessuto e capelli in fibra da bambola.
-2. **Il prossimo ritocco riguarda i capelli.** Parti da [bozza neutra di Cristina P](../assets/bozze/Cristina_P_neutro.png). Mantieni l’identità, l’età adulta leggermente idealizzata, gli occhi dipinti, la giuntura del collo e il berretto in maglia. Rifai il caschetto castano in nylon da bambola con ciocche sottili ordinate e regolari, un riflesso sintetico controllato e poche punte libere. Evita la texture fotografica dei capelli umani e la plastica scolpita.
-3. Controlla di nuovo neutro e frontale insieme, confrontandoli con le foto. La frontale contiene il primo ridimensionamento credibile della testa. Nelle varianti future conserva la scala, l’altezza apparente e la silhouette della foto intera. Completa le due espressioni e le due pose rimanenti soltanto dopo questo confronto. Nel pacchetto c’è una sorridente precedente con il difetto dei capelli, utile per la sola intensità dell’espressione.
-4. Applica la checklist a tutte e sei le immagini. Verifica gli scontorni alla dimensione nativa e il test finale sul canvas Figma. Salva il disco come ellisse indipendente. Se il caricamento in Figma è bloccato, esporta un pacchetto di soli asset che hanno superato la verifica, con anteprima e indicazione delle righe ancora aperte.
-5. Poi passa alle altre persone, una alla volta. Nel censimento precedente risultavano da creare Andrea M, Danilo, Solfaroli (riferimento Francesco), Marina V e Fabio. Per Andrea M e Francesco parti dalle tavole approvate e riusa i loro asset dopo la verifica tecnica. Mantieni e riusa le parti già approvate delle righe esistenti se superano la checklist. Usa abiti originali ispirati allo streetwear di Vice City, allo sport rétro, al glamour da club, alle stampe tropicali o al workwear. Varia soprattutto pantaloni, tessuti e accessori.
+| Stato | Persone | Intervento |
+|---|---|---|
+| [OK](../assets/figma-attuale/ok/) | Luigi, Matteo, Gianluca, Daniele, Gaetano, Paolo, Manolo, Riccardo, Gianni, David, Andrea S | Conserva le versioni visibili. Usa questi asset per il cast. |
+| [Artefatti o bassa risoluzione](../assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/) | Paola, Antonella, Marina L, Cristina P, Maria Antonietta, Sabrina | Parti dall’export corrispondente. Ritocca o rigenera i PNG difettosi alla massima risoluzione nativa, mantenendo identità, proporzioni, outfit e posa. |
+| [Capelli sintetici](../assets/figma-attuale/da-sistemare/capelli-sintetici/) | Marta, Cristina M, Serena, Cristina T | Intervieni sui capelli in avatar e pose. Conserva taglio, colore e attaccatura, rendendo visibile la fibra di nylon da bambola. |
+| Riga da inserire | Andrea M, Francesco nel gruppo foto «Solfaroli», Danilo, Marina V, Fabio | Per Andrea M e Francesco usa le [tavole approvate](../assets/approvati/) e verifica gli export. Per gli altri parti dalle foto sorgente e controlla le prove d’archivio. |
 
-## Stato Figma e copie di recupero
+**Cristina P.** La [riga visibile](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=254-8) è il punto di partenza del controllo di artefatti e risoluzione. Usa il [ritratto originale](../assets/riferimenti-stile/Cristina_P_stile_originale.png) per volto, vinile e occhi. Conserva il berretto nero in maglia e il caschetto castano in fibra da bambola. Per la corporatura usa la [foto intera](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=245-37), con 160 cm, terza di seno e rapporto vita-fianchi come riferimenti. Il [pacchetto del passaggio precedente](https://chatgpt.com/library?file_id=libfile_598c411946a48191bd474b0c62bc0346&account_id=personal) contiene anche il confronto con le nove foto.
 
-La riga visibile di Cristina P (`254:8`) contiene sei prove della prima lavorazione, anteriori alle bozze nel pacchetto. Il ripristino degli originali non è arrivato ai riempimenti, perché il trasferimento si è interrotto per un timeout di approvazione. I quattro PNG in [Backup Figma](../assets/backup-figma/) sono gli stessi byte dei quattro riempimenti precedenti, verificati con SHA-1.
+## Processo per la prossima persona
+
+1. **Raccogli e osserva tutte le sue foto.** Cerca i tratti ricorrenti del viso, l’età, le espressioni e le proporzioni. Usa le foto di gruppo solo quando l’identificazione è chiara.
+2. **Usa il riferimento di stile esatto.** Vinile liscio e lucido, lineamenti scolpiti, iridi dipinte a campiture piatte e un piccolo punto luce per occhio. Usa [Luigi](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=202-2) e [Matteo](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=202-4) come riferimenti aggiuntivi per il materiale. I capelli corti sono in plastica scolpita, salvo le persone nell’elenco dei capelli sintetici. Per i capelli lunghi usa ciocche di fibra regolari e una lucentezza sintetica controllata.
+3. **Per un set nuovo prepara tre avatar e tre pose.** Neutro, sorridente e baddie con un ghigno contenuto. Tela quadrata circoscritta al cerchio, con il viso al sicuro nel ritaglio e il disco colore su un livello separato. Le pose sono stabili e a figura intera, con giunture visibili dove sono esposte e lo stesso corpo e outfit. Crea abiti originali ispirati agli [screenshot ufficiali di GTA VI](https://www.rockstargames.com/VI/media/screenshots), con tessuti in miniatura e variazione fra pantaloni, accessori e colori.
+4. **Verifica dopo la generazione.** Affianca tutti gli asset a tutte le foto pertinenti. Controlla somiglianza, scala della testa, vinile, occhi dipinti e capelli. Controlla i PNG al 100% su fondo chiaro e scuro, soprattutto intorno a capelli, occhiali, scarpe e spazi fra gli arti. Se un asset fallisce, rifai la parte difettosa e ripeti il confronto.
+5. **Aggiorna la riga in Figma e controllala sul canvas.** Il frame delle righe è `201:373`. Verifica i nodi effettivi prima di importare, perché i pacchetti storici possono riferirsi a strutture precedenti. Se il caricamento è bloccato, consegna i PNG verificati con un’anteprima e registra l’esito di Figma nel registro.
+
+## Recupero dei riempimenti di Cristina P
+
+Gli [export dello stato attuale](../assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/) riproducono ciò che si vede ora. I quattro [PNG di backup](../assets/backup-figma/) contengono i riempimenti precedenti, verificati con SHA-1.
 
 | Backup | Nodo di destinazione originale | SHA-1 |
 |---|---|---|
-| Cristina-Avatar.png | `241:11` | `fe16ddee5633465a1b991f4255123f91fe6ea732` |
-| Cristina-Posa-1.png | `241:12` | `0291cb600a5fab80ecb5436c1ed143dc67e46580` |
-| Cristina-Posa-2.png | `241:13` | `aa4180c6e2877f7a35d7552ab34e42d923292b3c` |
-| Cristina-Posa-3.png | `241:14` | `6ba40fd51eca2b4e849a493c4a2c5c13b7b26a99` |
-
-La tavola delle righe è il frame `201:373`. Il disco colore della riga Cristina P è il livello `241:10`. Le immagini di gruppo da verificare sono `161:14` e `178:6`. Danilo ha una bozza senza esito di Matteo. Per Andrea M e Francesco le tavole recenti sono i riferimenti da riusare. Le versioni d’archivio sono etichettate separatamente.
-
-**Il pacchetto è per il passaggio di lavorazione. La checklist è il criterio di consegna.**
+| `Cristina-Avatar.png` | `241:11` | `fe16ddee5633465a1b991f4255123f91fe6ea732` |
+| `Cristina-Posa-1.png` | `241:12` | `0291cb600a5fab80ecb5436c1ed143dc67e46580` |
+| `Cristina-Posa-2.png` | `241:13` | `aa4180c6e2877f7a35d7552ab34e42d923292b3c` |
+| `Cristina-Posa-3.png` | `241:14` | `6ba40fd51eca2b4e849a493c4a2c5c13b7b26a99` |

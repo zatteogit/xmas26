@@ -20,11 +20,13 @@ Verifica **una persona alla volta**. Affianca tre avatar e tre pose a tutte le f
 | 12 | PNG e bordi | PNG con vero canale alfa, alla risoluzione nativa più alta disponibile. Controllo al 100% su fondo chiaro e scuro, soprattutto su capelli, occhiali, margini delle scarpe e spazi tra gli arti. Nessun alone visibile. |
 | 13 | Figma | In «Scontornati» c’è una sola riga per persona con i sei asset verificati. Il disco colore dei tre avatar è un livello separato. Screenshot finale di verifica dopo l’inserimento. Se il caricamento è tecnicamente bloccato, consegna i PNG verificati con un’anteprima e indica che la riga Figma è ancora aperta. |
 
-## Esiti confermati da Matteo
+## Esiti e passaggio di lavorazione
 
-**Andrea M e Francesco sono OK come personaggi. Cristina P è KO.** Usa [Esiti_e_priorita.md](Esiti_e_priorita.md) per identificare gli asset da conservare e applica i controlli tecnici prima di chiudere le righe.
+Per le 21 righe visibili valgono gli esiti nell’[istantanea di Figma](../assets/figma-attuale/). Le istruzioni per le correzioni e le cinque righe da inserire sono nell’[handoff](Handoff.md).
 
-## Esiti di Cristina P al passaggio
+## Verifiche storiche di Cristina P
+
+Queste note riguardano il giro precedente. La classificazione corrente della riga è «Artefatti o bassa risoluzione».
 
 | Controllo | Esito |
 |---|---|
