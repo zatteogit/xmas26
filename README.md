@@ -13,6 +13,7 @@
 | [Approvati](assets/approvati/) | Tavole recenti di Andrea M e Francesco. I ritagli individuali di Andrea M hanno ancora la verifica tecnica aperta. |
 | [Bozze](assets/bozze/) | Materiale di lavoro per Cristina P e Danilo. |
 | [Archivio](assets/archivio/) | PNG delle versioni Malibu e Ritocchi. |
+| [Prove del cast](assets/prove/) | Versioni riuscite e da scartare, con PNG originali, anteprime e pacchetti Figma. |
 | [Backup Figma](assets/backup-figma/) | Quattro riempimenti precedenti di Cristina P. |
 | [Riferimenti di stile](assets/riferimenti-stile/) | Ritratto originale di Cristina P e riferimento del vinile di Luigi. |
 
