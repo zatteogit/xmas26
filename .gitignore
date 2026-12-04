@@ -1,0 +1,14 @@
+.DS_Store
+/asset-locali/
+/Riferimenti/
+/Riferimenti_approvati/
+/Bozze_non_approvate/
+/Backup_Figma/
+/export/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.heic
+*.fig
+*.zip
