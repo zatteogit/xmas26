@@ -1,6 +1,6 @@
 # XXXmas26 · Cast
 
-**Andrea M e Francesco — OK. Cristina P — KO, da riprendere dai capelli.** L’OK riguarda i personaggi mostrati. Una riga si chiude dopo tutti i 13 controlli.
+[Stato attuale di Figma](assets/figma-attuale/) · 21 righe classificate secondo gli esiti del 4 dicembre 2026. [Andrea M e Francesco](docs/Esiti_e_priorita.md) sono documentati nel passaggio precedente.
 
 ![Anteprima degli esiti di Andrea M, Francesco e Cristina P](assets/anteprima-esiti.jpg)
 
@@ -14,6 +14,8 @@
 | [Bozze](assets/bozze/) | Materiale di lavoro per Cristina P e Danilo. |
 | [Archivio](assets/archivio/) | PNG delle versioni Malibu e Ritocchi. |
 | [Prove del cast](assets/prove/) | Versioni riuscite e da scartare, con PNG originali, anteprime e pacchetti Figma. |
+| [Cast attualmente su Figma](assets/figma-attuale/) | Export per persona, divisi fra OK, correzioni di qualità e capelli sintetici. |
+
 | [Backup Figma](assets/backup-figma/) | Quattro riempimenti precedenti di Cristina P. |
 | [Riferimenti di stile](assets/riferimenti-stile/) | Ritratto originale di Cristina P e riferimento del vinile di Luigi. |
 

@@ -1,0 +1,98 @@
+persona,esito,tipo,livello_figma,nodo_figma,png,larghezza_px,altezza_px,sha256
+Luigi,OK,avatar,Avatar · Luigi,202:2,assets/figma-attuale/ok/Luigi/avatar/avatar.png,1254,1254,77800b297587d863c6043dca5ac175c80476bbb00d338b5d3221f4024b7f9785
+Luigi,OK,pose,Bambola con smartwatch Garmin 10_24-9 1,105:6080,assets/figma-attuale/ok/Luigi/pose/01-bambola-con-smartwatch-garmin-10-24-9-1.png,1024,1536,5dcdd712ffb98d768551f84e62ca5a60272e79582cbd6af27734bd113467753f
+Luigi,OK,pose,Bambolotto Ken con maglione e smartwatch-1 1,105:6075,assets/figma-attuale/ok/Luigi/pose/02-bambolotto-ken-con-maglione-e-smartwatch-1-1.png,1024,1536,bb62bc7edeb59793a2524c353e155b71ea798b86b285b2c98761a30dc9590ea1
+Luigi,OK,pose,Action figure con smartwatch Garmin-12 1,105:6077,assets/figma-attuale/ok/Luigi/pose/03-action-figure-con-smartwatch-garmin-12-1.png,1024,1536,4d05cd792ab7bb6074bf254d9492ca37a365ad30a600f5118fdedede64e92e88
+Luigi,OK,pose,Action figure con smartwatch Garmin-7 1,105:6082,assets/figma-attuale/ok/Luigi/pose/04-action-figure-con-smartwatch-garmin-7-1.png,1024,1536,72712d44527e9f540e56ca4ed3b641bed8c024842bcc5722b2204b2dde318b9f
+Luigi,OK,pose,Action figure con smartwatch Garmin-3 1,105:6073,assets/figma-attuale/ok/Luigi/pose/05-action-figure-con-smartwatch-garmin-3-1.png,1024,1536,c879bbf73fdccee3215877b18e6ca3c400f14fc846129dcbc8e24ec9f15ae54e
+Luigi,OK,pose,Bambola fashion con smartwatch Garmin in posa pensierosa-13 1,105:6076,assets/figma-attuale/ok/Luigi/pose/06-bambola-fashion-con-smartwatch-garmin-in-posa-pensierosa-13-1.png,1024,1536,b6e12ed052934cb35681434a7fb0c9cbab6ba34aa3f296511d7a3256ab2304af
+Matteo,OK,avatar,Avatar · Matteo,202:4,assets/figma-attuale/ok/Matteo/avatar/avatar.png,1254,1254,65a83c3611212434eb215408a5763bbb0db92a486540b7faec3f4162036d4f69
+Matteo,OK,pose,Action figure con camicia hawaiana gialla-1 1,97:6067,assets/figma-attuale/ok/Matteo/pose/01-action-figure-con-camicia-hawaiana-gialla-1-1.png,1024,1536,23ade07cd8ca315879d1d97dc0987a80cbcf0ade64b448c5ec07cde367712a27
+Matteo,OK,pose,Action figure in stile tropicale-2 1,97:6066,assets/figma-attuale/ok/Matteo/pose/02-action-figure-in-stile-tropicale-2-1.png,1024,1536,826d34094bff26167bd61e14b83c973c5e1d37976ccb793c2a69388bd9612987
+Matteo,OK,pose,Action figure in posa sicura e colorata-1 1,97:6069,assets/figma-attuale/ok/Matteo/pose/03-action-figure-in-posa-sicura-e-colorata-1-1.png,1024,1536,8231e31534008d1b5d58de7421b5f8f454913509ad1d102cb8c546560a884c63
+Matteo,OK,pose,Action figure con pollice in su-3 1,97:6065,assets/figma-attuale/ok/Matteo/pose/04-action-figure-con-pollice-in-su-3-1.png,1024,1536,6456e057bf8631cdad1a09d9214fa3d84ee29fa2e157ad1a1246fb78afb87ed3
+Matteo,OK,dettagli,Occhi e fronte · Posa 4,188:368,assets/figma-attuale/ok/Matteo/dettagli/01-occhi-e-fronte-posa-4.png,92,71,76a6e45e12065d84b5651e6183b33e273fbd70c0fd21f6f860dfea2a27d2cb75
+Matteo,OK,pose,matteo,8:26,assets/figma-attuale/ok/Matteo/pose/05-matteo.png,1024,1536,5889afa278ae3033afd922aac80ac603050fcfe12eb4ad74db9c858ff4014312
+Matteo,OK,dettagli,Occhi e fronte · Posa 5,188:369,assets/figma-attuale/ok/Matteo/dettagli/02-occhi-e-fronte-posa-5.png,93,60,57d4e6ac153e2216492b218d91300779d18ec9e0b6c06db971356acbfbcb53eb
+Matteo,OK,pose,Action figure in Hawaiian shirt al tramonto-4 1,97:6064,assets/figma-attuale/ok/Matteo/pose/06-action-figure-in-hawaiian-shirt-al-tramonto-4-1.png,1024,1536,6e28441e0b108c126e11ab1fac826420e07ba2808d8d0ec228f6e74de6918752
+Matteo,OK,dettagli,Occhi e fronte · Posa 6,188:370,assets/figma-attuale/ok/Matteo/dettagli/03-occhi-e-fronte-posa-6.png,94,75,f78187b92274866e60c6d0f04a6af6f8df18575ed93b52d247e9137e7faa770a
+Matteo,OK,pose,Action Figure in Open Welcome Pose-5 1,97:6063,assets/figma-attuale/ok/Matteo/pose/07-action-figure-in-open-welcome-pose-5-1.png,1024,1536,ee2f5d5015db870ecbbc74f94d3c3fad9c38debf073dd2ac5d3c809a3925d119
+Matteo,OK,dettagli,Occhi e fronte · Posa 7,188:371,assets/figma-attuale/ok/Matteo/dettagli/04-occhi-e-fronte-posa-7.png,101,61,2d6ff2b2bbbb25edefd89a4f7b5f9b3a71582a08eb84aa275df8ac1421080534
+Gianluca,OK,avatar,Avatar · Gianluca,202:6,assets/figma-attuale/ok/Gianluca/avatar/avatar.png,1254,1254,fff0877c125dffbe0f601a8df473d8cdd9e79341632e4d10d5b511b3207dfbf6
+Gianluca,OK,pose,Posa rilassata,188:360,assets/figma-attuale/ok/Gianluca/pose/01-posa-rilassata.png,626,1536,e214a657459fd656c594a9383e6cfa16372d9fc5fd5d520e36a4e11db14be2d2
+Gianluca,OK,pose,Braccia incrociate,188:361,assets/figma-attuale/ok/Gianluca/pose/02-braccia-incrociate.png,542,1536,c3082cc9553d8ab9765e13ec02b2b680510dc8984adbc6dbb6f1dcea18124221
+Gianluca,OK,pose,Saluto,188:362,assets/figma-attuale/ok/Gianluca/pose/03-saluto.png,736,1536,3898f33e0e2658997c087a2fa5ac7ab6ac5f5275f6f95193af0ff43989e8254c
+Daniele,OK,avatar,Avatar · Daniele,202:12,assets/figma-attuale/ok/Daniele/avatar/avatar.png,1254,1254,eb34b38782a597d0a0f9869b59b87c01f884f536049a1e828089d20587b0b60d
+Daniele,OK,pose,Posa rilassata,188:244,assets/figma-attuale/ok/Daniele/pose/01-posa-rilassata.png,678,1536,6f3e31b68b99687d18214fa086435674e85de6f209b4ce634230471022c48553
+Daniele,OK,pose,Braccia incrociate,188:245,assets/figma-attuale/ok/Daniele/pose/02-braccia-incrociate.png,598,1536,695a4a6f51c20dbaf1abcd64955ea32b2882ff98cbc778a44017ae71fabccd2e
+Daniele,OK,pose,Saluto,188:246,assets/figma-attuale/ok/Daniele/pose/03-saluto.png,622,1536,b8e5ebc2874097600ad5aae9bd7020bff3595020e4ce49aa4123125374105cca
+Gaetano,OK,avatar,Avatar · Gaetano,202:14,assets/figma-attuale/ok/Gaetano/avatar/avatar.png,1254,1254,88e1f6dc8a38fc0f24681eb8552ade4992b1283a632e511147d88814bbb68e42
+Gaetano,OK,pose,Posa rilassata,188:254,assets/figma-attuale/ok/Gaetano/pose/01-posa-rilassata.png,570,1536,f4e7749c20e2706c6406cc4cbc92ac96ec81f9135617a205c2ce9f7088e99acc
+Gaetano,OK,pose,Braccia incrociate,188:255,assets/figma-attuale/ok/Gaetano/pose/02-braccia-incrociate.png,576,1536,bb4ae194de3af90bc96d1047a80633777bb2b7988e943e3c458584b3c49c9508
+Gaetano,OK,pose,Saluto,188:256,assets/figma-attuale/ok/Gaetano/pose/03-saluto.png,648,1536,7f40f7ba235d32fdd40f7352295263eaffd63bb197ddd8743983a3dbcca25b86
+Paolo,OK,avatar,Avatar · Paolo,202:18,assets/figma-attuale/ok/Paolo/avatar/avatar.png,1254,1254,217886a0e3b2c230e1ff942383617837c9d000079fa75711456ba4ada18bcf5a
+Paolo,OK,pose,Posa rilassata,188:264,assets/figma-attuale/ok/Paolo/pose/01-posa-rilassata.png,532,1536,689015187ad77a9e66c755d620f81feed01854dd323967d49fba1974b65d38bc
+Paolo,OK,pose,Braccia incrociate,188:265,assets/figma-attuale/ok/Paolo/pose/02-braccia-incrociate.png,540,1536,0ee603d46779cf2f0d3b1e4da3d15ed8226921a3e8dfb45051d845eedd1589ff
+Paolo,OK,pose,Saluto,188:266,assets/figma-attuale/ok/Paolo/pose/03-saluto.png,708,1536,4a5225f4a981b44cbb1bd8d80e7505bbf6502cc3a9f0c7e0fe0e07248ef5bf1a
+Manolo,OK,avatar,Avatar · Manolo,202:20,assets/figma-attuale/ok/Manolo/avatar/avatar.png,1254,1254,5820beea3df557018d577094ed6d7cfdf433abd5adb801afddb5375cd38c48d6
+Manolo,OK,pose,Posa rilassata,188:279,assets/figma-attuale/ok/Manolo/pose/01-posa-rilassata.png,604,1536,cfb631bc584b0369b9e2a97c2afcbe63973bebcef19c0b40f050aa9702f419c0
+Manolo,OK,pose,Braccia incrociate,188:280,assets/figma-attuale/ok/Manolo/pose/02-braccia-incrociate.png,582,1536,c4ae07ee5dedd1c3c4174373211bfebed993a140a628ef34503380f79ef63aa9
+Manolo,OK,pose,Saluto,188:281,assets/figma-attuale/ok/Manolo/pose/03-saluto.png,816,1536,9a527a5511f42bdd04ca18e2e3196178c13042b408d85932b342d1f3f9a85096
+Riccardo,OK,avatar,Avatar · Riccardo,202:22,assets/figma-attuale/ok/Riccardo/avatar/avatar.png,1254,1254,f33368d9b87eca3c3045bee1d6ad38d83495196908ff50b52550a9ee40b850e9
+Riccardo,OK,pose,Posa rilassata,188:284,assets/figma-attuale/ok/Riccardo/pose/01-posa-rilassata.png,538,1536,c9368531fb65b936fe9f5e8da84ea732282c21e4ed6f357616f5633a99bf1dc8
+Riccardo,OK,pose,Braccia incrociate,188:285,assets/figma-attuale/ok/Riccardo/pose/02-braccia-incrociate.png,586,1536,a880262c40992e30bf92ad0c4eac1993a7bf4cbd6622b1e299b6a249847e63b6
+Riccardo,OK,pose,Saluto,188:286,assets/figma-attuale/ok/Riccardo/pose/03-saluto.png,796,1536,10db6420c56938b2e1ab68b1da293ac48d675d4409d8f3a77df43059e68e970d
+Gianni,OK,avatar,Avatar · Gianni,202:26,assets/figma-attuale/ok/Gianni/avatar/avatar.png,1254,1254,e0286b7a03f6c060bc0a23b01b4d9d6ed93c0696b86243f8f75d08a942bcc857
+Gianni,OK,pose,Posa rilassata,188:294,assets/figma-attuale/ok/Gianni/pose/01-posa-rilassata.png,762,1536,79eea404ca7a4331d6334dad3126b1614a330c962802544712adcbd44d91fc49
+Gianni,OK,pose,Braccia incrociate,188:295,assets/figma-attuale/ok/Gianni/pose/02-braccia-incrociate.png,592,1536,a8d5b1b5ecffcf0ee732f6a3fa6127b71cf4e1259f128fce05840fd5f8993a5e
+Gianni,OK,pose,Saluto,188:296,assets/figma-attuale/ok/Gianni/pose/03-saluto.png,678,1536,7b762291c68be462821ea409c78a26f9e6f9d92110333779a02e73842b7c320a
+David,OK,avatar,Avatar · David,202:30,assets/figma-attuale/ok/David/avatar/avatar.png,1254,1254,8ea3b5e326c19a1b36bec1ea29c2b44bc7f282bf95cf7a883f3cb470d8e3c326
+David,OK,pose,Posa rilassata,188:304,assets/figma-attuale/ok/David/pose/01-posa-rilassata.png,582,1536,a4dd7a4aae228f6b6a14eef51983d0692313857fec5f528a79a2780483abc609
+David,OK,pose,Braccia incrociate,188:305,assets/figma-attuale/ok/David/pose/02-braccia-incrociate.png,592,1536,e753b3c04d297ac8f396d144368cc3c33c59dfa66d935d420df806ad06a2c854
+David,OK,pose,Saluto,188:306,assets/figma-attuale/ok/David/pose/03-saluto.png,672,1536,47547855871800a799a189627d47b9b70136578dd6a6896768c2d921e22042d7
+Andrea S,OK,avatar,Avatar · AndreaS,202:32,assets/figma-attuale/ok/Andrea-S/avatar/avatar.png,1254,1254,a26be03fa5c0a8ce6b92f2e7757b74b09ff1a6fadbfbfad6b22d98a947d59aba
+Andrea S,OK,pose,Posa rilassata,188:309,assets/figma-attuale/ok/Andrea-S/pose/01-posa-rilassata.png,546,1536,01d20c797032e699e8a9c2ec9c7804b55cc9373bb824b463cb46a313b5f0adcc
+Andrea S,OK,pose,Braccia incrociate,188:310,assets/figma-attuale/ok/Andrea-S/pose/02-braccia-incrociate.png,596,1536,05b2aa97776d8001f084208a7fc33e167e304906c9918028cce74119fa2de560
+Andrea S,OK,pose,Saluto,188:311,assets/figma-attuale/ok/Andrea-S/pose/03-saluto.png,796,1536,1110933ae6ff870e3235d11190241b1f1b35a40e9100b6878011445b7f9f4a82
+Paola,Artefatti o bassa risoluzione,avatar,Avatar · Paola,241:30,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/avatar/avatar.png,1254,1254,d405ae043f875fe3c408de4d3fbf5dd944a4729b2be848513b9ca2e0a6669738
+Paola,Artefatti o bassa risoluzione,pose,Posa rilassata,241:33,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/pose/01-posa-rilassata.png,486,1546,e84a6b5a5f12a76e30ced5c8d233c90e6b8a245c919359d74346f0c3f4833e5a
+Paola,Artefatti o bassa risoluzione,pose,Braccia incrociate,241:34,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/pose/02-braccia-incrociate.png,578,1546,c78e1601d2d83fb9af6e80272d635caca9f3e3ffb9cdff4add74e38f6cf769ed
+Paola,Artefatti o bassa risoluzione,pose,Saluto,241:35,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/pose/03-saluto.png,518,1546,12e42dc99ba316545c90e832f10f896ce34332fc521668767129b5434ff65e47
+Antonella,Artefatti o bassa risoluzione,avatar,Avatar · Antonella,241:23,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/avatar/avatar.png,1254,1254,90b9fb52001d59955e685ca54f4398b5826c727295ea5e38fc0a940878881ebc
+Antonella,Artefatti o bassa risoluzione,pose,Posa rilassata,241:26,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/pose/01-posa-rilassata.png,540,1536,465e59adf0fa7d9c51c1ad8680682a154165a446ce3c7495499e21119333cdca
+Antonella,Artefatti o bassa risoluzione,pose,Braccia incrociate,241:27,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/pose/02-braccia-incrociate.png,562,1536,aba6fb33952bbaffb65f22f3c8eb8861472e3f2d33c5b4e3b50a185fda9a1878
+Antonella,Artefatti o bassa risoluzione,pose,Saluto,241:28,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/pose/03-saluto.png,726,1536,ef49c66d23ceb7eb1533af68a5a2ca2ba713525c448a5ec274f096fa93e02952
+Marina L,Artefatti o bassa risoluzione,avatar,Avatar · MarinaL,241:16,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/avatar/avatar.png,1254,1254,f0f7df7dc631077f0f87cf198357816b58dbac655e6538ede007b31f9978899a
+Marina L,Artefatti o bassa risoluzione,pose,Posa rilassata,241:19,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/pose/01-posa-rilassata.png,576,1536,1d981bdeb43cfa548d16924e7db50e6f45a39fe567b67f2ff97c376c7d2d1ac5
+Marina L,Artefatti o bassa risoluzione,pose,Braccia incrociate,241:20,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/pose/02-braccia-incrociate.png,564,1536,ea7310835ed69098fecbc1955a187b38ce5bb8d84fa84af79f9f26e732653d62
+Marina L,Artefatti o bassa risoluzione,pose,Saluto,241:21,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/pose/03-saluto.png,580,1536,31f8d5fd26279893bea84c266cd732fdeb7cc51ae926bdf2d8fe213f988513c1
+Cristina P,Artefatti o bassa risoluzione,avatar,Avatar · Neutra,241:9,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/avatar/neutra.png,1254,1254,884ad448217486fab57fc42e078608dde6564e8d3abb7570b1fea403b6d09a38
+Cristina P,Artefatti o bassa risoluzione,avatar,Avatar · Sorridente,254:2,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/avatar/sorridente.png,1254,1254,96b3e80a04006389b8d1b477e8a1875110cfa2ea0c7d4ce16621a8712df963e6
+Cristina P,Artefatti o bassa risoluzione,avatar,Avatar · Baddie,254:5,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/avatar/baddie.png,1254,1254,171b870955e69e41b271208474de6b64226b3ff15610668ce067d5d7a1a3b8f9
+Cristina P,Artefatti o bassa risoluzione,pose,Posa · Rilassata,241:12,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/pose/01-posa-rilassata.png,507,1536,44e5ff0caa8f990528dd82ca8da30b72a6af56c8459501518f736f7685ad9976
+Cristina P,Artefatti o bassa risoluzione,pose,Posa · Braccia incrociate,241:13,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/pose/02-posa-braccia-incrociate.png,534,1536,0793cd2b118939be532a084146a2515a1dc58b149797eb8461ada66f08f1d2e5
+Cristina P,Artefatti o bassa risoluzione,pose,Posa · Tre quarti,241:14,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/pose/03-posa-tre-quarti.png,634,1536,1f7eab29d62d5b674030044a24f38d0001fa1f124f07e23748e62f7611aaee4d
+Maria Antonietta,Artefatti o bassa risoluzione,avatar,Avatar · Maria Antonietta,202:34,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/avatar/avatar.png,1254,1254,85790989deb4231c7b0795b99d71096a12d616bf2bb9c1f807be3c62677b2353
+Maria Antonietta,Artefatti o bassa risoluzione,pose,Posa rilassata,188:348,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/pose/01-posa-rilassata.png,518,1536,edb94b93edaa2f75382170247bf2265fbe72f379188569b16debc38ef4cdc4d9
+Maria Antonietta,Artefatti o bassa risoluzione,pose,Braccia incrociate,188:349,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/pose/02-braccia-incrociate.png,556,1536,b79d1e93d3cfe3ebc375b216b6ecc03de2e9afcbe772e322a895e39778ec808f
+Maria Antonietta,Artefatti o bassa risoluzione,pose,Saluto,188:350,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/pose/03-saluto.png,528,1536,071efc5c3a5940140fcd3c453a3fba3d2ecc19baebbbea00514918861d1030f0
+Sabrina,Artefatti o bassa risoluzione,avatar,Avatar · Sabrina,202:10,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/avatar/avatar.png,1254,1254,eb7f860e72b452529527e47aae6e061dc12d9f1ee7b29542c58f834141a8b1d6
+Sabrina,Artefatti o bassa risoluzione,pose,Posa rilassata,188:239,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/pose/01-posa-rilassata.png,574,1536,3d321887c1774bd4cf60afdf78187be88a989a2a9cf2b10600ea4f184edde26f
+Sabrina,Artefatti o bassa risoluzione,pose,Braccia incrociate,188:240,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/pose/02-braccia-incrociate.png,574,1536,dc8abcb58455237951ac2f66eebc64b240fc92843026f49c334bea7fafed67f3
+Sabrina,Artefatti o bassa risoluzione,pose,Saluto,188:241,assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/pose/03-saluto.png,714,1536,f0e38bd9f9c0cb0ca3ac70e38040581515f6db2f18ad19633c03c15b5cbc5c4b
+Marta,Capelli sintetici,avatar,Avatar · Marta,202:8,assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/avatar/avatar.png,1254,1254,f5fb9d2b64eadb8801fab24af05c2b472d95d335f6788d97f216820e9668fc03
+Marta,Capelli sintetici,pose,Posa rilassata,188:338,assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/pose/01-posa-rilassata.png,606,1536,902a3265ad5c887e44347d01319a18057c10f32b49264b85ffecfe9beaa69a8e
+Marta,Capelli sintetici,pose,Braccia incrociate,188:339,assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/pose/02-braccia-incrociate.png,536,1536,ba5d8f140f90c35b70f5f51fe8f1aef9b7bd0275fdfa0142460ed31293392b37
+Marta,Capelli sintetici,pose,Saluto,188:340,assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/pose/03-saluto.png,638,1536,3a6b5706c020a39568c1eb793bd7014ac06de7356df1b4c581745dbed0bdc9b9
+Cristina M,Capelli sintetici,avatar,Avatar · CristinaM,202:16,assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/avatar/avatar.png,1254,1254,4e686be34ab66bfbab67a2618d2fa7d00953b702fa65d0f39258f538096d10fe
+Cristina M,Capelli sintetici,pose,Posa rilassata,188:259,assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/pose/01-posa-rilassata.png,650,1536,cef83005f5ac9c1c69af38223c103e6a754bfff542a90425e18146d076dc5380
+Cristina M,Capelli sintetici,pose,Braccia incrociate,188:260,assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/pose/02-braccia-incrociate.png,632,1536,b28c1812bc670f7eaa5112ccefbe1f815e14ba174f6dde384840084c0796c8c7
+Cristina M,Capelli sintetici,pose,Saluto,188:261,assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/pose/03-saluto.png,590,1536,1389fae0f3590b1414acd85cc5f3fbc048ae24778d99639fbe57e49475273eaf
+Serena,Capelli sintetici,avatar,Avatar · Serena,202:24,assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/avatar/avatar.png,1254,1254,7a21374a56d3f9650d053501e3afec68be130c1e60e2be07cab546309cf36fe3
+Serena,Capelli sintetici,pose,Posa rilassata,188:289,assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/pose/01-posa-rilassata.png,598,1536,cedcc6affef589fb66b5109860087a3a5ff35c9788c41a346d150087e21ceba6
+Serena,Capelli sintetici,pose,Braccia incrociate,188:290,assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/pose/02-braccia-incrociate.png,698,1536,d965b56aeeaa0ba73f307de93a1045c86d4d4df143f8cd6ff3abd9ce19b2bec4
+Serena,Capelli sintetici,pose,Saluto,188:291,assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/pose/03-saluto.png,664,1536,a94edf62571cf588bf7508995e33bd09dcd96d870586b1dc8baa720df090b230
+Cristina T,Capelli sintetici,avatar,Avatar · CristinaT,202:28,assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/avatar/avatar.png,1254,1254,120cc9b38c057fce3e845ba6f7124d899039d4a32f9d253082547e53618d99eb
+Cristina T,Capelli sintetici,pose,Posa rilassata,188:299,assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/pose/01-posa-rilassata.png,550,1536,9019df1b2ed7178bc0828644112bb700ea86951297a0539020c9d765a14490cc
+Cristina T,Capelli sintetici,pose,Braccia incrociate,188:300,assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/pose/02-braccia-incrociate.png,550,1536,2fbe53a73a09e66dc2c6c7ebf231c7af5f70a144b1a29ddf104b076573983e70
+Cristina T,Capelli sintetici,pose,Saluto,188:301,assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/pose/03-saluto.png,642,1536,12fcc293e1b966a860587c69ea07e3ad0699008c1f9e0ca4185695c8720ecee2

@@ -1,5 +1,7 @@
 # Esiti e priorità · XXXmas26
 
+Per le 21 righe visibili in Figma e i relativi esiti aggiornati, vedi [Cast attualmente su Figma](../assets/figma-attuale/). Qui sotto è documentato il passaggio precedente.
+
 Matteo ha confermato che **Andrea e Francesco erano ok. Cristina P è da correggere.**
 
 | Persona | Esito di Matteo | Cosa fare |
