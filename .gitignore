@@ -12,3 +12,7 @@
 *.heic
 *.fig
 *.zip
+
+# Asset grafici selezionati per il passaggio
+!/assets/**/*.png
+!/assets/**/*.jpg

@@ -1,13 +1,19 @@
-# XXXmas26 · Handoff del cast
+# XXXmas26 · Cast
 
-Questo repository tiene traccia degli esiti e delle verifiche. La tavola Figma contiene le immagini e le righe del cast.
+**Andrea M e Francesco — OK. Cristina P — KO, da riprendere dai capelli.** L’OK riguarda i personaggi mostrati. Una riga si chiude dopo tutti i 13 controlli.
 
-| File | Contenuto |
+![Anteprima degli esiti di Andrea M, Francesco e Cristina P](assets/anteprima-esiti.jpg)
+
+| Dove | Contenuto |
 |---|---|
-| [Esiti e priorità](Esiti_e_priorita.md) | Andrea M e Francesco approvati come personaggi. Cristina P da correggere, a partire dai capelli. |
-| [Checklist](Checklist_XXXmas26.md) | I 13 controlli necessari per chiudere una riga. |
-| [Registro del cast](Registro_cast.csv) | Stato delle 26 persone e riferimenti ai nodi Figma. |
+| [Esiti e priorità](docs/Esiti_e_priorita.md) | Cosa conservare, cosa correggere e nodi Figma. |
+| [Checklist](docs/Checklist_XXXmas26.md) | I 13 controlli prima di chiudere una riga. |
+| [Registro del cast](docs/Registro_cast.csv) | Stato e nodi Figma delle 26 persone. |
+| [Handoff](docs/Handoff.md) | Come riprendere il lavoro e recuperare i riempimenti originali. |
+| [Approvati](assets/approvati/) | Tavole recenti di Andrea M e Francesco. I ritagli individuali di Andrea M hanno ancora la verifica tecnica aperta. |
+| [Bozze](assets/bozze/) | Materiale di lavoro per Cristina P e Danilo. |
+| [Archivio](assets/archivio/) | PNG delle versioni Malibu e Ritocchi. |
+| [Backup Figma](assets/backup-figma/) | Quattro riempimenti precedenti di Cristina P. |
+| [Riferimenti di stile](assets/riferimenti-stile/) | Ritratto originale di Cristina P e riferimento del vinile di Luigi. |
 
-Per riprendere la lavorazione, apri il pacchetto completo. I percorsi alle immagini nel documento «Esiti e priorità» sono relativi alla radice dello ZIP. Il pacchetto contiene foto sorgente, tavole, bozze e backup. Mantieni i riferimenti fotografici e gli export fuori da Git. [Pacchetto completo di handoff](https://chatgpt.com/library?file_id=libfile_598c411946a48191bd474b0c62bc0346&account_id=personal)
-
-Prima di chiudere una riga, registra nel CSV l’esito di ciascun controllo e verifica la tavola dopo l’inserimento in Figma. [Tavola Scontornati](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=8-10)
+Le foto sorgente e il confronto con la foto intera di Cristina si trovano nel [pacchetto completo di handoff](https://chatgpt.com/library?file_id=libfile_598c411946a48191bd474b0c62bc0346&account_id=personal) e in [Foto sorgente](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=8-2). Le righe di lavoro sono in [Scontornati](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=8-10).

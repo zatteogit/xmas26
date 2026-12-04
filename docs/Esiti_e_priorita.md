@@ -21,10 +21,10 @@ L’OK di Andrea e Francesco riguarda i personaggi mostrati. L’approvazione no
 
 ## Dove trovare i file
 
-- `Riferimenti_approvati/Andrea_M/Tavola_recente.png` e `PNG_da_verificare/` contengono la tavola e i sei ritagli disponibili.
-- `Riferimenti_approvati/Francesco/Tavola_recente_Solfaroli.png` contiene le tre espressioni e le tre pose sulla stessa tela.
-- `Riferimenti_approvati/Archivio/` contiene i PNG nominati delle precedenti confezioni Malibu e Ritocchi. Le versioni sono identificate dalla cartella.
-- `Riferimenti/`, `Bozze_non_approvate/` e `Confronto_Cristina_P.jpg` permettono di riprendere la revisione di Cristina sul materiale originale.
+- [Tavola recente di Andrea M](../assets/approvati/Andrea_M/Tavola_recente.png) e [PNG da verificare](../assets/approvati/Andrea_M/PNG_da_verificare/) contengono la tavola e i sei ritagli disponibili.
+- [Tavola recente di Francesco](../assets/approvati/Francesco/Tavola_recente_Solfaroli.png) contiene le tre espressioni e le tre pose sulla stessa tela.
+- [Archivio](../assets/archivio/) contiene i PNG nominati delle precedenti confezioni Malibu e Ritocchi. Le versioni sono identificate dalla cartella.
+- I file di confronto nel [pacchetto](https://chatgpt.com/library?file_id=libfile_598c411946a48191bd474b0c62bc0346&account_id=personal) e le [bozze](../assets/bozze/) permettono di riprendere la revisione di Cristina sul materiale originale.
 - `Checklist_XXXmas26.md` e `Registro_cast.csv` servono a documentare la verifica completa prima di chiudere ogni riga.
 
 ## Nodi verificati in Figma
