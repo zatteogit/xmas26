@@ -111,8 +111,11 @@ export function studioApi(): Plugin {
             if (!buf.length || buf.length > 30e6) return send(400, { error: 'File vuoto o oltre 30 MB' });
             await mkdir(INBOX, { recursive: true });
             for (const f of await readdir(INBOX)) if (path.parse(f).name === q.id) await rm(path.join(INBOX, f)); // un solo sorgente per ID
-            await writeFile(path.join(INBOX, `${q.id}${ext}`), buf);
-            return send(200, await run('sync-assets.mjs'));
+            const placed = path.join(INBOX, `${q.id}${ext}`); await writeFile(placed, buf);
+            const done = await run('sync-assets.mjs');
+            // Un file che non si riesce a leggere non resta in giro a bloccare le sincronizzazioni successive.
+            if (!done.ok) { await rm(placed, { force: true }); return send(400, { error: 'Il file non è un\'immagine o un audio leggibile: non è stato importato.' }); }
+            return send(200, done);
           }
           send(404, { error: 'Non trovato' });
         } catch (e) { send(500, { error: String(e) }); }

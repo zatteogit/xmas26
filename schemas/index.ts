@@ -355,7 +355,7 @@ export const Asset = z.object({
   status: z.enum(ASSET_STATUS),
   source: z.object({
     type: z.enum(['figma', 'local', 'generated']),
-    fileKey: z.string().optional(), nodeId: z.string().optional(), origin: z.string().optional(),
+    fileKey: z.string().optional(), nodeId: z.string().optional(), origin: z.string().optional(), hash: z.string().optional(),
   }),
   sha256: z.string().default(''),
 });

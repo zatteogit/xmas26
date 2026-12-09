@@ -104,8 +104,8 @@ test('un designer modifica grafica, timeline e contenuti senza codice', async ({
   await page.getByTestId('preview').click();
   await expect(page.locator('.pane-center').getByTestId('dialogue-line')).toHaveText('Battuta modificata dallo Studio.');
   await page.screenshot({ path: 'test-results/studio-dopo.png' });
-  await page.goto('/?mode=play&from=copy-shop');
-  await expect(page.getByTestId('buy-vocabolario')).toContainText('7 crediti');
+  // Il server di sviluppo rilegge i file appena salvati: se serve si riapre la pagina.
+  await expect(async () => { await page.goto('/?mode=play&from=copy-shop'); await expect(page.getByTestId('buy-vocabolario')).toContainText('7 crediti', { timeout: 3000 }); }).toPass({ timeout: 30_000 });
   expect(problems).toEqual([]);
 });
 
@@ -138,8 +138,8 @@ test('importa un asset dal computer e dalla galleria senza toccare file a mano',
     await page.addInitScript(() => localStorage.removeItem('xmas26.studio.draft'));
     await page.goto('/studio.html');
     await page.getByTestId('tab-asset').click(); await page.getByTestId('import-toggle').click();
-    // Dal computer: un PNG 2×2 con trasparenza.
-    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVQIW2P8z8Dwn4EIwDiqEAA3cQP/Qk1+4wAAAABJRU5ErkJggg==', 'base64');
+    // Dal computer: un PNG vero.
+    const png = readFileSync(path.join(ROOT, 'assets/figma-attuale/ok/Riccardo/avatar/avatar.png'));
     await page.getByTestId('import-id').fill('prop.prova-file');
     await page.getByTestId('import-input').setInputFiles({ name: 'prova.png', mimeType: 'image/png', buffer: png });
     await expect(page.getByTestId('asset-prop.prova-file')).toBeVisible({ timeout: 30_000 });
@@ -149,6 +149,10 @@ test('importa un asset dal computer e dalla galleria senza toccare file a mano',
     await page.locator('[data-testid=import-box] .asset').first().click();
     await page.getByTestId('import-id').fill('prop.prova-galleria'); await page.getByTestId('import-gallery-go').click();
     await expect(page.getByTestId('asset-prop.prova-galleria')).toBeVisible({ timeout: 30_000 });
+    // Un file illeggibile viene rifiutato e non resta nell'inbox.
+    await page.getByTestId('import-tab-file').click(); await page.getByTestId('import-id').fill('prop.prova-rotto');
+    await page.getByTestId('import-input').setInputFiles({ name: 'rotto.png', mimeType: 'image/png', buffer: Buffer.from('non sono un png') });
+    await expect(page.getByTestId('import-error')).toContainText('non è stato importato', { timeout: 30_000 });
     // Un ID sbagliato viene rifiutato con una spiegazione, senza scrivere nulla.
     await page.getByTestId('import-tab-url').click(); await page.getByTestId('import-id').fill('senzapunto'); await page.getByTestId('import-url-field').fill('https://example.invalid/a.png');
     await page.getByTestId('import-url-go').click(); await expect(page.getByTestId('import-error')).toContainText('ID non valido');
