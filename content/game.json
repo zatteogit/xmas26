@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "xmas26",
+  "title": "Xmas26",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "theme": "default",
+  "sequence": [
+    "prologo",
+    "copy-guida",
+    "copy-dialogo",
+    "copy-quiz",
+    "copy-shop",
+    "copy-premio",
+    "copy-chiusura",
+    "finale"
+  ],
+  "start": {
+    "credits": 20,
+    "xp": 0
+  },
+  "budget": {
+    "nominalSec": 540,
+    "maxSec": 600
+  },
+  "missions": [
+    {
+      "id": "copy",
+      "title": "GG Copy"
+    },
+    {
+      "id": "design",
+      "title": "GG Design"
+    },
+    {
+      "id": "social",
+      "title": "GG Social"
+    },
+    {
+      "id": "analytics",
+      "title": "GG Analytics"
+    }
+  ]
+}

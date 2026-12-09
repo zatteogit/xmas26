@@ -1,0 +1,241 @@
+{
+  "id": "prologo",
+  "title": "Prologo",
+  "durationMs": 24000,
+  "tracks": [
+    {
+      "id": "personaggi",
+      "name": "Personaggi",
+      "kind": "personaggi",
+      "clips": [
+        {
+          "id": "paolo-show",
+          "type": "show",
+          "target": "paolo",
+          "startMs": 0,
+          "durationMs": 16500,
+          "fadeInMs": 800,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "luigi-show",
+          "type": "show",
+          "target": "luigi",
+          "startMs": 4000,
+          "durationMs": 20000,
+          "fadeInMs": 600
+        },
+        {
+          "id": "luigi-entra",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 4000,
+          "durationMs": 2500,
+          "from": {
+            "x": 2100
+          },
+          "to": {
+            "x": 1300
+          },
+          "ease": "out"
+        }
+      ]
+    },
+    {
+      "id": "oggetti",
+      "name": "Petali",
+      "kind": "oggetti",
+      "clips": [
+        {
+          "id": "petalo-1-show",
+          "type": "show",
+          "target": "petalo-1",
+          "startMs": 15250,
+          "durationMs": 6500,
+          "fadeInMs": 300,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-1-vola",
+          "type": "tween",
+          "target": "petalo-1",
+          "startMs": 15250,
+          "durationMs": 6500,
+          "to": {
+            "x": 830,
+            "y": 200,
+            "rotation": 420
+          },
+          "ease": "out"
+        },
+        {
+          "id": "petalo-2-show",
+          "type": "show",
+          "target": "petalo-2",
+          "startMs": 15500,
+          "durationMs": 6500,
+          "fadeInMs": 300,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-2-vola",
+          "type": "tween",
+          "target": "petalo-2",
+          "startMs": 15500,
+          "durationMs": 6500,
+          "to": {
+            "x": 1020,
+            "y": 80,
+            "rotation": 480
+          },
+          "ease": "out"
+        },
+        {
+          "id": "petalo-3-show",
+          "type": "show",
+          "target": "petalo-3",
+          "startMs": 15750,
+          "durationMs": 6500,
+          "fadeInMs": 300,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-3-vola",
+          "type": "tween",
+          "target": "petalo-3",
+          "startMs": 15750,
+          "durationMs": 6500,
+          "to": {
+            "x": 1210,
+            "y": 200,
+            "rotation": 540
+          },
+          "ease": "out"
+        },
+        {
+          "id": "petalo-4-show",
+          "type": "show",
+          "target": "petalo-4",
+          "startMs": 16000,
+          "durationMs": 6500,
+          "fadeInMs": 300,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-4-vola",
+          "type": "tween",
+          "target": "petalo-4",
+          "startMs": 16000,
+          "durationMs": 6500,
+          "to": {
+            "x": 1400,
+            "y": 80,
+            "rotation": 600
+          },
+          "ease": "out"
+        },
+        {
+          "id": "petalo-5-show",
+          "type": "show",
+          "target": "petalo-5",
+          "startMs": 16250,
+          "durationMs": 6500,
+          "fadeInMs": 300,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-5-vola",
+          "type": "tween",
+          "target": "petalo-5",
+          "startMs": 16250,
+          "durationMs": 6500,
+          "to": {
+            "x": 1590,
+            "y": 200,
+            "rotation": 660
+          },
+          "ease": "out"
+        },
+        {
+          "id": "petalo-6-show",
+          "type": "show",
+          "target": "petalo-6",
+          "startMs": 16500,
+          "durationMs": 6500,
+          "fadeInMs": 300,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-6-vola",
+          "type": "tween",
+          "target": "petalo-6",
+          "startMs": 16500,
+          "durationMs": 6500,
+          "to": {
+            "x": 1780,
+            "y": 80,
+            "rotation": 720
+          },
+          "ease": "out"
+        }
+      ]
+    },
+    {
+      "id": "camera",
+      "name": "Camera",
+      "kind": "camera",
+      "clips": [
+        {
+          "id": "zoom",
+          "type": "tween",
+          "target": "@camera",
+          "startMs": 0,
+          "durationMs": 9000,
+          "from": {
+            "scale": 1.12
+          },
+          "to": {
+            "scale": 1
+          },
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "id": "dialoghi",
+      "name": "Sottotitoli",
+      "kind": "dialoghi",
+      "clips": [
+        {
+          "id": "sub-1",
+          "type": "caption",
+          "startMs": 1500,
+          "durationMs": 4000,
+          "text": "Paolo pratica tai chi sul Fungo. Roma, là sotto, è in ritardo."
+        },
+        {
+          "id": "sub-2",
+          "type": "caption",
+          "speaker": "paolo",
+          "startMs": 9000,
+          "durationMs": 5000,
+          "text": "Luigi… ricordati della I."
+        },
+        {
+          "id": "sub-3",
+          "type": "caption",
+          "speaker": "luigi",
+          "startMs": 17500,
+          "durationMs": 5500,
+          "text": "La I? … Ad interim. Certo. Ad interim!"
+        }
+      ]
+    },
+    {
+      "id": "musica",
+      "name": "Musica",
+      "kind": "musica",
+      "clips": []
+    }
+  ]
+}

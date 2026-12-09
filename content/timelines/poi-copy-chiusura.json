@@ -1,0 +1,53 @@
+{
+  "id": "poi-copy-chiusura",
+  "title": "Chiusura Copy",
+  "durationMs": 8000,
+  "tracks": [
+    {
+      "id": "oggetti",
+      "name": "Oggetti",
+      "kind": "oggetti",
+      "clips": [
+        {
+          "id": "timbro-show",
+          "type": "show",
+          "target": "timbro",
+          "startMs": 1200,
+          "durationMs": 6800,
+          "fadeInMs": 200
+        },
+        {
+          "id": "timbro-pop",
+          "type": "tween",
+          "target": "timbro",
+          "startMs": 1200,
+          "durationMs": 900,
+          "from": {
+            "scale": 0.2,
+            "rotation": -40
+          },
+          "to": {
+            "scale": 1,
+            "rotation": 0
+          },
+          "ease": "back"
+        }
+      ]
+    },
+    {
+      "id": "dialoghi",
+      "name": "Sottotitoli",
+      "kind": "dialoghi",
+      "clips": [
+        {
+          "id": "sub-1",
+          "type": "caption",
+          "speaker": "gg-copy",
+          "startMs": 2500,
+          "durationMs": 5000,
+          "text": "Una copia è fatta. Ne restano tre."
+        }
+      ]
+    }
+  ]
+}

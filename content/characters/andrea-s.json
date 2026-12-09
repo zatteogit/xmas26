@@ -1,0 +1,12 @@
+{
+  "id": "andrea-s",
+  "name": "Andrea S",
+  "role": "",
+  "avatar": "char.andrea-s.avatar",
+  "poses": {
+    "rilassata": "char.andrea-s.pose.rilassata",
+    "braccia-incrociate": "char.andrea-s.pose.braccia-incrociate",
+    "saluto": "char.andrea-s.pose.saluto"
+  },
+  "defaultPose": "rilassata"
+}

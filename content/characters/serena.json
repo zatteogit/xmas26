@@ -1,0 +1,12 @@
+{
+  "id": "serena",
+  "name": "Serena",
+  "role": "",
+  "avatar": "char.serena.avatar",
+  "poses": {
+    "rilassata": "char.serena.pose.rilassata",
+    "braccia-incrociate": "char.serena.pose.braccia-incrociate",
+    "saluto": "char.serena.pose.saluto"
+  },
+  "defaultPose": "rilassata"
+}

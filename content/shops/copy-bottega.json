@@ -1,0 +1,23 @@
+{
+  "id": "copy-bottega",
+  "title": "Bottega del Copy",
+  "keeper": "gg-copy",
+  "greeting": "Crediti virtuali, parole vere.",
+  "entries": [
+    {
+      "item": "vocabolario",
+      "price": 30,
+      "stock": 1
+    },
+    {
+      "item": "caffe",
+      "price": 10,
+      "stock": 3
+    },
+    {
+      "item": "penna-rossa",
+      "price": 25,
+      "stock": 1
+    }
+  ]
+}

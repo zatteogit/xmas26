@@ -1,0 +1,1904 @@
+{
+  "schemaVersion": 1,
+  "assets": {
+    "bg.eur.mappa": {
+      "id": "bg.eur.mappa",
+      "path": "bg/eur/mappa.svg",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "7d16214d06f84121733431f82c12c843de45dbabf743a2deff2a2bb3b6381e49"
+    },
+    "bg.fungo": {
+      "id": "bg.fungo",
+      "path": "bg/fungo.svg",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "9f3c29a6acaaa98fdc8471733d912029686159f75398122f9905a5335a00d35c"
+    },
+    "bg.poi.copy": {
+      "id": "bg.poi.copy",
+      "path": "bg/poi/copy.svg",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "fabe16148fe1cface3c9416457cb570912810712aab6de7e19991118a2d17810"
+    },
+    "char.andrea-s.avatar": {
+      "id": "char.andrea-s.avatar",
+      "path": "char/andrea-s/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:32",
+        "origin": "assets/figma-attuale/ok/Andrea-S/avatar/avatar.png"
+      },
+      "sha256": "4bcfb5e8ded6a2f4e69cd0b674cd34065d6ee4c19630e0edd85b60f1f08f65b2"
+    },
+    "char.andrea-s.pose.braccia-incrociate": {
+      "id": "char.andrea-s.pose.braccia-incrociate",
+      "path": "char/andrea-s/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 418,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:310",
+        "origin": "assets/figma-attuale/ok/Andrea-S/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "1861f7aa566bf9e275b198c5439d65b96e3fb348a5690fbcc33e8b856ed80f4a"
+    },
+    "char.andrea-s.pose.rilassata": {
+      "id": "char.andrea-s.pose.rilassata",
+      "path": "char/andrea-s/pose/rilassata.webp",
+      "kind": "image",
+      "width": 384,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:309",
+        "origin": "assets/figma-attuale/ok/Andrea-S/pose/01-posa-rilassata.png"
+      },
+      "sha256": "5493359c9ce58765a2e6464836fb1615f5e11ad11aab059b91db1f9302a80ab5"
+    },
+    "char.andrea-s.pose.saluto": {
+      "id": "char.andrea-s.pose.saluto",
+      "path": "char/andrea-s/pose/saluto.webp",
+      "kind": "image",
+      "width": 559,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:311",
+        "origin": "assets/figma-attuale/ok/Andrea-S/pose/03-saluto.png"
+      },
+      "sha256": "090bf16e3c277e03380336045ce919373e9e8b304f3bd696dbb492474786df4f"
+    },
+    "char.antonella.avatar": {
+      "id": "char.antonella.avatar",
+      "path": "char/antonella/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:23",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/avatar/avatar.png"
+      },
+      "sha256": "6d705527962f670ee0e576a4a87138477734a079f2fac74a892a2add979808b6"
+    },
+    "char.antonella.pose.braccia-incrociate": {
+      "id": "char.antonella.pose.braccia-incrociate",
+      "path": "char/antonella/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 392,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:27",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "8ba6f5eda659c20ed844f49f8ccaf858d8f596166302cee4c58dd4d4c43f6d78"
+    },
+    "char.antonella.pose.rilassata": {
+      "id": "char.antonella.pose.rilassata",
+      "path": "char/antonella/pose/rilassata.webp",
+      "kind": "image",
+      "width": 377,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:26",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/pose/01-posa-rilassata.png"
+      },
+      "sha256": "3d0c6311ee45186f200651b6f06b913bcd49a9cd6d88d77738c568be0577313e"
+    },
+    "char.antonella.pose.saluto": {
+      "id": "char.antonella.pose.saluto",
+      "path": "char/antonella/pose/saluto.webp",
+      "kind": "image",
+      "width": 507,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:28",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/pose/03-saluto.png"
+      },
+      "sha256": "b6abb64a92f93c4afbbe463da7aecc150cf3dad6458bfe874b92811489c1a4bd"
+    },
+    "char.cristina-m.avatar": {
+      "id": "char.cristina-m.avatar",
+      "path": "char/cristina-m/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:16",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/avatar/avatar.png"
+      },
+      "sha256": "d5d2cea672ccefce0413c477471972e776a0efb39513b7592d4bc21e279cfe06"
+    },
+    "char.cristina-m.pose.braccia-incrociate": {
+      "id": "char.cristina-m.pose.braccia-incrociate",
+      "path": "char/cristina-m/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 444,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:260",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "6edba83aeba009720e2083a0c6a32ef2bd8ae1c353655b39378419a57f47e480"
+    },
+    "char.cristina-m.pose.rilassata": {
+      "id": "char.cristina-m.pose.rilassata",
+      "path": "char/cristina-m/pose/rilassata.webp",
+      "kind": "image",
+      "width": 457,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:259",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/pose/01-posa-rilassata.png"
+      },
+      "sha256": "779824b2c4920a78590650e2a7e0f71c4293e1bf1c302d039d297d1f8f3c38a4"
+    },
+    "char.cristina-m.pose.saluto": {
+      "id": "char.cristina-m.pose.saluto",
+      "path": "char/cristina-m/pose/saluto.webp",
+      "kind": "image",
+      "width": 413,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:261",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/pose/03-saluto.png"
+      },
+      "sha256": "2dfcaae564340f58b25ab837d9e08ce47636a4ab46dd1eede33e14ae0e2f9e64"
+    },
+    "char.cristina-p.avatar": {
+      "id": "char.cristina-p.avatar",
+      "path": "char/cristina-p/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "254:5",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/avatar/baddie.png"
+      },
+      "sha256": "0357d06175bcf413a12b1797efd3f2e594d1eb7f2b7aec031865454b5a178728"
+    },
+    "char.cristina-p.pose.posa-1": {
+      "id": "char.cristina-p.pose.posa-1",
+      "path": "char/cristina-p/pose/posa-1.webp",
+      "kind": "image",
+      "width": 361,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:12",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/pose/01-posa-rilassata.png"
+      },
+      "sha256": "c6e92367fd2e5536b41a950d889cb4531a17f55366fa6dc65ad5f9f21c2f680b"
+    },
+    "char.cristina-p.pose.posa-2": {
+      "id": "char.cristina-p.pose.posa-2",
+      "path": "char/cristina-p/pose/posa-2.webp",
+      "kind": "image",
+      "width": 381,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:13",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/pose/02-posa-braccia-incrociate.png"
+      },
+      "sha256": "fc33ddd0a032981f72e000bcbd58b70d8d0a1e253fb16d5b9f2498dfb847bfe1"
+    },
+    "char.cristina-p.pose.posa-3": {
+      "id": "char.cristina-p.pose.posa-3",
+      "path": "char/cristina-p/pose/posa-3.webp",
+      "kind": "image",
+      "width": 453,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:14",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/pose/03-posa-tre-quarti.png"
+      },
+      "sha256": "a87692ba7993806ccf45c0f33e7e06c9e5e26e105d17aa3984bae6490584ddc0"
+    },
+    "char.cristina-t.avatar": {
+      "id": "char.cristina-t.avatar",
+      "path": "char/cristina-t/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:28",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/avatar/avatar.png"
+      },
+      "sha256": "2a28556453800724ede23011207596b7227e52db4eee2c3a59b19cd3d724d448"
+    },
+    "char.cristina-t.pose.braccia-incrociate": {
+      "id": "char.cristina-t.pose.braccia-incrociate",
+      "path": "char/cristina-t/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 387,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:300",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "b3ee9b0cad19efc75675f7cc5213a0af4d8792b193eea6627be23ef577239573"
+    },
+    "char.cristina-t.pose.rilassata": {
+      "id": "char.cristina-t.pose.rilassata",
+      "path": "char/cristina-t/pose/rilassata.webp",
+      "kind": "image",
+      "width": 387,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:299",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/pose/01-posa-rilassata.png"
+      },
+      "sha256": "6fb3df3550be612f3f9867c60003447f38099d266335fa45e894753628a2bf70"
+    },
+    "char.cristina-t.pose.saluto": {
+      "id": "char.cristina-t.pose.saluto",
+      "path": "char/cristina-t/pose/saluto.webp",
+      "kind": "image",
+      "width": 449,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:301",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/pose/03-saluto.png"
+      },
+      "sha256": "d0fd6a6c0387321c0bfdd0e1eb5e71f525be277d35880c8aff5a351dedfd8f8d"
+    },
+    "char.daniele.avatar": {
+      "id": "char.daniele.avatar",
+      "path": "char/daniele/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:12",
+        "origin": "assets/figma-attuale/ok/Daniele/avatar/avatar.png"
+      },
+      "sha256": "5ca921d792645f6e9b216edd62406b1d69f1df658bf6034a055fa9f6d3b4c869"
+    },
+    "char.daniele.pose.braccia-incrociate": {
+      "id": "char.daniele.pose.braccia-incrociate",
+      "path": "char/daniele/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 420,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:245",
+        "origin": "assets/figma-attuale/ok/Daniele/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "17b15932f34d465ec80fd661607cbf2c7227496e36d597ca2f1d171f51ae6d10"
+    },
+    "char.daniele.pose.rilassata": {
+      "id": "char.daniele.pose.rilassata",
+      "path": "char/daniele/pose/rilassata.webp",
+      "kind": "image",
+      "width": 475,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:244",
+        "origin": "assets/figma-attuale/ok/Daniele/pose/01-posa-rilassata.png"
+      },
+      "sha256": "54187c15e8297e0dbda35a0f999ceb8886e21972d54cff35c0f5a8baa61f684e"
+    },
+    "char.daniele.pose.saluto": {
+      "id": "char.daniele.pose.saluto",
+      "path": "char/daniele/pose/saluto.webp",
+      "kind": "image",
+      "width": 436,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:246",
+        "origin": "assets/figma-attuale/ok/Daniele/pose/03-saluto.png"
+      },
+      "sha256": "4395ecaf191678e654cdb39557b5b5e9427af4328c016fe97a58f974bfc44ae6"
+    },
+    "char.david.avatar": {
+      "id": "char.david.avatar",
+      "path": "char/david/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:30",
+        "origin": "assets/figma-attuale/ok/David/avatar/avatar.png"
+      },
+      "sha256": "9dca5a2e802e5832505e1b38818003b442133d178927a6a158c2aee49e233dbe"
+    },
+    "char.david.pose.braccia-incrociate": {
+      "id": "char.david.pose.braccia-incrociate",
+      "path": "char/david/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 414,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:305",
+        "origin": "assets/figma-attuale/ok/David/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "ce6aac1e68a972e3f980dbe536de7b18d5cf26e417b2101af6364086d933e222"
+    },
+    "char.david.pose.rilassata": {
+      "id": "char.david.pose.rilassata",
+      "path": "char/david/pose/rilassata.webp",
+      "kind": "image",
+      "width": 408,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:304",
+        "origin": "assets/figma-attuale/ok/David/pose/01-posa-rilassata.png"
+      },
+      "sha256": "db1733e70dbe044ea88cdd813b24fb053ddf28c50e35aecaa7ec8d43d6f100bb"
+    },
+    "char.david.pose.saluto": {
+      "id": "char.david.pose.saluto",
+      "path": "char/david/pose/saluto.webp",
+      "kind": "image",
+      "width": 473,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:306",
+        "origin": "assets/figma-attuale/ok/David/pose/03-saluto.png"
+      },
+      "sha256": "b0ab6f7c0059182c60313c52488b82087cfe963593a749abf06cdf2d81020b05"
+    },
+    "char.gaetano.avatar": {
+      "id": "char.gaetano.avatar",
+      "path": "char/gaetano/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:14",
+        "origin": "assets/figma-attuale/ok/Gaetano/avatar/avatar.png"
+      },
+      "sha256": "65f98bb8dfa09d0772829580e349584b3ed861d1f20cf9943aff1d31b351a3e3"
+    },
+    "char.gaetano.pose.braccia-incrociate": {
+      "id": "char.gaetano.pose.braccia-incrociate",
+      "path": "char/gaetano/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 404,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:255",
+        "origin": "assets/figma-attuale/ok/Gaetano/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "1a0d9d8925fd9a222a51c02b78950cd9443efb6794f9a239b4a1306fc3bc6d9b"
+    },
+    "char.gaetano.pose.rilassata": {
+      "id": "char.gaetano.pose.rilassata",
+      "path": "char/gaetano/pose/rilassata.webp",
+      "kind": "image",
+      "width": 398,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:254",
+        "origin": "assets/figma-attuale/ok/Gaetano/pose/01-posa-rilassata.png"
+      },
+      "sha256": "d811f0e5232b19822601ffbd8d46f63a46b873b6ee42b3dbd75f451ec8ef027f"
+    },
+    "char.gaetano.pose.saluto": {
+      "id": "char.gaetano.pose.saluto",
+      "path": "char/gaetano/pose/saluto.webp",
+      "kind": "image",
+      "width": 456,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:256",
+        "origin": "assets/figma-attuale/ok/Gaetano/pose/03-saluto.png"
+      },
+      "sha256": "ae6a30046060a0acaba911b0639cec7b20f00701dd0fa73f22ceec9b202e5150"
+    },
+    "char.gianluca.avatar": {
+      "id": "char.gianluca.avatar",
+      "path": "char/gianluca/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:6",
+        "origin": "assets/figma-attuale/ok/Gianluca/avatar/avatar.png"
+      },
+      "sha256": "b9de66ee3dfba6d40082c610ab76dfc1d745ba1623cd6a67980505c6c44dc523"
+    },
+    "char.gianluca.pose.braccia-incrociate": {
+      "id": "char.gianluca.pose.braccia-incrociate",
+      "path": "char/gianluca/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 380,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:361",
+        "origin": "assets/figma-attuale/ok/Gianluca/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "5f43a22a996923fccb4a7143a52522d285d404d9b7b26bbafd0434bdf42367c6"
+    },
+    "char.gianluca.pose.rilassata": {
+      "id": "char.gianluca.pose.rilassata",
+      "path": "char/gianluca/pose/rilassata.webp",
+      "kind": "image",
+      "width": 437,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:360",
+        "origin": "assets/figma-attuale/ok/Gianluca/pose/01-posa-rilassata.png"
+      },
+      "sha256": "e8e33d7fe41eaa631fea3dc067e3261a27218017366a876251690d6c92cc5dd9"
+    },
+    "char.gianluca.pose.saluto": {
+      "id": "char.gianluca.pose.saluto",
+      "path": "char/gianluca/pose/saluto.webp",
+      "kind": "image",
+      "width": 516,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:362",
+        "origin": "assets/figma-attuale/ok/Gianluca/pose/03-saluto.png"
+      },
+      "sha256": "a7f0ba49f8648109f01f5d02abab3ce8118083ea6892384068594fd6aaff28b4"
+    },
+    "char.gianni.avatar": {
+      "id": "char.gianni.avatar",
+      "path": "char/gianni/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:26",
+        "origin": "assets/figma-attuale/ok/Gianni/avatar/avatar.png"
+      },
+      "sha256": "9afcf58b148566dce55ea0b6f16dc8ed5fcd0b7c826237115d16f381301ede0b"
+    },
+    "char.gianni.pose.braccia-incrociate": {
+      "id": "char.gianni.pose.braccia-incrociate",
+      "path": "char/gianni/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 414,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:295",
+        "origin": "assets/figma-attuale/ok/Gianni/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "21fd5f357785291393a40bf5fd0b97be26d7152c7321c4843b2b792b07974943"
+    },
+    "char.gianni.pose.rilassata": {
+      "id": "char.gianni.pose.rilassata",
+      "path": "char/gianni/pose/rilassata.webp",
+      "kind": "image",
+      "width": 536,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:294",
+        "origin": "assets/figma-attuale/ok/Gianni/pose/01-posa-rilassata.png"
+      },
+      "sha256": "cab3933acd06f9b2f96e3a4bd6d54fc3a2368b3d70ac587bbfe14038d014e42c"
+    },
+    "char.gianni.pose.saluto": {
+      "id": "char.gianni.pose.saluto",
+      "path": "char/gianni/pose/saluto.webp",
+      "kind": "image",
+      "width": 476,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:296",
+        "origin": "assets/figma-attuale/ok/Gianni/pose/03-saluto.png"
+      },
+      "sha256": "18e2b5f9a1d2e0e9125b14de511b96068e8d05a030b58f7807ec719680672ead"
+    },
+    "char.luigi.avatar": {
+      "id": "char.luigi.avatar",
+      "path": "char/luigi/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:2",
+        "origin": "assets/figma-attuale/ok/Luigi/avatar/avatar.png"
+      },
+      "sha256": "3081a998b0b773a721d9e31fc85e2849fe097286e9f27aeb01f63952b4cf3dcf"
+    },
+    "char.luigi.pose.posa-1": {
+      "id": "char.luigi.pose.posa-1",
+      "path": "char/luigi/pose/posa-1.webp",
+      "kind": "image",
+      "width": 335,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "105:6080",
+        "origin": "assets/figma-attuale/ok/Luigi/pose/01-bambola-con-smartwatch-garmin-10-24-9-1.png"
+      },
+      "sha256": "9241cb6d0c90b5dccf4c1a0c851d0f7fc4b9f6ff36df51902dce09c145a81d9c"
+    },
+    "char.luigi.pose.posa-2": {
+      "id": "char.luigi.pose.posa-2",
+      "path": "char/luigi/pose/posa-2.webp",
+      "kind": "image",
+      "width": 386,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "105:6075",
+        "origin": "assets/figma-attuale/ok/Luigi/pose/02-bambolotto-ken-con-maglione-e-smartwatch-1-1.png"
+      },
+      "sha256": "d135e62d24a418d90bf2fa122213ece513ddd601fed5a10fed0c232ad9fa4c95"
+    },
+    "char.luigi.pose.posa-3": {
+      "id": "char.luigi.pose.posa-3",
+      "path": "char/luigi/pose/posa-3.webp",
+      "kind": "image",
+      "width": 372,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "105:6077",
+        "origin": "assets/figma-attuale/ok/Luigi/pose/03-action-figure-con-smartwatch-garmin-12-1.png"
+      },
+      "sha256": "d1a47112c767c3abfbf50f1c402c1f52c8323f04575a7744603b36b683c56eb4"
+    },
+    "char.luigi.pose.posa-4": {
+      "id": "char.luigi.pose.posa-4",
+      "path": "char/luigi/pose/posa-4.webp",
+      "kind": "image",
+      "width": 438,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "105:6082",
+        "origin": "assets/figma-attuale/ok/Luigi/pose/04-action-figure-con-smartwatch-garmin-7-1.png"
+      },
+      "sha256": "0d24570ca647a5f252874c43fb79d941248ac0b4735687ec9bdee6e4056945a7"
+    },
+    "char.luigi.pose.posa-5": {
+      "id": "char.luigi.pose.posa-5",
+      "path": "char/luigi/pose/posa-5.webp",
+      "kind": "image",
+      "width": 562,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "105:6073",
+        "origin": "assets/figma-attuale/ok/Luigi/pose/05-action-figure-con-smartwatch-garmin-3-1.png"
+      },
+      "sha256": "3444e6b15d6a87ca10e172018ea2fc800c657212d846b843c6303e019adef40d"
+    },
+    "char.luigi.pose.posa-6": {
+      "id": "char.luigi.pose.posa-6",
+      "path": "char/luigi/pose/posa-6.webp",
+      "kind": "image",
+      "width": 337,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "105:6076",
+        "origin": "assets/figma-attuale/ok/Luigi/pose/06-bambola-fashion-con-smartwatch-garmin-in-posa-pensierosa-13-1.png"
+      },
+      "sha256": "c50a13467a2f5858e8f74a6efd7159a4dd49e08d2c543bf69ac5351248a45695"
+    },
+    "char.manolo.avatar": {
+      "id": "char.manolo.avatar",
+      "path": "char/manolo/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:20",
+        "origin": "assets/figma-attuale/ok/Manolo/avatar/avatar.png"
+      },
+      "sha256": "f5e1dba2b6652b15c3af8a83aab0422bba0e79033703c38a25ab37886a99b09c"
+    },
+    "char.manolo.pose.braccia-incrociate": {
+      "id": "char.manolo.pose.braccia-incrociate",
+      "path": "char/manolo/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 408,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:280",
+        "origin": "assets/figma-attuale/ok/Manolo/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "69efa5e6890eed0680f81f3ebe169d6a5980989ff4c2270648e12593452a8a38"
+    },
+    "char.manolo.pose.rilassata": {
+      "id": "char.manolo.pose.rilassata",
+      "path": "char/manolo/pose/rilassata.webp",
+      "kind": "image",
+      "width": 420,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:279",
+        "origin": "assets/figma-attuale/ok/Manolo/pose/01-posa-rilassata.png"
+      },
+      "sha256": "8ce769ea746579c65fda304254653fed9a24ee9aa48b0ab89c4a13f1060e9096"
+    },
+    "char.manolo.pose.saluto": {
+      "id": "char.manolo.pose.saluto",
+      "path": "char/manolo/pose/saluto.webp",
+      "kind": "image",
+      "width": 573,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:281",
+        "origin": "assets/figma-attuale/ok/Manolo/pose/03-saluto.png"
+      },
+      "sha256": "21eebda85b06a4a47016b60787431234f556f63ad1f2e54d0c05af191cbe442a"
+    },
+    "char.maria-antonietta.avatar": {
+      "id": "char.maria-antonietta.avatar",
+      "path": "char/maria-antonietta/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:34",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/avatar/avatar.png"
+      },
+      "sha256": "a4d00fe9b5b4fe48f07160fe6de1739599b8c993c9785a9ea2cc9c05af70cc59"
+    },
+    "char.maria-antonietta.pose.braccia-incrociate": {
+      "id": "char.maria-antonietta.pose.braccia-incrociate",
+      "path": "char/maria-antonietta/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 396,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:349",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "9355d9cb447af6f0098bfc18ca34604487607a53e8c9a5bdabe7315fe60e3f26"
+    },
+    "char.maria-antonietta.pose.rilassata": {
+      "id": "char.maria-antonietta.pose.rilassata",
+      "path": "char/maria-antonietta/pose/rilassata.webp",
+      "kind": "image",
+      "width": 374,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:348",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/pose/01-posa-rilassata.png"
+      },
+      "sha256": "2ca29cf6de68d1489cb036a51b6b3b750a4c4518bbb9fbf95923f521c98fa8f9"
+    },
+    "char.maria-antonietta.pose.saluto": {
+      "id": "char.maria-antonietta.pose.saluto",
+      "path": "char/maria-antonietta/pose/saluto.webp",
+      "kind": "image",
+      "width": 375,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:350",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/pose/03-saluto.png"
+      },
+      "sha256": "7868bf1623a8a950a62a03a1f22d40c2eb020932a9c8ce2d9014e90cb43bcd6e"
+    },
+    "char.marina-l.avatar": {
+      "id": "char.marina-l.avatar",
+      "path": "char/marina-l/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:16",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/avatar/avatar.png"
+      },
+      "sha256": "e81de10532e91800efcdad468676a164606039725d558dbc985bf40a1cf896f3"
+    },
+    "char.marina-l.pose.braccia-incrociate": {
+      "id": "char.marina-l.pose.braccia-incrociate",
+      "path": "char/marina-l/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 397,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:20",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "d3bfe8f1e67d22def0b0726f3a1afefa5974b5614e008bd7432744b12867ac90"
+    },
+    "char.marina-l.pose.rilassata": {
+      "id": "char.marina-l.pose.rilassata",
+      "path": "char/marina-l/pose/rilassata.webp",
+      "kind": "image",
+      "width": 405,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:19",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/pose/01-posa-rilassata.png"
+      },
+      "sha256": "1d8cc590c5c2428f58da86adfe7d10a92612e22e3de6b48ca5e8b7aef156aeab"
+    },
+    "char.marina-l.pose.saluto": {
+      "id": "char.marina-l.pose.saluto",
+      "path": "char/marina-l/pose/saluto.webp",
+      "kind": "image",
+      "width": 407,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:21",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/pose/03-saluto.png"
+      },
+      "sha256": "06cbb2911ce8f53d483c262ca2961b30f1be8526384aecba80277d4451de60ed"
+    },
+    "char.marta.avatar": {
+      "id": "char.marta.avatar",
+      "path": "char/marta/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:8",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/avatar/avatar.png"
+      },
+      "sha256": "48ad581cf31aeaeab7b6ed8658d502f08c83fd82caf3341d921f0b3bfd47fb8d"
+    },
+    "char.marta.pose.braccia-incrociate": {
+      "id": "char.marta.pose.braccia-incrociate",
+      "path": "char/marta/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 377,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:339",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "c1317557b7fa6cafba117b037ac66dc61a5a2a00a20c732449bc3d8863826fb3"
+    },
+    "char.marta.pose.rilassata": {
+      "id": "char.marta.pose.rilassata",
+      "path": "char/marta/pose/rilassata.webp",
+      "kind": "image",
+      "width": 423,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:338",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/pose/01-posa-rilassata.png"
+      },
+      "sha256": "a3c27fc23c84b87eac3ffc81c931bfeb706f690225ec0772d5142e21c2ccec43"
+    },
+    "char.marta.pose.saluto": {
+      "id": "char.marta.pose.saluto",
+      "path": "char/marta/pose/saluto.webp",
+      "kind": "image",
+      "width": 447,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:340",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/pose/03-saluto.png"
+      },
+      "sha256": "940cb4aaef9a32ee443114530ba5739f47015014963321d17f0cd3d63ad7590b"
+    },
+    "char.matteo.avatar": {
+      "id": "char.matteo.avatar",
+      "path": "char/matteo/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:4",
+        "origin": "assets/figma-attuale/ok/Matteo/avatar/avatar.png"
+      },
+      "sha256": "cf926e25597f828d3d0c26f7bea80e8e703467801e2ba76fed39d8e5842ccc66"
+    },
+    "char.matteo.pose.posa-1": {
+      "id": "char.matteo.pose.posa-1",
+      "path": "char/matteo/pose/posa-1.webp",
+      "kind": "image",
+      "width": 370,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "97:6067",
+        "origin": "assets/figma-attuale/ok/Matteo/pose/01-action-figure-con-camicia-hawaiana-gialla-1-1.png"
+      },
+      "sha256": "a3185c2d1c423dc57a6a3f4d1a4200dc1dd6c2756089d99c6ef50c74c816a30b"
+    },
+    "char.matteo.pose.posa-2": {
+      "id": "char.matteo.pose.posa-2",
+      "path": "char/matteo/pose/posa-2.webp",
+      "kind": "image",
+      "width": 402,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "97:6066",
+        "origin": "assets/figma-attuale/ok/Matteo/pose/02-action-figure-in-stile-tropicale-2-1.png"
+      },
+      "sha256": "19e7f5751e747493200b4ef23086548b87f96f035fd36cbabf23d17dfd3e9110"
+    },
+    "char.matteo.pose.posa-3": {
+      "id": "char.matteo.pose.posa-3",
+      "path": "char/matteo/pose/posa-3.webp",
+      "kind": "image",
+      "width": 362,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "97:6069",
+        "origin": "assets/figma-attuale/ok/Matteo/pose/03-action-figure-in-posa-sicura-e-colorata-1-1.png"
+      },
+      "sha256": "005565afdb60b8e4f4c2559a1d7436145ae87527302af1b7264e9f39333f48f4"
+    },
+    "char.matteo.pose.posa-4": {
+      "id": "char.matteo.pose.posa-4",
+      "path": "char/matteo/pose/posa-4.webp",
+      "kind": "image",
+      "width": 392,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "97:6065",
+        "origin": "assets/figma-attuale/ok/Matteo/pose/04-action-figure-con-pollice-in-su-3-1.png"
+      },
+      "sha256": "fd264bdf74a8e6f1dd263f7bd5aa28838a1b6919f88c456e8965f0641adbf4d0"
+    },
+    "char.matteo.pose.posa-5": {
+      "id": "char.matteo.pose.posa-5",
+      "path": "char/matteo/pose/posa-5.webp",
+      "kind": "image",
+      "width": 406,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "8:26",
+        "origin": "assets/figma-attuale/ok/Matteo/pose/05-matteo.png"
+      },
+      "sha256": "305c52be444b9ea5b44604826599c7b5445e0af9b6ba4d9d0083c7ec1a91a251"
+    },
+    "char.matteo.pose.posa-6": {
+      "id": "char.matteo.pose.posa-6",
+      "path": "char/matteo/pose/posa-6.webp",
+      "kind": "image",
+      "width": 423,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "97:6064",
+        "origin": "assets/figma-attuale/ok/Matteo/pose/06-action-figure-in-hawaiian-shirt-al-tramonto-4-1.png"
+      },
+      "sha256": "2a96c7f72568a281708423e20f0571b48b5210bace77849968de4a679f305f64"
+    },
+    "char.matteo.pose.posa-7": {
+      "id": "char.matteo.pose.posa-7",
+      "path": "char/matteo/pose/posa-7.webp",
+      "kind": "image",
+      "width": 588,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "97:6063",
+        "origin": "assets/figma-attuale/ok/Matteo/pose/07-action-figure-in-open-welcome-pose-5-1.png"
+      },
+      "sha256": "56d317646081c74eb13f500dcb4e1a45e0d497f39c25248dc3743980a20c60f9"
+    },
+    "char.paola.avatar": {
+      "id": "char.paola.avatar",
+      "path": "char/paola/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:30",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/avatar/avatar.png"
+      },
+      "sha256": "104477ea68f0aa931203e69afaf55b91f20d4fa20df79660f21b810435ed035f"
+    },
+    "char.paola.pose.braccia-incrociate": {
+      "id": "char.paola.pose.braccia-incrociate",
+      "path": "char/paola/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 401,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:34",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "cece467dbc1fb952661e9ccbb719f29d219d2f66bec527591de015c9cb2fee2b"
+    },
+    "char.paola.pose.rilassata": {
+      "id": "char.paola.pose.rilassata",
+      "path": "char/paola/pose/rilassata.webp",
+      "kind": "image",
+      "width": 337,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:33",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/pose/01-posa-rilassata.png"
+      },
+      "sha256": "d627d3c547c7c8d9143c0c025b82c6eafc80ec1aebf6a121a8a203b7bae54d57"
+    },
+    "char.paola.pose.saluto": {
+      "id": "char.paola.pose.saluto",
+      "path": "char/paola/pose/saluto.webp",
+      "kind": "image",
+      "width": 360,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "241:35",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/pose/03-saluto.png"
+      },
+      "sha256": "272f43b8054b7001f65ddc5d081b198183024028ed615dce295cd1e8c8397717"
+    },
+    "char.paolo.avatar": {
+      "id": "char.paolo.avatar",
+      "path": "char/paolo/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:18",
+        "origin": "assets/figma-attuale/ok/Paolo/avatar/avatar.png"
+      },
+      "sha256": "774d49d2ce8b497e793b2cfefd8baf29aa4322939be5b1df6c0d45bd6ef10674"
+    },
+    "char.paolo.pose.braccia-incrociate": {
+      "id": "char.paolo.pose.braccia-incrociate",
+      "path": "char/paolo/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 376,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:265",
+        "origin": "assets/figma-attuale/ok/Paolo/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "3f36b23ac62ea016416aaafa9a7176c992fab371ed24dc3099b85a3aa2f31901"
+    },
+    "char.paolo.pose.rilassata": {
+      "id": "char.paolo.pose.rilassata",
+      "path": "char/paolo/pose/rilassata.webp",
+      "kind": "image",
+      "width": 371,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:264",
+        "origin": "assets/figma-attuale/ok/Paolo/pose/01-posa-rilassata.png"
+      },
+      "sha256": "c819bc044b697caa7df20a90145ccefd869a5c9aa5121794909e59ff5834c478"
+    },
+    "char.paolo.pose.saluto": {
+      "id": "char.paolo.pose.saluto",
+      "path": "char/paolo/pose/saluto.webp",
+      "kind": "image",
+      "width": 496,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:266",
+        "origin": "assets/figma-attuale/ok/Paolo/pose/03-saluto.png"
+      },
+      "sha256": "02f3eb67fabe89f99c7199879bc4232346735026486f19d34277fc66da499cdd"
+    },
+    "char.riccardo.avatar": {
+      "id": "char.riccardo.avatar",
+      "path": "char/riccardo/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:22",
+        "origin": "assets/figma-attuale/ok/Riccardo/avatar/avatar.png"
+      },
+      "sha256": "84a61d85b2b4f66518027633744e71e7029eaa541db78c6ca7f7eabcfdb35f03"
+    },
+    "char.riccardo.pose.braccia-incrociate": {
+      "id": "char.riccardo.pose.braccia-incrociate",
+      "path": "char/riccardo/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 411,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:285",
+        "origin": "assets/figma-attuale/ok/Riccardo/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "27b0e3028fab0d0010a83fd082c72964b4d7e48b41ecfb3a4853a79479f5901f"
+    },
+    "char.riccardo.pose.rilassata": {
+      "id": "char.riccardo.pose.rilassata",
+      "path": "char/riccardo/pose/rilassata.webp",
+      "kind": "image",
+      "width": 378,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:284",
+        "origin": "assets/figma-attuale/ok/Riccardo/pose/01-posa-rilassata.png"
+      },
+      "sha256": "b5807a52e52aab72eaf0fca12a89147bf77e608f6a182711b256a5a8bf412a46"
+    },
+    "char.riccardo.pose.saluto": {
+      "id": "char.riccardo.pose.saluto",
+      "path": "char/riccardo/pose/saluto.webp",
+      "kind": "image",
+      "width": 558,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:286",
+        "origin": "assets/figma-attuale/ok/Riccardo/pose/03-saluto.png"
+      },
+      "sha256": "61c5bd1ba24ad4f081852e6a02037722594ae5954e374054a4729c844a3555a4"
+    },
+    "char.sabrina.avatar": {
+      "id": "char.sabrina.avatar",
+      "path": "char/sabrina/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:10",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/avatar/avatar.png"
+      },
+      "sha256": "ccb07036016cf229264fc9a13cd4d6b7313db39d8f05d9054a111429266d0f82"
+    },
+    "char.sabrina.pose.braccia-incrociate": {
+      "id": "char.sabrina.pose.braccia-incrociate",
+      "path": "char/sabrina/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 381,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:240",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "5d21ebffe7d13281d47bc68203cc630ee78eb49c3aef16f6150bee230abb2775"
+    },
+    "char.sabrina.pose.rilassata": {
+      "id": "char.sabrina.pose.rilassata",
+      "path": "char/sabrina/pose/rilassata.webp",
+      "kind": "image",
+      "width": 405,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:239",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/pose/01-posa-rilassata.png"
+      },
+      "sha256": "2e0586af67869c9b8ab130f9525fd0088916ad83e56bbf97ef2215410a1fd1a0"
+    },
+    "char.sabrina.pose.saluto": {
+      "id": "char.sabrina.pose.saluto",
+      "path": "char/sabrina/pose/saluto.webp",
+      "kind": "image",
+      "width": 608,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:241",
+        "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/pose/03-saluto.png"
+      },
+      "sha256": "0308c7cc409294820ac9a40084f472eb0df462a45022c0651b0f116160d222e8"
+    },
+    "char.serena.avatar": {
+      "id": "char.serena.avatar",
+      "path": "char/serena/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "202:24",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/avatar/avatar.png"
+      },
+      "sha256": "9772b1b7f5293e8582f2893d5dda808bac8d28cdcda8b04fee71f838cca9f66c"
+    },
+    "char.serena.pose.braccia-incrociate": {
+      "id": "char.serena.pose.braccia-incrociate",
+      "path": "char/serena/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 484,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:290",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/pose/02-braccia-incrociate.png"
+      },
+      "sha256": "3ca701e8f671624bbd3242aa80ade28542431c7143fb3f1d21a96b498e8c9b5a"
+    },
+    "char.serena.pose.rilassata": {
+      "id": "char.serena.pose.rilassata",
+      "path": "char/serena/pose/rilassata.webp",
+      "kind": "image",
+      "width": 413,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:289",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/pose/01-posa-rilassata.png"
+      },
+      "sha256": "c27f9e17ea24b9491cca0488c8e826ddd43408e40a590ba777d9e39cfa18a76f"
+    },
+    "char.serena.pose.saluto": {
+      "id": "char.serena.pose.saluto",
+      "path": "char/serena/pose/saluto.webp",
+      "kind": "image",
+      "width": 463,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "188:291",
+        "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/pose/03-saluto.png"
+      },
+      "sha256": "83bfb6e3067b98f703998d6fb6095f7f7ef9ee7d06ba452af1002d97249638d7"
+    },
+    "item.caffe": {
+      "id": "item.caffe",
+      "path": "item/caffe.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "c45a82baef7d28e221f7a8df0efc29e737ec6fb8338c8203cf8ff2fe4e50732c"
+    },
+    "item.penna-rossa": {
+      "id": "item.penna-rossa",
+      "path": "item/penna-rossa.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "0cdbfd5d77378f963f3967f59a476cf73b737302525eb95ec5cd6ecdb45d2bbd"
+    },
+    "item.vocabolario": {
+      "id": "item.vocabolario",
+      "path": "item/vocabolario.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "278a28c9d5fe3e15e6eb1680fb8fc00735e9ff181695be8ecbeb1c115c800eb8"
+    },
+    "prop.credito": {
+      "id": "prop.credito",
+      "path": "prop/credito.svg",
+      "kind": "image",
+      "width": 96,
+      "height": 96,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "dcd81764d3966002a6ff40b95625d985e42d13689ee1d4963981826038b5dbaa"
+    },
+    "prop.petalo": {
+      "id": "prop.petalo",
+      "path": "prop/petalo.svg",
+      "kind": "image",
+      "width": 64,
+      "height": 64,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "53701e7e64f22a8428104726dd8b706a5e0c997c7f03fa2c7e36c9466cb6a6c3"
+    },
+    "reward.badge": {
+      "id": "reward.badge",
+      "path": "reward/badge.svg",
+      "kind": "image",
+      "width": 400,
+      "height": 400,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "d5753b9b1d84e4343b01deb8b44ab9b17e6f56b4ca4ba9e2cba3bb6debb155ed"
+    },
+    "vehicle.auto": {
+      "id": "vehicle.auto",
+      "path": "vehicle/auto.svg",
+      "kind": "image",
+      "width": 96,
+      "height": 160,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "b0bc4f8f0c71d97efd67eff33734b07b342704681b184f67a94f3b4588a333b0"
+    }
+  }
+}

@@ -1,0 +1,302 @@
+/**
+ * Contratti dei contenuti. Unica sorgente per runtime, Studio, validazione e form.
+ * Regola: ogni campo editabile da un designer sta qui, con titolo e widget.
+ * I metadati (.meta) guidano i form generati: title, widget, ref (collezione).
+ */
+import { z } from 'zod';
+
+export const SCHEMA_VERSION = 1;
+
+const Id = z.string().regex(/^[a-z0-9][a-z0-9._-]*$/, 'ID: minuscole, cifre, punto, trattino').meta({ title: 'ID', readOnly: true });
+const title = (t: string) => ({ title: t });
+const ref = (collection: string, t: string) => z.string().meta({ title: t, ref: collection });
+const asset = (t: string) => z.string().meta({ title: t, widget: 'asset' });
+const longText = (t: string) => z.string().meta({ title: t, widget: 'textarea' });
+const color = (t: string) => z.string().meta({ title: t, widget: 'color' });
+
+/* ---------- Effetti e condizioni: whitelist, nessun codice nei contenuti ---------- */
+export const Effect = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('addCredits'), amount: z.number().int().meta(title('Crediti')) }),
+  z.object({ type: z.literal('addXp'), amount: z.number().int().meta(title('XP')) }),
+  z.object({ type: z.literal('addItem'), item: ref('items', 'Oggetto') }),
+  z.object({ type: z.literal('removeItem'), item: ref('items', 'Oggetto') }),
+  z.object({ type: z.literal('setFlag'), flag: z.string().meta(title('Flag')), value: z.boolean().default(true).meta(title('Valore')) }),
+  z.object({ type: z.literal('completeMission'), mission: z.string().meta(title('Missione')) }),
+]);
+export type Effect = z.infer<typeof Effect>;
+
+export const Condition = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('flag'), flag: z.string(), value: z.boolean().default(true) }),
+  z.object({ type: z.literal('hasItem'), item: ref('items', 'Oggetto') }),
+  z.object({ type: z.literal('creditsGte'), amount: z.number().int() }),
+  z.object({ type: z.literal('missionDone'), mission: z.string() }),
+]);
+export type Condition = z.infer<typeof Condition>;
+
+/* ---------- Grafo: nodi ---------- */
+export const NODE_TYPES = ['cutscene', 'drive', 'dialogue', 'quiz', 'shop', 'reward', 'end'] as const;
+export type NodeType = (typeof NODE_TYPES)[number];
+/** Collezione a cui punta `content` per ciascun tipo di nodo. */
+export const NODE_CONTENT: Partial<Record<NodeType, CollectionName>> = {
+  drive: 'routes', dialogue: 'dialogues', quiz: 'quizzes', shop: 'shops', reward: 'rewards',
+};
+
+export const Node = z.object({
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  type: z.enum(NODE_TYPES).meta(title('Tipo')),
+  mission: z.string().optional().meta(title('Missione')),
+  layout: ref('layouts', 'Layout').optional(),
+  timeline: ref('timelines', 'Timeline').optional(),
+  content: z.string().optional().meta(title('Contenuto')),
+  targetDurationSec: z.number().min(0).meta(title('Durata nominale (s)')),
+  timeoutSec: z.number().min(0).optional().meta(title('Timeout (s)')),
+  skippable: z.boolean().default(true).meta(title('Saltabile')),
+  fallback: z.string().default('default').meta(title('Outcome di fallback')),
+  outcomes: z.record(z.string(), z.string()).default({}).meta(title('Diramazioni (outcome → scena)')),
+  skipIf: z.array(Condition).default([]).meta(title('Salta se')),
+});
+export type Node = z.infer<typeof Node>;
+
+/* ---------- Layout ---------- */
+export const Element = z.object({
+  id: Id,
+  name: z.string().meta(title('Nome')),
+  kind: z.enum(['image', 'text', 'rect']).meta(title('Tipo')),
+  assetId: asset('Asset').optional(),
+  text: longText('Testo').optional(),
+  x: z.number().meta(title('X')),
+  y: z.number().meta(title('Y')),
+  width: z.number().min(1).meta(title('Larghezza')),
+  height: z.number().min(1).meta(title('Altezza')),
+  rotation: z.number().default(0).meta(title('Rotazione °')),
+  opacity: z.number().min(0).max(1).default(1).meta({ title: 'Opacità', step: 0.05 }),
+  flipX: z.boolean().default(false).meta(title('Specchia')),
+  anchorX: z.number().min(0).max(1).default(0.5).meta({ title: 'Anchor X', step: 0.05 }),
+  anchorY: z.number().min(0).max(1).default(0.5).meta({ title: 'Anchor Y', step: 0.05 }),
+  visible: z.boolean().default(true).meta(title('Visibile')),
+  locked: z.boolean().default(false).meta(title('Bloccato')),
+  color: color('Colore (token o #hex)').optional(),
+  fontSize: z.number().optional().meta(title('Corpo testo')),
+  fontToken: z.string().optional().meta(title('Font (token)')),
+  align: z.enum(['left', 'center', 'right']).optional().meta(title('Allineamento')),
+  radius: z.number().optional().meta(title('Raggio')),
+});
+export type Element = z.infer<typeof Element>;
+
+export const Layout = z.object({
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  background: color('Sfondo (token o #hex)').default('token:bg'),
+  elements: z.array(Element).default([]),
+});
+export type Layout = z.infer<typeof Layout>;
+
+/* ---------- Timeline ---------- */
+export const TRACK_KINDS = ['fondali', 'personaggi', 'oggetti', 'camera', 'dialoghi', 'musica', 'voci', 'sfx', 'effetti', 'trigger'] as const;
+export const EASES = ['linear', 'in', 'out', 'inOut', 'back'] as const;
+export const CAMERA_TARGET = '@camera';
+
+const Props = z.object({
+  x: z.number().optional(), y: z.number().optional(), scale: z.number().optional(),
+  opacity: z.number().optional(), rotation: z.number().optional(),
+});
+export type Props = z.infer<typeof Props>;
+
+export const Clip = z.object({
+  id: Id,
+  type: z.enum(['show', 'tween', 'caption', 'audio']).meta(title('Tipo')),
+  target: z.string().optional().meta({ title: 'Elemento', widget: 'element' }),
+  startMs: z.number().min(0).meta(title('Inizio (ms)')),
+  durationMs: z.number().min(1).meta(title('Durata (ms)')),
+  assetId: asset('Asset (cambio posa / audio)').optional(),
+  speaker: ref('characters', 'Chi parla').optional(),
+  text: longText('Testo').optional(),
+  from: Props.optional().meta(title('Da')),
+  to: Props.optional().meta(title('A')),
+  ease: z.enum(EASES).default('inOut').meta(title('Curva')),
+  fadeInMs: z.number().min(0).default(0).meta(title('Fade in (ms)')),
+  fadeOutMs: z.number().min(0).default(0).meta(title('Fade out (ms)')),
+  volume: z.number().min(0).max(1).default(1).meta({ title: 'Volume', step: 0.05 }),
+});
+export type Clip = z.infer<typeof Clip>;
+
+export const Track = z.object({
+  id: Id,
+  name: z.string(),
+  kind: z.enum(TRACK_KINDS),
+  volume: z.number().min(0).max(1).default(1),
+  muted: z.boolean().default(false),
+  clips: z.array(Clip).default([]),
+});
+export type Track = z.infer<typeof Track>;
+
+export const Timeline = z.object({
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  durationMs: z.number().min(1).meta(title('Durata (ms)')),
+  tracks: z.array(Track).default([]),
+});
+export type Timeline = z.infer<typeof Timeline>;
+
+/* ---------- Contenuti ---------- */
+export const Dialogue = z.object({
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  lines: z.array(z.object({
+    id: Id,
+    speaker: ref('characters', 'Chi parla'),
+    pose: z.string().optional().meta({ title: 'Posa', widget: 'pose' }),
+    side: z.enum(['left', 'right']).default('left').meta(title('Lato')),
+    text: longText('Battuta'),
+    durationMs: z.number().min(200).default(3500).meta(title('Durata in Autoplay (ms)')),
+  })).default([]).meta(title('Battute')),
+});
+export type Dialogue = z.infer<typeof Dialogue>;
+
+export const Quiz = z.object({
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  question: longText('Domanda'),
+  options: z.array(z.object({
+    id: Id,
+    text: z.string().meta(title('Risposta')),
+    correct: z.boolean().default(false).meta(title('Corretta')),
+    feedback: z.string().default('').meta(title('Feedback')),
+  })).min(2).meta(title('Risposte')),
+  rewardEffects: z.array(Effect).default([]).meta(title('Premio se corretta')),
+});
+export type Quiz = z.infer<typeof Quiz>;
+
+export const Shop = z.object({
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  keeper: ref('characters', 'Negoziante').optional(),
+  greeting: longText('Saluto').default(''),
+  entries: z.array(z.object({
+    item: ref('items', 'Oggetto'),
+    price: z.number().int().min(0).meta(title('Prezzo')),
+    stock: z.number().int().min(0).default(1).meta(title('Disponibilità')),
+  })).default([]).meta(title('Catalogo')),
+});
+export type Shop = z.infer<typeof Shop>;
+
+export const Item = z.object({
+  id: Id,
+  name: z.string().meta(title('Nome')),
+  description: longText('Descrizione').default(''),
+  icon: asset('Icona'),
+});
+export type Item = z.infer<typeof Item>;
+
+export const Reward = z.object({
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  text: longText('Testo').default(''),
+  image: asset('Immagine').optional(),
+  effects: z.array(Effect).default([]).meta(title('Effetti')),
+});
+export type Reward = z.infer<typeof Reward>;
+
+export const Character = z.object({
+  id: Id,
+  name: z.string().meta(title('Nome')),
+  role: z.string().default('').meta(title('Ruolo')),
+  avatar: asset('Avatar'),
+  poses: z.record(z.string(), asset('Posa')).default({}).meta(title('Pose')),
+  defaultPose: z.string().meta(title('Posa predefinita')),
+});
+export type Character = z.infer<typeof Character>;
+
+export const Route = z.object({
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  background: asset('Mappa'),
+  vehicle: asset('Veicolo'),
+  pickupAsset: asset('Oggetto da raccogliere'),
+  durationSec: z.number().min(5).meta(title('Durata (s)')),
+  laneWidth: z.number().min(20).default(120).meta(title('Larghezza corsia')),
+  points: z.array(z.object({ x: z.number(), y: z.number() })).min(2).meta(title('Punti del percorso')),
+  pickups: z.array(z.object({
+    id: Id,
+    at: z.number().min(0).max(1).meta({ title: 'Posizione (0–1)', step: 0.01 }),
+    offset: z.number().min(-1).max(1).meta({ title: 'Lato (−1…1)', step: 0.1 }),
+    credits: z.number().int().default(10).meta(title('Crediti')),
+  })).default([]).meta(title('Oggetti sul percorso')),
+});
+export type Route = z.infer<typeof Route>;
+
+export const Theme = z.object({
+  id: Id,
+  name: z.string().meta(title('Nome')),
+  colors: z.record(z.string(), color('Colore')).meta(title('Colori')),
+  fonts: z.record(z.string(), z.string()).meta(title('Font')),
+  sizes: z.record(z.string(), z.number()).meta(title('Misure')),
+});
+export type Theme = z.infer<typeof Theme>;
+
+/* ---------- File singoli ---------- */
+export const Game = z.object({
+  schemaVersion: z.literal(SCHEMA_VERSION),
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  canvas: z.object({ width: z.number(), height: z.number() }),
+  theme: ref('themes', 'Tema'),
+  sequence: z.array(z.string()).meta(title('Ordine delle scene')),
+  start: z.object({ credits: z.number().int().default(0), xp: z.number().int().default(0) }),
+  budget: z.object({ nominalSec: z.number(), maxSec: z.number() }),
+  missions: z.array(z.object({ id: Id, title: z.string() })).default([]),
+});
+export type Game = z.infer<typeof Game>;
+
+export const ASSET_STATUS = ['approvato', 'da-sistemare', 'placeholder'] as const;
+export const Asset = z.object({
+  id: z.string(),
+  path: z.string(),
+  kind: z.enum(['image', 'audio']),
+  width: z.number().default(0),
+  height: z.number().default(0),
+  anchor: z.object({ x: z.number(), y: z.number() }).default({ x: 0.5, y: 0.5 }),
+  status: z.enum(ASSET_STATUS),
+  source: z.object({
+    type: z.enum(['figma', 'local', 'generated']),
+    fileKey: z.string().optional(), nodeId: z.string().optional(), origin: z.string().optional(),
+  }),
+  sha256: z.string().default(''),
+});
+export type Asset = z.infer<typeof Asset>;
+export const Manifest = z.object({ schemaVersion: z.literal(SCHEMA_VERSION), assets: z.record(z.string(), Asset) });
+export type Manifest = z.infer<typeof Manifest>;
+
+/* ---------- Registro collezioni: una riga = una cartella in content/ ---------- */
+export const COLLECTIONS = {
+  nodes: { schema: Node, label: 'Scene' },
+  layouts: { schema: Layout, label: 'Layout' },
+  timelines: { schema: Timeline, label: 'Timeline' },
+  dialogues: { schema: Dialogue, label: 'Dialoghi' },
+  quizzes: { schema: Quiz, label: 'Quiz' },
+  shops: { schema: Shop, label: 'Negozi' },
+  items: { schema: Item, label: 'Oggetti' },
+  rewards: { schema: Reward, label: 'Ricompense' },
+  characters: { schema: Character, label: 'Personaggi' },
+  routes: { schema: Route, label: 'Percorsi' },
+  themes: { schema: Theme, label: 'Temi' },
+} as const;
+export type CollectionName = keyof typeof COLLECTIONS;
+export const COLLECTION_NAMES = Object.keys(COLLECTIONS) as CollectionName[];
+
+export type Project = {
+  game: Game;
+  manifest: Manifest;
+  nodes: Record<string, Node>;
+  layouts: Record<string, Layout>;
+  timelines: Record<string, Timeline>;
+  dialogues: Record<string, Dialogue>;
+  quizzes: Record<string, Quiz>;
+  shops: Record<string, Shop>;
+  items: Record<string, Item>;
+  rewards: Record<string, Reward>;
+  characters: Record<string, Character>;
+  routes: Record<string, Route>;
+  themes: Record<string, Theme>;
+};

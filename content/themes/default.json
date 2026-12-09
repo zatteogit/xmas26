@@ -1,0 +1,27 @@
+{
+  "id": "default",
+  "name": "Predefinito",
+  "colors": {
+    "bg": "#1d1630",
+    "surface": "#2b2140",
+    "text": "#ffffff",
+    "muted": "#c9bfe0",
+    "accent": "#ff3d81",
+    "accent2": "#ffd23f",
+    "ok": "#3ddc97",
+    "ko": "#ff6b6b",
+    "road": "#3b3350",
+    "roadLine": "#ffd23f"
+  },
+  "fonts": {
+    "display": "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif",
+    "body": "system-ui, 'Segoe UI', sans-serif"
+  },
+  "sizes": {
+    "radius": 20,
+    "gap": 24,
+    "text": 34,
+    "title": 72,
+    "small": 24
+  }
+}

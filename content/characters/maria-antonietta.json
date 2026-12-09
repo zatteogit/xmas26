@@ -1,0 +1,12 @@
+{
+  "id": "maria-antonietta",
+  "name": "Maria Antonietta",
+  "role": "",
+  "avatar": "char.maria-antonietta.avatar",
+  "poses": {
+    "rilassata": "char.maria-antonietta.pose.rilassata",
+    "braccia-incrociate": "char.maria-antonietta.pose.braccia-incrociate",
+    "saluto": "char.maria-antonietta.pose.saluto"
+  },
+  "defaultPose": "rilassata"
+}

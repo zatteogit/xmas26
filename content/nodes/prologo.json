@@ -1,0 +1,8 @@
+{
+  "id": "prologo",
+  "title": "Prologo · Il Fungo",
+  "type": "cutscene",
+  "targetDurationSec": 24,
+  "layout": "prologo",
+  "timeline": "prologo"
+}

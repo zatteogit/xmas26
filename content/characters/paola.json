@@ -1,0 +1,12 @@
+{
+  "id": "paola",
+  "name": "Paola",
+  "role": "",
+  "avatar": "char.paola.avatar",
+  "poses": {
+    "rilassata": "char.paola.pose.rilassata",
+    "braccia-incrociate": "char.paola.pose.braccia-incrociate",
+    "saluto": "char.paola.pose.saluto"
+  },
+  "defaultPose": "rilassata"
+}

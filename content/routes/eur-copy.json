@@ -1,0 +1,79 @@
+{
+  "id": "eur-copy",
+  "title": "Dal Fungo al POI Copy",
+  "background": "bg.eur.mappa",
+  "vehicle": "vehicle.auto",
+  "pickupAsset": "prop.credito",
+  "durationSec": 22,
+  "laneWidth": 130,
+  "points": [
+    {
+      "x": 180,
+      "y": 900
+    },
+    {
+      "x": 420,
+      "y": 520
+    },
+    {
+      "x": 760,
+      "y": 300
+    },
+    {
+      "x": 1100,
+      "y": 420
+    },
+    {
+      "x": 1250,
+      "y": 760
+    },
+    {
+      "x": 1650,
+      "y": 790
+    }
+  ],
+  "pickups": [
+    {
+      "id": "c1",
+      "at": 0.12,
+      "offset": 0.6,
+      "credits": 10
+    },
+    {
+      "id": "c2",
+      "at": 0.25,
+      "offset": -0.6,
+      "credits": 10
+    },
+    {
+      "id": "c3",
+      "at": 0.38,
+      "offset": 0,
+      "credits": 10
+    },
+    {
+      "id": "c4",
+      "at": 0.5,
+      "offset": 0.7,
+      "credits": 10
+    },
+    {
+      "id": "c5",
+      "at": 0.62,
+      "offset": -0.7,
+      "credits": 10
+    },
+    {
+      "id": "c6",
+      "at": 0.75,
+      "offset": 0.3,
+      "credits": 10
+    },
+    {
+      "id": "c7",
+      "at": 0.88,
+      "offset": -0.3,
+      "credits": 10
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "finale",
+  "title": "Finale",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "titolo",
+      "name": "Titolo",
+      "kind": "text",
+      "text": "Finale da approvare",
+      "x": 960,
+      "y": 480,
+      "width": 1400,
+      "height": 120,
+      "color": "token:accent2",
+      "fontSize": 96,
+      "fontToken": "display",
+      "align": "center"
+    },
+    {
+      "id": "nota",
+      "name": "Nota",
+      "kind": "text",
+      "text": "Segnaposto: il finale narrativo non è ancora deciso.",
+      "x": 960,
+      "y": 620,
+      "width": 1400,
+      "height": 60,
+      "color": "token:muted",
+      "fontSize": 34,
+      "fontToken": "body",
+      "align": "center"
+    }
+  ]
+}

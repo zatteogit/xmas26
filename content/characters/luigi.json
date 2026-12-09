@@ -1,0 +1,15 @@
+{
+  "id": "luigi",
+  "name": "Luigi",
+  "role": "",
+  "avatar": "char.luigi.avatar",
+  "poses": {
+    "posa-1": "char.luigi.pose.posa-1",
+    "posa-2": "char.luigi.pose.posa-2",
+    "posa-3": "char.luigi.pose.posa-3",
+    "posa-4": "char.luigi.pose.posa-4",
+    "posa-5": "char.luigi.pose.posa-5",
+    "posa-6": "char.luigi.pose.posa-6"
+  },
+  "defaultPose": "posa-1"
+}

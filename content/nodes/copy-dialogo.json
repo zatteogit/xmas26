@@ -1,0 +1,10 @@
+{
+  "id": "copy-dialogo",
+  "title": "Copy · Incontro",
+  "type": "dialogue",
+  "targetDurationSec": 20,
+  "mission": "copy",
+  "layout": "poi-copy",
+  "content": "copy-incontro",
+  "timeoutSec": 45
+}

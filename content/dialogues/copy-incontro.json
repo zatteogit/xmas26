@@ -1,0 +1,38 @@
+{
+  "id": "copy-incontro",
+  "title": "Incontro con GG Copy",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "luigi",
+      "pose": "posa-1",
+      "side": "left",
+      "text": "Ma tu… sei me?",
+      "durationMs": 3000
+    },
+    {
+      "id": "l2",
+      "speaker": "gg-copy",
+      "pose": "decisa",
+      "side": "right",
+      "text": "Sono te, ma con più sinonimi. Ad interim, mi occupo dei testi.",
+      "durationMs": 4500
+    },
+    {
+      "id": "l3",
+      "speaker": "luigi",
+      "pose": "posa-4",
+      "side": "left",
+      "text": "Paolo ha detto «ricordati della I». Tu ne sai qualcosa?",
+      "durationMs": 4500
+    },
+    {
+      "id": "l4",
+      "speaker": "gg-copy",
+      "pose": "pensierosa",
+      "side": "right",
+      "text": "Prima una prova. Poi, forse, una risposta.",
+      "durationMs": 4000
+    }
+  ]
+}

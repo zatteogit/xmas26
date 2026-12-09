@@ -1,0 +1,12 @@
+{
+  "id": "cristina-t",
+  "name": "Cristina T",
+  "role": "",
+  "avatar": "char.cristina-t.avatar",
+  "poses": {
+    "rilassata": "char.cristina-t.pose.rilassata",
+    "braccia-incrociate": "char.cristina-t.pose.braccia-incrociate",
+    "saluto": "char.cristina-t.pose.saluto"
+  },
+  "defaultPose": "rilassata"
+}

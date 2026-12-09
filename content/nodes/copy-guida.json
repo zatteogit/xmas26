@@ -1,0 +1,9 @@
+{
+  "id": "copy-guida",
+  "title": "Copy · Verso il POI",
+  "type": "drive",
+  "targetDurationSec": 25,
+  "mission": "copy",
+  "content": "eur-copy",
+  "timeoutSec": 40
+}

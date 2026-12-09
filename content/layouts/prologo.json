@@ -1,0 +1,124 @@
+{
+  "id": "prologo",
+  "title": "Prologo · Il Fungo",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "fondale",
+      "name": "Fondale",
+      "kind": "image",
+      "assetId": "bg.fungo",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080,
+      "locked": true
+    },
+    {
+      "id": "paolo",
+      "name": "Paolo",
+      "kind": "image",
+      "assetId": "char.paolo.pose.rilassata",
+      "x": 760,
+      "y": 1010,
+      "width": 262,
+      "height": 760,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    {
+      "id": "luigi",
+      "name": "Luigi",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-1",
+      "x": 1300,
+      "y": 1010,
+      "width": 236,
+      "height": 760,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    {
+      "id": "petalo-1",
+      "name": "Petalo 1",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 640,
+      "y": 360,
+      "width": 56,
+      "height": 56,
+      "rotation": 0
+    },
+    {
+      "id": "petalo-2",
+      "name": "Petalo 2",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 690,
+      "y": 450,
+      "width": 56,
+      "height": 56,
+      "rotation": 40
+    },
+    {
+      "id": "petalo-3",
+      "name": "Petalo 3",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 740,
+      "y": 540,
+      "width": 56,
+      "height": 56,
+      "rotation": 80
+    },
+    {
+      "id": "petalo-4",
+      "name": "Petalo 4",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 790,
+      "y": 360,
+      "width": 56,
+      "height": 56,
+      "rotation": 120
+    },
+    {
+      "id": "petalo-5",
+      "name": "Petalo 5",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 840,
+      "y": 450,
+      "width": 56,
+      "height": 56,
+      "rotation": 160
+    },
+    {
+      "id": "petalo-6",
+      "name": "Petalo 6",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 890,
+      "y": 540,
+      "width": 56,
+      "height": 56,
+      "rotation": 200
+    },
+    {
+      "id": "titolo",
+      "name": "Titolo",
+      "kind": "text",
+      "text": "Il Fungo, EUR",
+      "x": 120,
+      "y": 120,
+      "width": 900,
+      "height": 100,
+      "anchorX": 0,
+      "anchorY": 0,
+      "color": "token:text",
+      "fontSize": 72,
+      "fontToken": "display",
+      "align": "left"
+    }
+  ]
+}

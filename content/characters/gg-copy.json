@@ -1,0 +1,12 @@
+{
+  "id": "gg-copy",
+  "name": "GG Copy",
+  "role": "La copia che scrive",
+  "avatar": "char.luigi.avatar",
+  "poses": {
+    "pensierosa": "char.luigi.pose.posa-6",
+    "decisa": "char.luigi.pose.posa-5",
+    "rilassata": "char.luigi.pose.posa-2"
+  },
+  "defaultPose": "rilassata"
+}

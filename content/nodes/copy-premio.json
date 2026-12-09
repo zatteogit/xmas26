@@ -1,0 +1,10 @@
+{
+  "id": "copy-premio",
+  "title": "Copy · Ricompensa",
+  "type": "reward",
+  "targetDurationSec": 6,
+  "mission": "copy",
+  "layout": "poi-copy",
+  "content": "copy-missione",
+  "timeoutSec": 15
+}

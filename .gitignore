@@ -16,3 +16,13 @@
 # Asset grafici selezionati per il passaggio
 !/assets/**/*.png
 !/assets/**/*.jpg
+
+# Asset di gioco
+!/assets/**/*.webp
+/assets/sorgenti-gioco/figma/
+node_modules/
+dist/
+.env.local
+.studio/
+test-results/
+playwright-report/
