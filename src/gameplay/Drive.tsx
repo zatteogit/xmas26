@@ -341,6 +341,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
           <path className="me" d={`M0,${-u * 1.7} L${u * 1.2},${u * 1.3} L0,${u * 0.6} L${-u * 1.2},${u * 1.3} Z`} transform={`translate(${tel.x} ${tel.y}) rotate(${(tel.heading * 180) / Math.PI + 90})`} style={{ strokeWidth: u * 0.3 }} />
         </svg>
         <div className="bar"><i style={{ width: `${tel.progress * 100}%` }} /></div>
+        {def.credit && <small className="credit">{def.credit}</small>}
       </div>
       <div className="speedo"><b>{tel.kmh}</b><small>km/h</small></div>
       {def.objective && <div className="objective">{def.objective.split('{luogo}')[0]}<b>{def.objective.includes('{luogo}') ? route.destinationLabel : ''}</b>{def.objective.split('{luogo}')[1] ?? ''} <span data-testid="drive-distance">{tel.meters} m</span></div>}

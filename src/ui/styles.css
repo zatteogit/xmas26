@@ -121,3 +121,5 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .gallery-nav button { width: 70px; height: 70px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--c-surface) 85%, transparent); cursor: pointer; } .gallery-nav button:disabled { opacity: .3; }
 .dots { display: flex; gap: 12px; } .dots i { width: 16px; height: 16px; border-radius: 50%; background: color-mix(in srgb, var(--c-text) 25%, transparent); } .dots i.seen { background: var(--c-muted); } .dots i.on { background: var(--c-accent2); transform: scale(1.4); }
 .gallery-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; } .gallery-progress i { display: block; height: 100%; background: var(--c-accent2); }
+
+.radar .credit { display: block; margin-top: 4px; font-size: 16px; color: var(--c-text); text-shadow: 0 1px 0 var(--c-bg), 0 0 6px var(--c-bg); white-space: nowrap; }

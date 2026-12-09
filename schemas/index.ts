@@ -298,7 +298,8 @@ export const City = z.object({
   traffic: z.number().int().min(0).max(40).default(10).meta(title('Auto nel traffico')),
   bumpLines: z.array(z.string()).default([]).meta(title('Battute quando si urta qualcosa')),
   towMessage: z.string().default('').meta(title('Messaggio quando il GPS prende il volante')),
-  objective: z.string().default('').meta(title('Obiettivo sotto il radar ({luogo} = destinazione)')),
+  objective: z.string().default('').meta(title('Obiettivo in alto ({luogo} = destinazione)')),
+  credit: z.string().default('').meta(title('Crediti della mappa (mostrati sotto il radar)')),
   wantedLines: z.array(z.string()).default([]).meta(title('Battute delle stelle, una per ogni urto in più')),
 });
 export type City = z.infer<typeof City>;
