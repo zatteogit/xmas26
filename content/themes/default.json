@@ -11,7 +11,16 @@
     "ok": "#3ddc97",
     "ko": "#ff6b6b",
     "road": "#3b3350",
-    "roadLine": "#ffd23f"
+    "roadLine": "#ffd23f",
+    "grass": "#4f8a5b",
+    "sidewalk": "#cfc8b8",
+    "building": "#efe8d8",
+    "buildingAlt": "#e4dccb",
+    "buildingWarm": "#d8ccb6",
+    "tree": "#2f6b45",
+    "buildingShade": "#f6f1e6",
+    "landmark": "#fffaf0",
+    "water": "#6fb7d9"
   },
   "fonts": {
     "display": "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif",

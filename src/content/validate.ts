@@ -90,7 +90,11 @@ export function validateProject(p: Project): Issue[] {
     for (const [k, a] of Object.entries(c.poses)) asset(f, a, `Posa «${k}»`, false);
     if (!c.poses[c.defaultPose]) err(f, `Posa predefinita «${c.defaultPose}» inesistente`);
   }
-  for (const r of Object.values(p.routes)) { const f = fileOf('routes', r.id); asset(f, r.background, 'Mappa'); asset(f, r.vehicle, 'Veicolo'); asset(f, r.pickupAsset, 'Oggetto'); }
+  for (const r of Object.values(p.routes)) {
+    const f = fileOf('routes', r.id); asset(f, r.vehicle, 'Veicolo'); asset(f, r.pickupAsset, 'Oggetto');
+    if (!p.cities[r.city]) err(f, `Città «${r.city}» inesistente`);
+  }
+  for (const c of Object.values(p.cities)) { const f = fileOf('cities', c.id); asset(f, c.background, 'Mappa'); for (const l of c.landmarks) if (l.image) asset(f, l.image, `Grafica di «${l.label || l.id}»`); }
 
   // Grafo: ogni scena deve poter arrivare alla fine, per qualsiasi outcome.
   const start = p.game.sequence[0];

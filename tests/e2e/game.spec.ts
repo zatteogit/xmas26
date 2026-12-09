@@ -127,3 +127,26 @@ test('Puzzle, scelta e tributo giocati a mano', async ({ page }) => {
   await expect.poll(() => node(page)).toBe('finale');
   expect(problems).toEqual([]);
 });
+
+test('Guida libera: si guida a mano, si urta senza bloccarsi, il GPS porta comunque a destinazione', async ({ page }) => {
+  const problems = watch(page);
+  const drive = page.getByTestId('drive');
+  const pos = async () => ({ x: Number(await drive.getAttribute('data-x')), y: Number(await drive.getAttribute('data-y')), kmh: Number(await drive.getAttribute('data-kmh')) });
+  // Play: l'auto è ferma finché non si accelera, poi va dove la si porta (anche fuori strada e contro i palazzi).
+  await page.goto('/?mode=play&from=copy-guida');
+  await expect(drive).toBeVisible(); await page.waitForTimeout(1200);
+  const start = await pos(); expect(start.kmh).toBe(0);
+  await page.keyboard.down('ArrowUp'); await page.waitForTimeout(2000);
+  const moving = await pos(); expect(moving.kmh).toBeGreaterThan(40); expect(moving.y).toBeLessThan(start.y - 20);
+  await page.keyboard.down('ArrowRight'); await page.waitForTimeout(4000); await page.keyboard.up('ArrowRight'); await page.keyboard.up('ArrowUp');
+  expect(await node(page)).toBe('copy-guida'); // nessun traino in Play: decide chi gioca
+  expect((await pos()).x).not.toBe(start.x);
+
+  // Show con il volante in mano e senza toccare nulla: il GPS prende il controllo e si arriva entro il margine.
+  await page.goto('/?mode=show&from=copy-guida&speed=3');
+  await expect(drive).toBeVisible(); await page.keyboard.press('o');
+  await expect(page.getByTestId('drive-tow')).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => node(page), { timeout: 15_000 }).toBe('copy-dialogo');
+  expect((await game(page)).elapsedSec).toBeLessThan(26);
+  expect(problems).toEqual([]);
+});

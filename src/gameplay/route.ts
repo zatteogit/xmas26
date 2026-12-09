@@ -1,17 +1,17 @@
-/** Geometria del percorso guida: spline Catmull-Rom campionata a passo costante. Niente Phaser: serve anche allo Studio e ai test. */
+/** Geometria del percorso guida: spezzata con angoli arrotondati, campionata a passo costante. Niente Phaser: serve anche allo Studio e ai test. */
 export type Pt = { x: number; y: number };
 
-const cr = (p0: number, p1: number, p2: number, p3: number, t: number) =>
-  0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
-
-export function sampleRoute(points: Pt[], steps = 400): Pt[] {
+/** Le strade di una città girano ad angolo: ogni vertice interno diventa una curva di raggio `corner`. */
+export function sampleRoute(points: Pt[], steps = 400, corner = 50): Pt[] {
   if (points.length < 2) return points;
-  const raw: Pt[] = []; const n = points.length - 1;
-  for (let i = 0; i <= steps * 4; i++) {
-    const u = (i / (steps * 4)) * n, k = Math.min(n - 1, Math.floor(u)), t = u - k;
-    const p = (j: number) => points[Math.max(0, Math.min(n, j))];
-    raw.push({ x: cr(p(k - 1).x, p(k).x, p(k + 1).x, p(k + 2).x, t), y: cr(p(k - 1).y, p(k).y, p(k + 1).y, p(k + 2).y, t) });
+  const raw: Pt[] = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const a = points[i - 1], b = points[i], c = points[i + 1];
+    const la = Math.hypot(b.x - a.x, b.y - a.y) || 1, lc = Math.hypot(c.x - b.x, c.y - b.y) || 1, r = Math.min(corner, la / 2, lc / 2);
+    const p1 = { x: b.x + ((a.x - b.x) / la) * r, y: b.y + ((a.y - b.y) / la) * r }, p2 = { x: b.x + ((c.x - b.x) / lc) * r, y: b.y + ((c.y - b.y) / lc) * r };
+    for (let k = 0; k <= 8; k++) { const t = k / 8, u = 1 - t; raw.push({ x: u * u * p1.x + 2 * u * t * b.x + t * t * p2.x, y: u * u * p1.y + 2 * u * t * b.y + t * t * p2.y }); }
   }
+  raw.push(points.at(-1)!);
   // Riparametrizzazione per lunghezza d'arco: velocità costante lungo la curva.
   const len = [0]; for (let i = 1; i < raw.length; i++) len.push(len[i - 1] + Math.hypot(raw[i].x - raw[i - 1].x, raw[i].y - raw[i - 1].y));
   const total = len.at(-1)!; const out: Pt[] = []; let j = 0;

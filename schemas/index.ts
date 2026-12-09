@@ -256,15 +256,41 @@ export const Character = z.object({
 });
 export type Character = z.infer<typeof Character>;
 
+const Pt = z.object({ x: z.number(), y: z.number() });
+/** La città in cui si guida: definita una volta, condivisa da tutti i percorsi. Coordinate in unità mappa (il canvas). */
+export const City = z.object({
+  id: Id,
+  title: z.string().meta(title('Nome')),
+  background: asset('Mappa (anteprima nello Studio)'),
+  laneWidth: z.number().min(20).default(56).meta(title('Larghezza strada')),
+  worldScale: z.number().min(1).max(10).default(5).meta({ title: 'Ingrandimento della città', step: 0.5 }),
+  streets: z.array(z.object({ id: Id, points: z.array(Pt).min(2).meta(title('Punti')) })).default([]).meta(title('Strade')),
+  landmarks: z.array(z.object({
+    id: Id,
+    label: z.string().default('').meta(title('Nome')),
+    shape: z.enum(['rect', 'circle', 'water']).default('rect').meta(title('Forma')),
+    x: z.number().meta(title('Centro X')), y: z.number().meta(title('Centro Y')),
+    w: z.number().min(4).meta(title('Larghezza')), h: z.number().min(4).meta(title('Altezza')),
+    color: color('Colore (token o #hex)').default('token:landmark'),
+    image: asset('Grafica (facoltativa)').optional(),
+  })).default([]).meta(title('Luoghi riconoscibili')),
+  buildings: z.boolean().default(true).meta(title('Genera i palazzi attorno alle strade')),
+  seed: z.number().int().default(1).meta(title('Variante dei palazzi')),
+  traffic: z.number().int().min(0).max(40).default(10).meta(title('Auto nel traffico')),
+  bumpLines: z.array(z.string()).default([]).meta(title('Battute quando si urta qualcosa')),
+  towMessage: z.string().default('').meta(title('Messaggio quando il GPS prende il volante')),
+});
+export type City = z.infer<typeof City>;
+
 export const Route = z.object({
   id: Id,
   title: z.string().meta(title('Titolo')),
-  background: asset('Mappa'),
+  city: ref('cities', 'Città'),
   vehicle: asset('Veicolo'),
   pickupAsset: asset('Oggetto da raccogliere'),
   durationSec: z.number().min(5).meta(title('Durata (s)')),
-  laneWidth: z.number().min(20).default(120).meta(title('Larghezza corsia')),
-  points: z.array(z.object({ x: z.number(), y: z.number() })).min(2).meta(title('Punti del percorso')),
+  points: z.array(Pt).min(2).meta(title('Percorso GPS (dalla partenza alla destinazione)')),
+  destinationLabel: z.string().default('').meta(title('Nome della destinazione')),
   pickups: z.array(z.object({
     id: Id,
     at: z.number().min(0).max(1).meta({ title: 'Posizione (0–1)', step: 0.01 }),
@@ -331,6 +357,7 @@ export const COLLECTIONS = {
   rewards: { schema: Reward, label: 'Ricompense' },
   characters: { schema: Character, label: 'Personaggi' },
   routes: { schema: Route, label: 'Percorsi' },
+  cities: { schema: City, label: 'Città' },
   themes: { schema: Theme, label: 'Temi' },
 } as const;
 export type CollectionName = keyof typeof COLLECTIONS;
@@ -352,5 +379,6 @@ export type Project = {
   rewards: Record<string, Reward>;
   characters: Record<string, Character>;
   routes: Record<string, Route>;
+  cities: Record<string, City>;
   themes: Record<string, Theme>;
 };

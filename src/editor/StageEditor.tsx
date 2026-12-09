@@ -78,16 +78,19 @@ export function StageEditor({ project, nodeId }: { project: Project; nodeId: str
 function RouteEditor({ project, route, scale }: { project: Project; route: Route; scale: { current: number } }) {
   const commit = useStudio((s) => s.commit);
   const { width, height } = project.game.canvas;
-  const samples = sampleRoute(route.points, 120);
+  const city = project.cities[route.city];
+  const samples = sampleRoute(route.points, 120, city.laneWidth * 0.9);
   const save = (r: Route, key?: string) => commit(setDoc(useStudio.getState().project!, 'routes', r), key);
   const cur = () => useStudio.getState().project!.routes[route.id];
   return (
     <div className="stage">
-      <img src={assetUrl(project, route.background)} alt="" style={{ position: 'absolute', inset: 0, width, height }} />
+      <img src={assetUrl(project, city.background)} alt="" style={{ position: 'absolute', inset: 0, width, height }} />
       <svg className="route-editor" viewBox={`0 0 ${width} ${height}`} width={width} height={height}
         onDoubleClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); save({ ...route, points: [...route.points, { x: Math.round((e.clientX - r.left) / scale.current), y: Math.round((e.clientY - r.top) / scale.current) }] }); }}>
-        <polyline points={samples.map((s) => `${s.x},${s.y}`).join(' ')} fill="none" stroke="var(--c-road)" strokeWidth={route.laneWidth} strokeLinecap="round" strokeLinejoin="round" opacity=".85" />
+        {city.streets.map((st) => <polyline key={st.id} points={st.points.map((q) => `${q.x},${q.y}`).join(' ')} fill="none" stroke="var(--c-road)" strokeWidth={city.laneWidth} strokeLinecap="round" opacity=".45" />)}
+        <polyline points={samples.map((s) => `${s.x},${s.y}`).join(' ')} fill="none" stroke="var(--c-accent)" strokeWidth={city.laneWidth} strokeLinecap="round" strokeLinejoin="round" opacity=".85" />
         <polyline points={samples.map((s) => `${s.x},${s.y}`).join(' ')} fill="none" stroke="var(--c-roadLine)" strokeWidth="5" strokeDasharray="30 30" />
+        {city.landmarks.map((l) => l.shape === 'circle' ? <ellipse key={l.id} cx={l.x} cy={l.y} rx={l.w / 2} ry={l.h / 2} fill="var(--c-landmark, #f4efe2)" /> : <rect key={l.id} x={l.x - l.w / 2} y={l.y - l.h / 2} width={l.w} height={l.h} rx={l.shape === 'water' ? l.h / 2 : 0} fill={l.shape === 'water' ? 'var(--c-water, #6fb7d9)' : 'var(--c-landmark, #f4efe2)'} />)}
         {route.pickups.map((pk) => { const s = samples[Math.round(pk.at * (samples.length - 1))]; return <circle key={pk.id} cx={s.x} cy={s.y} r="20" fill="var(--c-accent2)" />; })}
         {route.points.map((pt, i) => (
           <g key={i}>

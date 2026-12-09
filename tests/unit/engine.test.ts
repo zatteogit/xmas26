@@ -7,6 +7,7 @@ import { applyTx, check, initialState } from '../../src/engine/state';
 import { galleryDurationSec } from '../../src/gameplay/Gallery';
 import { isSolved, shuffled } from '../../src/gameplay/Puzzle';
 import { poseOnRoute, sampleRoute } from '../../src/gameplay/route';
+import { buildCity, hitRect, nearestIndex } from '../../src/gameplay/city';
 import { evalStage } from '../../src/render/stage';
 import { readContent } from '../helpers';
 
@@ -142,5 +143,25 @@ describe('percorso guida', () => {
     const end = poseOnRoute(s, 1); expect(end.x).toBeCloseTo(100, 0); expect(end.y).toBeCloseTo(300, 0);
     const steps = s.slice(1).map((p, i) => Math.hypot(p.x - s[i].x, p.y - s[i].y));
     expect(Math.max(...steps) / Math.min(...steps)).toBeLessThan(1.2);
+  });
+});
+
+describe('città della guida', () => {
+  const project = load().project; const route = project.routes['eur-copy']; const def = project.cities[route.city]; const city = buildCity(route, def, project.game.canvas);
+  it('genera palazzi che non invadono le strade ed è deterministica', () => {
+    expect(city.buildings.length).toBeGreaterThan(100);
+    for (const b of city.buildings) for (const [x, y] of [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h], [b.x + b.w / 2, b.y + b.h / 2]]) expect(city.roadDist(x, y)).toBeGreaterThan(city.roadWidth / 2);
+    expect(buildCity(route, def, project.game.canvas).buildings).toEqual(city.buildings);
+  });
+  it('il percorso GPS è tutto su strada e finisce alla destinazione', () => {
+    for (const p of city.main) expect(city.roadDist(p.x, p.y)).toBeLessThan(30);
+    const end = route.points.at(-1)!; expect(city.main.at(-1)).toEqual({ x: end.x * def.worldScale, y: end.y * def.worldScale });
+    expect(nearestIndex(city.main, city.main[300].x + 5, city.main[300].y, 290).index).toBe(300);
+  });
+  it('un urto spinge fuori dal palazzo', () => {
+    const b = { x: 100, y: 100, w: 200, h: 200, tone: 0 };
+    expect(hitRect(50, 200, 40, b)).toBeNull();
+    expect(hitRect(80, 200, 40, b)).toMatchObject({ nx: -1, ny: 0, depth: 20 });
+    expect(hitRect(200, 200, 40, b)!.depth).toBeGreaterThan(100);
   });
 });
