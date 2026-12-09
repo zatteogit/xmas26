@@ -2,7 +2,7 @@
   "id": "copy-chiusura",
   "title": "Copy · Chiusura",
   "type": "cutscene",
-  "targetDurationSec": 8,
+  "targetDurationSec": 7,
   "mission": "copy",
   "layout": "poi-copy-chiusura",
   "timeline": "poi-copy-chiusura"

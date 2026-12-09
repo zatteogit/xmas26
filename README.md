@@ -40,7 +40,9 @@ Serve Node 22. La prima volta: `npm install`.
 | `npm run build` | Build statica in `dist/` (solo il gioco, senza Studio) |
 | `npm run preview` | Serve `dist/` su `http://localhost:4173` |
 
-URL utili del gioco: `?mode=play|show|autoplay` e `?from=<id scena>`.
+URL utili del gioco: `?mode=play|show|autoplay`, `?from=<id scena>` e `?speed=N` (tempo accelerato, solo per le prove).
+
+Stato: **prelavorato**. Il gioco si gioca dall'inizio alla fine, ma grafica, testi e schede del tributo sono segnaposto da sostituire dallo Studio. Dettagli in [docs/piano-sviluppo.md](docs/piano-sviluppo.md#8-stato).
 
 ### Dove sta cosa
 

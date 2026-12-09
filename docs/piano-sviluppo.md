@@ -155,20 +155,36 @@ Aggiornato il 9 dicembre 2026.
 |---|---|---|
 | 0 · Fondamenta | fatta | Schemi, validazione, test, [decisioni](decisioni.md) |
 | 1 · Pipeline asset | fatta in parte | Adapter locale e inbox provati. Adapter REST scritto ma **mai eseguito**: manca il token |
-| 2 · Vertical slice | fatta | Prologo + missione Copy completa + finale segnaposto |
+| 2 · Vertical slice | fatta | Prologo + missione Copy |
 | 3 · Studio MVP | fatta | Test di accettazione del designer automatizzato in `tests/e2e/studio.spec.ts` |
-| 4 · Completamento | da fare | Puzzle, scelte, galleria/tributo, story graph, layout da frame Figma, audio reale, plugin |
-| 5 · Contenuti e consegna | da fare | Asset definitivi, tre missioni, tributo, finale, launcher, fallback video |
+| 4 · Completamento | fatta in parte | Fatti: puzzle (ordina, associa, seleziona), scelte, galleria/tributo, effetti sonori sintetizzati. Mancano: story graph, layout da frame Figma, audio reale, plugin |
+| 5 · Contenuti e consegna | prelavorato | Gioco completo dall'inizio alla fine con grafica e testi **segnaposto**. Mancano asset definitivi, testi approvati, tributo vero, finale, launcher, fallback video |
+
+### Prelavorato
+Tutte le scene esistono e sono giocabili: prologo, quattro missioni (guida → dialogo → prova → premio → chiusura), tributo, finale. Percorso nominale 540 s, massimo 600 s.
+
+| Missione | Luogo | Prova |
+|---|---|---|
+| GG Copy | Palazzo della Civiltà | quiz + shop |
+| GG Design | Palazzo dei Congressi | puzzle di ordinamento + shop |
+| GG Social | Laghetto | scelta + puzzle di selezione |
+| GG Analytics | Palazzo dello Sport | puzzle di associazione + shop |
+
+Cosa è stato preso dai giochi fatti bene (meccaniche, non contenuti): camera che segue l'auto con minimappa, combo sulle raccolte con numeri che volano, battute che si scrivono da sole e si completano al clic, cartello d'ingresso di missione, indicatori di avanzamento nell'HUD, feedback sonoro su ogni azione, errori che fanno ridere e non bloccano.
+
+**Tutti i testi e le dieci schede del tributo sono segnaposto** da sostituire dallo Studio; il finale resta da approvare.
 
 ### Verificato
-- `validate`, 14 test unitari, 4 test e2e, `build`.
-- Autoplay dall'inizio alla fine senza intervento, senza errori di console né richieste esterne (dev e build servita in locale).
+- `validate`, 17 test unitari, 5 test e2e, `build`.
+- Autoplay dall'inizio al finale senza intervento, a tempo accelerato ×6 (`?speed=6`): quattro missioni completate, tributo non saltato, 540–600 s di tempo di gioco, nessun errore di console né richiesta esterna.
+- A mano nei test: i tre tipi di puzzle (giusto e sbagliato), la scelta, il tributo che la regia non può saltare.
 - Regia: pausa, salta, ricomincia scena, checkpoint. Errore al quiz non bloccante. Acquisto annullato dal ricomincia.
 - Studio: sostituzione asset, spostamento e ridimensionamento sul canvas, colore globale, battuta e posa, riordino scene, trim di un clip, risposta e prezzo, salvataggio su disco, riapertura, undo/redo, anteprima giocabile, bozza automatica, blocco del salvataggio con errori.
+- Screenshot ispezionati: guida, dialogo, puzzle, scelta, shop, tributo, finale.
 
 ### Non verificato
+- Una run intera a velocità reale (10 minuti): provata solo accelerata.
 - `sync:figma` contro l'API reale.
-- Audio: il codice c'è (clip `audio`, muto, volume per clip), ma nessun file audio è stato provato.
+- Audio: gli effetti sono sintetizzati dal browser e non sono stati ascoltati (ambiente senza audio); nessun file audio provato.
 - Schermo intero, proiettore, computer reale della presentazione, Windows.
-- Rotazione sul canvas e editor del percorso: funzionano a mano, non hanno un test automatico.
-- Durata reale del gioco completo: oggi il percorso nominale è 123 s perché esiste una sola missione.
+- Rotazione sul canvas, editor del percorso e form «Gioco» dello Studio: funzionano a mano, non hanno un test automatico.

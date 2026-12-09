@@ -1,7 +1,7 @@
 {
   "id": "prologo",
   "title": "Prologo",
-  "durationMs": 24000,
+  "durationMs": 60000,
   "tracks": [
     {
       "id": "personaggi",
@@ -13,23 +13,95 @@
           "type": "show",
           "target": "paolo",
           "startMs": 0,
-          "durationMs": 16500,
+          "durationMs": 45000,
           "fadeInMs": 800,
-          "fadeOutMs": 1500
+          "fadeOutMs": 3500
+        },
+        {
+          "id": "taichi-1",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 6000,
+          "durationMs": 2600,
+          "to": {
+            "x": 700,
+            "rotation": -3
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "taichi-2",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 9000,
+          "durationMs": 2600,
+          "to": {
+            "x": 820,
+            "rotation": 3
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "taichi-3",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 12000,
+          "durationMs": 2600,
+          "to": {
+            "x": 720,
+            "rotation": -2
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "taichi-4",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 20000,
+          "durationMs": 2600,
+          "to": {
+            "x": 800,
+            "rotation": 2
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "taichi-5",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 23000,
+          "durationMs": 2600,
+          "to": {
+            "x": 760,
+            "rotation": 0
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "paolo-saluto",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 41000,
+          "durationMs": 4000,
+          "to": {
+            "y": 960,
+            "scale": 1.08
+          },
+          "ease": "in"
         },
         {
           "id": "luigi-show",
           "type": "show",
           "target": "luigi",
-          "startMs": 4000,
-          "durationMs": 20000,
+          "startMs": 14000,
+          "durationMs": 46000,
           "fadeInMs": 600
         },
         {
           "id": "luigi-entra",
           "type": "tween",
           "target": "luigi",
-          "startMs": 4000,
+          "startMs": 14000,
           "durationMs": 2500,
           "from": {
             "x": 2100
@@ -38,6 +110,18 @@
             "x": 1300
           },
           "ease": "out"
+        },
+        {
+          "id": "luigi-capisce",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 50000,
+          "durationMs": 1200,
+          "to": {
+            "x": 1000,
+            "scale": 1.1
+          },
+          "ease": "back"
         }
       ]
     },
@@ -50,21 +134,21 @@
           "id": "petalo-1-show",
           "type": "show",
           "target": "petalo-1",
-          "startMs": 15250,
-          "durationMs": 6500,
+          "startMs": 41750,
+          "durationMs": 8000,
           "fadeInMs": 300,
-          "fadeOutMs": 1200
+          "fadeOutMs": 1500
         },
         {
           "id": "petalo-1-vola",
           "type": "tween",
           "target": "petalo-1",
-          "startMs": 15250,
-          "durationMs": 6500,
+          "startMs": 41750,
+          "durationMs": 8000,
           "to": {
-            "x": 830,
-            "y": 200,
-            "rotation": 420
+            "x": 670,
+            "y": 170,
+            "rotation": 430
           },
           "ease": "out"
         },
@@ -72,21 +156,21 @@
           "id": "petalo-2-show",
           "type": "show",
           "target": "petalo-2",
-          "startMs": 15500,
-          "durationMs": 6500,
+          "startMs": 42000,
+          "durationMs": 8000,
           "fadeInMs": 300,
-          "fadeOutMs": 1200
+          "fadeOutMs": 1500
         },
         {
           "id": "petalo-2-vola",
           "type": "tween",
           "target": "petalo-2",
-          "startMs": 15500,
-          "durationMs": 6500,
+          "startMs": 42000,
+          "durationMs": 8000,
           "to": {
-            "x": 1020,
-            "y": 80,
-            "rotation": 480
+            "x": 840,
+            "y": 280,
+            "rotation": 500
           },
           "ease": "out"
         },
@@ -94,21 +178,21 @@
           "id": "petalo-3-show",
           "type": "show",
           "target": "petalo-3",
-          "startMs": 15750,
-          "durationMs": 6500,
+          "startMs": 42250,
+          "durationMs": 8000,
           "fadeInMs": 300,
-          "fadeOutMs": 1200
+          "fadeOutMs": 1500
         },
         {
           "id": "petalo-3-vola",
           "type": "tween",
           "target": "petalo-3",
-          "startMs": 15750,
-          "durationMs": 6500,
+          "startMs": 42250,
+          "durationMs": 8000,
           "to": {
-            "x": 1210,
-            "y": 200,
-            "rotation": 540
+            "x": 1010,
+            "y": 60,
+            "rotation": 570
           },
           "ease": "out"
         },
@@ -116,21 +200,21 @@
           "id": "petalo-4-show",
           "type": "show",
           "target": "petalo-4",
-          "startMs": 16000,
-          "durationMs": 6500,
+          "startMs": 42500,
+          "durationMs": 8000,
           "fadeInMs": 300,
-          "fadeOutMs": 1200
+          "fadeOutMs": 1500
         },
         {
           "id": "petalo-4-vola",
           "type": "tween",
           "target": "petalo-4",
-          "startMs": 16000,
-          "durationMs": 6500,
+          "startMs": 42500,
+          "durationMs": 8000,
           "to": {
-            "x": 1400,
-            "y": 80,
-            "rotation": 600
+            "x": 1180,
+            "y": 170,
+            "rotation": 640
           },
           "ease": "out"
         },
@@ -138,21 +222,21 @@
           "id": "petalo-5-show",
           "type": "show",
           "target": "petalo-5",
-          "startMs": 16250,
-          "durationMs": 6500,
+          "startMs": 42750,
+          "durationMs": 8000,
           "fadeInMs": 300,
-          "fadeOutMs": 1200
+          "fadeOutMs": 1500
         },
         {
           "id": "petalo-5-vola",
           "type": "tween",
           "target": "petalo-5",
-          "startMs": 16250,
-          "durationMs": 6500,
+          "startMs": 42750,
+          "durationMs": 8000,
           "to": {
-            "x": 1590,
-            "y": 200,
-            "rotation": 660
+            "x": 1350,
+            "y": 280,
+            "rotation": 710
           },
           "ease": "out"
         },
@@ -160,23 +244,83 @@
           "id": "petalo-6-show",
           "type": "show",
           "target": "petalo-6",
-          "startMs": 16500,
-          "durationMs": 6500,
+          "startMs": 43000,
+          "durationMs": 8000,
           "fadeInMs": 300,
-          "fadeOutMs": 1200
+          "fadeOutMs": 1500
         },
         {
           "id": "petalo-6-vola",
           "type": "tween",
           "target": "petalo-6",
-          "startMs": 16500,
-          "durationMs": 6500,
+          "startMs": 43000,
+          "durationMs": 8000,
           "to": {
-            "x": 1780,
-            "y": 80,
-            "rotation": 720
+            "x": 1520,
+            "y": 60,
+            "rotation": 780
           },
           "ease": "out"
+        },
+        {
+          "id": "petalo-7-show",
+          "type": "show",
+          "target": "petalo-7",
+          "startMs": 43250,
+          "durationMs": 8000,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-7-vola",
+          "type": "tween",
+          "target": "petalo-7",
+          "startMs": 43250,
+          "durationMs": 8000,
+          "to": {
+            "x": 1690,
+            "y": 170,
+            "rotation": 850
+          },
+          "ease": "out"
+        },
+        {
+          "id": "petalo-8-show",
+          "type": "show",
+          "target": "petalo-8",
+          "startMs": 43500,
+          "durationMs": 8000,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-8-vola",
+          "type": "tween",
+          "target": "petalo-8",
+          "startMs": 43500,
+          "durationMs": 8000,
+          "to": {
+            "x": 1860,
+            "y": 280,
+            "rotation": 920
+          },
+          "ease": "out"
+        }
+      ]
+    },
+    {
+      "id": "effetti",
+      "name": "Titolo",
+      "kind": "effetti",
+      "clips": [
+        {
+          "id": "titolo-show",
+          "type": "show",
+          "target": "titolo",
+          "startMs": 500,
+          "durationMs": 6000,
+          "fadeInMs": 800,
+          "fadeOutMs": 800
         }
       ]
     },
@@ -186,16 +330,40 @@
       "kind": "camera",
       "clips": [
         {
-          "id": "zoom",
+          "id": "zoom-apertura",
           "type": "tween",
           "target": "@camera",
           "startMs": 0,
-          "durationMs": 9000,
+          "durationMs": 7000,
           "from": {
-            "scale": 1.12
+            "scale": 1.18
           },
           "to": {
             "scale": 1
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "zoom-frase",
+          "type": "tween",
+          "target": "@camera",
+          "startMs": 28000,
+          "durationMs": 3000,
+          "to": {
+            "scale": 1.12,
+            "y": -30
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "zoom-fuori",
+          "type": "tween",
+          "target": "@camera",
+          "startMs": 45000,
+          "durationMs": 4000,
+          "to": {
+            "scale": 1,
+            "y": 0
           },
           "ease": "inOut"
         }
@@ -210,24 +378,62 @@
           "id": "sub-1",
           "type": "caption",
           "startMs": 1500,
-          "durationMs": 4000,
-          "text": "Paolo pratica tai chi sul Fungo. Roma, là sotto, è in ritardo."
+          "durationMs": 4500,
+          "text": "EUR, mattina presto. Sul Fungo qualcuno sposta l’aria con molta calma."
         },
         {
           "id": "sub-2",
           "type": "caption",
-          "speaker": "paolo",
-          "startMs": 9000,
-          "durationMs": 5000,
-          "text": "Luigi… ricordati della I."
+          "startMs": 7000,
+          "durationMs": 6000,
+          "text": "Paolo pratica tai chi. Gli riesce bene, perché non ha fretta."
         },
         {
           "id": "sub-3",
           "type": "caption",
-          "speaker": "luigi",
-          "startMs": 17500,
-          "durationMs": 5500,
-          "text": "La I? … Ad interim. Certo. Ad interim!"
+          "startMs": 16500,
+          "durationMs": 5000,
+          "text": "Paolo, ti cercavo. Ci sono quattro cose aperte e…",
+          "speaker": "luigi"
+        },
+        {
+          "id": "sub-4",
+          "type": "caption",
+          "startMs": 22500,
+          "durationMs": 4500,
+          "text": "Luigi. Respira.",
+          "speaker": "paolo"
+        },
+        {
+          "id": "sub-5",
+          "type": "caption",
+          "startMs": 29000,
+          "durationMs": 7000,
+          "text": "Qualunque cosa succeda… ricordati della I.",
+          "speaker": "paolo"
+        },
+        {
+          "id": "sub-6",
+          "type": "caption",
+          "startMs": 37000,
+          "durationMs": 4000,
+          "text": "Della I? Quale I?",
+          "speaker": "luigi"
+        },
+        {
+          "id": "sub-7",
+          "type": "caption",
+          "startMs": 46000,
+          "durationMs": 3500,
+          "text": "Paolo si dissolve in petali di ciliegio. Senza fretta, anche stavolta."
+        },
+        {
+          "id": "sub-8",
+          "type": "caption",
+          "startMs": 51000,
+          "durationMs": 8000,
+          "text": "La I… di «ad interim». Certo. Tocca a me. A tutti e quattro i me.",
+          "speaker": "luigi"
         }
       ]
     },

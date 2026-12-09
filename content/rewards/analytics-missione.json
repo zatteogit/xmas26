@@ -1,0 +1,16 @@
+{
+  "id": "analytics-missione",
+  "title": "Missione GG Analytics completata",
+  "text": "Quarta copia recuperata. Il campione è completo.",
+  "image": "reward.badge",
+  "effects": [
+    {
+      "type": "completeMission",
+      "mission": "analytics"
+    },
+    {
+      "type": "addXp",
+      "amount": 25
+    }
+  ]
+}

@@ -80,7 +80,7 @@ test('un designer modifica grafica, timeline e contenuti senza codice', async ({
   expect(json('themes/default.json').colors.accent).toBe('#00c2a8');
   expect(json('dialogues/copy-incontro.json').lines[0]).toMatchObject({ text: 'Battuta modificata dallo Studio.', pose: 'posa-3' });
   const seq = json('game.json').sequence; expect(seq.indexOf('copy-shop')).toBeLessThan(seq.indexOf('copy-quiz'));
-  expect(json('timelines/prologo.json').tracks.flatMap((t: any) => t.clips).find((c: any) => c.id === 'sub-1').durationMs).toBeLessThan(4000);
+  expect(json('timelines/prologo.json').tracks.flatMap((t: any) => t.clips).find((c: any) => c.id === 'sub-1').durationMs).toBeLessThan(4500);
   expect(json('quizzes/copy-prova.json').options[0].text).toBe('Risposta riscritta');
   expect(json('shops/copy-bottega.json').entries[0].price).toBe(7);
 

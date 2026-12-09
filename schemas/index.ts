@@ -34,11 +34,11 @@ export const Condition = z.discriminatedUnion('type', [
 export type Condition = z.infer<typeof Condition>;
 
 /* ---------- Grafo: nodi ---------- */
-export const NODE_TYPES = ['cutscene', 'drive', 'dialogue', 'quiz', 'shop', 'reward', 'end'] as const;
+export const NODE_TYPES = ['cutscene', 'drive', 'dialogue', 'quiz', 'puzzle', 'choice', 'shop', 'reward', 'gallery', 'end'] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
 /** Collezione a cui punta `content` per ciascun tipo di nodo. */
 export const NODE_CONTENT: Partial<Record<NodeType, CollectionName>> = {
-  drive: 'routes', dialogue: 'dialogues', quiz: 'quizzes', shop: 'shops', reward: 'rewards',
+  drive: 'routes', dialogue: 'dialogues', quiz: 'quizzes', puzzle: 'puzzles', choice: 'choices', shop: 'shops', reward: 'rewards', gallery: 'galleries',
 };
 
 export const Node = z.object({
@@ -168,6 +168,54 @@ export const Quiz = z.object({
 });
 export type Quiz = z.infer<typeof Quiz>;
 
+/** Tre giochi in uno schema: ordinare, associare, selezionare. */
+export const Puzzle = z.object({
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  kind: z.enum(['order', 'match', 'select']).meta(title('Tipo (ordina / associa / seleziona)')),
+  prompt: longText('Consegna'),
+  items: z.array(z.object({
+    id: Id,
+    text: z.string().meta(title('Testo')),
+    match: z.string().optional().meta(title('Associa a (solo «match»)')),
+    correct: z.boolean().default(false).meta(title('Da selezionare (solo «select»)')),
+  })).min(2).meta(title('Elementi (per «order»: nell’ordine giusto)')),
+  successFeedback: z.string().default('').meta(title('Feedback se riesce')),
+  failFeedback: z.string().default('').meta(title('Feedback se sbaglia')),
+  rewardEffects: z.array(Effect).default([]).meta(title('Premio se riesce')),
+});
+export type Puzzle = z.infer<typeof Puzzle>;
+
+export const Choice = z.object({
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  speaker: ref('characters', 'Chi chiede').optional(),
+  prompt: longText('Domanda'),
+  options: z.array(z.object({
+    id: Id,
+    text: z.string().meta(title('Scelta')),
+    reply: z.string().default('').meta(title('Reazione')),
+    effects: z.array(Effect).default([]).meta(title('Effetti')),
+  })).min(2).meta(title('Scelte (l’ID è l’outcome)')),
+});
+export type Choice = z.infer<typeof Choice>;
+
+export const Gallery = z.object({
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  intro: longText('Introduzione').default(''),
+  outro: longText('Chiusura').default(''),
+  secondsPerEntry: z.number().min(1).default(8).meta(title('Secondi per voce')),
+  entries: z.array(z.object({
+    id: Id,
+    year: z.string().default('').meta(title('Anno')),
+    title: z.string().default('').meta(title('Titolo')),
+    caption: longText('Didascalia').default(''),
+    image: asset('Immagine'),
+  })).default([]).meta(title('Voci')),
+});
+export type Gallery = z.infer<typeof Gallery>;
+
 export const Shop = z.object({
   id: Id,
   title: z.string().meta(title('Titolo')),
@@ -245,7 +293,7 @@ export const Game = z.object({
   sequence: z.array(z.string()).meta(title('Ordine delle scene')),
   start: z.object({ credits: z.number().int().default(0), xp: z.number().int().default(0) }),
   budget: z.object({ nominalSec: z.number(), maxSec: z.number() }),
-  missions: z.array(z.object({ id: Id, title: z.string() })).default([]),
+  missions: z.array(z.object({ id: Id, title: z.string().meta(title('Titolo')), subtitle: z.string().default('').meta(title('Sottotitolo')), place: z.string().default('').meta(title('Luogo')) })).default([]).meta(title('Missioni')),
 });
 export type Game = z.infer<typeof Game>;
 
@@ -275,6 +323,9 @@ export const COLLECTIONS = {
   timelines: { schema: Timeline, label: 'Timeline' },
   dialogues: { schema: Dialogue, label: 'Dialoghi' },
   quizzes: { schema: Quiz, label: 'Quiz' },
+  puzzles: { schema: Puzzle, label: 'Puzzle' },
+  choices: { schema: Choice, label: 'Scelte' },
+  galleries: { schema: Gallery, label: 'Gallerie' },
   shops: { schema: Shop, label: 'Negozi' },
   items: { schema: Item, label: 'Oggetti' },
   rewards: { schema: Reward, label: 'Ricompense' },
@@ -293,6 +344,9 @@ export type Project = {
   timelines: Record<string, Timeline>;
   dialogues: Record<string, Dialogue>;
   quizzes: Record<string, Quiz>;
+  puzzles: Record<string, Puzzle>;
+  choices: Record<string, Choice>;
+  galleries: Record<string, Gallery>;
   shops: Record<string, Shop>;
   items: Record<string, Item>;
   rewards: Record<string, Reward>;

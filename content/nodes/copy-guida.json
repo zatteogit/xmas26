@@ -1,9 +1,8 @@
 {
   "id": "copy-guida",
-  "title": "Copy · Verso il POI",
+  "title": "Copy · Verso Palazzo della Civiltà",
   "type": "drive",
-  "targetDurationSec": 25,
+  "targetDurationSec": 20,
   "mission": "copy",
-  "content": "eur-copy",
-  "timeoutSec": 40
+  "content": "eur-copy"
 }

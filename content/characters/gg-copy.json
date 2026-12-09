@@ -4,9 +4,9 @@
   "role": "La copia che scrive",
   "avatar": "char.luigi.avatar",
   "poses": {
-    "pensierosa": "char.luigi.pose.posa-6",
+    "rilassata": "char.luigi.pose.posa-2",
     "decisa": "char.luigi.pose.posa-5",
-    "rilassata": "char.luigi.pose.posa-2"
+    "pensierosa": "char.luigi.pose.posa-6"
   },
   "defaultPose": "rilassata"
 }

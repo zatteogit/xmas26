@@ -1,6 +1,6 @@
 {
   "id": "poi-copy",
-  "title": "POI Copy",
+  "title": "Palazzo della Civiltà",
   "background": "token:bg",
   "elements": [
     {
@@ -13,6 +13,32 @@
       "width": 1920,
       "height": 1080,
       "locked": true
+    },
+    {
+      "id": "paolo",
+      "name": "Paolo",
+      "kind": "image",
+      "assetId": "char.paolo.pose.braccia-incrociate",
+      "x": 820,
+      "y": 900,
+      "width": 181,
+      "height": 520,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false
+    },
+    {
+      "id": "manolo",
+      "name": "Manolo",
+      "kind": "image",
+      "assetId": "char.manolo.pose.saluto",
+      "x": 1100,
+      "y": 900,
+      "width": 276,
+      "height": 520,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": true
     }
   ]
 }

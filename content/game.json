@@ -15,6 +15,25 @@
     "copy-shop",
     "copy-premio",
     "copy-chiusura",
+    "design-guida",
+    "design-dialogo",
+    "design-puzzle",
+    "design-shop",
+    "design-premio",
+    "design-chiusura",
+    "social-guida",
+    "social-dialogo",
+    "social-scelta",
+    "social-puzzle",
+    "social-premio",
+    "social-chiusura",
+    "analytics-guida",
+    "analytics-dialogo",
+    "analytics-puzzle",
+    "analytics-shop",
+    "analytics-premio",
+    "analytics-chiusura",
+    "tributo",
     "finale"
   ],
   "start": {
@@ -28,19 +47,27 @@
   "missions": [
     {
       "id": "copy",
-      "title": "GG Copy"
+      "title": "GG Copy",
+      "subtitle": "La copia che scrive",
+      "place": "Palazzo della Civiltà"
     },
     {
       "id": "design",
-      "title": "GG Design"
+      "title": "GG Design",
+      "subtitle": "La copia che allinea",
+      "place": "Palazzo dei Congressi"
     },
     {
       "id": "social",
-      "title": "GG Social"
+      "title": "GG Social",
+      "subtitle": "La copia che risponde",
+      "place": "Laghetto dell’EUR"
     },
     {
       "id": "analytics",
-      "title": "GG Analytics"
+      "title": "GG Analytics",
+      "subtitle": "La copia che conta",
+      "place": "Palazzo dello Sport"
     }
   ]
 }

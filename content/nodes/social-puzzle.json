@@ -1,0 +1,11 @@
+{
+  "id": "social-puzzle",
+  "title": "Social · La prova",
+  "type": "puzzle",
+  "targetDurationSec": 13,
+  "mission": "social",
+  "layout": "poi-social",
+  "content": "social-prova",
+  "timeoutSec": 18,
+  "fallback": "failed"
+}

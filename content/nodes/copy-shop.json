@@ -2,9 +2,9 @@
   "id": "copy-shop",
   "title": "Copy · Bottega",
   "type": "shop",
-  "targetDurationSec": 15,
+  "targetDurationSec": 11,
   "mission": "copy",
   "layout": "poi-copy",
   "content": "copy-bottega",
-  "timeoutSec": 40
+  "timeoutSec": 16
 }

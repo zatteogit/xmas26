@@ -1,0 +1,9 @@
+{
+  "id": "social-chiusura",
+  "title": "Social · Chiusura",
+  "type": "cutscene",
+  "targetDurationSec": 7,
+  "mission": "social",
+  "layout": "poi-social-chiusura",
+  "timeline": "poi-social-chiusura"
+}

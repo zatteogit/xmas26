@@ -1,8 +1,27 @@
 {
   "id": "poi-copy-chiusura",
-  "title": "Chiusura Copy",
-  "durationMs": 8000,
+  "title": "Chiusura GG Copy",
+  "durationMs": 7000,
   "tracks": [
+    {
+      "id": "personaggi",
+      "name": "Personaggi",
+      "kind": "personaggi",
+      "clips": [
+        {
+          "id": "gg-rientra",
+          "type": "tween",
+          "target": "gg-copy",
+          "startMs": 3800,
+          "durationMs": 2400,
+          "to": {
+            "x": 760,
+            "opacity": 0
+          },
+          "ease": "in"
+        }
+      ]
+    },
     {
       "id": "oggetti",
       "name": "Oggetti",
@@ -12,15 +31,15 @@
           "id": "timbro-show",
           "type": "show",
           "target": "timbro",
-          "startMs": 1200,
-          "durationMs": 6800,
+          "startMs": 600,
+          "durationMs": 6400,
           "fadeInMs": 200
         },
         {
           "id": "timbro-pop",
           "type": "tween",
           "target": "timbro",
-          "startMs": 1200,
+          "startMs": 600,
           "durationMs": 900,
           "from": {
             "scale": 0.2,
@@ -42,10 +61,10 @@
         {
           "id": "sub-1",
           "type": "caption",
-          "speaker": "gg-copy",
-          "startMs": 2500,
-          "durationMs": 5000,
-          "text": "Una copia è fatta. Ne restano tre."
+          "startMs": 1200,
+          "durationMs": 5300,
+          "text": "Una copia è fatta. Ne restano tre.",
+          "speaker": "gg-copy"
         }
       ]
     }

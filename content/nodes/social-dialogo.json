@@ -1,0 +1,10 @@
+{
+  "id": "social-dialogo",
+  "title": "Social · Incontro",
+  "type": "dialogue",
+  "targetDurationSec": 18,
+  "mission": "social",
+  "layout": "poi-social",
+  "content": "social-incontro",
+  "timeoutSec": 23
+}

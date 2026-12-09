@@ -1,0 +1,10 @@
+{
+  "id": "design-shop",
+  "title": "Design · Bottega",
+  "type": "shop",
+  "targetDurationSec": 10,
+  "mission": "design",
+  "layout": "poi-design",
+  "content": "design-bottega",
+  "timeoutSec": 15
+}

@@ -1,0 +1,40 @@
+{
+  "id": "design-prova",
+  "title": "La prova del Design",
+  "kind": "order",
+  "prompt": "Rimetti in ordine il lavoro, dal primo passo all’ultimo.",
+  "items": [
+    {
+      "id": "capire",
+      "text": "Capire il problema"
+    },
+    {
+      "id": "schizzo",
+      "text": "Schizzo su carta"
+    },
+    {
+      "id": "prototipo",
+      "text": "Prototipo"
+    },
+    {
+      "id": "prova",
+      "text": "Prova con le persone"
+    },
+    {
+      "id": "rifinitura",
+      "text": "Rifinitura"
+    }
+  ],
+  "successFeedback": "Prima capire, poi abbellire. GG Design si commuove.",
+  "failFeedback": "Hai rifinito prima di capire. GG Design conta fino a otto pixel.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 30
+    },
+    {
+      "type": "addXp",
+      "amount": 10
+    }
+  ]
+}

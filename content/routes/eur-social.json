@@ -1,0 +1,79 @@
+{
+  "id": "eur-social",
+  "title": "Verso il Laghetto",
+  "background": "bg.eur.mappa",
+  "vehicle": "vehicle.auto",
+  "pickupAsset": "prop.credito",
+  "durationSec": 19,
+  "laneWidth": 130,
+  "points": [
+    {
+      "x": 240,
+      "y": 620
+    },
+    {
+      "x": 300,
+      "y": 240
+    },
+    {
+      "x": 760,
+      "y": 160
+    },
+    {
+      "x": 1000,
+      "y": 520
+    },
+    {
+      "x": 1400,
+      "y": 420
+    },
+    {
+      "x": 1700,
+      "y": 180
+    }
+  ],
+  "pickups": [
+    {
+      "id": "c1",
+      "at": 0.12,
+      "offset": 0,
+      "credits": 10
+    },
+    {
+      "id": "c2",
+      "at": 0.25,
+      "offset": 0.7,
+      "credits": 10
+    },
+    {
+      "id": "c3",
+      "at": 0.38,
+      "offset": -0.7,
+      "credits": 10
+    },
+    {
+      "id": "c4",
+      "at": 0.5,
+      "offset": 0.3,
+      "credits": 10
+    },
+    {
+      "id": "c5",
+      "at": 0.62,
+      "offset": -0.3,
+      "credits": 10
+    },
+    {
+      "id": "c6",
+      "at": 0.75,
+      "offset": 0.6,
+      "credits": 10
+    },
+    {
+      "id": "c7",
+      "at": 0.88,
+      "offset": -0.6,
+      "credits": 10
+    }
+  ]
+}

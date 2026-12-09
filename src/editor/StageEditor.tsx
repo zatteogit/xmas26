@@ -24,7 +24,7 @@ export function StageEditor({ project, nodeId }: { project: Project; nodeId: str
   const layout = node.layout ? project.layouts[node.layout] : undefined;
   // Anteprima fedele dei moduli interattivi: lo stesso componente del gioco, fermo e non cliccabile.
   const ghostRunner = useMemo(() => new StoryRunner(project, { from: nodeId }), [project, nodeId]);
-  const Ghost = node.type === 'dialogue' || node.type === 'quiz' || node.type === 'shop' || node.type === 'reward' ? MODULES[node.type] : null;
+  const Ghost = node.type !== 'drive' && node.type !== 'cutscene' && node.type !== 'end' ? MODULES[node.type] : null;
   const live = () => { const p = useStudio.getState().project!; return { p, layout: p.layouts[layout!.id] }; };
 
   const move = (e: React.PointerEvent, el: Drawn) => {

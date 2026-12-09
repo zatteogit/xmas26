@@ -16,3 +16,7 @@ Una riga per decisione: cosa, perché, cosa costa. Si aggiunge in fondo.
 | 10 | **Sostituendo un asset si conservano posizione, altezza e anchor; la larghezza segue le proporzioni.** | Le pose hanno larghezze molto diverse: conservare il riquadro le deformerebbe. | Diverge dalla lettera della specifica («mantenendo geometria»). |
 | 11 | **Scaffold scritto a mano**, non dal template ufficiale Phaser. | Il template porta un bridge React↔Phaser che qui non serve (decisione 1). | Versioni fissate nel lockfile comunque. |
 | 12 | **Interfaccia dello Studio con stile proprio**, separato dai token del gioco. | Cambiare il tema non deve rendere illeggibile l'editor. | Due fogli di stile. |
+| 13 | **Scala del tempo unica** (`?speed=N`, `src/engine/time.ts`) rispettata da clock, timeline e guida. | Permette di provare i 10 minuti in meno di due nei test. | Solo per prove: in presentazione resta 1. |
+| 14 | **La guida usa l'orologio reale**, non il delta di Phaser. | A frame rate basso Phaser appiattisce il delta e la guida durava il triplo, sforando il budget. | — |
+| 15 | **Effetti sonori sintetizzati** con WebAudio (`src/ui/sfx.ts`), nessun file. | Feedback immediato senza asset né licenze; restano offline. | Da sostituire o affiancare con audio vero. |
+| 16 | **Il tributo è una galleria a tempo, non saltabile**: avanza da sola, si può solo scorrere avanti e indietro. | AGENTS.md: nessun salto automatico del tributo. | Chi presenta può accelerarlo solo sfogliando. |

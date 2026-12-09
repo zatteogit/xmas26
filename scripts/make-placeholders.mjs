@@ -9,10 +9,21 @@ const label = (t, w, h) => `<text x="${w / 2}" y="${h - 24}" font-family="sans-s
 const svg = (w, h, body, t) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}${t ? label(t, w, h) : ''}</svg>\n`;
 const icon = (fill, glyph) => svg(256, 256, `<rect x="16" y="16" width="224" height="224" rx="48" fill="${fill}"/><text x="128" y="170" font-family="sans-serif" font-size="130" text-anchor="middle" fill="#fff">${glyph}</text>`);
 
+const poi = (wall, floor, accent, t) => svg(1920, 1080, `<rect width="1920" height="1080" fill="${wall}"/><rect y="760" width="1920" height="320" fill="${floor}"/><g fill="${accent}" fill-opacity=".85">${[160, 560, 960, 1360].map((x, i) => `<rect x="${x}" y="${120 + (i % 2) * 40}" width="300" height="${420 - (i % 2) * 80}" rx="150"/>`).join('')}</g>`, t);
+
 export const PLACEHOLDERS = {
   'bg.fungo': { role: 'background', svg: svg(1920, 1080, `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7eb3"/><stop offset=".6" stop-color="#ffb37e"/><stop offset="1" stop-color="#3b2a5c"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#g)"/><circle cx="1500" cy="330" r="150" fill="#fff3c4" fill-opacity=".8"/><rect x="900" y="420" width="120" height="520" fill="#2b2140"/><ellipse cx="960" cy="420" rx="330" ry="70" fill="#2b2140"/><rect y="900" width="1920" height="180" fill="#1d1630"/>`, 'bg.fungo') },
   'bg.eur.mappa': { role: 'background', svg: svg(1920, 1080, `<rect width="1920" height="1080" fill="#2f6f5e"/><g fill="#3f8a75">${Array.from({ length: 40 }, (_, i) => `<rect x="${(i * 197) % 1860}" y="${(i * 311) % 1020}" width="${90 + (i * 37) % 120}" height="${70 + (i * 53) % 110}" rx="10"/>`).join('')}</g><rect x="1500" y="640" width="300" height="300" rx="20" fill="#f4e9d0"/>`, 'bg.eur.mappa') },
   'bg.poi.copy': { role: 'background', svg: svg(1920, 1080, `<rect width="1920" height="1080" fill="#23395b"/><rect y="760" width="1920" height="320" fill="#162338"/><g fill="#f4e9d0" fill-opacity=".9"><rect x="160" y="140" width="420" height="260" rx="12"/><rect x="1340" y="140" width="420" height="260" rx="12"/></g>`, 'bg.poi.copy') },
+  'bg.poi.design': { role: 'background', svg: poi('#3a2a5c', '#241a3a', '#ffd23f', 'bg.poi.design') },
+  'bg.poi.social': { role: 'background', svg: poi('#1f5d6b', '#123a44', '#ff9ecb', 'bg.poi.social') },
+  'bg.poi.analytics': { role: 'background', svg: poi('#5c2a3a', '#3a1a24', '#8fe3c0', 'bg.poi.analytics') },
+  'bg.tributo': { role: 'background', svg: svg(1920, 1080, `<defs><radialGradient id="t" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#4a2a6b"/><stop offset="1" stop-color="#120a1f"/></radialGradient></defs><rect width="1920" height="1080" fill="url(#t)"/>${Array.from({ length: 60 }, (_, i) => `<circle cx="${(i * 331) % 1920}" cy="${(i * 197) % 1080}" r="${1 + (i % 3)}" fill="#fff" fill-opacity="${0.15 + (i % 5) * 0.08}"/>`).join('')}`) },
+  ...Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`tributo.avatar-${String(i + 1).padStart(2, '0')}`, { role: 'avatar', svg: svg(512, 512, `<circle cx="256" cy="256" r="256" fill="hsl(${i * 36} 60% 45%)"/><circle cx="256" cy="200" r="92" fill="#fff" fill-opacity=".85"/><path d="M76 470a180 150 0 0 1 360 0Z" fill="#fff" fill-opacity=".85"/><text x="256" y="232" font-family="sans-serif" font-size="96" font-weight="700" text-anchor="middle" fill="hsl(${i * 36} 60% 30%)">${i + 1}</text>`) }])),
+  'item.righello': { role: 'prop', svg: icon('#f2a33a', '📏') },
+  'item.campionario': { role: 'prop', svg: icon('#c13ddc', '🎨') },
+  'item.lente': { role: 'prop', svg: icon('#2e9b78', '🔍') },
+  'item.grafico': { role: 'prop', svg: icon('#3d5bff', '📈') },
   'vehicle.auto': { role: 'prop', svg: svg(96, 160, `<rect x="8" y="4" width="80" height="152" rx="26" fill="#ff3d81"/><rect x="18" y="34" width="60" height="34" rx="8" fill="#1d1630"/><rect x="18" y="104" width="60" height="26" rx="8" fill="#1d1630"/>`) },
   'prop.credito': { role: 'prop', svg: svg(96, 96, `<circle cx="48" cy="48" r="44" fill="#ffd23f" stroke="#b8860b" stroke-width="6"/><text x="48" y="64" font-family="sans-serif" font-size="46" font-weight="700" text-anchor="middle" fill="#7a5600">I</text>`) },
   'prop.petalo': { role: 'prop', svg: svg(64, 64, `<path d="M32 4C52 18 58 40 32 60 6 40 12 18 32 4Z" fill="#ffc2d9"/>`) },

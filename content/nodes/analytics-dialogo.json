@@ -1,0 +1,10 @@
+{
+  "id": "analytics-dialogo",
+  "title": "Analytics · Incontro",
+  "type": "dialogue",
+  "targetDurationSec": 18,
+  "mission": "analytics",
+  "layout": "poi-analytics",
+  "content": "analytics-incontro",
+  "timeoutSec": 23
+}

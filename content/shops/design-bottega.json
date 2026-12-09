@@ -1,0 +1,23 @@
+{
+  "id": "design-bottega",
+  "title": "Bottega del Design",
+  "keeper": "gg-design",
+  "greeting": "Tutto allineato. Anche i prezzi.",
+  "entries": [
+    {
+      "item": "righello",
+      "price": 20,
+      "stock": 1
+    },
+    {
+      "item": "campionario",
+      "price": 35,
+      "stock": 1
+    },
+    {
+      "item": "caffe",
+      "price": 10,
+      "stock": 3
+    }
+  ]
+}

@@ -89,7 +89,8 @@ export function App() {
       {showIssues && <div className="issues-panel">{issues.length ? issues.map((i, k) => <div key={k} className={i.level}><code>{i.file}</code> {i.message}</div>) : 'Nessun problema.'}</div>}
       <aside className="pane-left">
         <nav className="tabs">{(['scene', 'asset', 'contenuti'] as Tab[]).map((t) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)} data-testid={`tab-${t}`}>{t[0].toUpperCase() + t.slice(1)}</button>)}
-          <button onClick={() => s.select({ ...s.sel, elementId: undefined, clipId: undefined, doc: { collection: 'themes', id: project.game.theme } })} data-testid="tab-tema">Tema</button></nav>
+          <button onClick={() => s.select({ ...s.sel, elementId: undefined, clipId: undefined, doc: { collection: 'themes', id: project.game.theme } })} data-testid="tab-tema">Tema</button>
+          <button onClick={() => s.select({ nodeId: s.sel.nodeId, game: true })} data-testid="tab-gioco">Gioco</button></nav>
         {tab === 'scene' && <SceneList project={project} />}
         {tab === 'asset' && <AssetBrowser project={project} />}
         {tab === 'contenuti' && <ContentBrowser project={project} />}

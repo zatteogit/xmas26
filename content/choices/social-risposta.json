@@ -1,0 +1,41 @@
+{
+  "id": "social-risposta",
+  "title": "Il commento",
+  "speaker": "gg-social",
+  "prompt": "Sotto il post qualcuno scrive: «Bello. Ma quando esce?» Cosa rispondi?",
+  "options": [
+    {
+      "id": "data",
+      "text": "Con una data vera",
+      "reply": "Coraggioso. GG Social prende nota, e uno screenshot.",
+      "effects": [
+        {
+          "type": "addXp",
+          "amount": 10
+        }
+      ]
+    },
+    {
+      "id": "presto",
+      "text": "«Presto!»",
+      "reply": "«Presto» è un sentimento, non una data. Ma funziona da anni.",
+      "effects": [
+        {
+          "type": "addXp",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "gif",
+      "text": "Con una gif",
+      "reply": "Nessuna informazione, molti cuori. Il mestiere è questo.",
+      "effects": [
+        {
+          "type": "addCredits",
+          "amount": 10
+        }
+      ]
+    }
+  ]
+}

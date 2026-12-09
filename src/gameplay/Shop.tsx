@@ -4,6 +4,7 @@ import { Stage } from '../render/Stage';
 import { assetUrl } from '../render/theme';
 import type { ModuleProps } from './types';
 import { useKey } from './useKey';
+import { sfx } from '../ui/sfx';
 import { useAfter, useClock } from './useClock';
 
 export function Shop({ project, node, runner, complete, auto, paused }: ModuleProps) {
@@ -15,7 +16,7 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
     const n = bought[itemId] ?? 0; if (n >= stock || credits < price) return;
     // Una transazione per acquisto: crediti e inventario cambiano insieme, una sola volta.
     runner.apply(`buy:${itemId}:${n}`, [{ type: 'addCredits', amount: -price }, { type: 'addItem', item: itemId }]);
-    setBought({ ...bought, [itemId]: n + 1 });
+    setBought({ ...bought, [itemId]: n + 1 }); sfx('buy');
   };
   const t = useClock(paused, 'shop');
   useAfter(t, node.targetDurationSec * 400, auto, () => { const e = shop.entries.find((x) => x.price <= credits && x.stock > 0); if (e) buy(e.item, e.price, e.stock); });

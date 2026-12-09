@@ -1,0 +1,53 @@
+{
+  "id": "poi-design-chiusura",
+  "title": "Palazzo dei Congressi · Chiusura",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "fondale",
+      "name": "Fondale",
+      "kind": "image",
+      "assetId": "bg.poi.design",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080,
+      "locked": true
+    },
+    {
+      "id": "luigi",
+      "name": "Luigi",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-3",
+      "x": 700,
+      "y": 1010,
+      "width": 262,
+      "height": 760,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    {
+      "id": "gg-design",
+      "name": "GG Design",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-4",
+      "x": 1250,
+      "y": 1010,
+      "width": 308,
+      "height": 760,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": true
+    },
+    {
+      "id": "timbro",
+      "name": "Timbro",
+      "kind": "image",
+      "assetId": "reward.badge",
+      "x": 960,
+      "y": 300,
+      "width": 260,
+      "height": 260
+    }
+  ]
+}

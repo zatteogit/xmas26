@@ -1,0 +1,9 @@
+{
+  "id": "design-premio",
+  "title": "Design · Ricompensa",
+  "type": "reward",
+  "targetDurationSec": 5,
+  "mission": "design",
+  "layout": "poi-design",
+  "content": "design-missione"
+}

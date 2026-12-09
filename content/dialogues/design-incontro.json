@@ -1,0 +1,38 @@
+{
+  "id": "design-incontro",
+  "title": "Incontro con GG Design",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "luigi",
+      "pose": "posa-2",
+      "side": "left",
+      "text": "Fammi indovinare: tu sei me, ma allineato a sinistra.",
+      "durationMs": 4400
+    },
+    {
+      "id": "l2",
+      "speaker": "gg-design",
+      "pose": "decisa",
+      "side": "right",
+      "text": "Su una griglia a dodici colonne. Ad interim, tengo insieme i pezzi.",
+      "durationMs": 4400
+    },
+    {
+      "id": "l3",
+      "speaker": "luigi",
+      "pose": "posa-4",
+      "side": "left",
+      "text": "E la I? Ha a che fare con un’icona?",
+      "durationMs": 4400
+    },
+    {
+      "id": "l4",
+      "speaker": "gg-design",
+      "pose": "pensierosa",
+      "side": "right",
+      "text": "Con l’ordine delle cose. Mostrami che lo conosci.",
+      "durationMs": 4400
+    }
+  ]
+}

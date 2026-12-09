@@ -1,10 +1,10 @@
 {
   "id": "eur-copy",
-  "title": "Dal Fungo al POI Copy",
+  "title": "Dal Fungo al Palazzo della Civiltà",
   "background": "bg.eur.mappa",
   "vehicle": "vehicle.auto",
   "pickupAsset": "prop.credito",
-  "durationSec": 22,
+  "durationSec": 19,
   "laneWidth": 130,
   "points": [
     {

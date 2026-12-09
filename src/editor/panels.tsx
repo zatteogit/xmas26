@@ -1,6 +1,6 @@
 /** Pannelli dello Studio: scene, asset, contenuti, ispettore. */
 import { useState } from 'react';
-import { COLLECTIONS, COLLECTION_NAMES, Clip as ClipSchema, Element as ElementSchema, Layout as LayoutSchema, NODE_CONTENT, NODE_TYPES, Node as NodeSchema, type CollectionName, type Element, type Node, type NodeType, type Project } from '../../schemas';
+import { COLLECTIONS, COLLECTION_NAMES, Game as GameSchema, Clip as ClipSchema, Element as ElementSchema, Layout as LayoutSchema, NODE_CONTENT, NODE_TYPES, Node as NodeSchema, type CollectionName, type Element, type Node, type NodeType, type Project } from '../../schemas';
 import { fileOf, type Issue } from '../content/project';
 import { assetUrl } from '../render/theme';
 import { SchemaForm, defaultsOf, jsonSchemaOf } from './SchemaForm';
@@ -156,7 +156,7 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
   const tl = node?.timeline ? project.timelines[node.timeline] : undefined;
   const ctx = { project, layoutId: layout?.id };
 
-  const clip = tl?.tracks.flatMap((t) => t.clips).find((c) => c.id === sel.clipId);
+  const clip = sel.game ? undefined : tl?.tracks.flatMap((t) => t.clips).find((c) => c.id === sel.clipId);
   if (tl && clip) return (
     <div className="inspector" data-testid="inspector-clip">
       <h3>Clip <small>{clip.id}</small></h3>
@@ -169,7 +169,7 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
     </div>
   );
 
-  const el = layout?.elements.find((e) => e.id === sel.elementId);
+  const el = sel.game ? undefined : layout?.elements.find((e) => e.id === sel.elementId);
   if (layout && el) {
     const i = layout.elements.indexOf(el);
     const order = (to: number) => { const list = layout.elements.filter((e) => e !== el); list.splice(Math.max(0, Math.min(list.length, to)), 0, el); commit(setDoc(project, 'layouts', { ...layout, elements: list })); };
@@ -197,7 +197,7 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
     );
   }
 
-  if (sel.doc && (project[sel.doc.collection] as Record<string, any>)[sel.doc.id]) {
+  if (!sel.game && sel.doc && (project[sel.doc.collection] as Record<string, any>)[sel.doc.id]) {
     const { collection, id } = sel.doc; const doc = (project[collection] as Record<string, any>)[id];
     return (
       <div className="inspector" data-testid="inspector-doc">
@@ -209,6 +209,14 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
     );
   }
 
+  if (sel.game) return (
+    <div className="inspector" data-testid="inspector-game">
+      <h3>Gioco <small>game.json</small></h3>
+      <div className="row"><button onClick={() => select({ nodeId: sel.nodeId })}>← Torna alla scena</button></div>
+      <Issues issues={issues} files={['game.json']} />
+      <SchemaForm schema={GameSchema} value={project.game} ctx={{ ...ctx, hide: ['schemaVersion', 'id', 'canvas', 'sequence'] }} onChange={(v) => commit({ ...project, game: v }, 'form:game')} />
+    </div>
+  );
   if (!node) return <div className="inspector">Seleziona una scena.</div>;
   const coll = NODE_CONTENT[node.type]; const content = coll && node.content ? (project[coll] as Record<string, any>)[node.content] : undefined;
   const addEl = (kind: 'text' | 'rect') => {

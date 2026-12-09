@@ -1,0 +1,12 @@
+{
+  "id": "gg-design",
+  "name": "GG Design",
+  "role": "La copia che allinea",
+  "avatar": "char.luigi.avatar",
+  "poses": {
+    "rilassata": "char.luigi.pose.posa-2",
+    "decisa": "char.luigi.pose.posa-4",
+    "pensierosa": "char.luigi.pose.posa-6"
+  },
+  "defaultPose": "rilassata"
+}

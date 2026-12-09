@@ -1,0 +1,10 @@
+{
+  "id": "design-dialogo",
+  "title": "Design · Incontro",
+  "type": "dialogue",
+  "targetDurationSec": 18,
+  "mission": "design",
+  "layout": "poi-design",
+  "content": "design-incontro",
+  "timeoutSec": 23
+}

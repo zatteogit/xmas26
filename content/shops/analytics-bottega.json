@@ -1,0 +1,23 @@
+{
+  "id": "analytics-bottega",
+  "title": "Bottega degli Analytics",
+  "keeper": "gg-analytics",
+  "greeting": "Qui si paga in crediti. I dati restano tuoi.",
+  "entries": [
+    {
+      "item": "lente",
+      "price": 25,
+      "stock": 1
+    },
+    {
+      "item": "grafico",
+      "price": 40,
+      "stock": 1
+    },
+    {
+      "item": "caffe",
+      "price": 10,
+      "stock": 3
+    }
+  ]
+}

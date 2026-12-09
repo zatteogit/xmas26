@@ -4,6 +4,8 @@ import { pathDurations, validateProject } from '../../src/content/validate';
 import { END, nextNodeId } from '../../src/engine/graph';
 import { StoryRunner } from '../../src/engine/runner';
 import { applyTx, check, initialState } from '../../src/engine/state';
+import { galleryDurationSec } from '../../src/gameplay/Gallery';
+import { isSolved, shuffled } from '../../src/gameplay/Puzzle';
 import { poseOnRoute, sampleRoute } from '../../src/gameplay/route';
 import { evalStage } from '../../src/render/stage';
 import { readContent } from '../helpers';
@@ -61,6 +63,7 @@ describe('StoryRunner', () => {
   it('segue le diramazioni esplicite', () => {
     const { project } = load();
     project.nodes['copy-quiz'].outcomes = { wrong: 'copy-premio' };
+    expect(project.game.sequence.indexOf('copy-shop')).toBe(project.game.sequence.indexOf('copy-quiz') + 1);
     expect(nextNodeId(project, 'copy-quiz', 'wrong')).toBe('copy-premio');
     expect(nextNodeId(project, 'copy-quiz', 'correct')).toBe('copy-shop');
     expect(nextNodeId(project, 'finale', 'default')).toBe(END);
@@ -96,13 +99,39 @@ describe('timeline', () => {
     expect(evalStage(l, tl, 5000)).toEqual(evalStage(l, tl, 5000));
     const ids = (t: number) => evalStage(l, tl, t).elements.map((e) => e.id);
     expect(ids(1000)).toContain('paolo'); expect(ids(1000)).not.toContain('luigi');
-    expect(ids(20000)).toContain('luigi'); expect(ids(20000)).not.toContain('paolo');
-    expect(evalStage(l, tl, 10000).captions[0].speaker).toBe('paolo');
+    expect(ids(55000)).toContain('luigi'); expect(ids(55000)).not.toContain('paolo');
+    expect(evalStage(l, tl, 30000).captions[0].speaker).toBe('paolo');
   });
   it('i tween interpolano e mantengono il valore finale', () => {
     const { project } = load(); const l = project.layouts.prologo, tl = project.timelines.prologo;
     const x = (t: number) => evalStage(l, tl, t).elements.find((e) => e.id === 'luigi')!.x;
-    expect(x(4000)).toBe(2100); expect(x(5000)).toBeLessThan(2100); expect(x(5000)).toBeGreaterThan(1300); expect(x(23000)).toBe(1300);
+    expect(x(14000)).toBe(2100); expect(x(15000)).toBeLessThan(2100); expect(x(15000)).toBeGreaterThan(1300); expect(x(30000)).toBe(1300);
+  });
+});
+
+describe('puzzle', () => {
+  it('riconosce la soluzione per ordine, associazione e selezione, e non parte mai già risolto', () => {
+    const { project } = load();
+    const o = project.puzzles['design-prova']; const ids = o.items.map((i) => i.id);
+    expect(isSolved(o, ids, {}, [])).toBe(true); expect(isSolved(o, [...ids].reverse(), {}, [])).toBe(false);
+    expect(shuffled(o.items).map((i) => i.id)).not.toEqual(ids);
+    const m = project.puzzles['analytics-prova'];
+    expect(isSolved(m, [], Object.fromEntries(m.items.map((i) => [i.id, i.id])), [])).toBe(true);
+    expect(isSolved(m, [], { visite: 'tempo', tempo: 'visite', rimbalzo: 'rimbalzo', conversione: 'conversione' }, [])).toBe(false);
+    const s = project.puzzles['social-prova'];
+    expect(isSolved(s, [], {}, ['a', 'c'])).toBe(true); expect(isSolved(s, [], {}, ['a', 'b', 'c'])).toBe(false);
+  });
+});
+
+describe('tributo', () => {
+  it('non si può saltare e dura quanto dichiarato', () => {
+    const { project } = load(); const r = new StoryRunner(project, { from: 'tributo' });
+    expect(r.skip()).toBe(false); expect(r.node.id).toBe('tributo');
+    expect(project.nodes.tributo.timeoutSec).toBeUndefined();
+    expect(galleryDurationSec(project.galleries.tributo)).toBe(project.nodes.tributo.targetDurationSec);
+  });
+  it('il percorso nominale è esattamente il budget: 60 + 4×75 + 120 + 60', () => {
+    const { project } = load(); expect(pathDurations(project)).toEqual({ nominal: 540, max: 600 });
   });
 });
 

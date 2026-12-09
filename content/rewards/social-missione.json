@@ -1,0 +1,16 @@
+{
+  "id": "social-missione",
+  "title": "Missione GG Social completata",
+  "text": "Terza copia recuperata. Ha già messo la storia in evidenza.",
+  "image": "reward.badge",
+  "effects": [
+    {
+      "type": "completeMission",
+      "mission": "social"
+    },
+    {
+      "type": "addXp",
+      "amount": 25
+    }
+  ]
+}

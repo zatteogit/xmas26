@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { time } from '../engine/time';
 
 /** Clock di scena in ms: avanza solo quando non è in pausa. */
 export function useClock(paused: boolean, resetKey: unknown) {
@@ -8,7 +9,7 @@ export function useClock(paused: boolean, resetKey: unknown) {
   useEffect(() => {
     if (paused) return;
     let raf = 0, last = performance.now();
-    const loop = (now: number) => { acc.current.t += Math.min(100, now - last); last = now; setState({ ...acc.current }); raf = requestAnimationFrame(loop); };
+    const loop = (now: number) => { acc.current.t += Math.min(100, now - last) * time.scale; last = now; setState({ ...acc.current }); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
   }, [paused, resetKey]);

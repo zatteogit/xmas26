@@ -1,0 +1,40 @@
+{
+  "id": "social-prova",
+  "title": "La prova del Social",
+  "kind": "select",
+  "prompt": "Quali di questi sono davvero post, e non comunicati travestiti?",
+  "items": [
+    {
+      "id": "a",
+      "text": "Tre cose che non sapevi sul Fungo",
+      "correct": true
+    },
+    {
+      "id": "b",
+      "text": "Si comunica che in data odierna…",
+      "correct": false
+    },
+    {
+      "id": "c",
+      "text": "Abbiamo sbagliato. Ecco cosa cambiamo",
+      "correct": true
+    },
+    {
+      "id": "d",
+      "text": "Nell’ottica di un percorso di valorizzazione…",
+      "correct": false
+    }
+  ],
+  "successFeedback": "Voce umana riconosciuta. GG Social mette «mi piace» da quattro profili.",
+  "failFeedback": "Hai condiviso un comunicato. Ha preso due «mi piace», entrambi d’ufficio.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 30
+    },
+    {
+      "type": "addXp",
+      "amount": 10
+    }
+  ]
+}

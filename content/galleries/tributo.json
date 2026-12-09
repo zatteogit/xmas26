@@ -1,0 +1,79 @@
+{
+  "id": "tributo",
+  "title": "Dieci volte Paolo",
+  "intro": "Dieci avatar, dieci modi di esserci.",
+  "outro": "Grazie, Paolo.",
+  "secondsPerEntry": 10,
+  "entries": [
+    {
+      "id": "avatar-01",
+      "year": "Anno ?",
+      "title": "Avatar storico 1",
+      "caption": "Segnaposto: immagine, anno e didascalia da inserire.",
+      "image": "tributo.avatar-01"
+    },
+    {
+      "id": "avatar-02",
+      "year": "Anno ?",
+      "title": "Avatar storico 2",
+      "caption": "Segnaposto: immagine, anno e didascalia da inserire.",
+      "image": "tributo.avatar-02"
+    },
+    {
+      "id": "avatar-03",
+      "year": "Anno ?",
+      "title": "Avatar storico 3",
+      "caption": "Segnaposto: immagine, anno e didascalia da inserire.",
+      "image": "tributo.avatar-03"
+    },
+    {
+      "id": "avatar-04",
+      "year": "Anno ?",
+      "title": "Avatar storico 4",
+      "caption": "Segnaposto: immagine, anno e didascalia da inserire.",
+      "image": "tributo.avatar-04"
+    },
+    {
+      "id": "avatar-05",
+      "year": "Anno ?",
+      "title": "Avatar storico 5",
+      "caption": "Segnaposto: immagine, anno e didascalia da inserire.",
+      "image": "tributo.avatar-05"
+    },
+    {
+      "id": "avatar-06",
+      "year": "Anno ?",
+      "title": "Avatar storico 6",
+      "caption": "Segnaposto: immagine, anno e didascalia da inserire.",
+      "image": "tributo.avatar-06"
+    },
+    {
+      "id": "avatar-07",
+      "year": "Anno ?",
+      "title": "Avatar storico 7",
+      "caption": "Segnaposto: immagine, anno e didascalia da inserire.",
+      "image": "tributo.avatar-07"
+    },
+    {
+      "id": "avatar-08",
+      "year": "Anno ?",
+      "title": "Avatar storico 8",
+      "caption": "Segnaposto: immagine, anno e didascalia da inserire.",
+      "image": "tributo.avatar-08"
+    },
+    {
+      "id": "avatar-09",
+      "year": "Anno ?",
+      "title": "Avatar storico 9",
+      "caption": "Segnaposto: immagine, anno e didascalia da inserire.",
+      "image": "tributo.avatar-09"
+    },
+    {
+      "id": "avatar-10",
+      "year": "Anno ?",
+      "title": "Avatar storico 10",
+      "caption": "Segnaposto: immagine, anno e didascalia da inserire.",
+      "image": "tributo.avatar-10"
+    }
+  ]
+}

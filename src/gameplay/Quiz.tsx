@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Stage } from '../render/Stage';
 import type { ModuleProps } from './types';
 import { useKey } from './useKey';
+import { sfx } from '../ui/sfx';
 import { useAfter, useClock } from './useClock';
 
 export function Quiz({ project, node, complete, auto, paused }: ModuleProps) {
   const quiz = project.quizzes[node.content!];
-  const [picked, setPicked] = useState<string>();
+  const [picked, setPickedRaw] = useState<string>();
+  const setPicked = (id?: string) => { setPickedRaw(id); const o = quiz.options.find((x) => x.id === id); if (o) sfx(o.correct ? 'ok' : 'ko'); };
   const option = quiz.options.find((o) => o.id === picked);
   // L'errore è comico e non blocca: si va avanti comunque, senza premio.
   const done = () => option && complete(option.correct ? 'correct' : 'wrong', option.correct ? quiz.rewardEffects : []);

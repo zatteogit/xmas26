@@ -1,0 +1,9 @@
+{
+  "id": "design-chiusura",
+  "title": "Design · Chiusura",
+  "type": "cutscene",
+  "targetDurationSec": 7,
+  "mission": "design",
+  "layout": "poi-design-chiusura",
+  "timeline": "poi-design-chiusura"
+}

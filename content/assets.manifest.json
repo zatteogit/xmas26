@@ -35,6 +35,23 @@
       },
       "sha256": "9f3c29a6acaaa98fdc8471733d912029686159f75398122f9905a5335a00d35c"
     },
+    "bg.poi.analytics": {
+      "id": "bg.poi.analytics",
+      "path": "bg/poi/analytics.svg",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "3f17b77d6f9fcfbf45746414938cef8ea21b780d9f9cc769245fec218441b7f5"
+    },
     "bg.poi.copy": {
       "id": "bg.poi.copy",
       "path": "bg/poi/copy.svg",
@@ -51,6 +68,57 @@
         "origin": "scripts/make-placeholders.mjs"
       },
       "sha256": "fabe16148fe1cface3c9416457cb570912810712aab6de7e19991118a2d17810"
+    },
+    "bg.poi.design": {
+      "id": "bg.poi.design",
+      "path": "bg/poi/design.svg",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "935ecdb56883bd726afed56f847aba9ffe9060cdd7d26dceda7f533f0eba874c"
+    },
+    "bg.poi.social": {
+      "id": "bg.poi.social",
+      "path": "bg/poi/social.svg",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "bca27e97fae94d40ab73db9d1de8b36fd44e2c61be88f14098728aff4f5cbc3f"
+    },
+    "bg.tributo": {
+      "id": "bg.tributo",
+      "path": "bg/tributo.svg",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "66cc2f46d795b53ad55818aeaa27c2abc776e766d706ba1fdcb6471c9d5486fe"
     },
     "char.andrea-s.avatar": {
       "id": "char.andrea-s.avatar",
@@ -1798,6 +1866,57 @@
       },
       "sha256": "c45a82baef7d28e221f7a8df0efc29e737ec6fb8338c8203cf8ff2fe4e50732c"
     },
+    "item.campionario": {
+      "id": "item.campionario",
+      "path": "item/campionario.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "bc04d11041a33eb411069ccfea4d71e993e1ded761068ff8529acd2d53736d6e"
+    },
+    "item.grafico": {
+      "id": "item.grafico",
+      "path": "item/grafico.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "5929cdb9200246f3bd113a617ca6b72d0c6c877d34df3ff44a9983a6166f4961"
+    },
+    "item.lente": {
+      "id": "item.lente",
+      "path": "item/lente.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "380d47b3ae93c341dace22c0c4e738355bd3c408deebe9c0018ccfc3d4d13583"
+    },
     "item.penna-rossa": {
       "id": "item.penna-rossa",
       "path": "item/penna-rossa.svg",
@@ -1814,6 +1933,23 @@
         "origin": "scripts/make-placeholders.mjs"
       },
       "sha256": "0cdbfd5d77378f963f3967f59a476cf73b737302525eb95ec5cd6ecdb45d2bbd"
+    },
+    "item.righello": {
+      "id": "item.righello",
+      "path": "item/righello.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "33335015bd619a078c7f580e59ef4ebd032408cc071b47435c8089dfedea9c59"
     },
     "item.vocabolario": {
       "id": "item.vocabolario",
@@ -1882,6 +2018,176 @@
         "origin": "scripts/make-placeholders.mjs"
       },
       "sha256": "d5753b9b1d84e4343b01deb8b44ab9b17e6f56b4ca4ba9e2cba3bb6debb155ed"
+    },
+    "tributo.avatar-01": {
+      "id": "tributo.avatar-01",
+      "path": "tributo/avatar-01.svg",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "00621080777fb5bf1afdca9a57457999b99f7b84983846f8d54288ee99c85c20"
+    },
+    "tributo.avatar-02": {
+      "id": "tributo.avatar-02",
+      "path": "tributo/avatar-02.svg",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "1a602e8bc48945511542aa7d1f4dea05d56c22e97d204a5b9779c581260eb05b"
+    },
+    "tributo.avatar-03": {
+      "id": "tributo.avatar-03",
+      "path": "tributo/avatar-03.svg",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "ebae30f1a0c5312ae7703b8592b12415e58dee048782e0d699b28b2c7243df3a"
+    },
+    "tributo.avatar-04": {
+      "id": "tributo.avatar-04",
+      "path": "tributo/avatar-04.svg",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "716f170f887988a102e4faabff6dea5558b7d6a3c899e20def9762a86298f4a3"
+    },
+    "tributo.avatar-05": {
+      "id": "tributo.avatar-05",
+      "path": "tributo/avatar-05.svg",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "36cffaf036989341cf95ec119b00cd573749c7d752a1d27f6013d6f0a682d6fa"
+    },
+    "tributo.avatar-06": {
+      "id": "tributo.avatar-06",
+      "path": "tributo/avatar-06.svg",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "0fda75ac573d03551cad0b66a1f613fa4df72eebfcfdcf75b726e5e38065d054"
+    },
+    "tributo.avatar-07": {
+      "id": "tributo.avatar-07",
+      "path": "tributo/avatar-07.svg",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "159ee2837ae0814ea3e03e0c334662928b16ac4a5df34d0c48c46c80576ada29"
+    },
+    "tributo.avatar-08": {
+      "id": "tributo.avatar-08",
+      "path": "tributo/avatar-08.svg",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "fb063a727485e3a632f62f439d6bb1a7bed9abfab855fb8bc9a2b0c667aff30c"
+    },
+    "tributo.avatar-09": {
+      "id": "tributo.avatar-09",
+      "path": "tributo/avatar-09.svg",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "c63531ef7387e9a5a7ba93f2cfd6183cb6f7d6268e2823b8bb71a37701a7ba31"
+    },
+    "tributo.avatar-10": {
+      "id": "tributo.avatar-10",
+      "path": "tributo/avatar-10.svg",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs"
+      },
+      "sha256": "92eaba20a8634f62900adf194c59500d1b6096bf78d4c717c7dfa3ed9cbd32de"
     },
     "vehicle.auto": {
       "id": "vehicle.auto",

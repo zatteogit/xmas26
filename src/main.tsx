@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { buildProject } from './content/project';
 import { validateProject } from './content/validate';
 import { StoryRunner, type Mode } from './engine/runner';
+import { time } from './engine/time';
 import { FitBox } from './render/Stage';
 import { Player } from './ui/Player';
 import './ui/styles.css';
@@ -11,6 +12,7 @@ import './ui/styles.css';
 const { project, issues } = buildProject(import.meta.glob('/content/**/*.json', { eager: true, import: 'default' }));
 const errors = [...issues, ...(issues.length ? [] : validateProject(project))].filter((i) => i.level === 'error');
 const params = new URLSearchParams(location.search);
+time.scale = Math.max(0.1, Number(params.get('speed')) || 1);
 
 function App() {
   const urlMode = params.get('mode') as Mode | null;

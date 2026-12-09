@@ -75,6 +75,13 @@ export function validateProject(p: Project): Issue[] {
     if (q.options.filter((o) => o.correct).length !== 1) err(f, 'Serve esattamente una risposta corretta');
     effects(f, q.rewardEffects);
   }
+  for (const z of Object.values(p.puzzles)) {
+    const f = fileOf('puzzles', z.id); effects(f, z.rewardEffects);
+    if (z.kind === 'match' && z.items.some((i) => !i.match)) err(f, 'In un puzzle «match» ogni elemento deve avere il suo abbinamento');
+    if (z.kind === 'select' && !z.items.some((i) => i.correct)) err(f, 'In un puzzle «select» serve almeno un elemento da selezionare');
+  }
+  for (const c of Object.values(p.choices)) { const f = fileOf('choices', c.id); has(f, 'characters', c.speaker, 'Chi chiede'); for (const o of c.options) effects(f, o.effects); }
+  for (const g of Object.values(p.galleries)) for (const e of g.entries) asset(fileOf('galleries', g.id), e.image, `Voce «${e.id}»`);
   for (const s of Object.values(p.shops)) { const f = fileOf('shops', s.id); has(f, 'characters', s.keeper, 'Negoziante'); for (const e of s.entries) has(f, 'items', e.item, 'Catalogo'); }
   for (const i of Object.values(p.items)) asset(fileOf('items', i.id), i.icon, 'Icona');
   for (const r of Object.values(p.rewards)) { const f = fileOf('rewards', r.id); asset(f, r.image, 'Immagine'); effects(f, r.effects); }

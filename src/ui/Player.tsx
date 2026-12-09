@@ -3,10 +3,14 @@ import { Fragment, useEffect, useMemo, useState, type ComponentType } from 'reac
 import { useStore } from 'zustand';
 import type { NodeType, Project } from '../../schemas';
 import { StoryRunner, type Mode } from '../engine/runner';
+import { time } from '../engine/time';
 import type { GameState } from '../engine/state';
 import { Cutscene } from '../gameplay/Cutscene';
 import { Dialogue } from '../gameplay/Dialogue';
+import { Choice } from '../gameplay/Choice';
 import { Drive } from '../gameplay/Drive';
+import { Gallery } from '../gameplay/Gallery';
+import { Puzzle } from '../gameplay/Puzzle';
 import { Quiz } from '../gameplay/Quiz';
 import { Reward } from '../gameplay/Reward';
 import { Shop } from '../gameplay/Shop';
@@ -14,10 +18,11 @@ import type { ModuleProps } from '../gameplay/types';
 import { useAfter, useClock } from '../gameplay/useClock';
 import { FitBox, Stage } from '../render/Stage';
 import { Director } from './Director';
+import { audio, sfx } from './sfx';
 
 /** Registro dei moduli: un tipo di scena = un componente. */
 export const MODULES: Record<Exclude<NodeType, 'end'>, ComponentType<ModuleProps>> = {
-  cutscene: Cutscene, drive: Drive, dialogue: Dialogue, quiz: Quiz, shop: Shop, reward: Reward,
+  cutscene: Cutscene, drive: Drive, dialogue: Dialogue, quiz: Quiz, puzzle: Puzzle, choice: Choice, shop: Shop, reward: Reward, gallery: Gallery,
 };
 
 function Scene({ runner }: { runner: StoryRunner }) {
@@ -52,11 +57,26 @@ function Hud({ runner }: { runner: StoryRunner }) {
   const items = Object.values(g.inventory).reduce((a, b) => a + b, 0);
   return (
     <div className="hud" data-testid="hud">
-      {mission && <span className="chip">{mission.title}</span>}
+      {mission && <span className="chip mission">{mission.title}</span>}
+      <span className="chip pips" title="Missioni">{runner.project.game.missions.map((m) => <i key={m.id} className={g.completedMissions.includes(m.id) ? 'done' : m.id === mission?.id ? 'now' : ''} />)}</span>
       <span className="chip" data-testid="hud-credits">● {g.credits}</span>
       <span className="chip">XP {g.xp}</span>
       <span className="chip">Zaino {items}</span>
-      <span className="chip">Missioni {g.completedMissions.length}/{runner.project.game.missions.length}</span>
+    </div>
+  );
+}
+
+/** Cartello d'ingresso in missione: compare quando cambia la missione, non blocca il gioco. */
+function MissionBanner({ runner }: { runner: StoryRunner }) {
+  const id = useStore(runner.store, (s) => (s.ended ? undefined : runner.project.nodes[s.game.currentNode]?.mission));
+  const muted = useStore(runner.store, (s) => s.muted);
+  audio.muted = muted;
+  const missions = runner.project.game.missions; const i = missions.findIndex((m) => m.id === id);
+  useEffect(() => { if (i >= 0) sfx('whoosh'); }, [i]);
+  if (i < 0) return null; const m = missions[i];
+  return (
+    <div className="mission-banner" key={m.id} data-testid="mission-banner">
+      <small>Missione {i + 1} di {missions.length}{m.place ? ` · ${m.place}` : ''}</small><b>{m.title}</b>{m.subtitle && <span>{m.subtitle}</span>}
     </div>
   );
 }
@@ -68,13 +88,14 @@ export function Player({ project, mode = 'play', from, state, persist = false, d
   const [, force] = useState(0);
   useEffect(() => {
     (window as any).__runner = runner; // usato dai test e2e e dal debug
-    const iv = setInterval(() => runner.tick(0.25), 250);
+    const iv = setInterval(() => runner.tick(0.25 * time.scale), 250);
     return () => clearInterval(iv);
   }, [runner]);
   useEffect(() => runner.store.subscribe((s, prev) => { if (s.ended !== prev.ended) force((n) => n + 1); }), [runner]);
   return (
     <FitBox project={project}>
       <Scene runner={runner} />
+      <MissionBanner runner={runner} />
       <Hud runner={runner} />
       {director && <Director runner={runner} />}
     </FitBox>

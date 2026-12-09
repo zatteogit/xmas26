@@ -1,0 +1,10 @@
+{
+  "id": "analytics-shop",
+  "title": "Analytics · Bottega",
+  "type": "shop",
+  "targetDurationSec": 10,
+  "mission": "analytics",
+  "layout": "poi-analytics",
+  "content": "analytics-bottega",
+  "timeoutSec": 15
+}

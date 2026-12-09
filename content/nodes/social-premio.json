@@ -1,0 +1,9 @@
+{
+  "id": "social-premio",
+  "title": "Social · Ricompensa",
+  "type": "reward",
+  "targetDurationSec": 5,
+  "mission": "social",
+  "layout": "poi-social",
+  "content": "social-missione"
+}

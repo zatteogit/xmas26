@@ -2,7 +2,7 @@
   "id": "prologo",
   "title": "Prologo · Il Fungo",
   "type": "cutscene",
-  "targetDurationSec": 24,
+  "targetDurationSec": 60,
   "layout": "prologo",
   "timeline": "prologo"
 }

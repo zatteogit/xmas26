@@ -1,0 +1,38 @@
+{
+  "id": "social-incontro",
+  "title": "Incontro con GG Social",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "luigi",
+      "pose": "posa-1",
+      "side": "left",
+      "text": "Tu devi essere quello che risponde ai commenti.",
+      "durationMs": 4400
+    },
+    {
+      "id": "l2",
+      "speaker": "gg-social",
+      "pose": "decisa",
+      "side": "right",
+      "text": "A tutti. Anche a quelli scritti in maiuscolo. Ad interim, ovviamente.",
+      "durationMs": 4400
+    },
+    {
+      "id": "l3",
+      "speaker": "luigi",
+      "pose": "posa-4",
+      "side": "left",
+      "text": "Sai niente di una I? Me l’ha lasciata Paolo.",
+      "durationMs": 4400
+    },
+    {
+      "id": "l4",
+      "speaker": "gg-social",
+      "pose": "pensierosa",
+      "side": "right",
+      "text": "So che qui sotto c’è un commento che aspetta. Comincia da lì.",
+      "durationMs": 4400
+    }
+  ]
+}

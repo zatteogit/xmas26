@@ -1,0 +1,11 @@
+{
+  "id": "design-puzzle",
+  "title": "Design · La prova",
+  "type": "puzzle",
+  "targetDurationSec": 15,
+  "mission": "design",
+  "layout": "poi-design",
+  "content": "design-prova",
+  "timeoutSec": 20,
+  "fallback": "failed"
+}

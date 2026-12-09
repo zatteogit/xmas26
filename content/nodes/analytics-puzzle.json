@@ -1,0 +1,11 @@
+{
+  "id": "analytics-puzzle",
+  "title": "Analytics · La prova",
+  "type": "puzzle",
+  "targetDurationSec": 15,
+  "mission": "analytics",
+  "layout": "poi-analytics",
+  "content": "analytics-prova",
+  "timeoutSec": 20,
+  "fallback": "failed"
+}

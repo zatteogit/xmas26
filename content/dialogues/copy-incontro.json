@@ -8,7 +8,7 @@
       "pose": "posa-1",
       "side": "left",
       "text": "Ma tu… sei me?",
-      "durationMs": 3000
+      "durationMs": 4400
     },
     {
       "id": "l2",
@@ -16,7 +16,7 @@
       "pose": "decisa",
       "side": "right",
       "text": "Sono te, ma con più sinonimi. Ad interim, mi occupo dei testi.",
-      "durationMs": 4500
+      "durationMs": 4400
     },
     {
       "id": "l3",
@@ -24,7 +24,7 @@
       "pose": "posa-4",
       "side": "left",
       "text": "Paolo ha detto «ricordati della I». Tu ne sai qualcosa?",
-      "durationMs": 4500
+      "durationMs": 4400
     },
     {
       "id": "l4",
@@ -32,7 +32,7 @@
       "pose": "pensierosa",
       "side": "right",
       "text": "Prima una prova. Poi, forse, una risposta.",
-      "durationMs": 4000
+      "durationMs": 4400
     }
   ]
 }

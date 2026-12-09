@@ -1,0 +1,9 @@
+{
+  "id": "analytics-premio",
+  "title": "Analytics · Ricompensa",
+  "type": "reward",
+  "targetDurationSec": 5,
+  "mission": "analytics",
+  "layout": "poi-analytics",
+  "content": "analytics-missione"
+}

@@ -2,9 +2,9 @@
   "id": "copy-dialogo",
   "title": "Copy · Incontro",
   "type": "dialogue",
-  "targetDurationSec": 20,
+  "targetDurationSec": 18,
   "mission": "copy",
   "layout": "poi-copy",
   "content": "copy-incontro",
-  "timeoutSec": 45
+  "timeoutSec": 23
 }

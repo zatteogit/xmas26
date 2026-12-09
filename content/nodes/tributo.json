@@ -1,0 +1,9 @@
+{
+  "id": "tributo",
+  "title": "Tributo · I dieci avatar",
+  "type": "gallery",
+  "targetDurationSec": 120,
+  "layout": "tributo",
+  "content": "tributo",
+  "skippable": false
+}

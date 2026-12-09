@@ -1,0 +1,9 @@
+{
+  "id": "analytics-chiusura",
+  "title": "Analytics · Chiusura",
+  "type": "cutscene",
+  "targetDurationSec": 7,
+  "mission": "analytics",
+  "layout": "poi-analytics-chiusura",
+  "timeline": "poi-analytics-chiusura"
+}

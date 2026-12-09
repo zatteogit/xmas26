@@ -4,6 +4,7 @@ import { Stage } from '../render/Stage';
 import { assetUrl } from '../render/theme';
 import type { ModuleProps } from './types';
 import { useKey } from './useKey';
+import { sfx } from '../ui/sfx';
 import { useAfter, useClock } from './useClock';
 
 export const describeEffect = (p: Project, e: Effect): string => {
@@ -20,6 +21,7 @@ export const describeEffect = (p: Project, e: Effect): string => {
 export function Reward({ project, node, complete, auto, paused }: ModuleProps) {
   const reward = project.rewards[node.content!];
   const done = () => complete(undefined, reward.effects);
+  useEffect(() => { if (!paused) sfx('reward'); }, []);
   const t = useClock(paused, 'reward');
   useAfter(t, node.targetDurationSec * 1000, auto, done);
   useKey((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); done(); } });

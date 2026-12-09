@@ -1,0 +1,11 @@
+{
+  "id": "social-scelta",
+  "title": "Social · Il commento",
+  "type": "choice",
+  "targetDurationSec": 12,
+  "mission": "social",
+  "layout": "poi-social",
+  "content": "social-risposta",
+  "timeoutSec": 17,
+  "fallback": "data"
+}
