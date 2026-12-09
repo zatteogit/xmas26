@@ -19,3 +19,7 @@
 | [Riferimenti di stile](assets/riferimenti-stile/) | Ritratto originale di Cristina P e riferimento del vinile di Luigi. |
 
 Le foto sorgente e il confronto con la foto intera di Cristina si trovano nel [pacchetto completo di handoff](https://chatgpt.com/library?file_id=libfile_598c411946a48191bd474b0c62bc0346&account_id=personal) e in [Foto sorgente](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=8-2). Le righe di lavoro sono in [Scontornati](https://www.figma.com/design/pyP9uaGT9tfmgsfX7I6dj0/XXXmas26?node-id=8-10).
+
+## Videogioco Xmas26
+
+Per gli agenti di sviluppo: leggere prima [AGENTS.md](AGENTS.md) e la [specifica Game Authoring](docs/game-authoring.md). Priorità: editor visuale WYSIWYG, timeline multitraccia, contenuti dichiarativi, preview reale e runtime offline. Il cast esistente resta la sorgente da preservare. Il finale narrativo è ancora da approvare.
