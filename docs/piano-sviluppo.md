@@ -177,13 +177,13 @@ Cosa è stato preso dai giochi fatti bene (meccaniche, non contenuti): camera ch
 ### Verificato
 - `validate`, 17 test unitari, 5 test e2e, `build`.
 - Autoplay dall'inizio al finale senza intervento, a tempo accelerato ×6 (`?speed=6`): quattro missioni completate, tributo non saltato, 540–600 s di tempo di gioco, nessun errore di console né richiesta esterna.
+- Run intera in Autoplay a velocità reale (`npm run record`): 536 s di gioco in 537 s reali, nessun errore di console.
 - A mano nei test: i tre tipi di puzzle (giusto e sbagliato), la scelta, il tributo che la regia non può saltare.
 - Regia: pausa, salta, ricomincia scena, checkpoint. Errore al quiz non bloccante. Acquisto annullato dal ricomincia.
 - Studio: sostituzione asset, spostamento e ridimensionamento sul canvas, colore globale, battuta e posa, riordino scene, trim di un clip, risposta e prezzo, salvataggio su disco, riapertura, undo/redo, anteprima giocabile, bozza automatica, blocco del salvataggio con errori.
 - Screenshot ispezionati: guida, dialogo, puzzle, scelta, shop, tributo, finale.
 
 ### Non verificato
-- Una run intera a velocità reale (10 minuti): provata solo accelerata.
 - `sync:figma` contro l'API reale.
 - Audio: gli effetti sono sintetizzati dal browser e non sono stati ascoltati (ambiente senza audio); nessun file audio provato.
 - Schermo intero, proiettore, MacBook della presentazione, Safari. Launcher `Avvia Xmas26.command`: scritto e provato solo su Linux tramite `npm run presenta`, mai su macOS.
