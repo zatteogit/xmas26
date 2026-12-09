@@ -62,6 +62,17 @@ Stato: **prelavorato**. Il gioco si gioca dall'inizio alla fine, ma grafica, tes
 | `src/render/` | Palco condiviso da gioco e Studio |
 | `src/editor/` | Lo Studio |
 
+### Comandi di guida
+
+| | Tastiera | Joypad |
+|---|---|---|
+| Sterzo | ← → oppure A D | Levetta sinistra o croce |
+| Gas | ↑ oppure W | Grilletto destro o A |
+| Freno e retromarcia | ↓ oppure S | Grilletto sinistro o B |
+| Freno a mano | Spazio | X o dorsale destro |
+
+Fuori dalla guida il joypad fa da tastiera: A conferma, X/Y/B rispondono 1/2/3, Start mette in pausa, Select attiva l'autopilota. La guida si regola nello Studio: Contenuti → Città → «Guida».
+
 ### Cambiare una grafica
 
 1. **Da Figma:** modifica il nodo, poi `npm run sync:figma` (o «⟳ Figma» nello Studio). L'ID logico non cambia, quindi nessun contenuto va toccato.

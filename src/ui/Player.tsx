@@ -1,5 +1,6 @@
 /** Host del gioco: sceglie il modulo per la scena corrente e offre la regia. */
 import { Fragment, useEffect, useMemo, useState, type ComponentType } from 'react';
+import { bridgePadToKeys } from '../gameplay/gamepad';
 import { useStore } from 'zustand';
 import type { NodeType, Project } from '../../schemas';
 import { StoryRunner, type Mode } from '../engine/runner';
@@ -86,6 +87,7 @@ export type PlayerProps = { project: Project; mode?: Mode; from?: string; state?
 export function Player({ project, mode = 'play', from, state, persist = false, director = true }: PlayerProps) {
   const runner = useMemo(() => new StoryRunner(project, { mode, from, state, persist }), [project, mode, from, state]);
   const [, force] = useState(0);
+  useEffect(() => bridgePadToKeys(), []);
   useEffect(() => {
     (window as any).__runner = runner; // usato dai test e2e e dal debug
     // Lo schermo non deve spegnersi durante la presentazione.
