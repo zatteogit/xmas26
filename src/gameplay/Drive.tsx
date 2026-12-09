@@ -5,7 +5,7 @@ import { time } from '../engine/time';
 import { sfx } from '../ui/sfx';
 import type { Project, Route } from '../../schemas';
 import { activeTheme, assetUrl, hexToNumber, tokenColor } from '../render/theme';
-import { buildCity, groundMask, hitRect, nearestIndex, rng, ROAD, WATER, type World } from './city';
+import { buildCity, groundMask, hitRect, nearestIndex, rng, ROAD, SOLID, WATER, type World } from './city';
 import { poseOnRoute } from './route';
 import type { ModuleProps } from './types';
 
@@ -171,9 +171,11 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       vl *= Math.exp(-(controls.handbrake ? GRIP_HANDBRAKE : road ? GRIP : GRIP_GRASS) * dt);
       this.vx = fx * vf - fy * vl; this.vy = fy * vf + fx * vl;
       this.x += this.vx * dt; this.y += this.vy * dt;
-      // In acqua non si va: l'auto rimbalza sulla riva.
-      if (this.under(this.x, this.y) === WATER) { const hit = Math.hypot(this.vx, this.vy); this.x = this.lastSafe.x; this.y = this.lastSafe.y; this.vx *= -0.35; this.vy *= -0.35; this.bump(Math.max(hit, 150 * K), city.def.splashLines.length ? city.def.splashLines : city.def.bumpLines); }
-      else this.lastSafe = { x: this.x, y: this.y };
+      // In acqua e dentro gli edifici non si va: l'auto rimbalza.
+      const below = this.under(this.x, this.y);
+      const blocked = below === WATER || below === SOLID, safe = this.under(this.lastSafe.x, this.lastSafe.y); // se si parte da un punto pieno, prima si esce
+      if (blocked && safe !== WATER && safe !== SOLID) { const hit = Math.hypot(this.vx, this.vy); this.x = this.lastSafe.x; this.y = this.lastSafe.y; this.vx *= -0.35; this.vy *= -0.35; this.bump(Math.max(hit, 150 * K), below === WATER && city.def.splashLines.length ? city.def.splashLines : city.def.bumpLines); }
+      else if (!blocked || safe === WATER || safe === SOLID) this.lastSafe = { x: this.x, y: this.y };
 
       for (const b of city.buildings) {
         const hit = hitRect(this.x, this.y, RADIUS, b); if (!hit) continue;
@@ -274,12 +276,14 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   const [credits, setCredits] = useState(0);
   const [combo, setCombo] = useState(0);
   const [stars, setStars] = useState(0);
+  // Le stelle calano da sole se si guida puliti per un po'.
+  useEffect(() => { if (!stars) return; const t = setTimeout(() => setStars((n) => Math.max(0, n - 1)), 9000 / time.scale); return () => clearTimeout(t); }, [stars]);
   const [tel, setTel] = useState<Telemetry>({ x: route.points[0].x, y: route.points[0].y, heading: 0, kmh: 0, progress: 0, meters: 0, towing: false });
   const done = useRef(complete); done.current = complete;
   controls.current.paused = paused; controls.current.autopilot = autopilot || auto; controls.current.timed = timed;
 
   useEffect(() => {
-    let total = 0, shown = 0, game: Phaser.Game | null = null, gone = false;
+    let total = 0, shown = 0, starred = 0, game: Phaser.Game | null = null, gone = false;
     // Il font dei titoli deve essere pronto prima che Phaser disegni le scritte.
     const fonts = document.fonts?.load(`40px ${activeTheme(project).fonts.display}`).catch(() => []) ?? Promise.resolve([]);
     void fonts.then(() => { if (gone) return; game = new Phaser.Game({
@@ -289,7 +293,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
       scene: createScene(project, route, city, controls.current, {
         onPickup: (gain, t, c) => { total = t; setCredits(t); setCombo(c); if (gain) sfx('pickup'); },
         onMove: (t) => { const now = performance.now(); if (now - shown > 90) { shown = now; setTel(t); } },
-        onBump: () => { sfx('ko'); setStars((n) => Math.min(5, n + 1)); },
+        onBump: () => { sfx('ko'); const now = performance.now(); if (now - starred > 2000) { starred = now; setStars((n) => Math.min(5, n + 1)); } }, // una stella per urto, non per ogni rimbalzo
         onArrive: () => { sfx('arrive'); done.current('arrived', total ? [{ type: 'addCredits', amount: total }] : []); },
       }),
     }); });

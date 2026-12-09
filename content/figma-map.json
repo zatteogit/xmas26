@@ -908,13 +908,6 @@
       "character": "cristina-t",
       "name": "Cristina T",
       "pose": "saluto"
-    },
-    {
-      "id": "bg.eur.mappa",
-      "role": "background",
-      "nodeId": "340:10",
-      "status": "da approvare",
-      "name": "Mappa illustrata dell’EUR"
     }
   ]
 }

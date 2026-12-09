@@ -131,3 +131,26 @@ test('trova e sostituisci, bozza automatica e validazione in linea', async ({ pa
   await expect(page.getByTestId('issues')).toContainText('errori');
   await expect(page.getByTestId('save')).toBeDisabled();
 });
+
+test('importa un asset dal computer e dalla galleria senza toccare file a mano', async ({ page }) => {
+  const ROOT = path.resolve(CONTENT, '..'); const made = ['assets/sorgenti-gioco/inbox/prop.prova-file.png', 'assets/sorgenti-gioco/inbox/prop.prova-galleria.png', 'assets/game/prop/prova-file.webp', 'assets/game/prop/prova-galleria.webp'];
+  try {
+    await page.addInitScript(() => localStorage.removeItem('xmas26.studio.draft'));
+    await page.goto('/studio.html');
+    await page.getByTestId('tab-asset').click(); await page.getByTestId('import-toggle').click();
+    // Dal computer: un PNG 2×2 con trasparenza.
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVQIW2P8z8Dwn4EIwDiqEAA3cQP/Qk1+4wAAAABJRU5ErkJggg==', 'base64');
+    await page.getByTestId('import-id').fill('prop.prova-file');
+    await page.getByTestId('import-input').setInputFiles({ name: 'prova.png', mimeType: 'image/png', buffer: png });
+    await expect(page.getByTestId('asset-prop.prova-file')).toBeVisible({ timeout: 30_000 });
+    expect(json('assets.manifest.json').assets['prop.prova-file'].source.origin).toBe('assets/sorgenti-gioco/inbox/prop.prova-file.png');
+    // Dalla galleria: una grafica già nel repository.
+    await page.getByTestId('import-tab-gallery').click(); await page.getByTestId('import-gallery-q').fill('.png');
+    await page.locator('[data-testid=import-box] .asset').first().click();
+    await page.getByTestId('import-id').fill('prop.prova-galleria'); await page.getByTestId('import-gallery-go').click();
+    await expect(page.getByTestId('asset-prop.prova-galleria')).toBeVisible({ timeout: 30_000 });
+    // Un ID sbagliato viene rifiutato con una spiegazione, senza scrivere nulla.
+    await page.getByTestId('import-tab-url').click(); await page.getByTestId('import-id').fill('senzapunto'); await page.getByTestId('import-url-field').fill('https://example.invalid/a.png');
+    await page.getByTestId('import-url-go').click(); await expect(page.getByTestId('import-error')).toContainText('ID non valido');
+  } finally { for (const f of made) rmSync(path.join(ROOT, f), { force: true }); }
+});

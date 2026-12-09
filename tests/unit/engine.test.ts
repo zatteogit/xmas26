@@ -152,7 +152,7 @@ describe('città della guida', () => {
     expect(def.ground).toBe(true); expect(city.buildings).toEqual([]);
     // Una riga di cinque pixel: prato, strada chiara, prato, prato, acqua.
     const px = [[60, 140, 60], [235, 232, 228], [60, 140, 60], [60, 140, 60], [20, 170, 200]].flatMap((c) => [...c, 255]);
-    expect([...groundMask(px, 5, 1, { minLight: 200, maxSpread: 28, tolerance: 1, waterMargin: 60 })]).toEqual([ROAD, ROAD, ROAD, 0, WATER]);
+    expect([...groundMask(px, 5, 1, { minLight: 200, maxSpread: 28, tolerance: 1, waterMargin: 60, solid: [] })]).toEqual([ROAD, ROAD, ROAD, 0, WATER]);
   });
   it('genera palazzi che non invadono le strade ed è deterministica', () => {
     const def = { ...project.cities[route.city], ground: false, buildings: true }; const city = buildCity(route, def, project.game.canvas);

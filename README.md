@@ -67,7 +67,8 @@ Stato: **prelavorato**. Il gioco si gioca dall'inizio alla fine, ma grafica, tes
 1. **Da Figma:** modifica il nodo, poi `npm run sync:figma` (o «⟳ Figma» nello Studio). L'ID logico non cambia, quindi nessun contenuto va toccato.
 2. **A mano:** metti il file in `assets/sorgenti-gioco/inbox/` chiamandolo come l'ID logico (`bg.fungo.png`), poi `npm run sync:assets` (o «⟳ Asset»).
 3. **Un asset nuovo:** come sopra con un ID nuovo; comparirà nel browser asset dello Studio.
+4. **Dallo Studio, senza toccare file:** scheda Asset → «＋ Importa». Si può trascinare un file dal computer, incollare il link di un frame Figma, incollare l'indirizzo di un'immagine (galleria condivisa, repository) o scegliere dalla galleria delle cartelle `assets/`. Basta dare l'ID logico: il resto (ridimensionamento, manifest) è automatico.
 
 ### Licenze
 
-Dipendenze a runtime: Phaser, React, Zod, Zustand, tutte MIT. I loghi nella pagina «Grafiche» di Figma **non sono usati dal gioco**: le licenze non sono state verificate. La mappa illustrata dell'EUR (`bg.eur.mappa`, dalla pagina «Grafiche») è il terreno della guida, il radar e lo sfondo nello Studio: provenienza e licenza da confermare. Il font dei titoli è Pricedown (`font/Pricedown Bl.otf`): licenza da verificare; gli altri font in `font/` non sono usati.
+Dipendenze a runtime: Phaser, React, Zod, Zustand, tutte MIT. I loghi nella pagina «Grafiche» di Figma **non sono usati dal gioco**: le licenze non sono state verificate. La mappa dell'EUR (`bg.eur.mappa`) è disegnata da `scripts/mappa-eur/` con dati © OpenStreetMap contributors (licenza ODbL, https://www.openstreetmap.org/copyright): l'attribuzione va mostrata dove si mostra la mappa. Il font dei titoli è Pricedown (`font/Pricedown Bl.otf`): licenza da verificare; gli altri font in `font/` non sono usati.

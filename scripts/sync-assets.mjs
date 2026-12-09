@@ -17,13 +17,13 @@ for (const e of map.entries) {
   const downloaded = path.join(SRC, `${e.id}.png`);
   const src = existsSync(downloaded) ? downloaded : path.join(ROOT, e.local ?? '');
   if (!existsSync(src)) { console.warn(`  ! ${e.id}: sorgente mancante`); continue; }
-  jobs.set(e.id, { id: e.id, src, role: e.role, status: e.status, source: { type: 'figma', fileKey: map.fileKey, nodeId: e.nodeId, origin: path.relative(ROOT, src) } });
+  jobs.set(e.id, { id: e.id, src, role: e.role, status: e.status, source: { type: 'figma', fileKey: e.fileKey ?? map.fileKey, nodeId: e.nodeId, origin: path.relative(ROOT, src) } });
 }
 const previous = await readJson(MANIFEST, { assets: {} });
 if (existsSync(INBOX)) for (const f of await readdir(INBOX)) {
   if (f.startsWith('.')) continue;
   const id = path.parse(f).name;
-  const role = id.startsWith('bg.') ? 'background' : id.includes('.pose.') ? 'pose' : id.endsWith('.avatar') ? 'avatar' : 'prop';
+  const role = id.endsWith('.mappa') ? 'map' : id.startsWith('bg.') ? 'background' : id.includes('.pose.') ? 'pose' : id.endsWith('.avatar') ? 'avatar' : 'prop';
   jobs.set(id, { id, src: path.join(INBOX, f), role, status: previous.assets[id]?.status === 'approvato' ? 'approvato' : 'da-sistemare', source: { type: 'local', origin: `assets/sorgenti-gioco/inbox/${f}` } });
 }
 

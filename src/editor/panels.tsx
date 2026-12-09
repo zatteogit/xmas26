@@ -1,5 +1,5 @@
 /** Pannelli dello Studio: scene, asset, contenuti, ispettore. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { DEMO } from './backend';
 import { COLLECTIONS, COLLECTION_NAMES, Game as GameSchema, Clip as ClipSchema, Element as ElementSchema, Layout as LayoutSchema, NODE_CONTENT, NODE_TYPES, Node as NodeSchema, type CollectionName, type Element, type Node, type NodeType, type Project } from '../../schemas';
 import { fileOf, type Issue } from '../content/project';
@@ -72,9 +72,47 @@ export function SceneList({ project }: { project: Project }) {
   );
 }
 
+const ID_HINT = 'bg.nome = sfondo · char.nome.pose.posa = personaggio · item.nome / prop.nome = oggetto · bg.nome.mappa = mappa di guida';
+const idFrom = (name: string) => { const base = name.split(/[\\/]/).pop()!.replace(/\.[a-z0-9]+$/i, '').toLowerCase().normalize('NFD').replace(/[^a-z0-9.]+/g, '-').replace(/^-+|-+$/g, ''); return base.includes('.') ? base : `prop.${base || 'nuovo'}`; };
+
+/** Porta nuovi asset nel gioco senza toccare file a mano: dal computer, da Figma, da un indirizzo o dalla galleria del repository. */
+function ImportBox({ done }: { done: (log: string) => void }) {
+  const [from, setFrom] = useState<'file' | 'figma' | 'url' | 'gallery'>('file');
+  const [id, setId] = useState(''); const [url, setUrl] = useState(''); const [busy, setBusy] = useState(false); const [error, setError] = useState('');
+  const [files, setFiles] = useState<{ path: string; size: number }[] | null>(null); const [q, setQ] = useState(''); const [pick, setPick] = useState('');
+  useEffect(() => { if (from === 'gallery' && !files) fetch('/api/gallery').then((r) => r.json()).then((r) => setFiles(r.files ?? [])).catch(() => setFiles([])); }, [from, files]);
+  const send = async (body: Record<string, unknown>) => {
+    setBusy(true); setError('');
+    try { const r = await (await fetch('/api/import', { method: 'POST', body: JSON.stringify(body) })).json(); if (r.error || r.ok === false) setError(r.error ?? (r.log ?? '').trim().split('\n').at(-1) ?? 'Non riuscito'); else done(r.log ?? ''); }
+    catch (e) { setError(String(e)); } finally { setBusy(false); }
+  };
+  const upload = async (list: FileList | null) => {
+    for (const f of [...(list ?? [])]) {
+      const data = await new Promise<string>((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] ?? ''); r.readAsDataURL(f); });
+      await send({ from: 'file', id: list!.length === 1 && id ? id : idFrom(f.name), name: f.name, data });
+    }
+  };
+  const shown = (files ?? []).filter((f) => /\.(png|jpe?g|webp|svg)$/i.test(f.path) && f.path.toLowerCase().includes(q.toLowerCase())).slice(0, 60);
+  return (
+    <div className="import-box" data-testid="import-box">
+      <div className="tabs">{([['file', 'Dal computer'], ['figma', 'Da Figma'], ['url', 'Da indirizzo'], ['gallery', 'Galleria']] as const).map(([k, label]) => <button key={k} className={from === k ? 'on' : ''} onClick={() => { setFrom(k); setError(''); }} data-testid={`import-tab-${k}`}>{label}</button>)}</div>
+      <input placeholder="ID dell'asset (per esempio bg.piazza)" value={id} onChange={(e) => setId(e.target.value.toLowerCase())} title={ID_HINT} data-testid="import-id" />
+      <p className="hint">{ID_HINT}</p>
+      {from === 'file' && <label className="drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void upload(e.dataTransfer.files); }}>Trascina qui i file o clicca per sceglierli<br /><small>Con più file l'ID si ricava dal nome di ciascuno.</small><input type="file" multiple accept="image/*,audio/*" hidden onChange={(e) => void upload(e.target.files)} data-testid="import-input" /></label>}
+      {from === 'figma' && <><input placeholder="Link al frame o al livello (Copia link in Figma)" value={url} onChange={(e) => setUrl(e.target.value)} /><p className="hint">Serve FIGMA_TOKEN in .env.local. Il link resta salvato: «⟳ Figma» riscarica l'asset quando cambia.</p><button disabled={busy || !id || !url} onClick={() => send({ from: 'figma', id, url })}>Scarica da Figma</button></>}
+      {from === 'url' && <><input placeholder="https://…/immagine.png" value={url} onChange={(e) => setUrl(e.target.value)} data-testid="import-url-field" /><p className="hint">Un file immagine o audio raggiungibile dal browser: una galleria condivisa, un repository, un CDN.</p><button disabled={busy || !id || !url} onClick={() => send({ from: 'url', id, url })} data-testid="import-url-go">Scarica</button></>}
+      {from === 'gallery' && <><input placeholder="Cerca nelle cartelle di assets/…" value={q} onChange={(e) => setQ(e.target.value)} data-testid="import-gallery-q" />
+        <div className="asset-grid">{shown.map((f) => <button key={f.path} className={`asset ${pick === f.path ? 'on' : ''}`} title={f.path} onClick={() => { setPick(f.path); if (!id) setId(idFrom(f.path)); }}><img src={`/api/gallery-file?path=${encodeURIComponent(f.path)}`} alt="" loading="lazy" /><span>{f.path}</span></button>)}</div>
+        <p className="hint">{files ? `${shown.length} di ${files.length} file` : 'Lettura in corso…'}</p>
+        <button disabled={busy || !id || !pick} onClick={() => send({ from: 'gallery', id, path: pick })} data-testid="import-gallery-go">Porta nel gioco</button></>}
+      {busy && <p className="hint">Importazione in corso…</p>}{error && <p className="hint error" data-testid="import-error">{error}</p>}
+    </div>
+  );
+}
+
 export function AssetBrowser({ project }: { project: Project }) {
   const { sel, commit, select, set, load } = useStudio();
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(''); const [importing, setImporting] = useState(false);
   const node = sel.nodeId ? project.nodes[sel.nodeId] : undefined;
   const layout = node?.layout ? project.layouts[node.layout] : undefined;
   const assets = Object.values(project.manifest.assets).filter((a) => a.kind === 'image' && a.id.includes(q.toLowerCase()));
@@ -94,7 +132,9 @@ export function AssetBrowser({ project }: { project: Project }) {
     <div className="asset-browser">
       <div className="row"><input placeholder="Cerca asset…" value={q} onChange={(e) => setQ(e.target.value)} />
         <button title="Rilegge segnaposto, mappa Figma e inbox" onClick={() => sync('/api/sync-assets')}>⟳ Asset</button>
-        <button title="Scarica da Figma (richiede FIGMA_TOKEN)" onClick={() => sync('/api/sync-figma')}>⟳ Figma</button></div>
+        <button title="Scarica da Figma (richiede FIGMA_TOKEN)" onClick={() => sync('/api/sync-figma')}>⟳ Figma</button>
+        <button title="Aggiunge asset dal computer, da Figma, da un indirizzo o dalla galleria" className={importing ? 'on' : ''} onClick={() => (DEMO ? set({ status: 'L’importazione degli asset funziona solo nello Studio in locale.' }) : setImporting(!importing))} data-testid="import-toggle">＋ Importa</button></div>
+      {importing && <ImportBox done={async (log) => { const cur = useStudio.getState().project!; const m = (await (await fetch('/api/content')).json())['assets.manifest.json']; useStudio.setState({ project: { ...cur, manifest: m } }); set({ status: `Asset importato · ${log.trim().split('\n').at(-1) ?? ''}` }); }} />}
       <p className="hint">{sel.elementId ? 'Clic: sostituisce l’asset dell’elemento selezionato.' : 'Clic: aggiunge l’asset alla scena.'}</p>
       <div className="asset-grid">
         {assets.map((a) => (

@@ -88,14 +88,16 @@ export function buildCity(route: Route, def: CityDef, canvas: { width: number; h
   return { def, width, height, roadWidth, landmarks, areas, main, mainLength, roads, buildings, trees, roadDist };
 }
 
-export const ROAD = 1, WATER = 2;
-/** Legge strade e acqua dai colori della mappa: chiaro e poco colorato è strada, molto più blu che rosso è acqua. Un valore per pixel. */
+export const ROAD = 1, WATER = 2, SOLID = 3;
+/** Legge strade e acqua dai colori della mappa: chiaro e poco colorato è strada, molto più blu che rosso è acqua, i colori elencati sono edifici. Un valore per pixel. */
 export function groundMask(rgba: ArrayLike<number>, w: number, h: number, d: CityDef['detect']): Uint8Array {
   const road = new Uint8Array(w * h), out = new Uint8Array(w * h);
+  const solid = d.solid.map((c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)));
   for (let i = 0; i < w * h; i++) {
     const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2], lo = Math.min(r, g, b);
     if (lo >= d.minLight && Math.max(r, g, b) - lo <= d.maxSpread) road[i] = 1;
     else if (d.waterMargin > 0 && b - r >= d.waterMargin) out[i] = WATER;
+    else if (solid.some((c) => Math.abs(c[0] - r) + Math.abs(c[1] - g) + Math.abs(c[2] - b) <= 22)) out[i] = SOLID;
   }
   // Margine: le strade sottili restano guidabili anche con una ruota sul bordo.
   const t = d.tolerance, row = new Uint8Array(w * h);

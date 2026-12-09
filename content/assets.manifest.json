@@ -5,8 +5,8 @@
       "id": "bg.eur.mappa",
       "path": "bg/eur/mappa.webp",
       "kind": "image",
-      "width": 1180,
-      "height": 1080,
+      "width": 4200,
+      "height": 3939,
       "anchor": {
         "x": 0.5,
         "y": 0.5
@@ -16,7 +16,7 @@
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/bg.eur.mappa.webp"
       },
-      "sha256": "ea95c3d1ad9710548aa2105b33e095efa18ca66a69620a215e2e71bbec9a2e88"
+      "sha256": "232b3faf76ecf7cd24e4f0ada31bb9da0085649a24e22c47191c0f8b5325255c"
     },
     "bg.fungo": {
       "id": "bg.fungo",

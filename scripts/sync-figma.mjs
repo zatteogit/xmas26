@@ -15,9 +15,11 @@ const only = process.argv[2]; // filtro facoltativo per prefisso di ID
 const entries = map.entries.filter((e) => e.nodeId && (!only || e.id.startsWith(only)));
 const SRC = path.join(ROOT, 'assets/sorgenti-gioco/figma'); await mkdir(SRC, { recursive: true });
 
-for (let i = 0; i < entries.length; i += 20) {
-  const batch = entries.slice(i, i + 20);
-  const url = `https://api.figma.com/v1/images/${map.fileKey}?ids=${encodeURIComponent(batch.map((e) => e.nodeId).join(','))}&format=png&scale=1`;
+// Un asset può venire da un altro file Figma (fileKey sulla voce): si scarica file per file.
+const keys = [...new Set(entries.map((e) => e.fileKey ?? map.fileKey))];
+for (const fileKey of keys) for (let all = entries.filter((e) => (e.fileKey ?? map.fileKey) === fileKey), i = 0; i < all.length; i += 20) {
+  const batch = all.slice(i, i + 20);
+  const url = `https://api.figma.com/v1/images/${fileKey}?ids=${encodeURIComponent(batch.map((e) => e.nodeId).join(','))}&format=png&scale=1`;
   const res = await fetch(url, { headers: { 'X-Figma-Token': token } });
   if (!res.ok) { console.error(`Figma ha risposto ${res.status}: ${await res.text()}`); process.exit(1); }
   const { images } = await res.json();
