@@ -1,5 +1,6 @@
 /** Pannelli dello Studio: scene, asset, contenuti, ispettore. */
 import { useState } from 'react';
+import { DEMO } from './backend';
 import { COLLECTIONS, COLLECTION_NAMES, Game as GameSchema, Clip as ClipSchema, Element as ElementSchema, Layout as LayoutSchema, NODE_CONTENT, NODE_TYPES, Node as NodeSchema, type CollectionName, type Element, type Node, type NodeType, type Project } from '../../schemas';
 import { fileOf, type Issue } from '../content/project';
 import { assetUrl } from '../render/theme';
@@ -88,7 +89,7 @@ export function AssetBrowser({ project }: { project: Project }) {
     const element: Element = { id: eid, name: id, kind: 'image', assetId: id, x: 960, y: pose ? 1010 : 540, width: a.height ? Math.round((h * a.width) / a.height) : h, height: h, rotation: 0, opacity: 1, flipX: false, anchorX: a.anchor.x, anchorY: a.anchor.y, visible: true, locked: false };
     commit(setDoc(project, 'layouts', { ...layout, elements: [...layout.elements, element] })); select({ nodeId: sel.nodeId, elementId: eid });
   };
-  const sync = async (path: string) => { set({ status: 'Sincronizzazione in corso…' }); const r = await (await fetch(path, { method: 'POST' })).json(); set({ status: (r.log ?? '').trim().split('\n').at(-1) ?? 'Fatto' }); if (r.ok) { const cur = useStudio.getState().project!; const m = (await (await fetch('/api/content')).json())['assets.manifest.json']; useStudio.setState({ project: { ...cur, manifest: m } }); } };
+  const sync = async (path: string) => { if (DEMO) { set({ status: 'La sincronizzazione degli asset funziona solo nello Studio in locale.' }); return; } set({ status: 'Sincronizzazione in corso…' }); const r = await (await fetch(path, { method: 'POST' })).json(); set({ status: (r.log ?? '').trim().split('\n').at(-1) ?? 'Fatto' }); if (r.ok) { const cur = useStudio.getState().project!; const m = (await (await fetch('/api/content')).json())['assets.manifest.json']; useStudio.setState({ project: { ...cur, manifest: m } }); } };
   return (
     <div className="asset-browser">
       <div className="row"><input placeholder="Cerca asset…" value={q} onChange={(e) => setQ(e.target.value)} />

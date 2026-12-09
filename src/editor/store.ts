@@ -1,5 +1,6 @@
 /** Stato dello Studio. Il documento è lo stesso Project del gioco; qui si aggiungono solo selezione, cronologia e salvataggio. */
 import { create } from 'zustand';
+import { loadContent, saveContent } from './backend';
 import { COLLECTION_NAMES, type CollectionName, type Project } from '../../schemas';
 import { buildProject, projectToFiles, type Issue } from '../content/project';
 import { validateProject } from '../content/validate';
@@ -28,7 +29,7 @@ const toProject = (files: Record<string, string>, manifest: unknown) =>
 export const useStudio = create<Studio>((set, get) => ({
   project: null, disk: {}, past: [], future: [], sel: {}, t: 0, playing: false, preview: false, draft: null, status: '',
   async load() {
-    const raw = await (await fetch('/api/content')).json();
+    const raw = await loadContent();
     const { project } = buildProject(raw);
     const disk = projectToFiles(project);
     let draft: Record<string, string> | null = null;
@@ -50,12 +51,11 @@ export const useStudio = create<Studio>((set, get) => ({
   set: (patch) => set(patch),
   async save() {
     const s = get(); if (!s.project) return;
-    const { write, remove } = diffFiles(s.disk, projectToFiles(s.project));
-    const res = await fetch('/api/save', { method: 'POST', body: JSON.stringify({ write, remove }) });
-    const out = await res.json();
-    if (!res.ok) { set({ status: `Errore di salvataggio: ${out.error}` }); return; }
-    localStorage.removeItem(DRAFT_KEY);
-    set({ disk: projectToFiles(s.project), draft: null, status: `Salvato: ${out.saved} file${out.removed ? `, ${out.removed} rimossi` : ''}${out.backup ? ` · backup ${out.backup}` : ''}` });
+    const all = projectToFiles(s.project); const { write, remove } = diffFiles(s.disk, all);
+    const out = await saveContent(all, write, remove);
+    if (!out.ok) { set({ status: out.message }); return; }
+    try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignora */ }
+    set({ disk: all, draft: null, status: out.message });
   },
   restoreDraft() { const s = get(); if (s.draft && s.project) { get().commit(toProject(s.draft, s.project.manifest)); set({ draft: null }); } },
   discardDraft() { localStorage.removeItem(DRAFT_KEY); set({ draft: null }); },

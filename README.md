@@ -38,6 +38,7 @@ Serve Node 22. La prima volta: `npm install`.
 | `npm test` | Test unitari |
 | `npm run test:e2e` | Test nel browser, compreso il test di accettazione del designer |
 | `npm run build` | Build statica in `dist/` (solo il gioco, senza Studio) |
+| `npm run build:studio-demo` | Costruisce in `dist-studio/` lo Studio di prova per il browser: stessi strumenti, ma salva solo nel browser e non sincronizza gli asset |
 | `npm run preview` | Serve `dist/` su `http://localhost:4173` |
 | `npm run presenta` | Compila, serve `dist/` in locale e apre il browser. Su macOS: doppio clic su `Avvia Xmas26.command` |
 | `npm run record` | Registra il video di riserva (run intera in Autoplay) in `video/` |

@@ -1,5 +1,6 @@
 /** Xmas26 Studio: sinistra scene/asset/contenuti, centro canvas o anteprima, destra ispettore, in basso timeline. */
 import { useEffect, useMemo, useState } from 'react';
+import { DEMO, resetDemo } from './backend';
 import { pathDurations } from '../content/validate';
 import { initialState } from '../engine/state';
 import { projectToFiles } from '../content/project';
@@ -80,6 +81,7 @@ export function App() {
         <button onClick={() => (!dirty || confirm('Scartare le modifiche non salvate e rileggere dal disco?')) && s.load()} title="Rilegge i file dal disco">⟲ Ricarica</button>
         <span className={`budget ${d.nominal > project.game.budget.nominalSec ? 'late' : ''}`} title="Percorso nominale / budget · massimo / limite" data-testid="budget">⏱ {d.nominal}s / {project.game.budget.nominalSec}s · max {d.max}s / {project.game.budget.maxSec}s</span>
         <button className={`issues-btn ${errors ? 'ko' : issues.length ? 'warn' : 'ok'}`} onClick={() => setShowIssues(!showIssues)} data-testid="issues">{errors ? `✖ ${errors} errori` : issues.length ? `⚠ ${issues.length} avvisi` : '✔ Valido'}</button>
+        {DEMO && <button title="Butta le modifiche e torna ai contenuti originali" onClick={() => { resetDemo(); s.discardDraft(); void s.load(); }}>Versione di prova · ripristina</button>}
         <span className="status" data-testid="status">{s.status}</span>
         <span className="spacer" />
         <label title="Stato di prova per l'anteprima">Crediti di prova <input type="number" value={fixtureCredits} placeholder="—" onChange={(e) => setFixtureCredits(e.target.value === '' ? '' : Number(e.target.value))} /></label>
