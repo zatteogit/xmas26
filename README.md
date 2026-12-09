@@ -70,4 +70,4 @@ Stato: **prelavorato**. Il gioco si gioca dall'inizio alla fine, ma grafica, tes
 
 ### Licenze
 
-Dipendenze a runtime: Phaser, React, Zod, Zustand, tutte MIT. I font in `font/` e i loghi nella pagina «Grafiche» di Figma **non sono usati dal gioco**: le licenze non sono state verificate.
+Dipendenze a runtime: Phaser, React, Zod, Zustand, tutte MIT. I font in `font/` e i loghi nella pagina «Grafiche» di Figma **non sono usati dal gioco**: le licenze non sono state verificate. La mappa illustrata dell'EUR (`bg.eur.mappa`, dalla pagina «Grafiche») è usata per la minimappa e nello Studio: provenienza e licenza da confermare.

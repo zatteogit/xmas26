@@ -3,20 +3,20 @@
   "assets": {
     "bg.eur.mappa": {
       "id": "bg.eur.mappa",
-      "path": "bg/eur/mappa.svg",
+      "path": "bg/eur/mappa.webp",
       "kind": "image",
-      "width": 1920,
+      "width": 1180,
       "height": 1080,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/bg.eur.mappa.webp"
       },
-      "sha256": "619412c4521cfc6adc041365a867574fecca8210d591e69167dd8dcd67fe85ae"
+      "sha256": "d6153e1e853f96c4e6928f995f860cb94be423a03eaa3df5453513b4716fad64"
     },
     "bg.fungo": {
       "id": "bg.fungo",

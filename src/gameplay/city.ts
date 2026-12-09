@@ -8,6 +8,8 @@ export type World = {
   def: CityDef; width: number; height: number; roadWidth: number;
   /** Luoghi riconoscibili in coordinate mondo; x e y sono il centro. */
   landmarks: Landmark[];
+  /** Acqua, parchi e piazze in coordinate mondo. */
+  areas: { id: string; label: string; kind: 'water' | 'park' | 'plaza'; points: Pt[]; center: Pt }[];
   /** Percorso GPS campionato, in coordinate mondo. */
   main: Pt[]; mainLength: number;
   /** Tutte le strade (GPS compreso), in coordinate mondo. */
@@ -18,7 +20,14 @@ export type World = {
   roadDist: (x: number, y: number) => number;
 };
 
-const SIDEWALK = 34, CELL = 300;
+const SIDEWALK = 34, CELL = 300, REACH = 560;
+
+/** Punto dentro un poligono (regola pari-dispari). */
+export function inside(poly: Pt[], x: number, y: number) {
+  let hit = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) hit = !hit; }
+  return hit;
+}
 
 /** Generatore deterministico: stessa variante, stessa città. */
 export function rng(seed: number) {
@@ -33,11 +42,11 @@ const dense = (pts: Pt[], step: number) => {
 };
 
 export function buildCity(route: Route, def: CityDef, canvas: { width: number; height: number }): World {
-  const S = def.worldScale, width = canvas.width * S, height = canvas.height * S, roadWidth = def.laneWidth * S;
+  const S = def.worldScale, width = (def.width || canvas.width) * S, height = (def.height || canvas.height) * S, roadWidth = def.laneWidth * S;
   const scale = (pts: Pt[]) => pts.map((p) => ({ x: p.x * S, y: p.y * S }));
   const main = scale(sampleRoute(route.points, 600, def.laneWidth * 0.9));
   let mainLength = 0; for (let i = 1; i < main.length; i++) mainLength += Math.hypot(main[i].x - main[i - 1].x, main[i].y - main[i - 1].y);
-  const roads = [main, ...def.streets.map((s) => scale(s.points))];
+  const roads = [main, ...def.streets.map((s) => scale(sampleRoute(s.points, Math.max(40, s.points.length * 24), def.laneWidth * 0.9)))];
   const landmarks: Landmark[] = def.landmarks.map((l) => ({ ...l, x: l.x * S, y: l.y * S, w: l.w * S, h: l.h * S }));
 
   // Indice spaziale dei punti strada: la distanza si chiede a ogni fotogramma.
@@ -45,16 +54,20 @@ export function buildCity(route: Route, def: CityDef, canvas: { width: number; h
   for (const r of roads) for (const p of dense(r, 28)) { const k = key(Math.floor(p.x / CELL), Math.floor(p.y / CELL)); (buckets.get(k) ?? buckets.set(k, []).get(k)!).push(p); }
   const roadDist = (x: number, y: number) => {
     let best = Infinity; const cx = Math.floor(x / CELL), cy = Math.floor(y / CELL);
-    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of buckets.get(key(cx + i, cy + j)) ?? []) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < best) best = d; }
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const p of buckets.get(key(cx + i, cy + j)) ?? []) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < best) best = d; }
     return Math.sqrt(best);
   };
 
+  const areas = def.areas.map((a) => { const points = scale(a.points); return { id: a.id, label: a.label, kind: a.kind, points, center: { x: points.reduce((n, p) => n + p.x, 0) / points.length, y: points.reduce((n, p) => n + p.y, 0) / points.length } }; });
+  const inArea = (x: number, y: number) => areas.some((a) => inside(a.points, x, y));
   const buildings: Rect[] = []; const trees: World['trees'] = [];
   if (def.buildings) {
     const rand = rng(hash(def.id) + def.seed); const clear = roadWidth / 2 + SIDEWALK;
     const free = (x: number, y: number, w: number, h: number) => {
       for (let i = 0; i <= 2; i++) for (let j = 0; j <= 2; j++) if (roadDist(x + (w * i) / 2, y + (h * j) / 2) < clear) return false;
-      return x > 20 && y > 20 && x + w < width - 20 && y + h < height - 20;
+      if (inArea(x, y) || inArea(x + w, y) || inArea(x, y + h) || inArea(x + w, y + h) || inArea(x + w / 2, y + h / 2)) return false;
+      // Solo lungo le strade: i palazzi lontani non si vedrebbero mai e peserebbero sul disegno.
+      return roadDist(x + w / 2, y + h / 2) < REACH && x > 20 && y > 20 && x + w < width - 20 && y + h < height - 20;
     };
     // Riempimento a tappeto: a ogni passo si prova il palazzo più grande che sta tra strade e palazzi già posati.
     const STEP = 120, GAP = 22; const taken = new Map<number, Rect[]>();
@@ -64,7 +77,7 @@ export function buildCity(route: Route, def: CityDef, canvas: { width: number; h
     for (const l of landmarks) { const box = { x: l.x - l.w / 2, y: l.y - l.h / 2, w: l.w, h: l.h, tone: -1 }; for (const k of cells(box)) (taken.get(k) ?? taken.set(k, []).get(k)!).push(box); }
     for (let gy = 0; gy < height; gy += STEP) for (let gx = 0; gx < width; gx += STEP) {
       const roll = rand(), tone = Math.floor(rand() * 4), ratio = 0.75 + rand() * 0.5;
-      if (roll < 0.1) { const t = { x: gx + rand() * STEP, y: gy + rand() * STEP, r: 34 + rand() * 26 }; if (roadDist(t.x, t.y) > clear + t.r && !overlaps({ x: t.x - t.r, y: t.y - t.r, w: t.r * 2, h: t.r * 2 })) { trees.push(t); const box = { x: t.x - t.r, y: t.y - t.r, w: t.r * 2, h: t.r * 2, tone: -1 }; for (const k of cells(box)) (taken.get(k) ?? taken.set(k, []).get(k)!).push(box); } continue; }
+      if (roll < 0.1) { const t = { x: gx + rand() * STEP, y: gy + rand() * STEP, r: 34 + rand() * 26 }; if (roadDist(t.x, t.y) > clear + t.r && roadDist(t.x, t.y) < REACH && !inArea(t.x, t.y) && !overlaps({ x: t.x - t.r, y: t.y - t.r, w: t.r * 2, h: t.r * 2 })) { trees.push(t); const box = { x: t.x - t.r, y: t.y - t.r, w: t.r * 2, h: t.r * 2, tone: -1 }; for (const k of cells(box)) (taken.get(k) ?? taken.set(k, []).get(k)!).push(box); } continue; }
       for (const size of [260, 200, 150, 105]) {
         const b = { x: gx, y: gy, w: size, h: Math.round(size * ratio), tone };
         if (free(b.x, b.y, b.w, b.h) && !overlaps(b)) { buildings.push(b); for (const k of cells(b)) (taken.get(k) ?? taken.set(k, []).get(k)!).push(b); break; }
@@ -72,7 +85,7 @@ export function buildCity(route: Route, def: CityDef, canvas: { width: number; h
     }
   }
   for (const l of landmarks) if (l.shape === 'rect') buildings.push({ x: l.x - l.w / 2, y: l.y - l.h / 2, w: l.w, h: l.h, tone: -1 });
-  return { def, width, height, roadWidth, landmarks, main, mainLength, roads, buildings, trees, roadDist };
+  return { def, width, height, roadWidth, landmarks, areas, main, mainLength, roads, buildings, trees, roadDist };
 }
 
 /** Urto cerchio–rettangolo: restituisce di quanto spingere fuori il cerchio e in che direzione, o null. */

@@ -20,7 +20,8 @@
     "tree": "#2f6b45",
     "buildingShade": "#f6f1e6",
     "landmark": "#fffaf0",
-    "water": "#6fb7d9"
+    "water": "#6fb7d9",
+    "park": "#6aa86f"
   },
   "fonts": {
     "display": "'Trebuchet MS', 'Segoe UI', system-ui, sans-serif",

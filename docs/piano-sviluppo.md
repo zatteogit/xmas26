@@ -170,12 +170,15 @@ Tutte le scene esistono e sono giocabili: prologo, quattro missioni (guida → d
 | GG Social | Laghetto | scelta + puzzle di selezione |
 | GG Analytics | Palazzo dello Sport | puzzle di associazione + shop |
 
+**Guida:** città libera dell'EUR vista dall'alto, con una utilitaria azzurro polvere: sterzo, freno, freno a mano e sgommate, palazzi contro cui si sbatte, traffico, linea del GPS, minimappa con la mappa illustrata del file Figma, tachimetro. Strade, laghetto, parchi e luoghi stanno in `content/cities/eur.json`.
+
 Cosa è stato preso dai giochi fatti bene (meccaniche, non contenuti): camera che segue l'auto con minimappa, combo sulle raccolte con numeri che volano, battute che si scrivono da sole e si completano al clic, cartello d'ingresso di missione, indicatori di avanzamento nell'HUD, feedback sonoro su ogni azione, errori che fanno ridere e non bloccano.
 
 **Tutti i testi e le dieci schede del tributo sono segnaposto** da sostituire dallo Studio; il finale resta da approvare.
 
 ### Verificato
-- `validate`, 17 test unitari, 5 test e2e, `build`.
+- `validate`, 20 test unitari, 6 test e2e, `build`.
+- Guida libera: si guida a mano, gli urti non bloccano, in Show il GPS porta a destinazione entro il margine anche senza toccare nulla.
 - Autoplay dall'inizio al finale senza intervento, a tempo accelerato ×6 (`?speed=6`): quattro missioni completate, tributo non saltato, 540–600 s di tempo di gioco, nessun errore di console né richiesta esterna.
 - Run intera in Autoplay a velocità reale (`npm run record`): 536 s di gioco in 537 s reali, nessun errore di console.
 - A mano nei test: i tre tipi di puzzle (giusto e sbagliato), la scelta, il tributo che la regia non può saltare.
@@ -184,7 +187,9 @@ Cosa è stato preso dai giochi fatti bene (meccaniche, non contenuti): camera ch
 - Screenshot ispezionati: guida, dialogo, puzzle, scelta, shop, tributo, finale.
 
 ### Non verificato
-- `sync:figma` contro l'API reale.
+- `sync:figma` contro l'API reale. La mappa dell'EUR è stata presa da Figma a mano in questa sessione e messa in `assets/sorgenti-gioco/inbox/`.
+- La sensazione di guida su un computer vero: provata solo in un browser senza scheda grafica.
+- Provenienza e licenza della mappa illustrata dell'EUR: da confermare.
 - Audio: gli effetti sono sintetizzati dal browser e non sono stati ascoltati (ambiente senza audio); nessun file audio provato.
 - Schermo intero, proiettore, MacBook della presentazione, Safari. Launcher `Avvia Xmas26.command`: scritto e provato solo su Linux tramite `npm run presenta`, mai su macOS.
 - Rotazione sul canvas, editor del percorso e form «Gioco» dello Studio: funzionano a mano, non hanno un test automatico.

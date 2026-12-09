@@ -77,27 +77,31 @@ export function StageEditor({ project, nodeId }: { project: Project; nodeId: str
 /** Editor del percorso guida: punti trascinabili, doppio clic per aggiungere. */
 function RouteEditor({ project, route, scale }: { project: Project; route: Route; scale: { current: number } }) {
   const commit = useStudio((s) => s.commit);
-  const { width, height } = project.game.canvas;
   const city = project.cities[route.city];
+  // La mappa della città ha le sue misure: si adatta al canvas dell'editor mantenendo le proporzioni.
+  const canvas = project.game.canvas; const fit = Math.min(canvas.width / city.width, canvas.height / city.height);
+  const width = city.width * fit, height = city.height * fit, left = (canvas.width - width) / 2, top = (canvas.height - height) / 2;
+  const dot = Math.max(city.width, city.height) / 70;
   const samples = sampleRoute(route.points, 120, city.laneWidth * 0.9);
   const save = (r: Route, key?: string) => commit(setDoc(useStudio.getState().project!, 'routes', r), key);
   const cur = () => useStudio.getState().project!.routes[route.id];
   return (
     <div className="stage">
-      <img src={assetUrl(project, city.background)} alt="" style={{ position: 'absolute', inset: 0, width, height }} />
-      <svg className="route-editor" viewBox={`0 0 ${width} ${height}`} width={width} height={height}
-        onDoubleClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); save({ ...route, points: [...route.points, { x: Math.round((e.clientX - r.left) / scale.current), y: Math.round((e.clientY - r.top) / scale.current) }] }); }}>
+      <img src={assetUrl(project, city.background)} alt="" style={{ position: 'absolute', left, top, width, height }} />
+      <svg className="route-editor" viewBox={`0 0 ${city.width} ${city.height}`} width={width} height={height} style={{ position: 'absolute', left, top }}
+        onDoubleClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); save({ ...route, points: [...route.points, { x: Math.round((e.clientX - r.left) / (scale.current * fit)), y: Math.round((e.clientY - r.top) / (scale.current * fit)) }] }); }}>
         {city.streets.map((st) => <polyline key={st.id} points={st.points.map((q) => `${q.x},${q.y}`).join(' ')} fill="none" stroke="var(--c-road)" strokeWidth={city.laneWidth} strokeLinecap="round" opacity=".45" />)}
         <polyline points={samples.map((s) => `${s.x},${s.y}`).join(' ')} fill="none" stroke="var(--c-accent)" strokeWidth={city.laneWidth} strokeLinecap="round" strokeLinejoin="round" opacity=".85" />
-        <polyline points={samples.map((s) => `${s.x},${s.y}`).join(' ')} fill="none" stroke="var(--c-roadLine)" strokeWidth="5" strokeDasharray="30 30" />
+        <polyline points={samples.map((s) => `${s.x},${s.y}`).join(' ')} fill="none" stroke="var(--c-roadLine)" strokeWidth={dot * 0.2} strokeDasharray={`${dot} ${dot}`} />
+        {city.areas.map((ar) => <polygon key={ar.id} points={ar.points.map((q) => `${q.x},${q.y}`).join(' ')} fill={ar.kind === 'water' ? 'var(--c-water, #6fb7d9)' : ar.kind === 'park' ? 'var(--c-park, #6aa86f)' : 'var(--c-sidewalk, #cfc8b8)'} opacity=".55" />)}
         {city.landmarks.map((l) => l.shape === 'circle' ? <ellipse key={l.id} cx={l.x} cy={l.y} rx={l.w / 2} ry={l.h / 2} fill="var(--c-landmark, #f4efe2)" /> : <rect key={l.id} x={l.x - l.w / 2} y={l.y - l.h / 2} width={l.w} height={l.h} rx={l.shape === 'water' ? l.h / 2 : 0} fill={l.shape === 'water' ? 'var(--c-water, #6fb7d9)' : 'var(--c-landmark, #f4efe2)'} />)}
-        {route.pickups.map((pk) => { const s = samples[Math.round(pk.at * (samples.length - 1))]; return <circle key={pk.id} cx={s.x} cy={s.y} r="20" fill="var(--c-accent2)" />; })}
+        {route.pickups.map((pk) => { const s = samples[Math.round(pk.at * (samples.length - 1))]; return <circle key={pk.id} cx={s.x} cy={s.y} r={dot * 0.7} fill="var(--c-accent2)" />; })}
         {route.points.map((pt, i) => (
           <g key={i}>
-            <circle cx={pt.x} cy={pt.y} r="26" className="route-point" data-testid={`route-point-${i}`}
-              onPointerDown={(e) => startDrag(e, (dx, dy) => save({ ...cur(), points: cur().points.map((q, j) => (j === i ? { x: Math.round(pt.x + dx / scale.current), y: Math.round(pt.y + dy / scale.current) } : q)) }, `route:${i}`))}
+            <circle cx={pt.x} cy={pt.y} r={dot} className="route-point" data-testid={`route-point-${i}`}
+              onPointerDown={(e) => startDrag(e, (dx, dy) => save({ ...cur(), points: cur().points.map((q, j) => (j === i ? { x: Math.round(pt.x + dx / (scale.current * fit)), y: Math.round(pt.y + dy / (scale.current * fit)) } : q)) }, `route:${i}`))}
               onContextMenu={(e) => { e.preventDefault(); if (route.points.length > 2) save({ ...route, points: route.points.filter((_, j) => j !== i) }); }} />
-            <text x={pt.x} y={pt.y + 9} textAnchor="middle" fontSize="26" fill="#fff" pointerEvents="none">{i + 1}</text>
+            <text x={pt.x} y={pt.y + dot * 0.35} textAnchor="middle" fontSize={dot} fill="#fff" pointerEvents="none">{i + 1}</text>
           </g>
         ))}
       </svg>

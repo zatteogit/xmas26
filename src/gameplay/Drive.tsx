@@ -42,6 +42,8 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
     create() {
       const g = this.add.graphics();
       g.fillStyle(col('grass', '#2f6f5e'), 1).fillRect(-3000, -3000, city.width + 6000, city.height + 6000); // prato oltre i confini: la camera non si blocca ai bordi
+      const fills = { water: col('water', '#6fb7d9'), park: col('park', '#6aa86f'), plaza: col('sidewalk', '#cfc8b8') };
+      for (const a of city.areas) g.fillStyle(fills[a.kind], 1).fillPoints(a.points.map((p) => new Phaser.Math.Vector2(p.x, p.y)), true);
       const stroke = (width: number, color: number, alpha = 1) => { g.lineStyle(width, color, alpha); for (const r of city.roads) g.strokePoints(r.map((p) => new Phaser.Math.Vector2(p.x, p.y)), false, false); };
       stroke(roadWidth + 68, col('sidewalk', '#b9b3c9')); stroke(roadWidth, col('road', '#3b3350'));
       // Giunzioni tonde: senza, gli incroci e le curve mostrano spigoli vuoti.
@@ -103,6 +105,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         }
         if (l.label) this.add.text(l.x, l.y, l.label, { fontFamily: theme.fonts.display, fontSize: '40px', fontStyle: 'bold', color: tokenColor(theme, 'text'), stroke: tokenColor(theme, 'bg'), strokeThickness: 10, align: 'center', wordWrap: { width: Math.max(260, l.w) } }).setOrigin(0.5);
       }
+      for (const a of city.areas) if (a.label) this.add.text(a.center.x, a.center.y, a.label, { fontFamily: theme.fonts.display, fontSize: '40px', fontStyle: 'bold', color: tokenColor(theme, 'text'), stroke: tokenColor(theme, 'bg'), strokeThickness: 10 }).setOrigin(0.5);
       if (route.destinationLabel) this.add.text(end.x, end.y - roadWidth * 0.95, route.destinationLabel, { fontFamily: theme.fonts.display, fontSize: '58px', fontStyle: 'bold', color: tokenColor(theme, 'text'), stroke: tokenColor(theme, 'bg'), strokeThickness: 12 }).setOrigin(0.5);
 
       this.cameras.main.setZoom(0.9).startFollow(this.car, true, 0.12, 0.12);
@@ -190,7 +193,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       } else {
         this.drive(dt);
         this.index = nearestIndex(main, this.x, this.y, this.index).index;
-        if (Math.floor(this.clock * 2) !== Math.floor((this.clock - dt) * 2)) { const far = nearestIndex(main, this.x, this.y, -1); if (far.dist < roadWidth && far.index > this.index) this.index = far.index; }
+        if (Math.floor(this.clock * 2) !== Math.floor((this.clock - dt) * 2)) { const far = nearestIndex(main, this.x, this.y, -1); if (far.dist < roadWidth && far.index > this.index && far.index - this.index < last * 0.4) this.index = far.index; } // scorciatoie sì, salti da un capo all'altro no
       }
 
       for (const n of this.npcs) {
@@ -226,7 +229,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
 
       const left = Math.hypot(end.x - this.x, end.y - this.y);
       hooks.onMove({ x: this.x / city.def.worldScale, y: this.y / city.def.worldScale, kmh: Math.round(speed * 0.16), progress: this.index / last, meters: Math.round(left / 12), towing: this.towing });
-      if (left < roadWidth * 0.6 || (this.rail && this.p >= 1) || (controls.timed && this.elapsed >= deadline + 1)) { this.arrived = true; hooks.onArrive(); }
+      if ((left < roadWidth * 0.6 && this.index > last * 0.8) || (this.rail && this.p >= 1) || (controls.timed && this.elapsed >= deadline + 1)) { this.arrived = true; hooks.onArrive(); }
     }
   };
 }
@@ -274,7 +277,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   const hold = (k: 'left' | 'right' | 'gas' | 'brake' | 'handbrake') => ({
     onPointerDown: () => { controls.current[k] = true; }, onPointerUp: () => { controls.current[k] = false; }, onPointerLeave: () => { controls.current[k] = false; },
   });
-  const { width, height } = project.game.canvas; const dest = route.points.at(-1)!;
+  const width = city.def.width, height = city.def.height; const dest = route.points.at(-1)!; const map = assetUrl(project, city.def.background); const dot = Math.max(width, height) / 40;
   const line = (pts: { x: number; y: number }[]) => pts.map((p) => `${p.x},${p.y}`).join(' ');
   return (
     <div className="stage drive" data-testid="drive" data-x={Math.round(tel.x)} data-y={Math.round(tel.y)} data-kmh={tel.kmh} data-towing={tel.towing}>
@@ -288,11 +291,11 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
       </div>
       <div className="speedo"><b>{tel.kmh}</b><small>km/h</small></div>
       {tel.towing && city.def.towMessage && <div className="tow" data-testid="drive-tow">{city.def.towMessage}</div>}
-      <svg className="minimap" viewBox={`0 0 ${width} ${height}`}>
-        {city.def.streets.map((s) => <polyline key={s.id} className="street" points={line(s.points)} />)}
-        <polyline className="gps" points={line(city.main.filter((_, i) => i % 8 === 0 || i === city.main.length - 1).map((p) => ({ x: p.x / city.def.worldScale, y: p.y / city.def.worldScale })))} />
-        <circle className="dest" cx={dest.x} cy={dest.y} r="44" />
-        <circle className="me" cx={tel.x} cy={tel.y} r="40" />
+      <svg className="minimap" viewBox={`0 0 ${width} ${height}`} style={{ aspectRatio: `${width} / ${height}` }}>
+        {map ? <image href={map} width={width} height={height} opacity=".55" /> : city.def.streets.map((s) => <polyline key={s.id} className="street" points={line(s.points)} style={{ strokeWidth: dot * 0.35 }} />)}
+        <polyline className="gps" style={{ strokeWidth: dot * 0.7 }} points={line(city.main.filter((_, i) => i % 8 === 0 || i === city.main.length - 1).map((p) => ({ x: p.x / city.def.worldScale, y: p.y / city.def.worldScale })))} />
+        <circle className="dest" cx={dest.x} cy={dest.y} r={dot} />
+        <circle className="me" cx={tel.x} cy={tel.y} r={dot} style={{ strokeWidth: dot * 0.3 }} />
       </svg>
       <div className="drive-pad">
         <button {...hold('handbrake')} aria-label="Freno a mano" className="wide">Freno a mano</button>

@@ -262,7 +262,9 @@ export const City = z.object({
   id: Id,
   title: z.string().meta(title('Nome')),
   background: asset('Mappa (anteprima nello Studio)'),
-  laneWidth: z.number().min(20).default(56).meta(title('Larghezza strada')),
+  width: z.number().min(100).default(1920).meta(title('Larghezza della mappa')),
+  height: z.number().min(100).default(1080).meta(title('Altezza della mappa')),
+  laneWidth: z.number().min(8).default(56).meta(title('Larghezza strada')),
   worldScale: z.number().min(1).max(10).default(5).meta({ title: 'Ingrandimento della città', step: 0.5 }),
   streets: z.array(z.object({ id: Id, points: z.array(Pt).min(2).meta(title('Punti')) })).default([]).meta(title('Strade')),
   landmarks: z.array(z.object({
@@ -274,6 +276,12 @@ export const City = z.object({
     color: color('Colore (token o #hex)').default('token:landmark'),
     image: asset('Grafica (facoltativa)').optional(),
   })).default([]).meta(title('Luoghi riconoscibili')),
+  areas: z.array(z.object({
+    id: Id,
+    label: z.string().default('').meta(title('Nome')),
+    kind: z.enum(['water', 'park', 'plaza']).default('park').meta(title('Tipo')),
+    points: z.array(Pt).min(3).meta(title('Contorno')),
+  })).default([]).meta(title('Acqua, parchi e piazze')),
   buildings: z.boolean().default(true).meta(title('Genera i palazzi attorno alle strade')),
   seed: z.number().int().default(1).meta(title('Variante dei palazzi')),
   traffic: z.number().int().min(0).max(40).default(10).meta(title('Auto nel traffico')),
