@@ -1,0 +1,133 @@
+/**
+ * Test di accettazione del designer (docs/game-authoring.md): tutto dallo Studio, nessun file toccato a mano.
+ * Il test scrive davvero in content/: prima fa una copia, alla fine la ripristina.
+ */
+import { expect, test } from '@playwright/test';
+import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const CONTENT = path.resolve(import.meta.dirname, '../../content');
+const json = (f: string) => JSON.parse(readFileSync(path.join(CONTENT, f), 'utf8'));
+let backup = '';
+test.beforeAll(() => { backup = mkdtempSync(path.join(tmpdir(), 'xmas26-content-')); cpSync(CONTENT, backup, { recursive: true }); });
+test.afterAll(() => { rmSync(CONTENT, { recursive: true, force: true }); cpSync(backup, CONTENT, { recursive: true }); rmSync(backup, { recursive: true, force: true }); });
+
+test('un designer modifica grafica, timeline e contenuti senza codice', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
+  page.on('pageerror', (e) => problems.push(e.message));
+  page.on('dialog', (d) => d.accept());
+  await page.addInitScript(() => localStorage.removeItem('xmas26.studio.draft'));
+  await page.goto('/studio.html');
+  await expect(page.getByTestId('scene-prologo')).toBeVisible();
+  await page.screenshot({ path: 'test-results/studio-prima.png' });
+  const field = (scope: string, name: string, tag = 'input') => page.locator(`[data-testid=${scope}] [data-field=${name}] ${tag}`).first();
+
+  // 1. Sostituire un personaggio: stesso elemento, stesso ID, altro asset.
+  await page.getByTestId('layer-paolo').click();
+  await page.getByTestId('tab-asset').click();
+  await page.getByTestId('asset-char.gianni.pose.saluto').click();
+  await expect(page.locator('[data-el=paolo]')).toHaveAttribute('src', /char\/gianni\/pose\/saluto/);
+
+  // 2. Spostarlo e ridimensionarlo direttamente sul canvas.
+  const x0 = Number(await field('inspector-element', 'x').inputValue());
+  const h0 = Number(await field('inspector-element', 'height').inputValue());
+  const box = (await page.locator('[data-el=paolo]').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 120, box.y + box.height / 2, { steps: 5 }); await page.mouse.up();
+  const x1 = Number(await field('inspector-element', 'x').inputValue());
+  expect(x1).toBeLessThan(x0);
+  const handle = (await page.locator('.handle.nw').boundingBox())!;
+  await page.mouse.move(handle.x + 4, handle.y + 4); await page.mouse.down();
+  await page.mouse.move(handle.x + 4, handle.y + 90, { steps: 5 }); await page.mouse.up();
+  const h1 = Number(await field('inspector-element', 'height').inputValue());
+  expect(h1).toBeLessThan(h0);
+
+  // 3. Cambiare un colore globale.
+  await page.getByTestId('tab-tema').click();
+  const accent = page.locator('.record-row').filter({ has: page.locator('input.key[value="accent"]') }).locator('.color-field input').nth(1);
+  await accent.fill('#00c2a8');
+  await expect(page.locator('.pane-center .canvas')).toHaveCSS('--c-accent', '#00c2a8');
+
+  // 4. Cambiare una battuta e la relativa posa: si vede subito nell'anteprima del modulo.
+  await page.getByTestId('tab-scene').click();
+  await page.getByTestId('scene-copy-dialogo').click();
+  await field('content-form', 'text', 'textarea').fill('Battuta modificata dallo Studio.');
+  await field('content-form', 'pose', 'select').selectOption('posa-3');
+  await expect(page.getByTestId('module-ghost').getByTestId('dialogue-line')).toHaveText('Battuta modificata dallo Studio.');
+
+  // 5. Riordinare due scene.
+  await page.getByTestId('scene-down-copy-quiz').click();
+  // 6. Accorciare un clip trascinandone il bordo.
+  await page.getByTestId('scene-prologo').click();
+  const end = (await page.getByTestId('clip-sub-1-end').boundingBox())!;
+  await page.mouse.move(end.x + 3, end.y + 8); await page.mouse.down();
+  await page.mouse.move(end.x - 87, end.y + 8, { steps: 5 }); await page.mouse.up();
+  // 7. Modificare una risposta e un prezzo.
+  await page.getByTestId('scene-copy-quiz').click();
+  await field('content-form', 'text').fill('Risposta riscritta');
+  await page.getByTestId('scene-copy-shop').click();
+  await field('content-form', 'price').fill('7');
+
+  // 8. Salvare: prima il riepilogo delle modifiche, poi la scrittura su disco.
+  await expect(page.getByTestId('issues')).not.toContainText('errori');
+  await page.getByTestId('save').click();
+  await expect(page.getByTestId('save-dialog')).toContainText('content/dialogues/copy-incontro.json');
+  await page.getByTestId('save-confirm').click();
+  await expect(page.getByTestId('save')).toHaveText('Salvato');
+  expect(json('layouts/prologo.json').elements.find((e: any) => e.id === 'paolo')).toMatchObject({ assetId: 'char.gianni.pose.saluto', x: x1, height: h1 });
+  expect(json('themes/default.json').colors.accent).toBe('#00c2a8');
+  expect(json('dialogues/copy-incontro.json').lines[0]).toMatchObject({ text: 'Battuta modificata dallo Studio.', pose: 'posa-3' });
+  const seq = json('game.json').sequence; expect(seq.indexOf('copy-shop')).toBeLessThan(seq.indexOf('copy-quiz'));
+  expect(json('timelines/prologo.json').tracks.flatMap((t: any) => t.clips).find((c: any) => c.id === 'sub-1').durationMs).toBeLessThan(4000);
+  expect(json('quizzes/copy-prova.json').options[0].text).toBe('Risposta riscritta');
+  expect(json('shops/copy-bottega.json').entries[0].price).toBe(7);
+
+  // 9. Riaprire: le modifiche ci sono.
+  await page.reload();
+  await page.getByTestId('scene-copy-shop').click();
+  await expect(field('content-form', 'price')).toHaveValue('7');
+
+  // 10. Annullare una modifica (e ripeterla).
+  await field('content-form', 'price').fill('99');
+  await expect(page.getByTestId('save')).toHaveText('Salva (1)');
+  await page.getByTestId('undo').click();
+  await expect(field('content-form', 'price')).toHaveValue('7');
+  await expect(page.getByTestId('save')).toHaveText('Salvato');
+  await page.getByTestId('redo').click();
+  await expect(field('content-form', 'price')).toHaveValue('99');
+  await page.getByTestId('undo').click();
+
+  // 11. Giocare la versione aggiornata: nello Studio e nel gioco vero.
+  await page.getByTestId('scene-copy-dialogo').click();
+  await page.getByTestId('preview').click();
+  await expect(page.locator('.pane-center').getByTestId('dialogue-line')).toHaveText('Battuta modificata dallo Studio.');
+  await page.screenshot({ path: 'test-results/studio-dopo.png' });
+  await page.goto('/?mode=play&from=copy-shop');
+  await expect(page.getByTestId('buy-vocabolario')).toContainText('7 crediti');
+  expect(problems).toEqual([]);
+});
+
+test('trova e sostituisci, bozza automatica e validazione in linea', async ({ page }) => {
+  page.on('dialog', (d) => d.accept());
+  await page.addInitScript(() => { if (!sessionStorage.getItem('once')) { localStorage.removeItem('xmas26.studio.draft'); sessionStorage.setItem('once', '1'); } });
+  await page.goto('/studio.html');
+  await page.getByTestId('tab-contenuti').click();
+  await page.getByTestId('find').fill('GG Copy'); await page.getByTestId('replace').fill('GG Testi');
+  await page.getByTestId('replace-all').click();
+  await expect(page.getByTestId('status')).toContainText('occorrenze sostituite');
+  // Chiudendo senza salvare resta una bozza, che si può ripristinare.
+  await page.reload();
+  await page.getByTestId('draft-restore').click();
+  await page.getByTestId('tab-contenuti').click();
+  await page.getByTestId('content-collection').selectOption('characters');
+  await expect(page.getByTestId('doc-characters-gg-copy')).toContainText('GG Testi');
+  // Un riferimento rotto compare come errore e blocca il salvataggio.
+  await page.getByTestId('tab-scene').click();
+  await page.getByTestId('scene-copy-quiz').click();
+  await page.locator('[data-testid=inspector-node] [data-field=layout] select').selectOption('');
+  await page.locator('[data-testid=content-form] [data-field=correct] input').nth(1).uncheck();
+  await expect(page.getByTestId('issues')).toContainText('errori');
+  await expect(page.getByTestId('save')).toBeDisabled();
+});

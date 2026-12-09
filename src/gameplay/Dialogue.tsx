@@ -3,6 +3,7 @@ import type { Character, Project } from '../../schemas';
 import { Stage } from '../render/Stage';
 import { assetUrl } from '../render/theme';
 import type { ModuleProps } from './types';
+import { useKey } from './useKey';
 import { useClock } from './useClock';
 
 /** Posa richiesta, altrimenti quella predefinita: le varianti del cast non sono complete. */
@@ -21,10 +22,7 @@ export function Dialogue({ project, node, complete, auto, paused }: ModuleProps)
   const t = useClock(paused, i);
   const advanced = useRef(-1);
   useEffect(() => { if (auto && line && t >= line.durationMs && advanced.current !== i) { advanced.current = i; next(); } });
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } };
-    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
-  });
+  useKey((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next(); } });
   if (!line) return null;
   // Ogni lato mostra l'ultimo personaggio che ha parlato da quella parte.
   const last = (side: 'left' | 'right') => dialogue.lines.slice(0, i + 1).findLast((l) => l.side === side);

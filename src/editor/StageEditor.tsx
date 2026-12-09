@@ -1,0 +1,104 @@
+/** Canvas dello Studio: lo stesso Stage del gioco, con selezione e manipolazione diretta. */
+import { useMemo, useRef, useState } from 'react';
+import { StoryRunner } from '../engine/runner';
+import { MODULES } from '../ui/Player';
+import type { Element, Layout, Project, Route } from '../../schemas';
+import { sampleRoute } from '../gameplay/route';
+import { FitBox, Stage } from '../render/Stage';
+import type { Drawn } from '../render/stage';
+import { assetUrl } from '../render/theme';
+import { snap, startDrag } from './drag';
+import { setDoc, useStudio } from './store';
+
+const GRID = 10;
+
+export function patchElement(p: Project, layout: Layout, id: string, patch: Partial<Element>): Project {
+  return setDoc(p, 'layouts', { ...layout, elements: layout.elements.map((e) => (e.id === id ? { ...e, ...patch } : e)) });
+}
+
+export function StageEditor({ project, nodeId }: { project: Project; nodeId: string }) {
+  const { sel, t, commit, select } = useStudio();
+  const scale = useRef(1);
+  const [guides, setGuides] = useState(true);
+  const node = project.nodes[nodeId];
+  const layout = node.layout ? project.layouts[node.layout] : undefined;
+  // Anteprima fedele dei moduli interattivi: lo stesso componente del gioco, fermo e non cliccabile.
+  const ghostRunner = useMemo(() => new StoryRunner(project, { from: nodeId }), [project, nodeId]);
+  const Ghost = node.type === 'dialogue' || node.type === 'quiz' || node.type === 'shop' || node.type === 'reward' ? MODULES[node.type] : null;
+  const live = () => { const p = useStudio.getState().project!; return { p, layout: p.layouts[layout!.id] }; };
+
+  const move = (e: React.PointerEvent, el: Drawn) => {
+    select({ nodeId, elementId: el.id });
+    const base = layout!.elements.find((x) => x.id === el.id)!; if (base.locked) return;
+    startDrag(e, (dx, dy, ev) => { const { p, layout: l } = live(); commit(patchElement(p, l, el.id, { x: snap(base.x + dx / scale.current, GRID, ev.altKey), y: snap(base.y + dy / scale.current, GRID, ev.altKey) }), `move:${el.id}`); });
+  };
+  /** Ridimensiona in modo uniforme attorno all'anchor: l'anchor (es. i piedi) resta fermo. */
+  const resize = (e: React.PointerEvent, el: Drawn) => {
+    const base = layout!.elements.find((x) => x.id === el.id)!;
+    const rect = (e.currentTarget as HTMLElement).closest('.canvas')!.getBoundingClientRect();
+    const dist = (ev: { clientX: number; clientY: number }) => Math.hypot((ev.clientX - rect.left) / scale.current - el.x, (ev.clientY - rect.top) / scale.current - el.y) || 1;
+    const d0 = dist(e);
+    startDrag(e, (_dx, _dy, ev) => { const k = dist(ev) / d0; const { p, layout: l } = live(); commit(patchElement(p, l, el.id, { width: Math.max(4, Math.round(base.width * k)), height: Math.max(4, Math.round(base.height * k)) }), `resize:${el.id}`); });
+  };
+  const rotate = (e: React.PointerEvent, el: Drawn) => {
+    const rect = (e.currentTarget as HTMLElement).closest('.canvas')!.getBoundingClientRect();
+    startDrag(e, (_dx, _dy, ev) => {
+      const a = (Math.atan2((ev.clientY - rect.top) / scale.current - el.y, (ev.clientX - rect.left) / scale.current - el.x) * 180) / Math.PI + 90;
+      const { p, layout: l } = live(); commit(patchElement(p, l, el.id, { rotation: snap(a, 5, ev.altKey) }), `rotate:${el.id}`);
+    });
+  };
+
+  if (node.type === 'drive') return <FitBox project={project} onScale={(s) => (scale.current = s)}><RouteEditor project={project} route={project.routes[node.content!]} scale={scale} /></FitBox>;
+  if (!layout) return <div className="empty">Questa scena non ha un layout. Creane uno dall'ispettore.</div>;
+  return (
+    <div className="stage-editor" onPointerDown={() => select({ nodeId })}>
+      <FitBox project={project} onScale={(s) => (scale.current = s)}>
+        <Stage project={project} layoutId={layout.id} timelineId={node.timeline} t={t} onElementDown={move}
+          overlay={(frame) => {
+            const el = frame.elements.find((x) => x.id === sel.elementId); if (!el) return null;
+            const w = el.width * el.scale, h = el.height * el.scale;
+            return (
+              <div className="selection" data-testid="selection" style={{ left: el.x - el.anchorX * w, top: el.y - el.anchorY * h, width: w, height: h, transformOrigin: `${el.anchorX * 100}% ${el.anchorY * 100}%`, transform: `rotate(${el.rotation}deg)` }}>
+                {(['nw', 'ne', 'sw', 'se'] as const).map((c) => <i key={c} className={`handle ${c}`} onPointerDown={(e) => resize(e, el)} />)}
+                <i className="handle rot" onPointerDown={(e) => rotate(e, el)} />
+                <i className="anchor" style={{ left: `${el.anchorX * 100}%`, top: `${el.anchorY * 100}%` }} />
+              </div>
+            );
+          }}>
+          {guides && <div className="guides"><div className="safe" /></div>}
+        </Stage>
+        {Ghost && node.content && <div className="module-ghost" data-testid="module-ghost"><Ghost project={project} node={node} runner={ghostRunner} complete={() => {}} auto={false} paused autopilot={false} muted /></div>}
+      </FitBox>
+      <label className="guides-toggle"><input type="checkbox" checked={guides} onChange={(e) => setGuides(e.target.checked)} /> Guide e area sicura</label>
+    </div>
+  );
+}
+
+/** Editor del percorso guida: punti trascinabili, doppio clic per aggiungere. */
+function RouteEditor({ project, route, scale }: { project: Project; route: Route; scale: { current: number } }) {
+  const commit = useStudio((s) => s.commit);
+  const { width, height } = project.game.canvas;
+  const samples = sampleRoute(route.points, 120);
+  const save = (r: Route, key?: string) => commit(setDoc(useStudio.getState().project!, 'routes', r), key);
+  const cur = () => useStudio.getState().project!.routes[route.id];
+  return (
+    <div className="stage">
+      <img src={assetUrl(project, route.background)} alt="" style={{ position: 'absolute', inset: 0, width, height }} />
+      <svg className="route-editor" viewBox={`0 0 ${width} ${height}`} width={width} height={height}
+        onDoubleClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); save({ ...route, points: [...route.points, { x: Math.round((e.clientX - r.left) / scale.current), y: Math.round((e.clientY - r.top) / scale.current) }] }); }}>
+        <polyline points={samples.map((s) => `${s.x},${s.y}`).join(' ')} fill="none" stroke="var(--c-road)" strokeWidth={route.laneWidth} strokeLinecap="round" strokeLinejoin="round" opacity=".85" />
+        <polyline points={samples.map((s) => `${s.x},${s.y}`).join(' ')} fill="none" stroke="var(--c-roadLine)" strokeWidth="5" strokeDasharray="30 30" />
+        {route.pickups.map((pk) => { const s = samples[Math.round(pk.at * (samples.length - 1))]; return <circle key={pk.id} cx={s.x} cy={s.y} r="20" fill="var(--c-accent2)" />; })}
+        {route.points.map((pt, i) => (
+          <g key={i}>
+            <circle cx={pt.x} cy={pt.y} r="26" className="route-point" data-testid={`route-point-${i}`}
+              onPointerDown={(e) => startDrag(e, (dx, dy) => save({ ...cur(), points: cur().points.map((q, j) => (j === i ? { x: Math.round(pt.x + dx / scale.current), y: Math.round(pt.y + dy / scale.current) } : q)) }, `route:${i}`))}
+              onContextMenu={(e) => { e.preventDefault(); if (route.points.length > 2) save({ ...route, points: route.points.filter((_, j) => j !== i) }); }} />
+            <text x={pt.x} y={pt.y + 9} textAnchor="middle" fontSize="26" fill="#fff" pointerEvents="none">{i + 1}</text>
+          </g>
+        ))}
+      </svg>
+      <div className="caption">Trascina i punti · doppio clic per aggiungerne uno · clic destro per toglierlo</div>
+    </div>
+  );
+}

@@ -1,0 +1,248 @@
+/** Pannelli dello Studio: scene, asset, contenuti, ispettore. */
+import { useState } from 'react';
+import { COLLECTIONS, COLLECTION_NAMES, Clip as ClipSchema, Element as ElementSchema, Layout as LayoutSchema, NODE_CONTENT, NODE_TYPES, Node as NodeSchema, type CollectionName, type Element, type Node, type NodeType, type Project } from '../../schemas';
+import { fileOf, type Issue } from '../content/project';
+import { assetUrl } from '../render/theme';
+import { SchemaForm, defaultsOf, jsonSchemaOf } from './SchemaForm';
+import { patchElement } from './StageEditor';
+import { patchClip } from './TimelinePanel';
+import { newId, removeDoc, setDoc, usagesOf, useStudio } from './store';
+
+const clone = <T,>(v: T): T => structuredClone(v);
+
+/** Copia una scena con layout, timeline e contenuto propri: la copia è indipendente dall'originale. */
+export function duplicateNode(p: Project, nodeId: string): { project: Project; id: string } {
+  const src = p.nodes[nodeId]; const id = newId(src.id.replace(/-\d+$/, ''), Object.keys(p.nodes));
+  let next = p; const node: Node = { ...clone(src), id, title: `${src.title} (copia)`, outcomes: {} };
+  const copy = (c: CollectionName, ref?: string) => {
+    const doc = ref ? (p[c] as Record<string, any>)[ref] : undefined; if (!doc) return ref;
+    const nid = newId(id, Object.keys(next[c])); next = setDoc(next, c, { ...clone(doc), id: nid }); return nid;
+  };
+  node.layout = copy('layouts', src.layout); node.timeline = copy('timelines', src.timeline);
+  const coll = NODE_CONTENT[src.type]; if (coll) node.content = copy(coll, src.content);
+  next = setDoc(next, 'nodes', node);
+  const seq = [...next.game.sequence]; seq.splice(seq.indexOf(nodeId) + 1, 0, id);
+  return { project: { ...next, game: { ...next.game, sequence: seq } }, id };
+}
+
+export function deleteNode(p: Project, nodeId: string): Project {
+  const n = p.nodes[nodeId];
+  let next: Project = { ...removeDoc(p, 'nodes', nodeId), game: { ...p.game, sequence: p.game.sequence.filter((x) => x !== nodeId) } };
+  const drop = (c: CollectionName, ref?: string) => { if (ref && (next[c] as Record<string, unknown>)[ref] && !usagesOf(next, ref, { collection: c, id: ref }).length) next = removeDoc(next, c, ref); };
+  drop('layouts', n.layout); drop('timelines', n.timeline); const coll = NODE_CONTENT[n.type]; if (coll) drop(coll, n.content);
+  return next;
+}
+
+export function SceneList({ project }: { project: Project }) {
+  const { sel, commit, select, set } = useStudio();
+  const [drag, setDrag] = useState<number | null>(null);
+  const seq = project.game.sequence;
+  const reorder = (from: number, to: number) => { if (to < 0 || to >= seq.length || from === to) return; const s = [...seq]; const [x] = s.splice(from, 1); s.splice(to, 0, x); commit({ ...project, game: { ...project.game, sequence: s } }); };
+  const add = (type: NodeType) => {
+    const template = Object.values(project.nodes).find((n) => n.type === type);
+    if (template) { const r = duplicateNode(project, template.id); const seq2 = r.project.game.sequence.filter((x) => x !== r.id); seq2.splice(seq2.indexOf(sel.nodeId ?? '') + 1 || seq2.length, 0, r.id); commit({ ...r.project, game: { ...r.project.game, sequence: seq2 } }); select({ nodeId: r.id }); return; }
+    const id = newId(type, Object.keys(project.nodes));
+    commit({ ...setDoc(project, 'nodes', { id, title: `Nuova scena ${type}`, type, targetDurationSec: 10, skippable: true, fallback: 'default', outcomes: {}, skipIf: [] }), game: { ...project.game, sequence: [...seq, id] } }); select({ nodeId: id });
+  };
+  let clock = 0;
+  return (
+    <div className="scene-list">
+      {seq.map((id, i) => {
+        const n = project.nodes[id]; if (!n) return null; const start = clock; clock += n.targetDurationSec;
+        return (
+          <div key={id} data-testid={`scene-${id}`} className={`scene ${sel.nodeId === id ? 'selected' : ''} ${drag === i ? 'dragging' : ''}`} draggable
+            onClick={() => { select({ nodeId: id }); set({ t: 0, playing: false, preview: false }); }}
+            onDragStart={() => setDrag(i)} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag !== null) reorder(drag, i); setDrag(null); }} onDragEnd={() => setDrag(null)}>
+            <span className="n">{i + 1}</span>
+            <span className="scene-title"><b>{n.title}</b><small>{n.type} · {n.targetDurationSec}s · da {Math.floor(start / 60)}:{String(Math.round(start % 60)).padStart(2, '0')}{!n.skippable ? ' · 🔒' : ''}</small></span>
+            <span className="scene-tools" onClick={(e) => e.stopPropagation()}>
+              <button title="Sposta su" disabled={i === 0} onClick={() => reorder(i, i - 1)} data-testid={`scene-up-${id}`}>↑</button>
+              <button title="Sposta giù" disabled={i === seq.length - 1} onClick={() => reorder(i, i + 1)} data-testid={`scene-down-${id}`}>↓</button>
+              <button title="Duplica" onClick={() => { const r = duplicateNode(project, id); commit(r.project); select({ nodeId: r.id }); }}>⧉</button>
+              <button title="Elimina" onClick={() => { const used = usagesOf(project, id).filter((u) => u !== 'game.json'); if (confirm(`Eliminare «${n.title}»?${used.length ? `\nÈ citata da: ${used.join(', ')}` : ''}`)) { commit(deleteNode(project, id)); select({ nodeId: seq[i + 1] ?? seq[i - 1] }); } }}>✕</button>
+            </span>
+          </div>
+        );
+      })}
+      <select className="add" value="" onChange={(e) => e.target.value && add(e.target.value as NodeType)} data-testid="scene-add">
+        <option value="">+ Aggiungi scena…</option>{NODE_TYPES.map((t) => <option key={t}>{t}</option>)}
+      </select>
+    </div>
+  );
+}
+
+export function AssetBrowser({ project }: { project: Project }) {
+  const { sel, commit, select, set, load } = useStudio();
+  const [q, setQ] = useState('');
+  const node = sel.nodeId ? project.nodes[sel.nodeId] : undefined;
+  const layout = node?.layout ? project.layouts[node.layout] : undefined;
+  const assets = Object.values(project.manifest.assets).filter((a) => a.kind === 'image' && a.id.includes(q.toLowerCase()));
+  const use = (id: string) => {
+    if (!layout) { set({ status: 'Questa scena non ha un layout su cui mettere asset.' }); return; }
+    const a = project.manifest.assets[id]; const el = layout.elements.find((e) => e.id === sel.elementId);
+    if (el && el.kind === 'image') { // sostituzione: stesso ID, stessa posizione e altezza; la larghezza segue le proporzioni del nuovo asset
+      commit(patchElement(project, layout, el.id, { assetId: id, width: a.height ? Math.round((el.height * a.width) / a.height) : el.width })); return;
+    }
+    const h = Math.min(a.height || 300, id.startsWith('bg.') ? 1080 : 700); const eid = newId(id.split('.').slice(-2).join('-').replace(/[^a-z0-9-]/g, ''), layout.elements.map((e) => e.id));
+    const pose = a.anchor.y === 1;
+    const element: Element = { id: eid, name: id, kind: 'image', assetId: id, x: 960, y: pose ? 1010 : 540, width: a.height ? Math.round((h * a.width) / a.height) : h, height: h, rotation: 0, opacity: 1, flipX: false, anchorX: a.anchor.x, anchorY: a.anchor.y, visible: true, locked: false };
+    commit(setDoc(project, 'layouts', { ...layout, elements: [...layout.elements, element] })); select({ nodeId: sel.nodeId, elementId: eid });
+  };
+  const sync = async (path: string) => { set({ status: 'Sincronizzazione in corso…' }); const r = await (await fetch(path, { method: 'POST' })).json(); set({ status: (r.log ?? '').trim().split('\n').at(-1) ?? 'Fatto' }); if (r.ok) { const cur = useStudio.getState().project!; const m = (await (await fetch('/api/content')).json())['assets.manifest.json']; useStudio.setState({ project: { ...cur, manifest: m } }); } };
+  return (
+    <div className="asset-browser">
+      <div className="row"><input placeholder="Cerca asset…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <button title="Rilegge segnaposto, mappa Figma e inbox" onClick={() => sync('/api/sync-assets')}>⟳ Asset</button>
+        <button title="Scarica da Figma (richiede FIGMA_TOKEN)" onClick={() => sync('/api/sync-figma')}>⟳ Figma</button></div>
+      <p className="hint">{sel.elementId ? 'Clic: sostituisce l’asset dell’elemento selezionato.' : 'Clic: aggiunge l’asset alla scena.'}</p>
+      <div className="asset-grid">
+        {assets.map((a) => (
+          <button key={a.id} className="asset" title={`${a.id}\n${a.width}×${a.height} · ${a.status}${a.source.nodeId ? ` · Figma ${a.source.nodeId}` : ''}`} onClick={() => use(a.id)} data-testid={`asset-${a.id}`}>
+            <img src={assetUrl(project, a.id)} alt="" loading="lazy" /><span>{a.id}</span><i className={`status ${a.status}`} />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const TEXT_KEYS = new Set(['text', 'question', 'feedback', 'greeting', 'title', 'name', 'description']);
+function replaceText(v: any, find: string, repl: string, count: { n: number }, key?: string): any {
+  if (typeof v === 'string') { if (key && TEXT_KEYS.has(key) && v.includes(find)) { count.n += v.split(find).length - 1; return v.replaceAll(find, repl); } return v; }
+  if (Array.isArray(v)) return v.map((x) => replaceText(x, find, repl, count));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, replaceText(x, find, repl, count, k)]));
+  return v;
+}
+
+export function ContentBrowser({ project }: { project: Project }) {
+  const { sel, commit, select, set } = useStudio();
+  const [coll, setColl] = useState<CollectionName>('dialogues');
+  const [find, setFind] = useState(''); const [repl, setRepl] = useState('');
+  const docs = Object.values(project[coll] as Record<string, any>);
+  const count = { n: 0 }; if (find) for (const c of COLLECTION_NAMES) replaceText(project[c], find, repl, count);
+  return (
+    <div className="content-browser">
+      <select value={coll} onChange={(e) => setColl(e.target.value as CollectionName)} data-testid="content-collection">
+        {COLLECTION_NAMES.map((c) => <option key={c} value={c}>{COLLECTIONS[c].label} ({Object.keys(project[c]).length})</option>)}
+      </select>
+      <div className="doc-list">
+        {docs.map((d) => (
+          <div key={d.id} className={`doc ${sel.doc?.collection === coll && sel.doc.id === d.id ? 'selected' : ''}`} onClick={() => select({ ...sel, elementId: undefined, clipId: undefined, doc: { collection: coll, id: d.id } })} data-testid={`doc-${coll}-${d.id}`}>
+            <span><b>{d.title ?? d.name ?? d.id}</b><small>{d.id}</small></span>
+            <button title="Duplica" onClick={(e) => { e.stopPropagation(); const id = newId(d.id.replace(/-\d+$/, ''), Object.keys(project[coll])); commit(setDoc(project, coll, { ...clone(d), id })); select({ ...sel, doc: { collection: coll, id } }); }}>⧉</button>
+            <button title="Elimina" onClick={(e) => { e.stopPropagation(); const used = usagesOf(project, d.id, { collection: coll, id: d.id }); if (used.length) { set({ status: `Non eliminabile: «${d.id}» è usato da ${used.join(', ')}` }); return; } if (confirm(`Eliminare «${d.id}»?`)) { commit(removeDoc(project, coll, d.id)); select({ nodeId: sel.nodeId }); } }}>✕</button>
+          </div>
+        ))}
+      </div>
+      <button className="add" onClick={() => { const id = newId('nuovo', Object.keys(project[coll])); commit(setDoc(project, coll, { ...defaultsOf(jsonSchemaOf(COLLECTIONS[coll].schema)), id } as any)); select({ ...sel, doc: { collection: coll, id } }); }}>+ Nuovo in {COLLECTIONS[coll].label}</button>
+      <fieldset className="group"><legend>Trova e sostituisci nei testi</legend>
+        <input placeholder="Trova" value={find} onChange={(e) => setFind(e.target.value)} data-testid="find" />
+        <input placeholder="Sostituisci con" value={repl} onChange={(e) => setRepl(e.target.value)} data-testid="replace" />
+        <button disabled={!count.n} data-testid="replace-all" onClick={() => { let p = project; const c2 = { n: 0 }; for (const c of COLLECTION_NAMES) p = { ...p, [c]: replaceText(p[c], find, repl, c2) }; commit(p); set({ status: `${c2.n} occorrenze sostituite` }); }}>Sostituisci {count.n} occorrenze</button>
+      </fieldset>
+    </div>
+  );
+}
+
+function Issues({ issues, files }: { issues: Issue[]; files: string[] }) {
+  const mine = issues.filter((i) => files.includes(i.file));
+  return mine.length ? <ul className="inline-issues">{mine.map((i, k) => <li key={k} className={i.level}>{i.message}</li>)}</ul> : null;
+}
+
+export function Inspector({ project, issues }: { project: Project; issues: Issue[] }) {
+  const { sel, commit, select } = useStudio();
+  const node = sel.nodeId ? project.nodes[sel.nodeId] : undefined;
+  const layout = node?.layout ? project.layouts[node.layout] : undefined;
+  const tl = node?.timeline ? project.timelines[node.timeline] : undefined;
+  const ctx = { project, layoutId: layout?.id };
+
+  const clip = tl?.tracks.flatMap((t) => t.clips).find((c) => c.id === sel.clipId);
+  if (tl && clip) return (
+    <div className="inspector" data-testid="inspector-clip">
+      <h3>Clip <small>{clip.id}</small></h3>
+      <div className="row">
+        <button onClick={() => { const id = newId(clip.type, tl.tracks.flatMap((t) => t.clips.map((c) => c.id))); commit(setDoc(project, 'timelines', { ...tl, tracks: tl.tracks.map((t) => (t.clips.includes(clip) ? { ...t, clips: [...t.clips, { ...clone(clip), id, startMs: clip.startMs + clip.durationMs }] } : t)) })); select({ ...sel, clipId: id }); }}>⧉ Duplica</button>
+        <button onClick={() => { commit(setDoc(project, 'timelines', patchClip(tl, clip.id, null))); select({ nodeId: sel.nodeId }); }}>✕ Elimina</button>
+      </div>
+      <Issues issues={issues} files={[fileOf('timelines', tl.id)]} />
+      <SchemaForm schema={ClipSchema} value={clip} ctx={ctx} onChange={(v) => commit(setDoc(project, 'timelines', patchClip(tl, clip.id, v)), `form:clip:${clip.id}`)} />
+    </div>
+  );
+
+  const el = layout?.elements.find((e) => e.id === sel.elementId);
+  if (layout && el) {
+    const i = layout.elements.indexOf(el);
+    const order = (to: number) => { const list = layout.elements.filter((e) => e !== el); list.splice(Math.max(0, Math.min(list.length, to)), 0, el); commit(setDoc(project, 'layouts', { ...layout, elements: list })); };
+    return (
+      <div className="inspector" data-testid="inspector-element">
+        <h3>Elemento <small>{el.id}</small></h3>
+        <div className="row">
+          <button title="Porta in primo piano" onClick={() => order(layout.elements.length)}>⤒</button>
+          <button title="Avanti di un livello" onClick={() => order(i + 1)}>↑</button>
+          <button title="Indietro di un livello" onClick={() => order(i - 1)}>↓</button>
+          <button title="Porta in fondo" onClick={() => order(0)}>⤓</button>
+          <button title="Duplica" onClick={() => { const id = newId(el.id.replace(/-\d+$/, ''), layout.elements.map((e) => e.id)); commit(setDoc(project, 'layouts', { ...layout, elements: [...layout.elements, { ...clone(el), id, x: el.x + 40, y: el.y + 40 }] })); select({ ...sel, elementId: id }); }}>⧉</button>
+          <button title="Elimina" data-testid="element-delete" onClick={() => {
+            const clips = tl?.tracks.flatMap((t) => t.clips).filter((c) => c.target === el.id) ?? [];
+            if (clips.length && !confirm(`«${el.name}» è usato da ${clips.length} clip della timeline. Eliminare anche quelli?`)) return;
+            let p = setDoc(project, 'layouts', { ...layout, elements: layout.elements.filter((e) => e !== el) });
+            if (tl && clips.length) p = setDoc(p, 'timelines', { ...tl, tracks: tl.tracks.map((t) => ({ ...t, clips: t.clips.filter((c) => c.target !== el.id) })) });
+            commit(p); select({ nodeId: sel.nodeId });
+          }}>✕</button>
+        </div>
+        <Issues issues={issues} files={[fileOf('layouts', layout.id)]} />
+        <SchemaForm schema={ElementSchema} value={el} ctx={{ ...ctx, hide: el.kind === 'image' ? ['text', 'fontSize', 'fontToken', 'align', 'radius', 'color'] : el.kind === 'text' ? ['assetId', 'radius', 'flipX'] : ['assetId', 'text', 'fontSize', 'fontToken', 'align', 'flipX'] }}
+          onChange={(v) => commit(patchElement(project, layout, el.id, v), `form:el:${el.id}`)} />
+      </div>
+    );
+  }
+
+  if (sel.doc && (project[sel.doc.collection] as Record<string, any>)[sel.doc.id]) {
+    const { collection, id } = sel.doc; const doc = (project[collection] as Record<string, any>)[id];
+    return (
+      <div className="inspector" data-testid="inspector-doc">
+        <h3>{COLLECTIONS[collection].label} <small>{id}</small></h3>
+        <div className="row"><button onClick={() => select({ nodeId: sel.nodeId })}>← Torna alla scena</button></div>
+        <Issues issues={issues} files={[fileOf(collection, id)]} />
+        <SchemaForm schema={COLLECTIONS[collection].schema} value={doc} ctx={ctx} onChange={(v) => commit(setDoc(project, collection, v), `form:${collection}:${id}`)} />
+      </div>
+    );
+  }
+
+  if (!node) return <div className="inspector">Seleziona una scena.</div>;
+  const coll = NODE_CONTENT[node.type]; const content = coll && node.content ? (project[coll] as Record<string, any>)[node.content] : undefined;
+  const addEl = (kind: 'text' | 'rect') => {
+    if (!layout) return; const id = newId(kind === 'text' ? 'testo' : 'forma', layout.elements.map((e) => e.id));
+    const e: Element = { id, name: kind === 'text' ? 'Testo' : 'Forma', kind, x: 960, y: 540, width: kind === 'text' ? 800 : 400, height: kind === 'text' ? 100 : 300, rotation: 0, opacity: 1, flipX: false, anchorX: 0.5, anchorY: 0.5, visible: true, locked: false,
+      ...(kind === 'text' ? { text: 'Nuovo testo', color: 'token:text', fontSize: 56, fontToken: 'display', align: 'center' as const } : { color: 'token:surface', radius: 20 }) };
+    commit(setDoc(project, 'layouts', { ...layout, elements: [...layout.elements, e] })); select({ nodeId: node.id, elementId: id });
+  };
+  return (
+    <div className="inspector" data-testid="inspector-node">
+      <h3>Scena <small>{node.id}</small></h3>
+      <Issues issues={issues} files={[fileOf('nodes', node.id)]} />
+      <SchemaForm schema={NodeSchema} value={node} ctx={{ ...ctx, hide: ['skipIf'], overrides: { content: coll ? { ref: coll } : { readOnly: true }, mission: { enum: project.game.missions.map((m) => m.id) } } }}
+        onChange={(v) => commit(setDoc(project, 'nodes', v), `form:node:${node.id}`)} />
+      {content && coll && <>
+        <h3>{COLLECTIONS[coll].label} <small>{content.id}</small></h3>
+        <Issues issues={issues} files={[fileOf(coll, content.id)]} />
+        <div data-testid="content-form"><SchemaForm schema={COLLECTIONS[coll].schema} value={content} ctx={ctx} onChange={(v) => commit(setDoc(project, coll, v), `form:${coll}:${content.id}`)} /></div>
+      </>}
+      {layout ? <>
+        <h3>Layout <small>{layout.id}</small></h3>
+        <Issues issues={issues} files={[fileOf('layouts', layout.id)]} />
+        <div className="row"><button onClick={() => addEl('text')}>+ Testo</button><button onClick={() => addEl('rect')}>+ Forma</button></div>
+        <SchemaForm schema={LayoutSchema} value={layout} ctx={{ ...ctx, hide: ['id', 'elements'] }} onChange={(v) => commit(setDoc(project, 'layouts', v), `form:layout:${layout.id}`)} />
+        <div className="layers">
+          {[...layout.elements].reverse().map((e) => (
+            <div key={e.id} className="layer" onClick={() => select({ nodeId: node.id, elementId: e.id })} data-testid={`layer-${e.id}`}>
+              <button title="Visibilità" onClick={(ev) => { ev.stopPropagation(); commit(patchElement(project, layout, e.id, { visible: !e.visible })); }}>{e.visible ? '👁' : '–'}</button>
+              <button title="Blocco" onClick={(ev) => { ev.stopPropagation(); commit(patchElement(project, layout, e.id, { locked: !e.locked })); }}>{e.locked ? '🔒' : '·'}</button>
+              <span>{e.name}</span><small>{e.kind}</small>
+            </div>
+          ))}
+        </div>
+      </> : node.type !== 'drive' && <button className="add" onClick={() => { const id = newId(node.id, Object.keys(project.layouts)); commit(setDoc(setDoc(project, 'layouts', { id, title: node.title, background: 'token:bg', elements: [] }), 'nodes', { ...node, layout: id })); }}>+ Crea layout</button>}
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Stage } from '../render/Stage';
 import type { ModuleProps } from './types';
+import { useKey } from './useKey';
 import { useAfter, useClock } from './useClock';
 
 export function Quiz({ project, node, complete, auto, paused }: ModuleProps) {
@@ -13,14 +14,11 @@ export function Quiz({ project, node, complete, auto, paused }: ModuleProps) {
   const half = node.targetDurationSec * 500;
   useAfter(t, half, auto && !picked, () => setPicked(quiz.options.find((o) => o.correct)?.id));
   useAfter(picked ? t : 0, half, auto && !!picked, done);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => {
+  useKey((e) => {
       const n = Number(e.key);
       if (!picked && n >= 1 && n <= quiz.options.length) setPicked(quiz.options[n - 1].id);
       else if (picked && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); done(); }
-    };
-    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
-  });
+    });
   return (
     <Stage project={project} layoutId={node.layout}>
       <div className="panel quiz">

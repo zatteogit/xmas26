@@ -1,6 +1,6 @@
 # Piano di sviluppo · Xmas26
 
-Stato: **proposta del 9 dicembre 2026, da approvare.** Integra [AGENTS.md](../AGENTS.md) e [game-authoring.md](game-authoring.md) con due vincoli aggiuntivi: massima editabilità e integrazione con Figma. Dove questo piano e la specifica divergono, la divergenza è dichiarata.
+Stato: **approvato il 9 dicembre 2026.** Fasi 0–3 fatte, vedi [Stato](#8-stato). Integra [AGENTS.md](../AGENTS.md) e [game-authoring.md](game-authoring.md) con due vincoli aggiuntivi: massima editabilità e integrazione con Figma. Dove questo piano e la specifica divergono, la divergenza è dichiarata.
 
 ## 1. Audit: cosa c'è davvero
 
@@ -39,7 +39,7 @@ Cose che condizionano il motore:
 
 ### 3.1 Pipeline
 ```
-Figma ──(adapter)──▶ assets/game/_src/  ──(normalizza)──▶ assets/game/*.webp
+Figma ──(adapter)──▶ assets/sorgenti-gioco/ ──(normalizza)──▶ assets/game/*.webp
                           │                                    │
                           └────────▶ content/assets.manifest.json ◀── Studio / gioco
 ```
@@ -48,7 +48,7 @@ Tre adapter, stesso formato in uscita, così il resto della pipeline non sa da d
 | Adapter | Uso | Requisiti | Quando |
 |---|---|---|---|
 | **REST** (`npm run sync:figma`, pulsante «Sincronizza» nello Studio) | Batch ripetibile, anche da CI locale | Token personale Figma in `.env.local`, mai nel repo | Fase 1 |
-| **Manuale** (cartella `assets/game/_inbox/` con nomi = ID logici) | Fallback, asset non Figma, audio | Nessuno | Fase 1 |
+| **Manuale** (cartella `assets/sorgenti-gioco/inbox/` con nomi = ID logici) | Fallback, asset non Figma, audio | Nessuno | Fase 1 |
 | **Plugin locale** «Invia al gioco» | Dal canvas Figma allo Studio aperto su localhost, senza token | Plugin di sviluppo consentiti dall'organizzazione | Fase 4, se serve |
 
 Durante lo sviluppo un agente può fare la stessa sincronizzazione via MCP: utile per partire, ma non è una soluzione per il designer.
@@ -102,7 +102,7 @@ Scelte da fissare in ADR:
 - **Due clock.** Clock di gioco per lo stato; clock di preview per lo scrub. Lo scrub rende una scena come funzione pura di `(layout, timeline, t)` e non applica effetti: è ciò che rende sicuro trascinare il playhead.
 - **Effetti come transazioni con ID.** Lo StoryRunner li applica una volta sola; restart e checkpoint riapplicano da snapshot.
 - **Studio = dev server locale.** Un middleware Vite espone lettura/scrittura atomica limitata a `content/` e `assets/game/`, backup prima di ogni salvataggio, diff prima della pubblicazione. Nessun backend in produzione.
-- **Undo/redo a comandi** sul documento, non snapshot dell'intero stato.
+- **Undo/redo a istantanee** del documento immutabile (le parti non modificate sono condivise); un trascinamento è una sola voce.
 - **Budget di tempo nei dati.** Ogni nodo ha `targetDurationSec` e `timeoutSec`; `validate` calcola percorso nominale e massimo e fallisce oltre 600 s. Il tributo ha `skippable: false` imposto dallo schema.
 
 ## 5. Fasi
@@ -146,3 +146,29 @@ Non si tagliano: validazione, undo, salvataggio atomico, regia, fallback video, 
 - Qualità e alfa dei PNG oltre a quanto riportato nei registri esistenti.
 - Disponibilità di token REST e di plugin di sviluppo nell'organizzazione.
 - Licenze dei font.
+
+## 8. Stato
+
+Aggiornato il 9 dicembre 2026.
+
+| Fase | Stato | Note |
+|---|---|---|
+| 0 · Fondamenta | fatta | Schemi, validazione, test, [decisioni](decisioni.md) |
+| 1 · Pipeline asset | fatta in parte | Adapter locale e inbox provati. Adapter REST scritto ma **mai eseguito**: manca il token |
+| 2 · Vertical slice | fatta | Prologo + missione Copy completa + finale segnaposto |
+| 3 · Studio MVP | fatta | Test di accettazione del designer automatizzato in `tests/e2e/studio.spec.ts` |
+| 4 · Completamento | da fare | Puzzle, scelte, galleria/tributo, story graph, layout da frame Figma, audio reale, plugin |
+| 5 · Contenuti e consegna | da fare | Asset definitivi, tre missioni, tributo, finale, launcher, fallback video |
+
+### Verificato
+- `validate`, 14 test unitari, 4 test e2e, `build`.
+- Autoplay dall'inizio alla fine senza intervento, senza errori di console né richieste esterne (dev e build servita in locale).
+- Regia: pausa, salta, ricomincia scena, checkpoint. Errore al quiz non bloccante. Acquisto annullato dal ricomincia.
+- Studio: sostituzione asset, spostamento e ridimensionamento sul canvas, colore globale, battuta e posa, riordino scene, trim di un clip, risposta e prezzo, salvataggio su disco, riapertura, undo/redo, anteprima giocabile, bozza automatica, blocco del salvataggio con errori.
+
+### Non verificato
+- `sync:figma` contro l'API reale.
+- Audio: il codice c'è (clip `audio`, muto, volume per clip), ma nessun file audio è stato provato.
+- Schermo intero, proiettore, computer reale della presentazione, Windows.
+- Rotazione sul canvas e editor del percorso: funzionano a mano, non hanno un test automatico.
+- Durata reale del gioco completo: oggi il percorso nominale è 123 s perché esiste una sola missione.

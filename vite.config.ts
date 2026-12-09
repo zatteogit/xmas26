@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
-import { studioApi } from './scripts/studio-api';
+import { studioApi } from './scripts/studio-api.ts';
 
 export default defineConfig(({ command }) => ({
   base: './', // build statica apribile da qualsiasi percorso, anche offline

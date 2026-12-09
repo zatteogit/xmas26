@@ -16,7 +16,7 @@ import { FitBox, Stage } from '../render/Stage';
 import { Director } from './Director';
 
 /** Registro dei moduli: un tipo di scena = un componente. */
-const MODULES: Record<Exclude<NodeType, 'end'>, ComponentType<ModuleProps>> = {
+export const MODULES: Record<Exclude<NodeType, 'end'>, ComponentType<ModuleProps>> = {
   cutscene: Cutscene, drive: Drive, dialogue: Dialogue, quiz: Quiz, shop: Shop, reward: Reward,
 };
 

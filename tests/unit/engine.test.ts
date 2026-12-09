@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import { buildProject, projectToFiles } from '../../src/content/project';
+import { pathDurations, validateProject } from '../../src/content/validate';
+import { END, nextNodeId } from '../../src/engine/graph';
+import { StoryRunner } from '../../src/engine/runner';
+import { applyTx, check, initialState } from '../../src/engine/state';
+import { poseOnRoute, sampleRoute } from '../../src/gameplay/route';
+import { evalStage } from '../../src/render/stage';
+import { readContent } from '../helpers';
+
+const load = () => buildProject(readContent());
+
+describe('contenuti', () => {
+  it('rispettano gli schemi e la validazione semantica', () => {
+    const { project, issues } = load();
+    expect(issues).toEqual([]);
+    expect(validateProject(project).filter((i) => i.level === 'error')).toEqual([]);
+  });
+  it('restano entro il budget', () => {
+    const { project } = load(); const d = pathDurations(project);
+    expect(d.nominal).toBeLessThanOrEqual(project.game.budget.nominalSec);
+    expect(d.max).toBeLessThanOrEqual(project.game.budget.maxSec);
+  });
+  it('round-trip: Project → file → Project è stabile', () => {
+    const { project } = load();
+    const files = Object.fromEntries(Object.entries(projectToFiles(project)).map(([k, v]) => [k, JSON.parse(v)]));
+    const again = buildProject({ ...files, 'assets.manifest.json': project.manifest });
+    expect(again.issues).toEqual([]);
+    expect(projectToFiles(again.project)).toEqual(projectToFiles(project));
+  });
+  it('segnala riferimenti rotti e cicli senza uscita', () => {
+    const { project } = load();
+    const broken = structuredClone(project);
+    broken.nodes['copy-quiz'].content = 'inesistente';
+    broken.nodes['copy-shop'].outcomes = { default: 'copy-shop' };
+    const msgs = validateProject(broken).filter((i) => i.level === 'error').map((i) => i.message).join('\n');
+    expect(msgs).toMatch(/inesistente/); expect(msgs).toMatch(/non si arriva alla fine/);
+  });
+});
+
+describe('stato ed effetti', () => {
+  it('le transazioni sono idempotenti', () => {
+    const { project } = load(); const s0 = initialState(project);
+    const s1 = applyTx(s0, 'tx', [{ type: 'addCredits', amount: 10 }, { type: 'addItem', item: 'caffe' }]);
+    const s2 = applyTx(s1, 'tx', [{ type: 'addCredits', amount: 10 }, { type: 'addItem', item: 'caffe' }]);
+    expect(s2).toBe(s1); expect(s1.credits).toBe(s0.credits + 10); expect(s1.inventory.caffe).toBe(1);
+    expect(check(s1, { type: 'hasItem', item: 'caffe' })).toBe(true); expect(check(s1, { type: 'creditsGte', amount: 9999 })).toBe(false);
+  });
+  it('i crediti non scendono sotto zero', () => {
+    const { project } = load();
+    expect(applyTx(initialState(project), 'x', [{ type: 'addCredits', amount: -9999 }]).credits).toBe(0);
+  });
+});
+
+describe('StoryRunner', () => {
+  it('percorre la sequenza fino alla fine con gli outcome di fallback', () => {
+    const { project } = load(); const r = new StoryRunner(project); const visited: string[] = [];
+    for (let i = 0; i < 50 && !r.state.ended; i++) { visited.push(r.node.id); r.complete(); }
+    expect(visited).toEqual(project.game.sequence); expect(r.state.ended).toBe(true);
+  });
+  it('segue le diramazioni esplicite', () => {
+    const { project } = load();
+    project.nodes['copy-quiz'].outcomes = { wrong: 'copy-premio' };
+    expect(nextNodeId(project, 'copy-quiz', 'wrong')).toBe('copy-premio');
+    expect(nextNodeId(project, 'copy-quiz', 'correct')).toBe('copy-shop');
+    expect(nextNodeId(project, 'finale', 'default')).toBe(END);
+  });
+  it('ricominciare una scena annulla i suoi effetti, i checkpoint ripristinano lo stato', () => {
+    const { project } = load(); const r = new StoryRunner(project, { from: 'copy-shop' });
+    const before = r.state.game.credits;
+    r.apply('buy:caffe:0', [{ type: 'addCredits', amount: -10 }, { type: 'addItem', item: 'caffe' }]);
+    r.apply('buy:caffe:0', [{ type: 'addCredits', amount: -10 }, { type: 'addItem', item: 'caffe' }]);
+    expect(r.state.game.credits).toBe(before - 10);
+    r.restartNode();
+    expect(r.state.game.credits).toBe(before); expect(r.state.game.inventory.caffe).toBeUndefined();
+    r.complete(); r.complete(undefined, [{ type: 'addXp', amount: 5 }]);
+    expect(r.state.game.xp).toBe(5);
+    r.goToCheckpoint(0);
+    expect(r.node.id).toBe('copy-shop'); expect(r.state.game.xp).toBe(0);
+  });
+  it('non salta le scene protette', () => {
+    const { project } = load(); project.nodes.prologo.skippable = false;
+    const r = new StoryRunner(project);
+    expect(r.skip()).toBe(false); expect(r.node.id).toBe('prologo');
+  });
+  it('salta una scena quando le condizioni skipIf sono vere', () => {
+    const { project } = load(); project.nodes['copy-guida'].skipIf = [{ type: 'creditsGte', amount: 0 }];
+    const r = new StoryRunner(project); r.complete();
+    expect(r.node.id).toBe('copy-dialogo');
+  });
+});
+
+describe('timeline', () => {
+  it('lo scrub è una funzione pura del tempo', () => {
+    const { project } = load(); const l = project.layouts.prologo, tl = project.timelines.prologo;
+    expect(evalStage(l, tl, 5000)).toEqual(evalStage(l, tl, 5000));
+    const ids = (t: number) => evalStage(l, tl, t).elements.map((e) => e.id);
+    expect(ids(1000)).toContain('paolo'); expect(ids(1000)).not.toContain('luigi');
+    expect(ids(20000)).toContain('luigi'); expect(ids(20000)).not.toContain('paolo');
+    expect(evalStage(l, tl, 10000).captions[0].speaker).toBe('paolo');
+  });
+  it('i tween interpolano e mantengono il valore finale', () => {
+    const { project } = load(); const l = project.layouts.prologo, tl = project.timelines.prologo;
+    const x = (t: number) => evalStage(l, tl, t).elements.find((e) => e.id === 'luigi')!.x;
+    expect(x(4000)).toBe(2100); expect(x(5000)).toBeLessThan(2100); expect(x(5000)).toBeGreaterThan(1300); expect(x(23000)).toBe(1300);
+  });
+});
+
+describe('percorso guida', () => {
+  it('parte e arriva agli estremi, a velocità costante', () => {
+    const pts = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 300 }]; const s = sampleRoute(pts, 100);
+    expect(poseOnRoute(s, 0)).toMatchObject({ x: 0, y: 0 });
+    const end = poseOnRoute(s, 1); expect(end.x).toBeCloseTo(100, 0); expect(end.y).toBeCloseTo(300, 0);
+    const steps = s.slice(1).map((p, i) => Math.hypot(p.x - s[i].x, p.y - s[i].y));
+    expect(Math.max(...steps) / Math.min(...steps)).toBeLessThan(1.2);
+  });
+});

@@ -3,6 +3,7 @@ import type { Effect, Project } from '../../schemas';
 import { Stage } from '../render/Stage';
 import { assetUrl } from '../render/theme';
 import type { ModuleProps } from './types';
+import { useKey } from './useKey';
 import { useAfter, useClock } from './useClock';
 
 export const describeEffect = (p: Project, e: Effect): string => {
@@ -21,10 +22,7 @@ export function Reward({ project, node, complete, auto, paused }: ModuleProps) {
   const done = () => complete(undefined, reward.effects);
   const t = useClock(paused, 'reward');
   useAfter(t, node.targetDurationSec * 1000, auto, done);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); done(); } };
-    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
-  });
+  useKey((e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); done(); } });
   return (
     <Stage project={project} layoutId={node.layout}>
       <div className="panel reward">

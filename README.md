@@ -22,4 +22,47 @@ Le foto sorgente e il confronto con la foto intera di Cristina si trovano nel [p
 
 ## Videogioco Xmas26
 
-Per gli agenti di sviluppo: leggere prima [AGENTS.md](AGENTS.md) e la [specifica Game Authoring](docs/game-authoring.md). Priorità: editor visuale WYSIWYG, timeline multitraccia, contenuti dichiarativi, preview reale e runtime offline. Il cast esistente resta la sorgente da preservare. Il finale narrativo è ancora da approvare.
+Presentazione interattiva offline. Tutto ciò che si vede o si legge sta in `content/` come JSON e si modifica da **Xmas26 Studio**, senza toccare il codice. Per gli agenti: [AGENTS.md](AGENTS.md), [specifica](docs/game-authoring.md), [piano e stato](docs/piano-sviluppo.md), [decisioni](docs/decisioni.md).
+
+### Comandi
+
+Serve Node 22. La prima volta: `npm install`.
+
+| Comando | Cosa fa |
+|---|---|
+| `npm run editor` | Apre lo Studio su `http://localhost:5173/studio.html` |
+| `npm run dev` | Avvia il gioco su `http://localhost:5173` |
+| `npm run sync:assets` | Normalizza segnaposto, export del cast e file in `assets/sorgenti-gioco/inbox/` dentro `assets/game/`, aggiorna il manifest |
+| `npm run sync:figma` | Scarica da Figma i nodi di `content/figma-map.json`, poi esegue `sync:assets`. Richiede `FIGMA_TOKEN` in `.env.local` |
+| `npm run validate` | Schemi, riferimenti, grafo, asset e budget di durata |
+| `npm test` | Test unitari |
+| `npm run test:e2e` | Test nel browser, compreso il test di accettazione del designer |
+| `npm run build` | Build statica in `dist/` (solo il gioco, senza Studio) |
+| `npm run preview` | Serve `dist/` su `http://localhost:4173` |
+
+URL utili del gioco: `?mode=play|show|autoplay` e `?from=<id scena>`.
+
+### Dove sta cosa
+
+| Cartella | Contenuto |
+|---|---|
+| `content/` | Il gioco: `game.json` (ordine delle scene, budget), una cartella per tipo di contenuto, un file per elemento |
+| `content/assets.manifest.json` | Elenco degli asset per ID logico. Generato, non si modifica a mano |
+| `content/figma-map.json` | Mappa nodo Figma → ID logico |
+| `assets/game/` | Asset pronti per il gioco. Generati dal sync, versionati perché la build è offline |
+| `assets/sorgenti-gioco/` | Segnaposto e file messi a mano ([istruzioni](assets/sorgenti-gioco/README.md)) |
+| `schemas/` | Contratti dei contenuti. I form dello Studio nascono da qui |
+| `src/engine/` | Stato, effetti, StoryRunner. Nessun testo, colore o durata |
+| `src/gameplay/` | Un modulo per tipo di scena |
+| `src/render/` | Palco condiviso da gioco e Studio |
+| `src/editor/` | Lo Studio |
+
+### Cambiare una grafica
+
+1. **Da Figma:** modifica il nodo, poi `npm run sync:figma` (o «⟳ Figma» nello Studio). L'ID logico non cambia, quindi nessun contenuto va toccato.
+2. **A mano:** metti il file in `assets/sorgenti-gioco/inbox/` chiamandolo come l'ID logico (`bg.fungo.png`), poi `npm run sync:assets` (o «⟳ Asset»).
+3. **Un asset nuovo:** come sopra con un ID nuovo; comparirà nel browser asset dello Studio.
+
+### Licenze
+
+Dipendenze a runtime: Phaser, React, Zod, Zustand, tutte MIT. I font in `font/` e i loghi nella pagina «Grafiche» di Figma **non sono usati dal gioco**: le licenze non sono state verificate.

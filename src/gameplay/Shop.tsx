@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 import { Stage } from '../render/Stage';
 import { assetUrl } from '../render/theme';
 import type { ModuleProps } from './types';
+import { useKey } from './useKey';
 import { useAfter, useClock } from './useClock';
 
 export function Shop({ project, node, runner, complete, auto, paused }: ModuleProps) {
@@ -19,10 +20,7 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
   const t = useClock(paused, 'shop');
   useAfter(t, node.targetDurationSec * 400, auto, () => { const e = shop.entries.find((x) => x.price <= credits && x.stock > 0); if (e) buy(e.item, e.price, e.stock); });
   useAfter(t, node.targetDurationSec * 1000, auto, () => complete());
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' || e.key === 'Enter') complete(); };
-    window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
-  });
+  useKey((e) => { if (e.key === 'Escape' || e.key === 'Enter') complete(); });
   const keeper = shop.keeper ? project.characters[shop.keeper] : undefined;
   return (
     <Stage project={project} layoutId={node.layout}>
