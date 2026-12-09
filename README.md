@@ -39,10 +39,12 @@ Serve Node 22. La prima volta: `npm install`.
 | `npm run test:e2e` | Test nel browser, compreso il test di accettazione del designer |
 | `npm run build` | Build statica in `dist/` (solo il gioco, senza Studio) |
 | `npm run preview` | Serve `dist/` su `http://localhost:4173` |
+| `npm run presenta` | Compila, serve `dist/` in locale e apre il browser. Su macOS: doppio clic su `Avvia Xmas26.command` |
+| `npm run record` | Registra il video di riserva (run intera in Autoplay) in `video/` |
 
 URL utili del gioco: `?mode=play|show|autoplay`, `?from=<id scena>` e `?speed=N` (tempo accelerato, solo per le prove).
 
-Stato: **prelavorato**. Il gioco si gioca dall'inizio alla fine, ma grafica, testi e schede del tributo sono segnaposto da sostituire dallo Studio. Dettagli in [docs/piano-sviluppo.md](docs/piano-sviluppo.md#8-stato).
+Stato: **prelavorato**. Il gioco si gioca dall'inizio alla fine, ma grafica, testi e schede del tributo sono segnaposto da sostituire dallo Studio. Dettagli in [docs/piano-sviluppo.md](docs/piano-sviluppo.md#8-stato). Avvio, calendario e checklist per il giorno: [docs/presentazione.md](docs/presentazione.md).
 
 ### Dove sta cosa
 

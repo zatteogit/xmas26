@@ -133,7 +133,7 @@ Non si tagliano: validazione, undo, salvataggio atomico, regia, fallback video, 
 
 | # | Decisione | Perché blocca | Default se non arriva risposta |
 |---|---|---|---|
-| 1 | **Data della presentazione** e macchina (Mac/Windows, risoluzione proiettore) | Determina quali tagli applicare | Si procede per fasi, tagli decisi a fine fase 3 |
+| 1 | ~~Data della presentazione e macchina~~ **Decisa: 16 dicembre 2026, MacBook Pro + proiettore.** Vedi [presentazione.md](presentazione.md) | Chiusura contenuti lunedì 14 | Windows esce dal perimetro; resta da sapere la risoluzione del proiettore |
 | 2 | **Repository pubblico.** Testi su persone reali, tributo, nuovi asset del cast | AGENTS.md vieta nuovi asset personali/aziendali senza autorizzazione | Nel repo solo placeholder e contenuti neutri; contenuti reali in una cartella locale ignorata da git |
 | 3 | **Token Figma** per l'adapter REST (e se l'organizzazione lo consente) | Senza, il sync ripetibile è solo manuale o via agente | Adapter manuale + sync via MCP durante lo sviluppo |
 | 4 | **Chi produce fondali, POI, veicoli, UI kit** e quando | Oggi non esistono | Placeholder geometrici con ID logici definitivi |
@@ -186,5 +186,5 @@ Cosa è stato preso dai giochi fatti bene (meccaniche, non contenuti): camera ch
 - Una run intera a velocità reale (10 minuti): provata solo accelerata.
 - `sync:figma` contro l'API reale.
 - Audio: gli effetti sono sintetizzati dal browser e non sono stati ascoltati (ambiente senza audio); nessun file audio provato.
-- Schermo intero, proiettore, computer reale della presentazione, Windows.
+- Schermo intero, proiettore, MacBook della presentazione, Safari. Launcher `Avvia Xmas26.command`: scritto e provato solo su Linux tramite `npm run presenta`, mai su macOS.
 - Rotazione sul canvas, editor del percorso e form «Gioco» dello Studio: funzionano a mano, non hanno un test automatico.

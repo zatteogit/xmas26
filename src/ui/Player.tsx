@@ -88,8 +88,11 @@ export function Player({ project, mode = 'play', from, state, persist = false, d
   const [, force] = useState(0);
   useEffect(() => {
     (window as any).__runner = runner; // usato dai test e2e e dal debug
+    // Lo schermo non deve spegnersi durante la presentazione.
+    const awake = () => { if (document.visibilityState === 'visible') (navigator as any).wakeLock?.request('screen').catch(() => {}); };
+    awake(); document.addEventListener('visibilitychange', awake);
     const iv = setInterval(() => runner.tick(0.25 * time.scale), 250);
-    return () => clearInterval(iv);
+    return () => { clearInterval(iv); document.removeEventListener('visibilitychange', awake); };
   }, [runner]);
   useEffect(() => runner.store.subscribe((s, prev) => { if (s.ended !== prev.ended) force((n) => n + 1); }), [runner]);
   return (

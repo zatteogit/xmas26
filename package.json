@@ -13,7 +13,9 @@
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "presenta": "node scripts/presenta.mjs",
+    "record": "node scripts/record-fallback.mjs"
   },
   "dependencies": {
     "phaser": "4.2.1",

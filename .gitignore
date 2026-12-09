@@ -26,3 +26,4 @@ dist/
 .studio/
 test-results/
 playwright-report/
+video/
