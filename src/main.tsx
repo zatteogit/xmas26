@@ -1,0 +1,36 @@
+import { StrictMode, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { buildProject } from './content/project';
+import { validateProject } from './content/validate';
+import { StoryRunner, type Mode } from './engine/runner';
+import { FitBox } from './render/Stage';
+import { Player } from './ui/Player';
+import './ui/styles.css';
+
+// I contenuti entrano nel bundle: a runtime nessuna richiesta esterna.
+const { project, issues } = buildProject(import.meta.glob('/content/**/*.json', { eager: true, import: 'default' }));
+const errors = [...issues, ...(issues.length ? [] : validateProject(project))].filter((i) => i.level === 'error');
+const params = new URLSearchParams(location.search);
+
+function App() {
+  const urlMode = params.get('mode') as Mode | null;
+  const [start, setStart] = useState<{ mode: Mode; resume: boolean } | null>(urlMode ? { mode: urlMode, resume: false } : null);
+  if (errors.length) return <div className="errors"><h1>Contenuti non validi</h1><ul>{errors.map((e, i) => <li key={i}><code>{e.file}</code> {e.message}</li>)}</ul></div>;
+  if (start) return <Player project={project} mode={start.mode} from={params.get('from') ?? undefined} state={start.resume ? StoryRunner.loadSave() : undefined} persist />;
+  const save = StoryRunner.loadSave();
+  return (
+    <FitBox project={project}>
+      <div className="stage title-screen">
+        <h1>{project.game.title}</h1>
+        <div className="title-actions">
+          <button className="btn" data-testid="start-play" onClick={() => setStart({ mode: 'play', resume: false })}>Gioca</button>
+          <button className="btn ghost" data-testid="start-show" onClick={() => setStart({ mode: 'show', resume: false })}>Show</button>
+          <button className="btn ghost" data-testid="start-autoplay" onClick={() => setStart({ mode: 'autoplay', resume: false })}>Autoplay</button>
+          {save && project.nodes[save.currentNode] && <button className="btn ghost" onClick={() => setStart({ mode: 'play', resume: true })}>Continua</button>}
+        </div>
+        <p className="muted">H regia · P pausa · N salta · R ricomincia scena · M muto · F schermo intero · O autopilot</p>
+      </div>
+    </FitBox>
+  );
+}
+createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

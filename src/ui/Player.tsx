@@ -1,0 +1,82 @@
+/** Host del gioco: sceglie il modulo per la scena corrente e offre la regia. */
+import { Fragment, useEffect, useMemo, useState, type ComponentType } from 'react';
+import { useStore } from 'zustand';
+import type { NodeType, Project } from '../../schemas';
+import { StoryRunner, type Mode } from '../engine/runner';
+import type { GameState } from '../engine/state';
+import { Cutscene } from '../gameplay/Cutscene';
+import { Dialogue } from '../gameplay/Dialogue';
+import { Drive } from '../gameplay/Drive';
+import { Quiz } from '../gameplay/Quiz';
+import { Reward } from '../gameplay/Reward';
+import { Shop } from '../gameplay/Shop';
+import type { ModuleProps } from '../gameplay/types';
+import { useAfter, useClock } from '../gameplay/useClock';
+import { FitBox, Stage } from '../render/Stage';
+import { Director } from './Director';
+
+/** Registro dei moduli: un tipo di scena = un componente. */
+const MODULES: Record<Exclude<NodeType, 'end'>, ComponentType<ModuleProps>> = {
+  cutscene: Cutscene, drive: Drive, dialogue: Dialogue, quiz: Quiz, shop: Shop, reward: Reward,
+};
+
+function Scene({ runner }: { runner: StoryRunner }) {
+  const s = useStore(runner.store);
+  const node = runner.node; const project = runner.project;
+  if (!node) return <div className="panel">Scena «{s.game.currentNode}» inesistente.</div>;
+  if (s.ended || node.type === 'end') return (
+    <Stage project={project} layoutId={node.layout}>
+      <div className="end-actions"><button className="btn" data-testid="restart" onClick={() => runner.restartGame()}>Ricomincia</button></div>
+    </Stage>
+  );
+  const Module = MODULES[node.type];
+  const visit = s.game.visit;
+  const complete: ModuleProps['complete'] = (outcome, effects) => { if (runner.state.game.visit === visit && !runner.state.ended) runner.complete(outcome, effects); };
+  return (
+    <Fragment key={`${node.id}#${visit}`}>
+      <Module project={project} node={node} runner={runner} complete={complete} auto={s.mode === 'autoplay'} paused={s.paused} autopilot={s.autopilot} muted={s.muted} />
+      {node.timeoutSec !== undefined && s.mode !== 'play' && <Timeout ms={node.timeoutSec * 1000} paused={s.paused} fire={() => complete(node.fallback)} />}
+    </Fragment>
+  );
+}
+
+/** Timeout di sicurezza (Show e Autoplay): una scena interattiva non può bloccare la presentazione. */
+function Timeout({ ms, paused, fire }: { ms: number; paused: boolean; fire: () => void }) {
+  useAfter(useClock(paused, 'timeout'), ms, true, fire);
+  return null;
+}
+
+function Hud({ runner }: { runner: StoryRunner }) {
+  const g = useStore(runner.store, (s) => s.game);
+  const mission = runner.project.game.missions.find((m) => m.id === runner.node?.mission);
+  const items = Object.values(g.inventory).reduce((a, b) => a + b, 0);
+  return (
+    <div className="hud" data-testid="hud">
+      {mission && <span className="chip">{mission.title}</span>}
+      <span className="chip" data-testid="hud-credits">● {g.credits}</span>
+      <span className="chip">XP {g.xp}</span>
+      <span className="chip">Zaino {items}</span>
+      <span className="chip">Missioni {g.completedMissions.length}/{runner.project.game.missions.length}</span>
+    </div>
+  );
+}
+
+export type PlayerProps = { project: Project; mode?: Mode; from?: string; state?: GameState; persist?: boolean; director?: boolean };
+
+export function Player({ project, mode = 'play', from, state, persist = false, director = true }: PlayerProps) {
+  const runner = useMemo(() => new StoryRunner(project, { mode, from, state, persist }), [project, mode, from, state]);
+  const [, force] = useState(0);
+  useEffect(() => {
+    (window as any).__runner = runner; // usato dai test e2e e dal debug
+    const iv = setInterval(() => runner.tick(0.25), 250);
+    return () => clearInterval(iv);
+  }, [runner]);
+  useEffect(() => runner.store.subscribe((s, prev) => { if (s.ended !== prev.ended) force((n) => n + 1); }), [runner]);
+  return (
+    <FitBox project={project}>
+      <Scene runner={runner} />
+      <Hud runner={runner} />
+      {director && <Director runner={runner} />}
+    </FitBox>
+  );
+}

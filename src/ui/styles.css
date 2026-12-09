@@ -1,0 +1,74 @@
+/* Stili del gioco. Tutti i colori, font e misure arrivano dai token del tema (--c-*, --f-*, --s-*). */
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; background: #000; overflow: hidden; }
+button, select, input, textarea { font: inherit; color: inherit; }
+.fitbox { position: relative; width: 100%; height: 100%; overflow: hidden; background: #000; }
+.canvas { position: absolute; left: 50%; top: 50%; transform-origin: center; overflow: hidden; background: var(--c-bg); color: var(--c-text); font-family: var(--f-body); font-size: var(--s-text); user-select: none; }
+.stage { position: absolute; inset: 0; overflow: hidden; }
+.stage-world { position: absolute; inset: 0; transform-origin: center; }
+.stage-world img { display: block; }
+.stage-text { white-space: pre-wrap; line-height: 1.15; font-weight: 700; }
+.missing { display: grid; place-items: center; background: repeating-linear-gradient(45deg, #f0f3, #f0f3 20px, #0003 20px, #0003 40px); border: 3px dashed #f0f; font-size: 22px; }
+.caption { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); max-width: 1500px; padding: 18px 34px; border-radius: var(--s-radius); background: color-mix(in srgb, var(--c-bg) 82%, transparent); text-align: center; line-height: 1.25; }
+.caption b { color: var(--c-accent2); margin-right: 14px; }
+
+.btn { padding: 16px 34px; border: 0; border-radius: 999px; background: var(--c-accent); color: var(--c-text); font-weight: 700; cursor: pointer; font-size: var(--s-text); }
+.btn.ghost { background: transparent; box-shadow: inset 0 0 0 3px var(--c-accent); }
+.btn:hover { filter: brightness(1.1); }
+.panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 1300px; padding: 48px; border-radius: calc(var(--s-radius) * 1.5); background: color-mix(in srgb, var(--c-surface) 94%, transparent); box-shadow: 0 30px 80px #0008; }
+.panel h2 { margin: 0 0 var(--s-gap); font-family: var(--f-display); font-size: 52px; line-height: 1.1; }
+.portrait { width: 120px; height: 120px; border-radius: 50%; flex: none; }
+
+.title-screen { display: grid; place-content: center; justify-items: center; gap: 40px; }
+.title-screen h1 { margin: 0; font-family: var(--f-display); font-size: 200px; color: var(--c-accent); letter-spacing: -4px; }
+.title-actions { display: flex; gap: var(--s-gap); }
+.muted { color: var(--c-muted); font-size: var(--s-small); }
+.end-actions { position: absolute; left: 0; right: 0; bottom: 140px; display: grid; place-items: center; }
+
+.actor { position: absolute; bottom: 60px; height: 820px; filter: brightness(.55); transition: filter .25s, transform .25s; transform-origin: bottom center; }
+.actor.left { left: 180px; } .actor.right { right: 180px; transform: scaleX(-1); }
+.actor.active { filter: none; transform: scale(1.04); } .actor.right.active { transform: scale(-1.04, 1.04); }
+.dialogue-box { position: absolute; left: 50%; bottom: 50px; transform: translateX(-50%); width: 1200px; min-height: 190px; display: flex; align-items: center; gap: 28px; padding: 28px 36px; border: 0; border-radius: var(--s-radius); background: color-mix(in srgb, var(--c-surface) 94%, transparent); text-align: left; cursor: pointer; box-shadow: 0 20px 60px #0008; }
+.dialogue-box.right { flex-direction: row-reverse; text-align: right; }
+.dialogue-text { flex: 1; display: grid; gap: 8px; line-height: 1.25; }
+.dialogue-text b { color: var(--c-accent2); font-size: var(--s-small); text-transform: uppercase; letter-spacing: 2px; }
+.hint { color: var(--c-muted); font-size: var(--s-small); }
+
+.options { display: grid; gap: 18px; }
+.option { display: flex; align-items: center; gap: 22px; padding: 22px 28px; border: 3px solid transparent; border-radius: var(--s-radius); background: color-mix(in srgb, var(--c-text) 10%, transparent); text-align: left; cursor: pointer; }
+.option:not(:disabled):hover { border-color: var(--c-accent); }
+.option kbd { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: var(--c-bg); font: inherit; font-size: var(--s-small); }
+.option.ok, .option.reveal { border-color: var(--c-ok); } .option.ko { border-color: var(--c-ko); animation: shake .4s; }
+.feedback { margin-top: var(--s-gap); display: flex; align-items: center; justify-content: space-between; gap: var(--s-gap); }
+.feedback.ok span { color: var(--c-ok); } .feedback.ko span { color: var(--c-ko); }
+@keyframes shake { 25% { transform: translateX(-14px) rotate(-1deg); } 75% { transform: translateX(14px) rotate(1deg); } }
+
+.shop header { display: flex; align-items: center; gap: var(--s-gap); margin-bottom: var(--s-gap); }
+.shop header h2 { margin: 0; } .shop header p { margin: 6px 0 0; color: var(--c-muted); }
+.credits { margin-left: auto; color: var(--c-accent2); font-size: 44px; }
+.shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-gap); }
+.product { display: grid; justify-items: center; gap: 8px; padding: 26px; border: 3px solid transparent; border-radius: var(--s-radius); background: color-mix(in srgb, var(--c-text) 10%, transparent); cursor: pointer; text-align: center; }
+.product:not(:disabled):hover { border-color: var(--c-accent); } .product:disabled { opacity: .45; cursor: default; }
+.product img { width: 150px; height: 150px; } .product small { color: var(--c-muted); font-size: 22px; min-height: 52px; }
+.product .price { color: var(--c-accent2); font-weight: 700; } .product em { font-size: 22px; color: var(--c-ok); font-style: normal; }
+.shop footer { margin-top: var(--s-gap); text-align: right; }
+.reward { text-align: center; width: 900px; }
+.reward ul { list-style: none; padding: 0; color: var(--c-accent2); display: grid; gap: 8px; }
+.pop { width: 260px; animation: pop .6s cubic-bezier(.3, 1.6, .5, 1); } @keyframes pop { from { transform: scale(0) rotate(-40deg); } }
+
+.phaser-host { position: absolute; inset: 0; } .phaser-host canvas { display: block; }
+.drive-hud { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; align-items: center; gap: var(--s-gap); padding: 14px 30px; border-radius: 999px; background: color-mix(in srgb, var(--c-bg) 85%, transparent); font-size: var(--s-small); }
+.bar { width: 420px; height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--c-text) 20%, transparent); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--c-accent); }
+.drive-pad { position: absolute; right: 40px; bottom: 40px; display: flex; gap: 12px; }
+.drive-pad button { width: 84px; height: 84px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--c-surface) 85%, transparent); cursor: pointer; font-size: 30px; }
+
+.hud { position: absolute; top: 24px; right: 100px; display: flex; gap: 12px; pointer-events: none; }
+.chip { padding: 8px 20px; border-radius: 999px; background: color-mix(in srgb, var(--c-bg) 80%, transparent); font-size: var(--s-small); font-weight: 700; }
+.director-toggle { position: absolute; top: 20px; right: 24px; width: 56px; height: 56px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--c-bg) 70%, transparent); cursor: pointer; opacity: .35; }
+.director-toggle:hover, .director.open .director-toggle { opacity: 1; }
+.director-bar { position: absolute; top: 90px; right: 24px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; max-width: 1500px; padding: 14px; border-radius: var(--s-radius); background: color-mix(in srgb, var(--c-bg) 92%, transparent); font-size: 22px; }
+.director-bar button, .director-bar select { padding: 10px 18px; border: 0; border-radius: 12px; background: var(--c-surface); cursor: pointer; }
+.director-bar button:disabled { opacity: .4; cursor: not-allowed; } .director-bar .on { background: var(--c-accent); }
+.timer { align-self: center; padding: 0 10px; font-variant-numeric: tabular-nums; } .timer.late { color: var(--c-ko); }
+.paused-badge { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); padding: 10px 28px; border-radius: 999px; background: var(--c-accent2); color: var(--c-bg); font-weight: 700; }
+.errors { height: 100%; overflow: auto; padding: 40px; background: #300; color: #fff; font: 16px system-ui; }
