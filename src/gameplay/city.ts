@@ -3,7 +3,7 @@ import type { City as CityDef, Route } from '../../schemas';
 import { sampleRoute, type Pt } from './route';
 
 export type Rect = { x: number; y: number; w: number; h: number; tone: number };
-export type Landmark = { id: string; label: string; shape: 'rect' | 'circle' | 'water'; x: number; y: number; w: number; h: number; color: string; image?: string };
+export type Landmark = { id: string; label: string; shape: 'rect' | 'circle' | 'water'; x: number; y: number; w: number; h: number; color: string; image?: string; featured?: boolean };
 export type World = {
   def: CityDef; width: number; height: number; roadWidth: number;
   /** Luoghi riconoscibili in coordinate mondo; x e y sono il centro. */
@@ -61,7 +61,7 @@ export function buildCity(route: Route, def: CityDef, canvas: { width: number; h
   const areas = def.areas.map((a) => { const points = scale(a.points); return { id: a.id, label: a.label, kind: a.kind, points, center: { x: points.reduce((n, p) => n + p.x, 0) / points.length, y: points.reduce((n, p) => n + p.y, 0) / points.length } }; });
   const inArea = (x: number, y: number) => areas.some((a) => inside(a.points, x, y));
   const buildings: Rect[] = []; const trees: World['trees'] = [];
-  if (def.buildings) {
+  if (def.buildings && !def.ground) {
     const rand = rng(hash(def.id) + def.seed); const clear = roadWidth / 2 + SIDEWALK;
     const free = (x: number, y: number, w: number, h: number) => {
       for (let i = 0; i <= 2; i++) for (let j = 0; j <= 2; j++) if (roadDist(x + (w * i) / 2, y + (h * j) / 2) < clear) return false;
@@ -84,8 +84,24 @@ export function buildCity(route: Route, def: CityDef, canvas: { width: number; h
       }
     }
   }
-  for (const l of landmarks) if (l.shape === 'rect') buildings.push({ x: l.x - l.w / 2, y: l.y - l.h / 2, w: l.w, h: l.h, tone: -1 });
+  if (!def.ground) for (const l of landmarks) if (l.shape === 'rect') buildings.push({ x: l.x - l.w / 2, y: l.y - l.h / 2, w: l.w, h: l.h, tone: -1 });
   return { def, width, height, roadWidth, landmarks, areas, main, mainLength, roads, buildings, trees, roadDist };
+}
+
+export const ROAD = 1, WATER = 2;
+/** Legge strade e acqua dai colori della mappa: chiaro e poco colorato è strada, molto più blu che rosso è acqua. Un valore per pixel. */
+export function groundMask(rgba: ArrayLike<number>, w: number, h: number, d: CityDef['detect']): Uint8Array {
+  const road = new Uint8Array(w * h), out = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2], lo = Math.min(r, g, b);
+    if (lo >= d.minLight && Math.max(r, g, b) - lo <= d.maxSpread) road[i] = 1;
+    else if (d.waterMargin > 0 && b - r >= d.waterMargin) out[i] = WATER;
+  }
+  // Margine: le strade sottili restano guidabili anche con una ruota sul bordo.
+  const t = d.tolerance, row = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let hit = 0; for (let k = Math.max(0, x - t); k <= Math.min(w - 1, x + t) && !hit; k++) hit = road[y * w + k]; row[y * w + x] = hit; }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let hit = 0; for (let k = Math.max(0, y - t); k <= Math.min(h - 1, y + t) && !hit; k++) hit = row[k * w + x]; if (hit) out[y * w + x] = ROAD; }
+  return out;
 }
 
 /** Urto cerchio–rettangolo: restituisce di quanto spingere fuori il cerchio e in che direzione, o null. */

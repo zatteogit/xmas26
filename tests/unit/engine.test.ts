@@ -7,7 +7,7 @@ import { applyTx, check, initialState } from '../../src/engine/state';
 import { galleryDurationSec } from '../../src/gameplay/Gallery';
 import { isSolved, shuffled } from '../../src/gameplay/Puzzle';
 import { poseOnRoute, sampleRoute } from '../../src/gameplay/route';
-import { buildCity, hitRect, nearestIndex } from '../../src/gameplay/city';
+import { buildCity, groundMask, hitRect, nearestIndex, ROAD, WATER } from '../../src/gameplay/city';
 import { evalStage } from '../../src/render/stage';
 import { readContent } from '../helpers';
 
@@ -148,7 +148,14 @@ describe('percorso guida', () => {
 
 describe('città della guida', () => {
   const project = load().project; const route = project.routes['eur-copy']; const def = project.cities[route.city]; const city = buildCity(route, def, project.game.canvas);
+  it('sulla mappa illustrata non genera palazzi; strade e acqua si leggono dai colori', () => {
+    expect(def.ground).toBe(true); expect(city.buildings).toEqual([]);
+    // Una riga di cinque pixel: prato, strada chiara, prato, prato, acqua.
+    const px = [[60, 140, 60], [235, 232, 228], [60, 140, 60], [60, 140, 60], [20, 170, 200]].flatMap((c) => [...c, 255]);
+    expect([...groundMask(px, 5, 1, { minLight: 200, maxSpread: 28, tolerance: 1, waterMargin: 60 })]).toEqual([ROAD, ROAD, ROAD, 0, WATER]);
+  });
   it('genera palazzi che non invadono le strade ed è deterministica', () => {
+    const def = { ...project.cities[route.city], ground: false, buildings: true }; const city = buildCity(route, def, project.game.canvas);
     expect(city.buildings.length).toBeGreaterThan(100);
     for (const b of city.buildings) for (const [x, y] of [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h], [b.x + b.w / 2, b.y + b.h / 2]]) expect(city.roadDist(x, y)).toBeGreaterThan(city.roadWidth / 2);
     expect(buildCity(route, def, project.game.canvas).buildings).toEqual(city.buildings);

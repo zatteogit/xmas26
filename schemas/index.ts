@@ -275,6 +275,7 @@ export const City = z.object({
     w: z.number().min(4).meta(title('Larghezza')), h: z.number().min(4).meta(title('Altezza')),
     color: color('Colore (token o #hex)').default('token:landmark'),
     image: asset('Grafica (facoltativa)').optional(),
+    featured: z.boolean().default(false).meta(title('In risalto (segnaposto grande, anche sul radar)')),
   })).default([]).meta(title('Luoghi riconoscibili')),
   areas: z.array(z.object({
     id: Id,
@@ -282,11 +283,22 @@ export const City = z.object({
     kind: z.enum(['water', 'park', 'plaza']).default('park').meta(title('Tipo')),
     points: z.array(Pt).min(3).meta(title('Contorno')),
   })).default([]).meta(title('Acqua, parchi e piazze')),
+  ground: z.boolean().default(false).meta(title('Guida sulla mappa illustrata (niente strade e palazzi generati)')),
+  detect: z.object({
+    minLight: z.number().min(0).max(255).default(200).meta(title('Strada: luminosità minima (0–255)')),
+    maxSpread: z.number().min(0).max(255).default(28).meta(title('Strada: quanto può essere colorata (0 = solo grigi)')),
+    tolerance: z.number().int().min(0).max(8).default(2).meta(title('Strada: margine ai bordi (px della mappa)')),
+    waterMargin: z.number().min(0).max(255).default(60).meta(title('Acqua: quanto il blu supera il rosso (0 = non si riconosce)')),
+  }).default({ minLight: 200, maxSpread: 28, tolerance: 2, waterMargin: 60 }).meta(title('Riconoscimento di strade e acqua dai colori della mappa')),
+  vehicleScale: z.number().min(0.2).max(2).default(1).meta({ title: 'Grandezza di auto e oggetti', step: 0.05 }),
+  splashLines: z.array(z.string()).default([]).meta(title('Battute quando si finisce in acqua')),
   buildings: z.boolean().default(true).meta(title('Genera i palazzi attorno alle strade')),
   seed: z.number().int().default(1).meta(title('Variante dei palazzi')),
   traffic: z.number().int().min(0).max(40).default(10).meta(title('Auto nel traffico')),
   bumpLines: z.array(z.string()).default([]).meta(title('Battute quando si urta qualcosa')),
   towMessage: z.string().default('').meta(title('Messaggio quando il GPS prende il volante')),
+  objective: z.string().default('').meta(title('Obiettivo sotto il radar ({luogo} = destinazione)')),
+  wantedLines: z.array(z.string()).default([]).meta(title('Battute delle stelle, una per ogni urto in più')),
 });
 export type City = z.infer<typeof City>;
 
