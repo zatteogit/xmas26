@@ -19,5 +19,5 @@ export const hexToNumber = (hex: string) => parseInt(hex.replace('#', '').slice(
 
 export const assetUrl = (p: Project, id: string | undefined) => {
   const a = id ? p.manifest.assets[id] : undefined;
-  return a ? `${import.meta.env.BASE_URL}${a.path}?v=${a.sha256.slice(0, 8)}` : undefined;
+  return a ? a.url ?? `${import.meta.env.BASE_URL}${a.path}?v=${a.sha256.slice(0, 8)}` : undefined;
 };

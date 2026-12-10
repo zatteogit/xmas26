@@ -188,3 +188,11 @@ button, select, input, textarea { font: inherit; color: inherit; }
 
 /* Guida: bordi scuri (valore in città → Aspetto della guida) e mappa del radar nella stessa luce. */
 .stage.drive > .phaser-host::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 75% at 50% 50%, transparent 50%, color-mix(in srgb, var(--c-bg) calc(var(--vignette, 0) * 100%), transparent)); }
+
+/* Tipografia: il font «display» è un logo, non un carattere di lettura. Resta su titolo del gioco, nome della missione,
+   cartello di inizio guida e titoli del tributo; tutto il resto (intestazioni, numeri, cartelli) usa «heading». */
+.panel h2, .title-screen .subtitle, .drive-hud, .speedo b, .tow, .gallery-entry h2, .gallery-entry .year, .gallery-card .outro, .drive-card small {
+  font-family: var(--f-heading, var(--f-body)); font-weight: 800; letter-spacing: .01em; }
+.title-screen .subtitle { font-size: 46px; text-transform: uppercase; letter-spacing: .22em; text-shadow: 0 3px 0 var(--c-bg); }
+.drive-hud .money, .speedo b { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.drive-hud .wanted, .drive-hud .combo { text-transform: uppercase; letter-spacing: .08em; }

@@ -97,6 +97,16 @@ Tutto l'audio è sintetizzato dal gioco: nessun file, nessuna licenza, funziona 
 - **Guida**: Studio → Città → «Aspetto della guida» (`look`): luce, ombre dei palazzi, vicinanza della camera, fari, bordi scuri.
 - **Personaggi e fondali nuovi da Figma**: stanno in `assets/figma-attuale/gioco/` e in `content/figma-map.json`. Per sostituirne uno: stesso ID nell'inbox, poi `npm run sync:assets`.
 
+### Lavorare in più persone (Studio online)
+
+Lo Studio pubblicato salva in un archivio condiviso: la barra in alto mostra «● Condiviso». Ciò che salvi lo vedono subito gli altri; «＋ Carica» nella scheda Asset aggiunge immagini e audio visibili a tutti. Scrive solo chi è collaboratore della pagina. In locale (`npm run editor`) si scrive invece nei file del repository, e la condivisione passa da git.
+
+Le modifiche fatte online **non arrivano da sole nel repository**: prima della presentazione vanno riportate in `content/` (e i file caricati in `assets/sorgenti-gioco/inbox/`).
+
+### Font
+
+Tema → Font: `display` solo per titoli e logo, `heading` per intestazioni e numeri, `body` per i testi. Ogni testo di un layout sceglie il suo ruolo dal menu «Font».
+
 ### Fondali illustrati
 
 I fondali delle scene e l'auto sono disegnati da `scripts/fondali/genera.mjs` (palette in cima al file). Dopo una modifica: `node scripts/fondali/genera.mjs && npm run sync:assets`. Un file con lo stesso ID da Figma o in `inbox/` li sostituisce.

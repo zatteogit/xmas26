@@ -26,7 +26,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
   const K = city.def.vehicleScale, ground = city.def.ground, S = city.def.worldScale;
   const H = city.def.handling, L = city.def.look;
   const ACCEL = 720 * K * H.acceleration, BRAKE = 1500 * K, REVERSE = 320 * K, TOP = 780 * K * H.topSpeed, TOP_GRASS = TOP * H.offroad, RADIUS = 44 * K;
-  const label = (size: number, stroke: number) => ({ fontFamily: theme.fonts.display, fontSize: `${Math.round(size * K)}px`, fontStyle: 'bold', color: tokenColor(theme, 'text'), stroke: tokenColor(theme, 'bg'), strokeThickness: Math.round(stroke * K) });
+  const label = (size: number, stroke: number) => ({ fontFamily: theme.fonts.heading ?? theme.fonts.body, fontSize: `${Math.round(size * K)}px`, fontStyle: 'bold', color: tokenColor(theme, 'text'), stroke: tokenColor(theme, 'bg'), strokeThickness: Math.round(stroke * K) });
   return class DriveScene extends Phaser.Scene {
     car!: Phaser.GameObjects.Image; gps!: Phaser.GameObjects.Graphics; skid!: Phaser.GameObjects.Graphics; beacon!: Phaser.GameObjects.Arc;
     x = main[0].x; y = main[0].y; heading = 0; vx = 0; vy = 0;
@@ -340,7 +340,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
     let total = 0, shown = 0, starred = 0, game: Phaser.Game | null = null, gone = false;
     const motor = engine();
     // Il font dei titoli deve essere pronto prima che Phaser disegni le scritte.
-    const fonts = document.fonts?.load(`40px ${activeTheme(project).fonts.display}`).catch(() => []) ?? Promise.resolve([]);
+    const fonts = document.fonts?.load(`40px ${activeTheme(project).fonts.heading ?? activeTheme(project).fonts.body}`).catch(() => []) ?? Promise.resolve([]);
     void fonts.then(() => { if (gone) return; game = new Phaser.Game({
       type: Phaser.AUTO, parent: host.current!, width: project.game.canvas.width, height: project.game.canvas.height,
       backgroundColor: tokenColor(activeTheme(project), 'bg'), banner: false, audio: { noAudio: true },

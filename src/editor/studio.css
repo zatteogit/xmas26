@@ -90,3 +90,6 @@ fieldset.group, fieldset.list { border: 1px solid var(--line); border-radius: 8p
 .import-box .tabs { display: flex; gap: 4px; flex-wrap: wrap; } .import-box .tabs button.on, .asset.on { outline: 2px solid var(--hi); }
 .import-box .drop { display: block; padding: 18px 10px; text-align: center; border: 2px dashed var(--line, #3a3d4a); border-radius: 6px; cursor: pointer; font-size: 12px; } .import-box .drop small { color: var(--dim); }
 .import-box .asset-grid { max-height: 300px; overflow: auto; } .hint.error { color: #ff7b7b; }
+
+.where { padding: 4px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; background: #ffffff14; }
+.where.shared { color: #3ddc97; } .where.browser { color: #ffb86b; }

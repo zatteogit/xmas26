@@ -1,9 +1,9 @@
 /** Pannelli dello Studio: scene, asset, contenuti, ispettore. */
 import { useEffect, useState } from 'react';
-import { DEMO } from './backend';
+import { DEMO, uploadShared } from './backend';
 import { COLLECTIONS, COLLECTION_NAMES, Game as GameSchema, Clip as ClipSchema, Element as ElementSchema, Layout as LayoutSchema, NODE_CONTENT, NODE_TYPES, Node as NodeSchema, type CollectionName, type Element, type Node, type NodeType, type Project } from '../../schemas';
 import { fileOf, type Issue } from '../content/project';
-import { assetUrl } from '../render/theme';
+import { activeTheme, assetUrl } from '../render/theme';
 import { SchemaForm, defaultsOf, jsonSchemaOf } from './SchemaForm';
 import { patchElement } from './StageEditor';
 import { patchClip } from './TimelinePanel';
@@ -87,6 +87,16 @@ function ImportBox({ done }: { done: (log: string) => void }) {
     catch (e) { setError(String(e)); } finally { setBusy(false); }
   };
   const upload = async (list: FileList | null) => {
+    if (DEMO) { // online: il file va nell'archivio condiviso, così lo vedono tutti
+      setBusy(true); setError('');
+      for (const f of [...(list ?? [])]) {
+        const aid = list!.length === 1 && id ? id : idFrom(f.name);
+        if (!/^[a-z0-9]+(?:\.[a-z0-9-]+)+$/.test(aid)) { setError('ID non valido: minuscole, numeri e punti, per esempio bg.piazza'); continue; }
+        const r = await uploadShared(aid, f);
+        if (r.error) setError(r.error); else { const cur = useStudio.getState().project!; useStudio.setState({ project: { ...cur, manifest: { ...cur.manifest, assets: { ...cur.manifest.assets, [aid]: r.asset! } } } }); done(`${aid} caricato: lo vedono tutti`); }
+      }
+      setBusy(false); return;
+    }
     for (const f of [...(list ?? [])]) {
       const data = await new Promise<string>((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] ?? ''); r.readAsDataURL(f); });
       await send({ from: 'file', id: list!.length === 1 && id ? id : idFrom(f.name), name: f.name, data });
@@ -95,7 +105,7 @@ function ImportBox({ done }: { done: (log: string) => void }) {
   const shown = (files ?? []).filter((f) => /\.(png|jpe?g|webp|svg)$/i.test(f.path) && f.path.toLowerCase().includes(q.toLowerCase())).slice(0, 60);
   return (
     <div className="import-box" data-testid="import-box">
-      <div className="tabs">{([['file', 'Dal computer'], ['figma', 'Da Figma'], ['url', 'Da indirizzo'], ['gallery', 'Galleria']] as const).map(([k, label]) => <button key={k} className={from === k ? 'on' : ''} onClick={() => { setFrom(k); setError(''); }} data-testid={`import-tab-${k}`}>{label}</button>)}</div>
+      <div className="tabs">{([['file', 'Dal computer'], ['figma', 'Da Figma'], ['url', 'Da indirizzo'], ['gallery', 'Galleria']] as const).filter(([k]) => !DEMO || k === 'file').map(([k, label]) => <button key={k} className={from === k ? 'on' : ''} onClick={() => { setFrom(k); setError(''); }} data-testid={`import-tab-${k}`}>{label}</button>)}</div>
       <input placeholder="ID dell'asset (per esempio bg.piazza)" value={id} onChange={(e) => setId(e.target.value.toLowerCase())} title={ID_HINT} data-testid="import-id" />
       <p className="hint">{ID_HINT}</p>
       {from === 'file' && <label className="drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void upload(e.dataTransfer.files); }}>Trascina qui i file o clicca per sceglierli<br /><small>Con più file l'ID si ricava dal nome di ciascuno.</small><input type="file" multiple accept="image/*,audio/*" hidden onChange={(e) => void upload(e.target.files)} data-testid="import-input" /></label>}
@@ -133,8 +143,8 @@ export function AssetBrowser({ project }: { project: Project }) {
       <div className="row"><input placeholder="Cerca asset…" value={q} onChange={(e) => setQ(e.target.value)} />
         <button title="Rilegge segnaposto, mappa Figma e inbox" onClick={() => sync('/api/sync-assets')}>⟳ Asset</button>
         <button title="Scarica da Figma (richiede FIGMA_TOKEN)" onClick={() => sync('/api/sync-figma')}>⟳ Figma</button>
-        <button title="Aggiunge asset dal computer, da Figma, da un indirizzo o dalla galleria" className={importing ? 'on' : ''} onClick={() => (DEMO ? set({ status: 'L’importazione degli asset funziona solo nello Studio in locale.' }) : setImporting(!importing))} data-testid="import-toggle">＋ Importa</button></div>
-      {importing && <ImportBox done={async (log) => { const cur = useStudio.getState().project!; const m = (await (await fetch('/api/content')).json())['assets.manifest.json']; useStudio.setState({ project: { ...cur, manifest: m } }); set({ status: `Asset importato · ${log.trim().split('\n').at(-1) ?? ''}` }); }} />}
+        <button title="Aggiunge asset dal computer, da Figma, da un indirizzo o dalla galleria" className={importing ? 'on' : ''} onClick={() => setImporting(!importing)} data-testid="import-toggle">＋ {DEMO ? 'Carica' : 'Importa'}</button></div>
+      {importing && <ImportBox done={async (log) => { if (DEMO) { set({ status: log }); return; } const cur = useStudio.getState().project!; const m = (await (await fetch('/api/content')).json())['assets.manifest.json']; useStudio.setState({ project: { ...cur, manifest: m } }); set({ status: `Asset importato · ${log.trim().split('\n').at(-1) ?? ''}` }); }} />}
       <p className="hint">{sel.elementId ? 'Clic: sostituisce l’asset dell’elemento selezionato.' : 'Clic: aggiunge l’asset alla scena.'}</p>
       <div className="asset-grid">
         {assets.map((a) => (
@@ -232,7 +242,7 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
           }}>✕</button>
         </div>
         <Issues issues={issues} files={[fileOf('layouts', layout.id)]} />
-        <SchemaForm schema={ElementSchema} value={el} ctx={{ ...ctx, hide: el.kind === 'image' ? ['text', 'fontSize', 'fontToken', 'align', 'radius', 'color'] : el.kind === 'text' ? ['assetId', 'radius', 'flipX'] : ['assetId', 'text', 'fontSize', 'fontToken', 'align', 'flipX'] }}
+        <SchemaForm schema={ElementSchema} value={el} ctx={{ ...ctx, overrides: { fontToken: { enum: Object.keys(activeTheme(project).fonts) } }, hide: el.kind === 'image' ? ['text', 'fontSize', 'fontToken', 'align', 'radius', 'color'] : el.kind === 'text' ? ['assetId', 'radius', 'flipX'] : ['assetId', 'text', 'fontSize', 'fontToken', 'align', 'flipX'] }}
           onChange={(v) => commit(patchElement(project, layout, el.id, v), `form:el:${el.id}`)} />
       </div>
     );
@@ -263,7 +273,7 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
   const addEl = (kind: 'text' | 'rect') => {
     if (!layout) return; const id = newId(kind === 'text' ? 'testo' : 'forma', layout.elements.map((e) => e.id));
     const e: Element = { id, name: kind === 'text' ? 'Testo' : 'Forma', kind, x: 960, y: 540, width: kind === 'text' ? 800 : 400, height: kind === 'text' ? 100 : 300, rotation: 0, opacity: 1, blur: 0, flipX: false, anchorX: 0.5, anchorY: 0.5, visible: true, locked: false,
-      ...(kind === 'text' ? { text: 'Nuovo testo', color: 'token:text', fontSize: 56, fontToken: 'display', align: 'center' as const } : { color: 'token:surface', radius: 20 }) };
+      ...(kind === 'text' ? { text: 'Nuovo testo', color: 'token:text', fontSize: 56, fontToken: 'heading', align: 'center' as const } : { color: 'token:surface', radius: 20 }) };
     commit(setDoc(project, 'layouts', { ...layout, elements: [...layout.elements, e] })); select({ nodeId: node.id, elementId: id });
   };
   return (

@@ -25,6 +25,7 @@
   },
   "fonts": {
     "display": "'Pricedown', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif",
+    "heading": "'Avenir Next Condensed', 'Arial Narrow', 'Helvetica Neue', system-ui, sans-serif",
     "body": "system-ui, 'Segoe UI', sans-serif"
   },
   "sizes": {

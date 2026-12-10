@@ -1,6 +1,6 @@
 /** Stato dello Studio. Il documento è lo stesso Project del gioco; qui si aggiungono solo selezione, cronologia e salvataggio. */
 import { create } from 'zustand';
-import { loadContent, saveContent } from './backend';
+import { loadContent, mergeShared, saveContent, storage, watchShared, type Where } from './backend';
 import { COLLECTION_NAMES, type CollectionName, type Project } from '../../schemas';
 import { buildProject, projectToFiles, type Issue } from '../content/project';
 import { validateProject } from '../content/validate';
@@ -11,6 +11,7 @@ type Studio = {
   disk: Record<string, string>; // testo dei file come sono su disco
   past: Project[]; future: Project[]; mergeKey?: string;
   sel: Selection; t: number; playing: boolean; preview: boolean; draft: Record<string, string> | null; status: string;
+  where: Where; remote: boolean; // dove si salva; «remote» = qualcun altro ha salvato mentre qui ci sono modifiche aperte
   load: () => Promise<void>;
   commit: (next: Project, mergeKey?: string) => void;
   endMerge: () => void;
@@ -22,12 +23,13 @@ type Studio = {
 };
 
 const DRAFT_KEY = 'xmas26.studio.draft';
+let watching = false;
 const LIMIT = 200;
 const toProject = (files: Record<string, string>, manifest: unknown) =>
   buildProject({ ...Object.fromEntries(Object.entries(files).map(([k, v]) => [k, JSON.parse(v)])), 'assets.manifest.json': manifest }).project;
 
 export const useStudio = create<Studio>((set, get) => ({
-  project: null, disk: {}, past: [], future: [], sel: {}, t: 0, playing: false, preview: false, draft: null, status: '',
+  project: null, disk: {}, past: [], future: [], sel: {}, t: 0, playing: false, preview: false, draft: null, status: '', where: storage(), remote: false,
   async load() {
     const raw = await loadContent();
     const { project } = buildProject(raw);
@@ -35,7 +37,18 @@ export const useStudio = create<Studio>((set, get) => ({
     let draft: Record<string, string> | null = null;
     try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null'); if (d && JSON.stringify(d) !== JSON.stringify(disk)) draft = d; } catch { /* nessuna bozza */ }
     const keep = get().sel.nodeId && project.nodes[get().sel.nodeId!] ? get().sel : { nodeId: project.game.sequence[0] };
-    set({ project, disk, past: [], future: [], draft, sel: keep, status: '' });
+    set({ project, disk, past: [], future: [], draft, sel: keep, status: '', where: storage(), remote: false });
+    if (!watching) { watching = true; void watchShared((files, uploads) => {
+      const s = get(); if (!s.project) return;
+      // Stesso punto di partenza di chi ha salvato: i contenuti su disco di questa sessione più i documenti condivisi.
+      const base = { ...Object.fromEntries(Object.entries(s.disk).map(([k, v]) => [k, JSON.parse(v)])), 'assets.manifest.json': s.project.manifest };
+      const merged = mergeShared(base, files, uploads); const built = buildProject(merged).project; const theirs = projectToFiles(built);
+      const manifest = built.manifest; const same = JSON.stringify(theirs) === JSON.stringify(s.disk);
+      if (same) { if (JSON.stringify(manifest) !== JSON.stringify(s.project.manifest)) set({ project: { ...s.project, manifest }, status: 'Nuovi asset caricati da qualcun altro' }); return; }
+      const dirty = JSON.stringify(projectToFiles(s.project)) !== JSON.stringify(s.disk);
+      if (dirty) set({ remote: true, project: { ...s.project, manifest }, status: 'Qualcun altro ha salvato: «Ricarica» per vedere le sue modifiche (le tue non salvate andrebbero perse)' });
+      else set({ project: built, disk: theirs, past: [], future: [], status: 'Aggiornato: qualcun altro ha salvato' });
+    }); }
   },
   commit(next, mergeKey) {
     const s = get(); if (!s.project || next === s.project) return;
@@ -55,7 +68,7 @@ export const useStudio = create<Studio>((set, get) => ({
     const out = await saveContent(all, write, remove);
     if (!out.ok) { set({ status: out.message }); return; }
     try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignora */ }
-    set({ disk: all, draft: null, status: out.message });
+    set({ disk: all, draft: null, status: out.message, remote: false });
   },
   restoreDraft() { const s = get(); if (s.draft && s.project) { get().commit(toProject(s.draft, s.project.manifest)); set({ draft: null }); } },
   discardDraft() { localStorage.removeItem(DRAFT_KEY); set({ draft: null }); },

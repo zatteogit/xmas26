@@ -80,7 +80,7 @@ export const Element = z.object({
   locked: z.boolean().default(false).meta(title('Bloccato')),
   color: color('Colore (token o #hex)').optional(),
   fontSize: z.number().optional().meta(title('Corpo testo')),
-  fontToken: z.string().optional().meta(title('Font (token)')),
+  fontToken: z.string().optional().meta(title('Font (display = titoli · heading = intestazioni · body = testo)')),
   align: z.enum(['left', 'center', 'right']).optional().meta(title('Allineamento')),
   radius: z.number().optional().meta(title('Raggio')),
 });
@@ -346,7 +346,7 @@ export const Theme = z.object({
   id: Id,
   name: z.string().meta(title('Nome')),
   colors: z.record(z.string(), color('Colore')).meta(title('Colori')),
-  fonts: z.record(z.string(), z.string()).meta(title('Font')),
+  fonts: z.record(z.string(), z.string()).meta(title('Font (display = solo titoli e logo · heading = intestazioni, numeri e cartelli · body = testi)')),
   sizes: z.record(z.string(), z.number()).meta(title('Misure')),
 });
 export type Theme = z.infer<typeof Theme>;
@@ -409,6 +409,8 @@ export type Music = z.infer<typeof Music>;
 export const Asset = z.object({
   id: z.string(),
   path: z.string(),
+  /** Asset caricato nello Studio online: indirizzo nell'archivio condiviso, al posto del file in assets/game. */
+  url: z.string().optional(),
   kind: z.enum(['image', 'audio']),
   width: z.number().default(0),
   height: z.number().default(0),
