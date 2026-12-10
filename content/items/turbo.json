@@ -1,0 +1,13 @@
+{
+  "id": "turbo",
+  "name": "Turbo a fusione fredda",
+  "description": "Consuma un bicchiere d’acqua ogni mille chilometri. Il bicchiere non è compreso.",
+  "icon": "item.turbo",
+  "kind": "ricambio",
+  "slot": "Turbo",
+  "aisle": "Reparto speciale",
+  "mods": {
+    "acceleration": 16,
+    "topSpeed": 10
+  }
+}

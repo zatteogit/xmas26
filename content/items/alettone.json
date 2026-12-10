@@ -1,0 +1,14 @@
+{
+  "id": "alettone",
+  "name": "Alettone da Formula 1",
+  "description": "Più largo dell’auto. In curva aiuta, al parcheggio si fa notare.",
+  "icon": "item.alettone",
+  "kind": "ricambio",
+  "slot": "Coda",
+  "aisle": "Reparto speciale",
+  "mods": {
+    "grip": 10,
+    "style": 10,
+    "topSpeed": -3
+  }
+}

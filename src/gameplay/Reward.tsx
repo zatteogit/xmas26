@@ -15,6 +15,7 @@ export const describeEffect = (p: Project, e: Effect): string => {
     case 'addItem': return `Ottieni: ${p.items[e.item]?.name ?? e.item}`;
     case 'removeItem': return `Perdi: ${p.items[e.item]?.name ?? e.item}`;
     case 'installPart': return `Montato: ${p.items[e.item]?.name ?? e.item}`;
+    case 'wear': return `Addosso: ${p.items[e.item]?.name ?? e.item}`;
     case 'completeMission': return `Missione completata: ${p.game.missions.find((m) => m.id === e.mission)?.title ?? e.mission}`;
     case 'setFlag': return '';
   }

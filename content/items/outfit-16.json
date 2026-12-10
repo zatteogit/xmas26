@@ -1,0 +1,14 @@
+{
+  "id": "outfit-16",
+  "name": "Canotta 06 blu",
+  "description": "Stessa maglia, altra squadra.",
+  "icon": "outfit.luigi.pose.16",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.16",
+  "head": {
+    "x": 0.477,
+    "y": 0,
+    "w": 0.311
+  }
+}

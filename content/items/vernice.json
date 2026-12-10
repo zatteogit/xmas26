@@ -1,10 +1,11 @@
 {
   "id": "vernice",
-  "name": "Rosa tramonto EUR",
+  "name": "Vernice rosa shocking",
   "description": "Addio azzurro polvere. Si torna indietro solo dal carrozziere.",
   "icon": "item.vernice",
   "kind": "ricambio",
   "slot": "Carrozzeria",
+  "aisle": "Reparto speciale",
   "mods": {
     "style": 12
   },

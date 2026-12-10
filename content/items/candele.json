@@ -1,0 +1,12 @@
+{
+  "id": "candele",
+  "name": "Candele all’iridio",
+  "description": "Quattro scintille puntuali. Parte al primo colpo, anche a dicembre.",
+  "icon": "item.candele",
+  "kind": "ricambio",
+  "slot": "Accensione",
+  "aisle": "Dal meccanico",
+  "mods": {
+    "acceleration": 6
+  }
+}

@@ -68,6 +68,29 @@ Il garage usa la vista dall'alto della 500 (`vehicle.auto`, già presente) su un
 |---|---|
 | `bg.officina.webp` | Interno di un'officina giocattolo vista dall'ingresso: ponte sollevatore vuoto a sinistra, parete di attrezzi ordinatissimi, luce al neon. La metà destra più scura e sgombra (ci va il catalogo). 1920×1080. |
 
+## 5. Cappello di Babbo Natale
+
+Oggi è un disegno vettoriale segnaposto (`prop.cappello-natale`, 480×400). Serve la versione nello stile delle bambole.
+
+- **File:** `prop.cappello-natale.png`, 960×800, fondo trasparente, cappello visto di tre quarti con il bordo di pelliccia in basso che tocca il margine inferiore e il pon-pon a destra.
+- **Prompt:** «Cappello di Babbo Natale di feltro rosso con bordo e pon-pon di pelliccia bianca, giocattolo in scala bambola, fotografato in studio, luce morbida dall'alto a sinistra, fondo trasparente, nessuna testa, nessun testo.»
+- Dopo la consegna, se serve, si regola come calza da Studio → Oggetti → Cappello → «fit» (grandezza, altezza, spostamento).
+
+## 6. Abiti di Luigi in alta risoluzione
+
+I 23 abiti in `assets/sorgenti-gioco/outfit/luigi/` vengono da fogli Figma piccoli (832×1248 con 4 figure l'uno): ogni figura è alta circa 600 px, mentre le pose normali sono a 1440.
+
+- **File:** `outfit.luigi.pose.NN.png` (NN da 01 a 23, stessi numeri di oggi), una figura per file, alta almeno 1440 px, fondo trasparente, piedi sul margine inferiore.
+- Basta rigenerare o esportare da Figma ogni figura da sola a 3× e rimetterla nell'inbox: l'ID non cambia, quindi non va toccato nient'altro. Poi `npm run sync:assets` e `npm run teste`.
+
+## 7. Gran Premio
+
+Oggi pista, auto e luci sono disegnate dal codice. Grafiche facoltative:
+
+- **Fondo del circuito:** `bg.gran-premio.png`, 1920×1080, vista dall'alto notturna dell'EUR senza strade al centro (la pista la disegna il gioco sopra). Si collega da Studio → Prove → Gran Premio → `background`.
+- **Auto viste dall'alto:** `vehicle.gp-<nome>.png`, 128×64, muso a destra, una per avversario.
+- **Icone ricambi nuovi:** `item.carburatore`, `item.candele`, `item.turbo`, `item.alettone`, 256×256, stesso stile delle altre icone (sezione 3).
+
 ## Verifica dopo la consegna
 
 - Le figure del pugilato hanno tutte la stessa altezza e i piedi nello stesso punto.

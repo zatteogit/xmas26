@@ -1,0 +1,14 @@
+{
+  "id": "outfit-09",
+  "name": "Maglietta Miami e cargo",
+  "description": "Tasche per tutto. Anche per il badge.",
+  "icon": "outfit.luigi.pose.09",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.09",
+  "head": {
+    "x": 0.445,
+    "y": 0,
+    "w": 0.321
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "outfit-03",
+  "name": "Canotta 06 e mimetici",
+  "description": "Il numero è 06. Il prefisso anche.",
+  "icon": "outfit.luigi.pose.03",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.03",
+  "head": {
+    "x": 0.506,
+    "y": 0,
+    "w": 0.374
+  }
+}

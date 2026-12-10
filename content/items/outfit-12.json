@@ -1,0 +1,14 @@
+{
+  "id": "outfit-12",
+  "name": "Bomber bandana blu",
+  "description": "Stampa bandana, portamento da boss.",
+  "icon": "outfit.luigi.pose.12",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.12",
+  "head": {
+    "x": 0.485,
+    "y": 0.002,
+    "w": 0.327
+  }
+}

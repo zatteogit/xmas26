@@ -8,6 +8,7 @@
     "editor": "vite --open /studio.html",
     "sync:assets": "node scripts/sync-assets.mjs",
     "sync:figma": "node scripts/sync-figma.mjs",
+    "teste": "node scripts/outfit/teste.mjs",
     "validate": "tsx scripts/validate.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

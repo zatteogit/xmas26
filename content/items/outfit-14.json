@@ -1,0 +1,14 @@
+{
+  "id": "outfit-14",
+  "name": "Bomber a palme con borsone",
+  "description": "Il borsone è compreso. Il contenuto no.",
+  "icon": "outfit.luigi.pose.14",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.14",
+  "head": {
+    "x": 0.525,
+    "y": 0,
+    "w": 0.235
+  }
+}

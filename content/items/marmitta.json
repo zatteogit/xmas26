@@ -1,10 +1,11 @@
 {
   "id": "marmitta",
-  "name": "Marmitta ad interim",
-  "description": "Fa più rumore che strada. Ma un po’ di strada la fa.",
+  "name": "Marmitta quantica",
+  "description": "Finché non la guardi è in due posti insieme. Uno dei due è già al traguardo.",
   "icon": "item.marmitta",
   "kind": "ricambio",
-  "slot": "Motore",
+  "slot": "Scarico",
+  "aisle": "Reparto speciale",
   "mods": {
     "topSpeed": 14,
     "acceleration": 10,

@@ -2377,6 +2377,24 @@
       },
       "sha256": "18e588a55382fdcb8a978d1f9f0e9f4ee3ed9cd8cf0e5d0353d09cbd1f188c4e"
     },
+    "item.alettone": {
+      "id": "item.alettone",
+      "path": "item/alettone.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs",
+        "hash": "prop@512:fefda9cfaca303c31130bf343809322db39b2d54ebd6cc10abc1355bfcd9dee7"
+      },
+      "sha256": "fefda9cfaca303c31130bf343809322db39b2d54ebd6cc10abc1355bfcd9dee7"
+    },
     "item.ammortizzatori": {
       "id": "item.ammortizzatori",
       "path": "item/ammortizzatori.svg",
@@ -2430,6 +2448,42 @@
         "hash": "prop@512:bc04d11041a33eb411069ccfea4d71e993e1ded761068ff8529acd2d53736d6e"
       },
       "sha256": "bc04d11041a33eb411069ccfea4d71e993e1ded761068ff8529acd2d53736d6e"
+    },
+    "item.candele": {
+      "id": "item.candele",
+      "path": "item/candele.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs",
+        "hash": "prop@512:bb680563053b6aea2986f25e5747668f1a90170c96a65cf41a4cd13a7a0c5d0d"
+      },
+      "sha256": "bb680563053b6aea2986f25e5747668f1a90170c96a65cf41a4cd13a7a0c5d0d"
+    },
+    "item.carburatore": {
+      "id": "item.carburatore",
+      "path": "item/carburatore.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs",
+        "hash": "prop@512:277dbcbd232a4646f02c185fb92d4dbdede4233164b0065691f143a4b19e067e"
+      },
+      "sha256": "277dbcbd232a4646f02c185fb92d4dbdede4233164b0065691f143a4b19e067e"
     },
     "item.casa": {
       "id": "item.casa",
@@ -2593,6 +2647,24 @@
       },
       "sha256": "04bab4286538465d026bff9a9f72153e9c2aa24b5a7cb8f6e1dec64dcef9dc47"
     },
+    "item.turbo": {
+      "id": "item.turbo",
+      "path": "item/turbo.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs",
+        "hash": "prop@512:2b8d8d8993ed054927d9c8e258c719a882aaca0a3a03b63f1f66cc405d91f4f7"
+      },
+      "sha256": "2b8d8d8993ed054927d9c8e258c719a882aaca0a3a03b63f1f66cc405d91f4f7"
+    },
     "item.vernice": {
       "id": "item.vernice",
       "path": "item/vernice.svg",
@@ -2628,6 +2700,438 @@
         "hash": "prop@512:278a28c9d5fe3e15e6eb1680fb8fc00735e9ff181695be8ecbeb1c115c800eb8"
       },
       "sha256": "278a28c9d5fe3e15e6eb1680fb8fc00735e9ff181695be8ecbeb1c115c800eb8"
+    },
+    "outfit.luigi.pose.01": {
+      "id": "outfit.luigi.pose.01",
+      "path": "outfit/luigi/pose/01.webp",
+      "kind": "image",
+      "width": 516,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.01.png",
+        "hash": "pose@1440:8d0bbff01899b9a497b8887357e2ecede4194e582c31f345a93e9bdbde7f3a7a"
+      },
+      "sha256": "bd4e02c59a8126032530d8b0d6bac5a7dd4354459cc723d01fab32d6d5e6a625"
+    },
+    "outfit.luigi.pose.02": {
+      "id": "outfit.luigi.pose.02",
+      "path": "outfit/luigi/pose/02.webp",
+      "kind": "image",
+      "width": 203,
+      "height": 610,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.02.png",
+        "hash": "pose@1440:27084264867cd4dc7be164dba4ae323965959352220844dc54b5affec511259c"
+      },
+      "sha256": "94992e6b6771f7a1022224804e99bdbd0b5ae9f8c67de31ae18c24fcd18b4517"
+    },
+    "outfit.luigi.pose.03": {
+      "id": "outfit.luigi.pose.03",
+      "path": "outfit/luigi/pose/03.webp",
+      "kind": "image",
+      "width": 179,
+      "height": 616,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.03.png",
+        "hash": "pose@1440:32159b5f4a1daace8365d3ca8fe905f24ada0b8678b0554f7360c7439063e2f7"
+      },
+      "sha256": "bda3c07aa2247600953f61731a12a07beb7d3cfc861b93dea8306ee1c3b5acf6"
+    },
+    "outfit.luigi.pose.04": {
+      "id": "outfit.luigi.pose.04",
+      "path": "outfit/luigi/pose/04.webp",
+      "kind": "image",
+      "width": 216,
+      "height": 608,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.04.png",
+        "hash": "pose@1440:797fbea044cc12f1bffef1a8dde63614d09b5bb30d5bd3baa2414645fe0cb8f6"
+      },
+      "sha256": "63df2b9a8e6ad119739cc1fd075d96bce82ce7bb4efbb777a777af86f070ccfd"
+    },
+    "outfit.luigi.pose.05": {
+      "id": "outfit.luigi.pose.05",
+      "path": "outfit/luigi/pose/05.webp",
+      "kind": "image",
+      "width": 201,
+      "height": 612,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.05.png",
+        "hash": "pose@1440:900830279cd828fc0b377c2a95dd7bb42e04d4f189240c9bfb0f257cec7e4b2d"
+      },
+      "sha256": "2e92b9c1703a87059d929185c16ca132f9969a13602d61e4155783be2b9e1ed5"
+    },
+    "outfit.luigi.pose.06": {
+      "id": "outfit.luigi.pose.06",
+      "path": "outfit/luigi/pose/06.webp",
+      "kind": "image",
+      "width": 157,
+      "height": 509,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.06.png",
+        "hash": "pose@1440:94e4f9af66da43446759f9aff227e4ea2ede5d27823a340bdb90e0dd78c2d257"
+      },
+      "sha256": "36242935130d0efba38ff9f6fd8898d9b1c48e282ec886c3a680c9d69116e1c5"
+    },
+    "outfit.luigi.pose.07": {
+      "id": "outfit.luigi.pose.07",
+      "path": "outfit/luigi/pose/07.webp",
+      "kind": "image",
+      "width": 160,
+      "height": 501,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.07.png",
+        "hash": "pose@1440:0ad8b31ef52a18128e7676375a8ccf5da608dbd61760bfbd26e917c56fe650e4"
+      },
+      "sha256": "e7c2d41314f047498050e3727436be059a84bfbaea7e98187c0e21235dc0a4fd"
+    },
+    "outfit.luigi.pose.08": {
+      "id": "outfit.luigi.pose.08",
+      "path": "outfit/luigi/pose/08.webp",
+      "kind": "image",
+      "width": 151,
+      "height": 501,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.08.png",
+        "hash": "pose@1440:169650410f6060e87c8519cd3a5a940a3285a08d59b6e1ba10715b7e4b6f5086"
+      },
+      "sha256": "ca853fbf2e6646c0bfd3d3ed133f043e5042a815b29414c7e9bfc627f1a00a8e"
+    },
+    "outfit.luigi.pose.09": {
+      "id": "outfit.luigi.pose.09",
+      "path": "outfit/luigi/pose/09.webp",
+      "kind": "image",
+      "width": 165,
+      "height": 502,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.09.png",
+        "hash": "pose@1440:f0e2c5fa6080dd546b04919b37e1488a648309e5f3b83de1154749af35f8f726"
+      },
+      "sha256": "82fbc439ac731764b9ab32210bdb37635b3fca05ce7f5c6ae25cb6f9008657b4"
+    },
+    "outfit.luigi.pose.10": {
+      "id": "outfit.luigi.pose.10",
+      "path": "outfit/luigi/pose/10.webp",
+      "kind": "image",
+      "width": 158,
+      "height": 503,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.10.png",
+        "hash": "pose@1440:f04954481360b3ef0e944af55b11c6948b5aa8a82f9471fc283359355fea7d96"
+      },
+      "sha256": "75a891936c254d980c27e5750e299ba39d04bb2b1fcfc83a176f859eb3c825ab"
+    },
+    "outfit.luigi.pose.11": {
+      "id": "outfit.luigi.pose.11",
+      "path": "outfit/luigi/pose/11.webp",
+      "kind": "image",
+      "width": 245,
+      "height": 597,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.11.png",
+        "hash": "pose@1440:c66401822001de83fa9399560c268758e3994ecce176d1df496c9e095ae5501d"
+      },
+      "sha256": "8cbd05cd67f221ef125f9299a1c8204192729814229fc4e718c6f80ce69be5d0"
+    },
+    "outfit.luigi.pose.12": {
+      "id": "outfit.luigi.pose.12",
+      "path": "outfit/luigi/pose/12.webp",
+      "kind": "image",
+      "width": 205,
+      "height": 598,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.12.png",
+        "hash": "pose@1440:03f928fc0815a90d813becc25765500f49cf26b6ed02ef82a9080d2042301ddb"
+      },
+      "sha256": "1e3b1763701bb0fe2b6fa2c1961934f81146d7fab0a94179d3f46ca385fac052"
+    },
+    "outfit.luigi.pose.13": {
+      "id": "outfit.luigi.pose.13",
+      "path": "outfit/luigi/pose/13.webp",
+      "kind": "image",
+      "width": 201,
+      "height": 597,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.13.png",
+        "hash": "pose@1440:846fe14a35b1c525535ddb77bb4018fea231f06acb546f3fe566aea677e10d87"
+      },
+      "sha256": "3cd1a7e0f15b90af9158e6d29305df746db62d794f17583250b9e9754c37cbf1"
+    },
+    "outfit.luigi.pose.14": {
+      "id": "outfit.luigi.pose.14",
+      "path": "outfit/luigi/pose/14.webp",
+      "kind": "image",
+      "width": 277,
+      "height": 596,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.14.png",
+        "hash": "pose@1440:97281f9cb4f93f6b6f4b54297df8fdd2c5dc7b50cb87917198cf39c6a3eb6b7b"
+      },
+      "sha256": "14b8e3f1f904f319287340b4dda8297f54695dab7cffe24682e594c3d43589ce"
+    },
+    "outfit.luigi.pose.15": {
+      "id": "outfit.luigi.pose.15",
+      "path": "outfit/luigi/pose/15.webp",
+      "kind": "image",
+      "width": 198,
+      "height": 600,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.15.png",
+        "hash": "pose@1440:ca5a406e327a5603a09caac0e314b003e79981e017b02bde41fca5d094f09819"
+      },
+      "sha256": "2e9e461c5394613bb1090fa369c099ed0c8fedfa1b7b40b46ee2598bc3fbd41d"
+    },
+    "outfit.luigi.pose.16": {
+      "id": "outfit.luigi.pose.16",
+      "path": "outfit/luigi/pose/16.webp",
+      "kind": "image",
+      "width": 196,
+      "height": 594,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.16.png",
+        "hash": "pose@1440:a2a98758822e278dbde7446c6f8527a6190b07631f62c6029b31830a782a16a6"
+      },
+      "sha256": "b5bb45fc080539dfd76b0e9c93771cbddb1712151fc560bd430dc882bfe94bf4"
+    },
+    "outfit.luigi.pose.17": {
+      "id": "outfit.luigi.pose.17",
+      "path": "outfit/luigi/pose/17.webp",
+      "kind": "image",
+      "width": 182,
+      "height": 600,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.17.png",
+        "hash": "pose@1440:3a8e33e395e1878c68763b9b4fae1e5e07567e811e2ad3870dbf94469c433a75"
+      },
+      "sha256": "cd3939f199486197398634c77bbc4df8bfe4b01550a8f081bf2c237cbbd9315c"
+    },
+    "outfit.luigi.pose.18": {
+      "id": "outfit.luigi.pose.18",
+      "path": "outfit/luigi/pose/18.webp",
+      "kind": "image",
+      "width": 223,
+      "height": 601,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.18.png",
+        "hash": "pose@1440:87b1606a9893b1d7cbf841cf243bc8ec495aa636e947dfd1aca8d3b1bb28915b"
+      },
+      "sha256": "d0bed96700103d64970b8765d91f32663b96a2aedbb24b9b6239253756481a7b"
+    },
+    "outfit.luigi.pose.19": {
+      "id": "outfit.luigi.pose.19",
+      "path": "outfit/luigi/pose/19.webp",
+      "kind": "image",
+      "width": 160,
+      "height": 484,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.19.png",
+        "hash": "pose@1440:16c02cb88a8f778f7976f70b762a06cfd1df3d51b9a58e35785d0b7cbc44a720"
+      },
+      "sha256": "09fe0ec9166f4d67447a6751da5d6d5a71ed6cbac11e589631f06ba5af242eb2"
+    },
+    "outfit.luigi.pose.20": {
+      "id": "outfit.luigi.pose.20",
+      "path": "outfit/luigi/pose/20.webp",
+      "kind": "image",
+      "width": 147,
+      "height": 481,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.20.png",
+        "hash": "pose@1440:2abafaadc25b751c1e4544c88fdbf29107eafe229df116578fffecbd37c56ec2"
+      },
+      "sha256": "2e452ab090c59aaca206a89f14059a78e6d90e8348e2ffa047bc82834d5341b8"
+    },
+    "outfit.luigi.pose.21": {
+      "id": "outfit.luigi.pose.21",
+      "path": "outfit/luigi/pose/21.webp",
+      "kind": "image",
+      "width": 156,
+      "height": 483,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.21.png",
+        "hash": "pose@1440:ecc5f184cf9b0ad3c718fcd503ca75638e3a6428679231e3dd0008f0876edbac"
+      },
+      "sha256": "83977e0e1fca624b03306dabc2ffd9ae605b28f6613d4410e63f4e0661505bf8"
+    },
+    "outfit.luigi.pose.22": {
+      "id": "outfit.luigi.pose.22",
+      "path": "outfit/luigi/pose/22.webp",
+      "kind": "image",
+      "width": 152,
+      "height": 481,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.22.png",
+        "hash": "pose@1440:98053ac72aa463207fbcbb9851de6c9890f70e0c9fdb1207a98d0e85dd93c41d"
+      },
+      "sha256": "8ce11ad295e557e636336827e1100a708961630b7bc88d4418f1ea8bfc8487db"
+    },
+    "outfit.luigi.pose.23": {
+      "id": "outfit.luigi.pose.23",
+      "path": "outfit/luigi/pose/23.webp",
+      "kind": "image",
+      "width": 164,
+      "height": 482,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.23.png",
+        "hash": "pose@1440:71fb81ef7ce0a9ebd6cda6720edd67b8b34cb6ec21b232ad4d32046637c208fd"
+      },
+      "sha256": "43c1bebe19666e13d1a1e0649c08ecf29112cf0256ddecb623b3ee7d6f7bd594"
+    },
+    "prop.cappello-natale": {
+      "id": "prop.cappello-natale",
+      "path": "prop/cappello-natale.svg",
+      "kind": "image",
+      "width": 480,
+      "height": 400,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs",
+        "hash": "prop@512:c267b5eaec39c30e8a3318cc0b99464c1f5fb671c5418065ca294fe73cfa37cb"
+      },
+      "sha256": "c267b5eaec39c30e8a3318cc0b99464c1f5fb671c5418065ca294fe73cfa37cb"
     },
     "prop.credito": {
       "id": "prop.credito",

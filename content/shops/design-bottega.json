@@ -5,8 +5,13 @@
   "greeting": "Allineo anche le convergenze. Cosa montiamo?",
   "entries": [
     {
-      "item": "marmitta",
-      "price": 45,
+      "item": "carburatore",
+      "price": 30,
+      "stock": 1
+    },
+    {
+      "item": "candele",
+      "price": 15,
       "stock": 1
     },
     {
@@ -25,13 +30,28 @@
       "stock": 1
     },
     {
-      "item": "vernice",
-      "price": 25,
+      "item": "portapacchi",
+      "price": 20,
       "stock": 1
     },
     {
-      "item": "portapacchi",
-      "price": 20,
+      "item": "marmitta",
+      "price": 45,
+      "stock": 1
+    },
+    {
+      "item": "turbo",
+      "price": 55,
+      "stock": 1
+    },
+    {
+      "item": "alettone",
+      "price": 30,
+      "stock": 1
+    },
+    {
+      "item": "vernice",
+      "price": 25,
       "stock": 1
     },
     {
@@ -56,7 +76,7 @@
   "lines": {
     "buy": [
       "Ottima scelta. Era l’unica.",
-      "Incarto? No, è ad interim."
+      "Garanzia: finché regge."
     ],
     "poor": [
       "I crediti non tornano. Ripassa dopo una consegna.",
@@ -68,7 +88,8 @@
     "install": [
       "Montato. A occhio è dritto.",
       "Fatto. Non toccare niente.",
-      "Su strada si sentirà. O si vedrà."
+      "Su strada si sentirà. O si vedrà.",
+      "Avanzano due viti. Capita."
     ]
   },
   "offers": [

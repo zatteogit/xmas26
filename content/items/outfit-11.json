@@ -1,0 +1,14 @@
+{
+  "id": "outfit-11",
+  "name": "Camicia pastello e calzino alto",
+  "description": "Fresca, leggera, rischiosa.",
+  "icon": "outfit.luigi.pose.11",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.11",
+  "head": {
+    "x": 0.524,
+    "y": 0,
+    "w": 0.265
+  }
+}

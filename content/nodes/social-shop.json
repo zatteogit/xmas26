@@ -1,0 +1,10 @@
+{
+  "id": "social-shop",
+  "title": "Social · Boutique",
+  "type": "shop",
+  "targetDurationSec": 13,
+  "mission": "social",
+  "layout": "poi-social",
+  "content": "social-bottega",
+  "timeoutSec": 18
+}

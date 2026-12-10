@@ -19,7 +19,7 @@ type Telemetry = { quest: boolean; x: number; y: number; heading: number; kmh: n
 type Hooks = { onPickup: (gain: number, total: number, combo: number) => void; onMove: (t: Telemetry) => void; onBump: () => void; onArrive: () => void; onCrime: () => void; onSound: (name: 'horn' | 'whistle' | 'door' | 'bump') => void; onQuest: (outcome: string) => void };
 /** Un veicolo fermo o guidato. `rot`: di quanto la sua grafica è ruotata rispetto alla direzione di marcia. */
 type Ride = { img: Phaser.GameObjects.Image; x: number; y: number; heading: number; rot: number; hazard?: Phaser.GameObjects.Graphics };
-type Npc = { kind: 'auto' | 'scooter' | 'bus'; road: number; d: number; len: number; dir: 1 | -1; speed: number; r: number; phase: number; scared: number; x: number; y: number; img: Phaser.GameObjects.Image };
+type Npc = { kind: 'auto' | 'scooter' | 'bus'; road: number; d: number; len: number; dir: 1 | -1; speed: number; r: number; phase: number; scared: number; x: number; y: number; img: Phaser.GameObjects.Image; light?: Phaser.GameObjects.Image };
 
 // Guida: valori in pixel mondo al secondo per un'auto lunga circa 130 px; la città li riduce con «Grandezza di auto e oggetti».
 const STEER = 2.9, GRIP = 12, GRIP_HANDBRAKE = 1.3;
@@ -44,7 +44,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
     car!: Phaser.GameObjects.Image; gps!: Phaser.GameObjects.Graphics; skid!: Phaser.GameObjects.Graphics; beacon!: Phaser.GameObjects.Arc;
     x = main[0].x; y = main[0].y; heading = 0; vx = 0; vy = 0; lookX = 0; lookY = 0;
     index = 0; elapsed = 0; total = 0; combo = 0; arrived = false; arriveT = 0; handed = false;
-    carShadow!: Phaser.GameObjects.Image; beams: Phaser.GameObjects.Graphics | null = null; puffs: Phaser.GameObjects.Particles.ParticleEmitter | null = null; skids = 0; tick = 0; lastBump = 0; clock = 0;
+    carShadow!: Phaser.GameObjects.Image; beams: Phaser.GameObjects.Graphics | null = null; halo: Phaser.GameObjects.Image | null = null; puffs: Phaser.GameObjects.Particles.ParticleEmitter | null = null; skids = 0; tick = 0; lastBump = 0; clock = 0;
     /** Guida sui binari del GPS: autopilota, oppure traino quando il tempo stringe. */
     /** Strade e acqua lette dalla mappa, un valore per pixel (solo quando si guida sulla mappa). */
     mask: Uint8Array | null = null; mw = 0; mh = 0;
@@ -176,12 +176,31 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
           if (!this.textures.exists(key)) { const c = this.textures.createCanvas(key, 256, 256)!; const x = c.getContext(); x.beginPath(); x.arc(128, 128, 128, 0, Math.PI * 2); x.clip(); x.drawImage(src, (src.width - side) / 2, 0, side, side, 0, 0, 256, 256); c.refresh(); }
           this.add.image(pos.x, pos.y, key).setDisplaySize(size, size);
         }
-        const tag = this.add.text(pos.x, pos.y - size * 0.95, q.label || (who?.name ?? ''), { ...label(40, 8), color: tokenColor(theme, 'accent2') }).setOrigin(0.5).setDepth(50);
+        const tag = this.add.text(pos.x, pos.y - size * 0.95, q.label || (who?.name ?? ''), { ...label(76, 14), color: tokenColor(theme, 'accent2') }).setOrigin(0.5).setDepth(50);
         this.tweens.add({ targets: tag, y: tag.y - 14 * K, duration: 600, yoyo: true, repeat: -1 });
         this.quests.push({ x: pos.x, y: pos.y, outcome: q.outcome, label: q.label || (who?.name ?? '') });
       }
 
       // Fumo di gomme e polvere: una nuvoletta riusata.
+      if (L.lamps > 0 || L.glow > 0) {
+        // Luce «finta ma convincente»: chiazze additive sopra la mappa scurita dalla tinta. Niente calcolo dei raggi: lampioni, fari e aloni.
+        if (this.textures.exists('light')) this.textures.remove('light');
+        const cv = document.createElement('canvas'); cv.width = cv.height = 256; const cx = cv.getContext('2d')!; const gr = cx.createRadialGradient(128, 128, 0, 128, 128, 128);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.22, 'rgba(255,255,255,.42)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 256, 256); this.textures.addCanvas('light', cv);
+      }
+      if (L.lamps > 0) {
+        const step = L.lamps * S, tint = hexToNumber(L.lampColor), power = 0.2 + 0.45 * L.glow; let count = 0;
+        for (const r of city.roads) { let run = step / 2, side = 1;
+          for (let i = 0; i < r.length - 1 && count < 700; i++) { const a = r[i], b = r[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / (len || 1), uy = (b.y - a.y) / (len || 1);
+            for (; run < len && count < 700; run += step, side = -side, count++) { const x = a.x + ux * run - uy * roadWidth * 0.62 * side, y = a.y + uy * run + ux * roadWidth * 0.62 * side;
+              this.add.image(x, y, 'light').setDisplaySize(roadWidth * 3, roadWidth * 3).setTint(tint).setAlpha(power).setBlendMode(Phaser.BlendModes.ADD);
+              this.add.circle(x, y, roadWidth * 0.07, 0xfff4d6, 1); }
+            run -= len; } }
+      }
+      if (L.glow > 0) {
+        for (const n of this.npcs) n.light = this.add.image(-9999, -9999, 'light').setDisplaySize(230 * K, 230 * K).setTint(0xfff0c0).setAlpha(0.55 * L.glow).setBlendMode(Phaser.BlendModes.ADD);
+        this.halo = this.add.image(this.x, this.y, 'light').setDisplaySize(520 * K, 520 * K).setTint(0xfff0c0).setAlpha(0.5 * L.glow).setBlendMode(Phaser.BlendModes.ADD);
+      }
       const puff = this.make.graphics({}, false); puff.fillStyle(0xffffff, 1).fillCircle(16, 16, 16); puff.generateTexture('puff', 32, 32); puff.destroy();
       this.puffs = this.add.particles(0, 0, 'puff', { lifespan: 520, speed: { min: 10 * K, max: 60 * K }, scale: { start: 0.5 * K, end: 2 * K }, alpha: { start: 0.42, end: 0 }, emitting: false });
       const a = project.manifest.assets[route.vehicle]; const cw = (a ? (136 * a.width) / a.height : 80) * K, chh = 136 * K;
@@ -211,7 +230,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
           const r = (l.featured ? 44 : 26) * K;
           if (l.featured) this.tweens.add({ targets: this.add.circle(l.x, l.y, r).setStrokeStyle(10 * K, paintOf(l.color), 1), scale: 2.4, alpha: 0, duration: 1400, repeat: -1 });
           top.fillStyle(0x000000, 0.25).fillCircle(l.x + 4 * K, l.y + 6 * K, r); top.fillStyle(paintOf(l.color), 1).fillCircle(l.x, l.y, r); top.lineStyle(8 * K, col('bg', '#1a1430'), 1).strokeCircle(l.x, l.y, r);
-          if (l.label) this.add.text(l.x, l.y - r - 36 * K, l.label, l.featured ? { ...label(54, 12), color: tokenColor(theme, 'accent2') } : label(40, 10)).setOrigin(0.5);
+          if (l.label) this.add.text(l.x, l.y - r - 36 * K, l.label, l.featured ? { ...label(72, 14), color: tokenColor(theme, 'accent2') } : label(60, 12)).setOrigin(0.5);
           continue;
         }
         if (l.image && this.textures.exists(l.image)) this.add.image(l.x, l.y, l.image).setDisplaySize(l.w, l.h);
@@ -222,10 +241,10 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
           top.fillStyle(0x000000, 0.22); for (let ax = x + 24; ax < x + l.w - 30; ax += 46) { top.fillRect(ax, y + 16, 22, 26); top.fillRect(ax, y + l.h - 42, 22, 26); }
           for (let ay = y + 58; ay < y + l.h - 70; ay += 46) { top.fillRect(x + 16, ay, 26, 22); top.fillRect(x + l.w - 42, ay, 26, 22); }
         }
-        if (l.label) this.add.text(l.x, l.y, l.label, { ...label(40, 10), align: 'center', wordWrap: { width: Math.max(260, l.w) } }).setOrigin(0.5);
+        if (l.label) this.add.text(l.x, l.y, l.label, { ...label(60, 12), align: 'center', wordWrap: { width: Math.max(260, l.w) } }).setOrigin(0.5);
       }
-      for (const a of city.areas) if (a.label) this.add.text(a.center.x, a.center.y, a.label, label(40, 10)).setOrigin(0.5);
-      if (route.destinationLabel) this.add.text(end.x, end.y - roadWidth * 0.95 - 30 * K, route.destinationLabel, label(58, 12)).setOrigin(0.5);
+      for (const a of city.areas) if (a.label) this.add.text(a.center.x, a.center.y, a.label, label(60, 12)).setOrigin(0.5);
+      if (route.destinationLabel) this.add.text(end.x, end.y - roadWidth * 0.95 - 30 * K, route.destinationLabel, label(76, 14)).setOrigin(0.5);
 
       this.cameras.main.setZoom(0.9 * L.zoom).startFollow(this.car, true, 0.3, 0.3);
       if (ground) this.cameras.main.setBounds(0, 0, city.width, city.height); // la mappa finisce lì: niente prato finto oltre il bordo
@@ -442,6 +461,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
           else { this.x += nx * (RADIUS + n.r - near); this.y += ny * (RADIUS + n.r - near); const vn = this.vx * nx + this.vy * ny; const lines = n.kind === 'scooter' ? ST.lines.scooter : n.kind === 'bus' ? ST.lines.bus : []; if (vn < 0) { this.vx -= 1.5 * vn * nx; this.vy -= 1.5 * vn * ny; this.bump(-vn, lines.length ? lines : undefined); } }
         }
         n.img.setPosition(n.x, n.y).setRotation(pose.angle + (n.dir < 0 ? Math.PI : 0));
+        n.light?.setPosition(n.x + Math.sin(n.img.rotation) * 70 * K, n.y - Math.cos(n.img.rotation) * 70 * K);
       }
 
       for (const i of this.items) {
@@ -458,6 +478,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       const speed = Math.hypot(this.vx, this.vy);
       if (this.onFoot) this.walker.setPosition(this.x, this.y).setRotation(this.heading);
       else { this.car.setPosition(this.x, this.y).setRotation(this.heading + this.ride.rot); this.carShadow.setPosition(this.x + 9 * K, this.y + 12 * K).setRotation(this.car.rotation); }
+      this.halo?.setPosition(this.x + Math.cos(this.heading) * 90 * K, this.y + Math.sin(this.heading) * 90 * K);
       this.beams?.setVisible(!this.onFoot).setPosition(this.x, this.y).setRotation(this.heading + Math.PI / 2);
       const cam = this.cameras.main; cam.setZoom(cam.zoom + ((this.onFoot ? 1.45 : 0.95 - 0.25 * Math.min(1, speed / TOP)) * L.zoom - cam.zoom) * Math.min(1, (this.onFoot ? 4 : 2) * dt));
       // La camera guarda avanti: più si corre, più strada si vede davanti al cofano.

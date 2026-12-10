@@ -13,6 +13,8 @@ export type GameState = {
   completedMissions: string[];
   /** Ricambi montati: posto sull'auto → oggetto. */
   car: Record<string, string>;
+  /** Capi indossati: dove (Outfit, Testa…) → oggetto. */
+  wear: Record<string, string>;
   elapsedSec: number;
   appliedTx: string[];
 };
@@ -20,7 +22,7 @@ export type GameState = {
 export const initialState = (p: Project, nodeId = p.game.sequence[0]): GameState => ({
   schemaVersion: SCHEMA_VERSION, currentNode: nodeId, visit: 0,
   credits: p.game.start.credits, xp: p.game.start.xp,
-  inventory: {}, flags: {}, choices: {}, completedMissions: [], car: {}, elapsedSec: 0, appliedTx: [],
+  inventory: {}, flags: {}, choices: {}, completedMissions: [], car: {}, wear: {}, elapsedSec: 0, appliedTx: [],
 });
 
 export function applyEffect(s: GameState, e: Effect): GameState {
@@ -35,6 +37,7 @@ export function applyEffect(s: GameState, e: Effect): GameState {
     }
     case 'setFlag': return { ...s, flags: { ...s.flags, [e.flag]: e.value } };
     case 'installPart': return { ...s, car: { ...s.car, [e.slot]: e.item } };
+    case 'wear': return { ...s, wear: { ...s.wear, [e.slot]: e.item } };
     case 'completeMission': return s.completedMissions.includes(e.mission) ? s : { ...s, completedMissions: [...s.completedMissions, e.mission] };
   }
 }
@@ -66,5 +69,6 @@ export function check(s: GameState, c: Condition, p: Project): boolean {
     case 'xpGte': return s.xp >= c.amount;
     case 'carScoreGte': return carScore(p, s) >= c.amount;
     case 'partInstalled': return Object.values(s.car ?? {}).includes(c.item);
+    case 'wearing': return Object.values(s.wear ?? {}).includes(c.item);
   }
 }

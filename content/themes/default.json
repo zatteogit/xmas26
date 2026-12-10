@@ -31,8 +31,8 @@
   "sizes": {
     "radius": 20,
     "gap": 24,
-    "text": 34,
+    "text": 36,
     "title": 72,
-    "small": 24
+    "small": 30
   }
 }

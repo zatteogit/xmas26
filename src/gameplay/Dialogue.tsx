@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Character, DialogueLine, Effect, Project } from '../../schemas';
 import { Stage } from '../render/Stage';
 import { assetUrl } from '../render/theme';
+import { Hat, figureOf, type Wear } from '../render/look';
+import { useStore } from 'zustand';
 import type { ModuleProps } from './types';
 import { useKey } from './useKey';
 import { sfx, voice, voicePitch } from '../ui/audio';
@@ -18,15 +20,15 @@ const EMOTE: Record<string, string> = { sorpresa: '!', dubbio: '?', silenzio: 'â
 const aura = (ch?: Character) => (ch?.color ? { '--aura': ch.color } as CSSProperties : undefined);
 
 /** Figura in scena. Al cambio di posa quella vecchia sfuma sotto mentre la nuova entra col movimento scelto. */
-function Actor({ project, ch, pose, side, active, talking, enter, emote }: { project: Project; ch?: Character; pose?: string; side: Side; active: boolean; talking: boolean; enter: string; emote?: string }) {
-  const src = assetUrl(project, poseAsset(ch, pose));
+function Actor({ project, ch, pose, side, active, talking, enter, emote, wear }: { project: Project; ch?: Character; pose?: string; side: Side; active: boolean; talking: boolean; enter: string; emote?: string; wear?: Wear }) {
+  const fig = figureOf(project, wear, ch, pose), src = fig.src;
   const seen = useRef(src); const [prev, setPrev] = useState<string>();
   if (seen.current !== src) { setPrev(seen.current); seen.current = src; }
   if (!src) return null;
   return (
     <div className={`actor ${side} ${active ? 'active' : ''} ${talking ? 'talking' : ''}`} style={aura(ch)}>
       {prev && <span key={`out-${prev}`} className="pose out"><img src={prev} alt="" draggable={false} /></span>}
-      <span key={src} className={`pose in-${prev ? enter : 'primo'}`}><img src={src} alt={ch?.name ?? ''} draggable={false} /></span>
+      <span key={src} className={`pose in-${prev ? enter : 'primo'}`}><img src={src} alt={ch?.name ?? ''} draggable={false} /><Hat fig={fig} /></span>
       {emote && <span key={emote + src} className="emote">{EMOTE[emote]}</span>}
     </div>
   );
@@ -40,13 +42,13 @@ function CutIn({ project, ch, pose, side, half }: { project: Project; ch?: Chara
 }
 
 type Props = Pick<ModuleProps, 'project' | 'auto' | 'paused'> & {
-  layoutId?: string; lines: Line[]; fallback?: string; counter?: boolean;
+  layoutId?: string; lines: Line[]; fallback?: string; counter?: boolean; wear?: Wear;
   onPick?: (optionId: string) => void;
   onDone: (outcome: string | undefined, effects: Effect[]) => void;
 };
 
 /** Conversazione a battute con regia per battuta (piano, cambio di posa, effetto) e scelte del giocatore. */
-export function Conversation({ project, layoutId, lines, fallback, counter = true, auto, paused, onPick, onDone }: Props) {
+export function Conversation({ project, layoutId, lines, fallback, counter = true, auto, paused, onPick, onDone, wear }: Props) {
   const cfg = project.game.dialogue;
   const [path, setPath] = useState([0]);
   const i = path.at(-1)!, line = lines[i];
@@ -109,7 +111,7 @@ export function Conversation({ project, layoutId, lines, fallback, counter = tru
   return (
     <Stage project={project} layoutId={layoutId} className={`closeup vn shot-${shot} speak-${line.side} ${line.fx === 'shock' ? 'shaken' : ''}`}>
       {line.fx !== 'nessuno' && <div key={`fx-${key}`} className={`fx fx-${line.fx}`} style={aura(speaker)} />}
-      {(['left', 'right'] as const).map((side) => { const l = last(side); return l && <Actor key={side} project={project} ch={project.characters[l.speaker!]} pose={poseOf(l)} side={side} enter={enter} active={l === line} talking={l === line && !full} emote={l === line && !replying && line.emote !== 'nessuna' ? line.emote : undefined} />; })}
+      {(['left', 'right'] as const).map((side) => { const l = last(side); return l && <Actor key={side} wear={wear} project={project} ch={project.characters[l.speaker!]} pose={poseOf(l)} side={side} enter={enter} active={l === line} talking={l === line && !full} emote={l === line && !replying && line.emote !== 'nessuna' ? line.emote : undefined} />; })}
       {shot === 'dettaglio' && <CutIn key={`cut-${key}`} project={project} ch={speaker} pose={poseOf(line)} side={line.side} />}
       {shot === 'confronto' && <div key={`duel-${key}`} className="duel">
         <CutIn project={project} ch={speaker} pose={poseOf(line)} side={line.side} half />
@@ -135,6 +137,7 @@ export function Conversation({ project, layoutId, lines, fallback, counter = tru
   );
 }
 
-export function Dialogue({ project, node, complete, auto, paused }: ModuleProps) {
-  return <Conversation project={project} layoutId={node.layout} lines={project.dialogues[node.content!].lines} fallback={node.fallback} auto={auto} paused={paused} onDone={(outcome, effects) => complete(outcome, effects)} />;
+export function Dialogue({ project, node, runner, complete, auto, paused }: ModuleProps) {
+  const wear = useStore(runner.store, (s) => s.game.wear);
+  return <Conversation wear={wear} project={project} layoutId={node.layout} lines={project.dialogues[node.content!].lines} fallback={node.fallback} auto={auto} paused={paused} onDone={(outcome, effects) => complete(outcome, effects)} />;
 }

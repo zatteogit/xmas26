@@ -1918,12 +1918,15 @@
   ],
   "credit": "Mappa © OpenStreetMap contributors",
   "look": {
-    "tint": "#ffd3c4",
+    "tint": "#8f8fd6",
     "shadow": 3,
     "shadowOpacity": 0.5,
     "zoom": 2.7,
     "headlights": true,
-    "vignette": 0.55
+    "vignette": 0.55,
+    "lamps": 110,
+    "lampColor": "#ffc56b",
+    "glow": 0.6
   },
   "street": {
     "onFoot": true,

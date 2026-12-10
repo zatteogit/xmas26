@@ -1,0 +1,14 @@
+{
+  "id": "outfit-21",
+  "name": "Barocca oro, tuta nera",
+  "description": "Catena al collo, riga d’oro sulla gamba.",
+  "icon": "outfit.luigi.pose.21",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.21",
+  "head": {
+    "x": 0.442,
+    "y": 0,
+    "w": 0.321
+  }
+}

@@ -6,6 +6,7 @@
   "mission": "analytics",
   "content": "eur-analytics",
   "outcomes": {
-    "sfida": "analytics-sfida"
+    "sfida": "analytics-sfida",
+    "gp": "analytics-gp"
   }
 }

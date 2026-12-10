@@ -1,10 +1,11 @@
 {
   "id": "portapacchi",
-  "name": "Portapacchi con valigia",
-  "description": "La valigia è vuota. Fa curriculum.",
+  "name": "Portapacchi cromato",
+  "description": "Con valigia di cartone legata a spago. La valigia è vuota, ma fa scena.",
   "icon": "item.portapacchi",
   "kind": "ricambio",
   "slot": "Tetto",
+  "aisle": "Dal meccanico",
   "mods": {
     "style": 16,
     "topSpeed": -4

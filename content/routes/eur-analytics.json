@@ -160,6 +160,14 @@
       "character": "riccardo",
       "label": "Riccardo ti sfida",
       "outcome": "sfida"
+    },
+    {
+      "id": "gp",
+      "at": 0.22,
+      "offset": -1.3,
+      "character": "gianni",
+      "label": "Gran Premio Lundquist",
+      "outcome": "gp"
     }
   ]
 }

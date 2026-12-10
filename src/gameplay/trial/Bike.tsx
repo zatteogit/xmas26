@@ -10,38 +10,51 @@ import type { StageProps } from './types';
 
 const DRAFT = 14; // metri dietro l'avversario in cui si sente la scia
 
-/** Regole della gara, senza disegno: così si provano da sole. */
-export function bikeSim(cfg: StageProps['trial']['bike']) {
-  const s = { t: 0, me: 0, rival: 0, speed: 0, breath: 100, cadence: 0, lastSide: '' as '' | 'l' | 'r', lastStroke: -9999, drafting: false, sprinting: false, hill: false, surge: -1, over: false, won: false, slip: 0 };
+/** Chi pedala a mano: chi gioca e, nelle sfide dal vivo, anche l'avversario. */
+type Legs = { speed: number; breath: number; cadence: number; lastSide: '' | 'l' | 'r'; lastStroke: number; drafting: boolean; sprinting: boolean; slip: number };
+const legs = (): Legs => ({ speed: 0, breath: 100, cadence: 0, lastSide: '', lastStroke: -9999, drafting: false, sprinting: false, slip: 0 });
+
+/** Regole della gara, senza disegno: così si provano da sole. Con `live` l'avversario pedala con le stesse regole di chi gioca. */
+export function bikeSim(cfg: StageProps['trial']['bike'], live = false) {
+  const s = { ...legs(), t: 0, me: 0, rival: 0, hill: false, surge: -1, over: false, won: false, live, p2: legs() };
   const hillAt = (d: number) => cfg.hills.some((h) => d / cfg.distance >= h.from && d / cfg.distance < h.to);
+  /** Avanza chi pedala: ritmo, scia, scatto, fiato. Restituisce i metri fatti. */
+  const push = (r: Legs, at: number, other: number, sec: number, sprint: boolean) => {
+    if (s.t - r.lastStroke > 450) r.cadence = Math.max(0, r.cadence - 6 * sec); // chi smette di pedalare rallenta
+    const ratio = r.cadence / cfg.cadence;
+    const eff = ratio <= 1 ? ratio : Math.max(0.55, 1 - (ratio - 1) * 0.9); // frullare a vuoto non paga
+    const hill = hillAt(at), gapM = other - at;
+    r.drafting = gapM > 0.5 && gapM < DRAFT;
+    r.sprinting = sprint && r.breath > 0 && r.cadence > 0.5;
+    const top = cfg.rivalSpeed * 1.1 * (hill ? 0.8 : 1) * (r.drafting ? 1.07 : 1) * (r.sprinting ? 1.32 : 1) * (r.breath <= 0 ? 0.8 : 1);
+    r.speed += (top * eff - r.speed) * Math.min(1, 2.4 * sec);
+    r.breath = Math.max(0, Math.min(100, r.breath + ((r.drafting ? 20 : 5) - (r.sprinting ? 34 : 0) - (ratio > 1.3 ? 14 : 0)) * sec));
+    return r.speed * sec;
+  };
   return {
     s,
-    /** Una pedalata: vale solo se alterna il lato. */
-    stroke(side: 'l' | 'r') {
+    /** Una pedalata: vale solo se alterna il lato. `player` 1 è l'avversario dal vivo. */
+    stroke(side: 'l' | 'r', player = 0) {
+      const r: Legs = player ? s.p2 : s;
       if (s.over) return false;
-      if (side === s.lastSide) { s.slip = s.t; return false; }
-      const gap = s.t - s.lastStroke; s.lastSide = side; s.lastStroke = s.t;
-      if (gap < 2000) s.cadence += (1000 / gap - s.cadence) * 0.5; else s.cadence = Math.max(s.cadence, 1);
+      if (side === r.lastSide) { r.slip = s.t; return false; }
+      const gap = s.t - r.lastStroke; r.lastSide = side; r.lastStroke = s.t;
+      if (gap < 2000) r.cadence += (1000 / gap - r.cadence) * 0.5; else r.cadence = Math.max(r.cadence, 1);
       return true;
     },
-    step(dt: number, sprint: boolean) {
+    step(dt: number, sprint: boolean, sprint2 = false) {
       if (s.over) return;
       s.t += dt; const sec = dt / 1000;
-      if (s.t - s.lastStroke > 450) s.cadence = Math.max(0, s.cadence - 6 * sec); // chi smette di pedalare rallenta
-      const ratio = s.cadence / cfg.cadence;
-      const eff = ratio <= 1 ? ratio : Math.max(0.55, 1 - (ratio - 1) * 0.9); // frullare a vuoto non paga
-      s.hill = hillAt(s.me); const gapM = s.rival - s.me;
-      s.drafting = gapM > 0.5 && gapM < DRAFT;
-      s.sprinting = sprint && s.breath > 0 && s.cadence > 0.5;
-      const top = cfg.rivalSpeed * 1.1 * (s.hill ? 0.8 : 1) * (s.drafting ? 1.07 : 1) * (s.sprinting ? 1.32 : 1) * (s.breath <= 0 ? 0.8 : 1);
-      s.speed += (top * eff - s.speed) * Math.min(1, 2.4 * sec);
-      s.breath = Math.max(0, Math.min(100, s.breath + ((s.drafting ? 20 : 5) - (s.sprinting ? 34 : 0) - (ratio > 1.3 ? 14 : 0)) * sec));
-      s.me += s.speed * sec;
-      // L'avversario: passo regolare, scatti scritti nei contenuti, e un elastico perché la gara resti viva fino in fondo.
-      const k = cfg.surges.findIndex((u, i) => i > s.surge && s.rival / cfg.distance >= u.at); if (k >= 0) s.surge = k;
-      const surging = s.surge >= 0 && s.rival / cfg.distance < cfg.surges[s.surge].at + 0.12;
-      const band = gapM > 30 ? 0.8 : gapM < -30 ? 1.12 : 1;
-      s.rival += cfg.rivalSpeed * (hillAt(s.rival) ? 0.8 : 1) * (surging ? cfg.surges[s.surge].boost : 1) * band * Math.min(1, s.t / 900) * sec;
+      s.hill = hillAt(s.me); const gapM = s.rival - s.me, was = s.me;
+      s.me += push(s, s.me, s.rival, sec, sprint);
+      if (s.live) s.rival += push(s.p2, s.rival, was, sec, sprint2);
+      else {
+        // L'avversario: passo regolare, scatti scritti nei contenuti, e un elastico perché la gara resti viva fino in fondo.
+        const k = cfg.surges.findIndex((u, i) => i > s.surge && s.rival / cfg.distance >= u.at); if (k >= 0) s.surge = k;
+        const surging = s.surge >= 0 && s.rival / cfg.distance < cfg.surges[s.surge].at + 0.12;
+        const band = gapM > 30 ? 0.8 : gapM < -30 ? 1.12 : 1;
+        s.rival += cfg.rivalSpeed * (hillAt(s.rival) ? 0.8 : 1) * (surging ? cfg.surges[s.surge].boost : 1) * band * Math.min(1, s.t / 900) * sec;
+      }
       if (s.me >= cfg.distance || s.rival >= cfg.distance || s.t >= cfg.durationSec * 1000) { s.over = true; s.won = s.me >= s.rival; }
     },
   };
@@ -62,10 +75,10 @@ function Rider({ src, sprite, lean, spin, tag }: { src?: string; sprite?: string
   );
 }
 
-export function Bike({ project, trial, auto, paused, finish }: StageProps) {
+export function Bike({ project, trial, auto, paused, live, finish }: StageProps) {
   const cfg = trial.bike, T = project.game.trials.labels;
-  const sim = useRef<ReturnType<typeof bikeSim>>(undefined); sim.current ??= bikeSim(cfg);
-  const keys = useRef({ sprint: false }); const done = useRef(false); const said = useRef('');
+  const sim = useRef<ReturnType<typeof bikeSim>>(undefined); sim.current ??= bikeSim(cfg, live);
+  const keys = useRef({ sprint: false, sprint2: false }); const done = useRef(false); const said = useRef('');
   const s = sim.current.s;
   const stroke = (side: 'l' | 'r') => { if (sim.current!.stroke(side)) sfx('pedal'); };
   usePad((b, down) => {
@@ -74,6 +87,9 @@ export function Bike({ project, trial, auto, paused, finish }: StageProps) {
     if (b === 'lt' || b === 'lb' || b === 'left') { stroke('l'); return true; }
     if (b === 'rt' || b === 'rb' || b === 'right') { stroke('r'); return true; }
   });
+  // Lo sfidante in sala: secondo joypad con gli stessi tasti, oppure J e L per pedalare e K per lo scatto.
+  usePad((b, down) => { if (!live) return; if (b === 'a') { keys.current.sprint2 = down; return true; } if (!down) return; if (b === 'lt' || b === 'lb' || b === 'left') sim.current!.stroke('l', 1); else if (b === 'rt' || b === 'rb' || b === 'right') sim.current!.stroke('r', 1); }, 1);
+  useKey((e) => { if (!live || e.repeat) return; const k = e.key.toLowerCase(); if (k === 'j') sim.current!.stroke('l', 1); else if (k === 'l') sim.current!.stroke('r', 1); else if (k === 'k') { keys.current.sprint2 = true; setTimeout(() => { keys.current.sprint2 = false; }, 600); } });
   useKey((e) => { if (e.repeat) return; if (e.key === 'ArrowLeft' || e.key === 'a') stroke('l'); else if (e.key === 'ArrowRight' || e.key === 'd') stroke('r'); else if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); keys.current.sprint = true; setTimeout(() => { keys.current.sprint = false; }, 600); } });
   useFrame(paused, (dt) => {
     const m = sim.current!;
@@ -81,7 +97,7 @@ export function Bike({ project, trial, auto, paused, finish }: StageProps) {
       if (m.s.t - m.s.lastStroke >= 1000 / cfg.cadence) m.stroke(m.s.lastSide === 'l' ? 'r' : 'l');
       keys.current.sprint = m.s.me / cfg.distance > 0.7 || m.s.rival - m.s.me > DRAFT;
     }
-    m.step(dt, keys.current.sprint || padHeld().a);
+    m.step(dt, keys.current.sprint || padHeld().a, keys.current.sprint2 || padHeld(1).a);
     const u = m.s.surge >= 0 ? cfg.surges[m.s.surge].line : ''; if (u && u !== said.current) { said.current = u; sfx('whoosh'); }
     if (m.s.over && !done.current) { done.current = true; sfx(m.s.won ? 'arrive' : 'ko'); finish(m.s.won, `${Math.round(Math.abs(m.s.me - m.s.rival))} m`); }
   });
@@ -106,6 +122,7 @@ export function Bike({ project, trial, auto, paused, finish }: StageProps) {
         </div>
         {s.drafting && <div className="draft-tag">{T.draft}</div>}
       </div>
+      {live && <div className="p2-strip"><b>{T.liveP2} · {who?.name}</b><span><Glyph pad="lt" kbd="J" player={1} /><Glyph pad="rt" kbd="L" player={1} /> {T.pedal}</span><span><Glyph pad="a" kbd="K" player={1} /> {T.sprint}</span><div className="bar"><i style={{ width: `${s.p2.breath}%` }} /></div></div>}
       <div className="pedals"><span className={s.lastSide === 'l' ? 'on' : ''}><Glyph pad="lt" kbd="◀" /></span><span className={s.lastSide === 'r' ? 'on' : ''}><Glyph pad="rt" kbd="▶" /></span></div>
       <Prompts items={[{ pad: 'lt', kbd: '◀', label: '' }, { pad: 'rt', kbd: '◀ ▶', label: T.pedal }, { pad: 'a', kbd: 'Spazio', label: T.sprint }]} />
     </div>

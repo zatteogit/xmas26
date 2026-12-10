@@ -14,6 +14,8 @@ const asset = (t: string) => z.string().meta({ title: t, widget: 'asset' });
 const longText = (t: string) => z.string().meta({ title: t, widget: 'textarea' });
 const color = (t: string) => z.string().meta({ title: t, widget: 'color' });
 
+const Pt = z.object({ x: z.number(), y: z.number() });
+
 /* ---------- Effetti e condizioni: whitelist, nessun codice nei contenuti ---------- */
 export const Effect = z.discriminatedUnion('type', [
   z.object({ type: z.literal('addCredits'), amount: z.number().int().meta(title('Crediti')) }),
@@ -23,6 +25,7 @@ export const Effect = z.discriminatedUnion('type', [
   z.object({ type: z.literal('setFlag'), flag: z.string().meta(title('Flag')), value: z.boolean().default(true).meta(title('Valore')) }),
   z.object({ type: z.literal('completeMission'), mission: z.string().meta(title('Missione')) }),
   z.object({ type: z.literal('installPart'), slot: z.string().meta(title('Posto sull’auto')), item: ref('items', 'Ricambio') }),
+  z.object({ type: z.literal('wear'), slot: z.string().meta(title('Dove si indossa (Outfit, Testa…)')), item: ref('items', 'Capo') }),
 ]);
 export type Effect = z.infer<typeof Effect>;
 
@@ -34,6 +37,7 @@ export const Condition = z.discriminatedUnion('type', [
   z.object({ type: z.literal('xpGte'), amount: z.number().int() }),
   z.object({ type: z.literal('carScoreGte'), amount: z.number().int() }),
   z.object({ type: z.literal('partInstalled'), item: ref('items', 'Ricambio') }),
+  z.object({ type: z.literal('wearing'), item: ref('items', 'Capo') }),
 ]);
 export type Condition = z.infer<typeof Condition>;
 
@@ -232,7 +236,8 @@ export const Trial = z.object({
   id: Id,
   title: z.string().meta(title('Titolo')),
   topic: topic('altro'),
-  kind: z.enum(['domande', 'bici', 'pugilato', 'bici-pugilato']).default('domande').meta(title('Tipo (domande · bici · pugilato · prima bici poi pugilato)')),
+  kind: z.enum(['domande', 'bici', 'pugilato', 'bici-pugilato', 'gran-premio']).default('domande').meta(title('Tipo (domande · bici · pugilato · prima bici poi pugilato · gran premio in auto)')),
+  live: z.boolean().default(true).meta(title('Sfida dal vivo: qualcuno in sala può prendere il posto dell’avversario (secondo joypad o tastiera). Vale per domande, bici e gran premio')),
   challenger: ref('characters', 'Chi sfida').optional(),
   challengerPose: z.string().optional().meta(title('Posa di chi sfida')),
   player: ref('characters', 'Chi viene sfidato').optional(),
@@ -269,6 +274,35 @@ export const Trial = z.object({
     }).prefault({}).meta(title('Figure dell’avversario (facoltative: senza, si usa la posa del personaggio)')),
     gloves: asset('Guantoni di chi gioca, visti da dietro (facoltativo)').optional(),
   }).prefault({}).meta(title('Incontro di pugilato')),
+  race: z.object({
+    title: z.string().default('').meta(title('Scritta sul traguardo')),
+    track: z.array(Pt).min(4).default([{ x: 300, y: 250 }, { x: 960, y: 170 }, { x: 1620, y: 250 }, { x: 1700, y: 560 }, { x: 1380, y: 850 }, { x: 960, y: 700 }, { x: 540, y: 850 }, { x: 220, y: 560 }]).meta(title('Circuito: punti in ordine di marcia, su un foglio 1920×1080 (si chiude da solo)')),
+    laps: z.number().int().min(1).max(5).default(2).meta(title('Giri')),
+    durationSec: z.number().min(10).default(34).meta(title('Tempo massimo (s): allo scadere conta la posizione')),
+    topSpeed: z.number().min(100).default(520).meta(title('Velocità massima di chi gioca (px al secondo)')),
+    night: z.boolean().default(true).meta(title('Gara in notturna: fari, lampioni e bagliori')),
+    rivals: z.array(z.object({
+      id: Id,
+      character: ref('characters', 'Chi guida').optional(),
+      name: z.string().default('').meta(title('Nome sul cartellino (vuoto = quello del personaggio)')),
+      color: color('Colore dell’auto').default('#ff3d81'),
+      pace: z.number().min(0.5).max(1.2).default(0.9).meta({ title: 'Passo (1 = veloce quanto chi gioca al massimo)', step: 0.01 }),
+    })).min(1).max(5).default([{ id: 'r1', name: 'Rivale', color: '#ff3d81', pace: 0.9 }]).meta(title('Avversari (il primo è quello che si può guidare dal vivo)')),
+    challenges: z.array(z.object({
+      id: Id,
+      at: z.number().min(0.05).max(0.95).meta({ title: 'Dove (0–1 del giro)', step: 0.01 }),
+      lap: z.number().int().min(1).default(1).meta(title('In quale giro')),
+      kind: z.enum(['chicane', 'pit', 'domanda']).default('chicane').meta(title('Prova: chicane (frecce a tempo) · pit stop (quattro tasti in ordine) · domanda al volo')),
+      label: z.string().default('').meta(title('Cartello')),
+      steps: z.number().int().min(2).max(8).default(4).meta(title('Chicane: quante frecce')),
+      question: Question.optional().meta(title('Domanda al volo (solo per «domanda»)')),
+    })).default([]).meta(title('Prove lungo il circuito')),
+    lines: z.object({
+      start: z.string().default(''), falseStart: z.string().default(''), rocket: z.string().default(''), wide: z.array(z.string()).default([]), overtake: z.array(z.string()).default([]), overtaken: z.array(z.string()).default([]), lastLap: z.string().default(''),
+    }).prefault({}).meta(title('Battute del telecronista')),
+    vehicle: asset('Auto di chi gioca, vista dall’alto col muso in su').default('vehicle.auto'),
+    background: asset('Fondale sotto il circuito (facoltativo)').optional(),
+  }).prefault({}).meta(title('Gran premio')),
   successFeedback: z.string().default('').meta(title('Feedback se riesce')),
   failFeedback: z.string().default('').meta(title('Feedback se non riesce')),
   rewardEffects: z.array(Effect).default([]).meta(title('Premio se riesce')),
@@ -334,7 +368,10 @@ export const Shop = z.object({
   keeperPose: z.string().optional().meta(title('Posa del negoziante')),
   sign: z.string().default('').meta(title('Scritta piccola sopra l’insegna (es. «Dal 1962»)')),
   greeting: longText('Saluto').default(''),
-  kind: z.enum(['negozio', 'garage']).default('negozio').meta(title('Tipo: negozio, oppure garage (mostra l’auto, i posti e le prestazioni)')),
+  kind: z.enum(['negozio', 'garage', 'boutique']).default('negozio').meta(title('Tipo: negozio · garage (mostra l’auto, i posti e le prestazioni) · boutique (mostra chi gioca con gli abiti addosso)')),
+  model: ref('characters', 'Boutique: chi prova gli abiti').optional(),
+  required: z.array(ref('items', 'Capo')).default([]).meta(title('Non si esce senza avere addosso questi capi')),
+  requiredText: z.string().default('').meta(title('Cosa dice il negoziante a chi prova a uscire senza')),
   vehicle: asset('Auto mostrata nel garage').optional(),
   entries: z.array(z.object({
     item: ref('items', 'Oggetto'),
@@ -354,18 +391,31 @@ export const Shop = z.object({
     buy: z.array(z.string()).default([]).meta(title('Dopo un acquisto')),
     poor: z.array(z.string()).default([]).meta(title('Se i crediti non bastano')),
     sell: z.array(z.string()).default([]).meta(title('Quando ricompra l’usato')),
-    install: z.array(z.string()).default([]).meta(title('Quando monta un ricambio')),
+    install: z.array(z.string()).default([]).meta(title('Quando monta un ricambio o fa indossare un capo')),
   }).prefault({}).meta(title('Battute del negoziante')),
 });
 export type Shop = z.infer<typeof Shop>;
+
+/** Testa in una figura: frazioni dell'immagine (x = centro, y = sommità, w = larghezza). La calcola `npm run teste`. */
+export const Head = z.object({ x: z.number().min(0).max(1).meta({ title: 'Centro (0–1)', step: 0.005 }), y: z.number().min(0).max(1).meta({ title: 'Sommità (0–1)', step: 0.005 }), w: z.number().min(0).max(1).meta({ title: 'Larghezza (0–1)', step: 0.005 }) });
+export type Head = z.infer<typeof Head>;
 
 export const Item = z.object({
   id: Id,
   name: z.string().meta(title('Nome')),
   description: longText('Descrizione').default(''),
   icon: asset('Icona'),
-  kind: z.enum(['oggetto', 'ricambio', 'casa']).default('oggetto').meta(title('Tipo: oggetto, ricambio per l’auto, casa')),
-  slot: z.string().optional().meta(title('Ricambi: posto sull’auto (Motore, Gomme…). Uno solo per posto')),
+  kind: z.enum(['oggetto', 'ricambio', 'casa', 'vestito']).default('oggetto').meta(title('Tipo: oggetto, ricambio per l’auto, casa, vestito')),
+  slot: z.string().optional().meta(title('Ricambi: posto sull’auto (Motore, Gomme…). Vestiti: dove si indossa (Outfit, Testa…). Uno solo per posto')),
+  aisle: z.string().optional().meta(title('Reparto del negozio in cui compare (vuoto = automatico)')),
+  look: asset('Vestiti: la figura intera con l’abito addosso (sostituisce le pose di chi lo indossa)').optional(),
+  overlay: asset('Vestiti: grafica da appoggiare sulla testa (cappelli)').optional(),
+  head: Head.optional().meta(title('Vestiti: dove sta la testa nella figura intera')),
+  fit: z.object({
+    scale: z.number().min(0.3).max(4).default(1.55).meta({ title: 'Larghezza rispetto alla testa', step: 0.05 }),
+    lift: z.number().min(0).max(1).default(0.62).meta({ title: 'Quanta parte del cappello sta sopra la testa (0–1)', step: 0.02 }),
+    shift: z.number().min(-1).max(1).default(0).meta({ title: 'Spostamento laterale (in larghezze di testa)', step: 0.02 }),
+  }).prefault({}).meta(title('Cappelli: come si appoggia sulla testa')),
   mods: z.object(Object.fromEntries(CAR_STATS.map((k) => [k, z.number().min(-100).max(100).default(0).meta(title(CAR_STAT_TITLES[k]))])) as Record<CarStat, z.ZodDefault<z.ZodNumber>>).prefault({}).meta(title('Ricambi: quanto cambia l’auto (punti percentuali)')),
   paint: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().meta(title('Ricambi: colore della carrozzeria (#hex)')),
   discount: z.number().min(0).max(90).default(0).meta(title('Finché lo possiedi: sconto in tutti i negozi (%)')),
@@ -391,13 +441,13 @@ export const Character = z.object({
   avatar: asset('Avatar'),
   poses: z.record(z.string(), asset('Posa')).default({}).meta(title('Pose')),
   defaultPose: z.string().meta(title('Posa predefinita')),
+  heads: z.record(z.string(), Head).default({}).meta(title('Dove sta la testa in ogni posa (serve ai cappelli)')),
   color: color('Colore (alone e nome nei dialoghi)').optional(),
   voice: z.number().min(60).max(600).optional().meta(title('Voce: altezza in Hz (vuoto = automatica)')),
   face: z.number().min(0).max(0.6).default(0.1).meta({ title: 'Dove sta il viso nella posa (0 = in cima, 0.5 = a metà): serve ai dettagli', step: 0.01 }),
 });
 export type Character = z.infer<typeof Character>;
 
-const Pt = z.object({ x: z.number(), y: z.number() });
 /** La città in cui si guida: definita una volta, condivisa da tutti i percorsi. Coordinate in unità mappa (il canvas). */
 export const City = z.object({
   id: Id,
@@ -441,6 +491,9 @@ export const City = z.object({
     zoom: z.number().min(0.5).max(6).default(1).meta({ title: 'Vicinanza della camera (1 = normale)', step: 0.05 }),
     headlights: z.boolean().default(false).meta(title('Fari accesi')),
     vignette: z.number().min(0).max(1).default(0).meta({ title: 'Bordi scuri dello schermo', step: 0.05 }),
+    lamps: z.number().min(0).max(400).default(0).meta(title('Lampioni lungo le strade: distanza tra uno e l’altro (px della mappa; 0 = nessuno)')),
+    lampColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#ffc56b').meta(title('Colore dei lampioni (#hex)')),
+    glow: z.number().min(0).max(1).default(0).meta({ title: 'Bagliore di fari, lampioni e insegne (0 = spento)', step: 0.05 }),
   }).prefault({}).meta(title('Aspetto della guida')),
   handling: z.object({
     topSpeed: z.number().min(0.3).max(2).default(0.85).meta({ title: 'Velocità massima (1 = normale)', step: 0.05 }),
@@ -535,6 +588,7 @@ export const Game = z.object({
   theme: ref('themes', 'Tema'),
   sequence: z.array(z.string()).meta(title('Ordine delle scene')),
   start: z.object({ credits: z.number().int().default(0), xp: z.number().int().default(0) }),
+  player: ref('characters', 'Chi gioca: è lui a indossare abiti e cappelli comprati').optional(),
   budget: z.object({ nominalSec: z.number(), maxSec: z.number() }),
   shot: z.object({
     blur: z.number().min(0).max(40).default(7).meta({ title: 'Sfocatura dello sfondo (px)', step: 0.5 }),
@@ -559,7 +613,7 @@ export const Game = z.object({
     parts: z.string().default('Ricambi').meta(title('Nome del reparto dei ricambi (quando sono pochi stanno tutti insieme)')),
     labels: z.object({
       buy: z.string().default('Compra'), fit: z.string().default('Monta'), buyFit: z.string().default('Compra e monta'), fitted: z.string().default('Montato'),
-      owned: z.string().default('Ne hai'), soldOut: z.string().default('Esaurito'), locked: z.string().default('Bloccato'), sell: z.string().default('Vendi'), exit: z.string().default('Esci'), aisle: z.string().default('Reparto'), wallet: z.string().default('Portafoglio'), fittedNow: z.string().default('Montato adesso'), empty: z.string().default('Posto libero'), price: z.string().default('Prezzo'), free: z.string().default('Gratis'), credits: z.string().default('crediti'), discount: z.string().default('sui prezzi'), pickup: z.string().default('crediti alla guida'),
+      owned: z.string().default('Ne hai'), soldOut: z.string().default('Esaurito'), locked: z.string().default('Bloccato'), sell: z.string().default('Vendi'), exit: z.string().default('Esci'), aisle: z.string().default('Reparto'), wallet: z.string().default('Portafoglio'), fittedNow: z.string().default('Montato adesso'), empty: z.string().default('Posto libero'), price: z.string().default('Prezzo'), free: z.string().default('Gratis'), wear: z.string().default('Indossa'), buyWear: z.string().default('Compra e indossa'), worn: z.string().default('Addosso'), wornNow: z.string().default('Addosso adesso'), must: z.string().default('Da indossare'), nothing: z.string().default('Niente'), credits: z.string().default('crediti'), discount: z.string().default('sui prezzi'), pickup: z.string().default('crediti alla guida'),
     }).prefault({}).meta(title('Scritte dei tasti')),
   }).prefault({}).meta(title('Negozi e garage: nomi e scritte')),
   trials: z.object({
@@ -571,6 +625,9 @@ export const Game = z.object({
       pedal: z.string().default('Pedala alternando'), sprint: z.string().default('Scatto'), draft: z.string().default('In scia: recuperi fiato'), breath: z.string().default('Fiato'), cadence: z.string().default('Cadenza'), finish: z.string().default('Arrivo'), hill: z.string().default('Salita'),
       dodge: z.string().default('Schiva'), block: z.string().default('Para'), punch: z.string().default('Colpisci'), power: z.string().default('Colpo speciale'), open: z.string().default('Adesso!'), down: z.string().default('Al tappeto… e di nuovo in piedi'), round: z.string().default('Ripresa'), stars: z.string().default('Stelle'),
       questHint: z.string().default('Accetta la sfida'),
+      liveJoin: z.string().default('Sfidante in sala? Premi un tasto sul secondo joypad'), liveKey: z.string().default('oppure K sulla tastiera'), liveOn: z.string().default('Dal vivo'), liveP1: z.string().default('Giocatore 1'), liveP2: z.string().default('Giocatore 2'), tie: z.string().default('Pari'),
+      lights: z.string().default('Pronti…'), go: z.string().default('VIA!'), gas: z.string().default('Gas'), brake: z.string().default('Freno'), lane: z.string().default('Cambia corsia'), slip: z.string().default('Scia'), lap: z.string().default('Giro'), place: z.string().default('Posizione'), lastLap: z.string().default('Ultimo giro'),
+      chicane: z.string().default('Chicane!'), pit: z.string().default('Pit stop!'), pitDone: z.string().default('Via dai box'), tooFast: z.string().default('Lungo!'), first: z.string().default('Primo!'), notFirst: z.string().default('Non primo'),
     }).prefault({}).meta(title('Scritte')),
   }).prefault({}).meta(title('Prove: nomi e scritte')),
   audio: z.object({

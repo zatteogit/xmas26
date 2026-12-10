@@ -1,0 +1,14 @@
+{
+  "id": "outfit-01",
+  "name": "Bomber blu d’ordinanza",
+  "description": "Quello di tutti i giorni. Stirato.",
+  "icon": "outfit.luigi.pose.01",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.01",
+  "head": {
+    "x": 0.489,
+    "y": 0,
+    "w": 0.3
+  }
+}

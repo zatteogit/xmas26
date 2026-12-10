@@ -1,0 +1,14 @@
+{
+  "id": "outfit-19",
+  "name": "Hawaiana e bermuda vissuti",
+  "description": "I bermuda hanno già vissuto. Tu ancora no.",
+  "icon": "outfit.luigi.pose.19",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.19",
+  "head": {
+    "x": 0.581,
+    "y": 0,
+    "w": 0.313
+  }
+}

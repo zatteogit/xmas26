@@ -1,0 +1,13 @@
+{
+  "id": "carburatore",
+  "name": "Carburatore doppio corpo",
+  "description": "Più aria, più benzina, più voce. Dal benzinaio ti salutano per nome.",
+  "icon": "item.carburatore",
+  "kind": "ricambio",
+  "slot": "Carburatore",
+  "aisle": "Dal meccanico",
+  "mods": {
+    "acceleration": 12,
+    "topSpeed": 4
+  }
+}

@@ -128,13 +128,26 @@ Tutte le prove si modificano dallo Studio, scheda **Prove**: giri di domande, sf
 - **Pugilato**: l'avversario annuncia ogni colpo; si schiva dal lato indicato (◀ ▶) o si para (B o ▼), poi si contrattacca (A). Una schivata all'ultimo dà una stella per il colpo speciale (Y). La sequenza dei colpi è nei contenuti.
 - **Sfide di strada**: nei percorsi (`routes → quests`) si mette chi aspetta a bordo strada; nella scena di guida si collega l'outcome alla scena della prova, che con «Poi vai a» rientra nella missione. Sono facoltative e non contano nel percorso nominale; compaiono solo se c'è tempo per finirle entro il limite.
 
+- **Gran Premio** (`kind: gran-premio`): il circuito è la lista di punti in `race → track`; giri, durata massima, avversari (con il loro passo) e prove lungo il giro (chicane = frecce al volo, pit stop = quattro tasti in ordine, domanda) sono nei contenuti. Gas **RT/A** o ▲, freno **LT/B** o ▼, corsia ◀ ▶: dietro a qualcuno si carica la scia, cambiando corsia la si spende. Si supera solo arrivando primi.
+- **Sfide dal vivo**: nella schermata VS chi è in sala preme un tasto del **secondo joypad** oppure **K** e gioca al posto del computer. Domande: 7 8 9 0. Bici: J/L pedala, K scatto. Gran Premio: I gas, K freno, J/L corsia. Si spegne per prova con `live: false`.
+
+## Guardaroba e boutique
+
+Studio → Negozi → «Tipo: boutique»: manichino a sinistra, abiti sulla rastrelliera. `required` elenca i capi senza i quali non si esce (il cappello di Babbo Natale). Studio → Oggetti → «vestito»: `look` è la figura intera che sostituisce le pose di chi gioca (`game.player`), `overlay` è un capo appoggiato sulla testa, `fit` ne regola grandezza e altezza.
+
+Per aggiungere abiti: figure singole su fondo trasparente nell'inbox come `outfit.luigi.pose.NN.png`, poi `npm run sync:assets` e `npm run teste` (misura dove sta la testa, per il cappello). `node scripts/outfit/ritaglia.mjs` ritaglia le figure da un foglio con più bambole.
+
+## Luce della città
+
+Studio → Città → «look»: `tint` vira la mappa (crepuscolo), `lamps` è la distanza tra i lampioni (0 = nessuno), `lampColor` il loro colore, `glow` l'alone di fari e lampioni. Non è path tracing: è luce additiva su una mappa 2D. Su un proiettore poco luminoso conviene schiarire `tint`.
+
 ### Joypad
 
 Schema standard (Xbox, PlayStation, generici). Menu: croce o levetta per spostarsi, **A** conferma, **B** indietro, **Start** pausa, **Select** autopilot. Domande: una risposta per pulsante (**X Y A B**). Negozi: **LB/RB** reparto, **A** compra o monta, **X** vendi, **B** esci. Guida: levetta, grilletti per gas e freno, **X** freno a mano, **Y** scendi/sali/accetta la sfida, **LB** clacson. Puzzle: croce e **A** per le tessere, **Y** conferma.
 
 ### Grafiche da generare
 
-Le figure che servono per bici, pugilato e ricambi sono elencate in [docs/grafiche-da-generare.md](docs/grafiche-da-generare.md) con formato e prompt.
+Le figure che servono per bici, pugilato, ricambi, cappello di Natale, abiti in alta risoluzione e gran premio sono elencate in [docs/grafiche-da-generare.md](docs/grafiche-da-generare.md) con formato e prompt.
 
 ## Font
 

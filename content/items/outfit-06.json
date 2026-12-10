@@ -1,0 +1,14 @@
+{
+  "id": "outfit-06",
+  "name": "Hawaiana a ibischi",
+  "description": "Fioritura garantita tutto l’anno.",
+  "icon": "outfit.luigi.pose.06",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.06",
+  "head": {
+    "x": 0.554,
+    "y": 0,
+    "w": 0.331
+  }
+}

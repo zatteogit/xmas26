@@ -38,6 +38,12 @@ export const PLACEHOLDERS = {
   'item.trombe': { role: 'prop', svg: icon('#d9892b', '📯') },
   'item.vernice': { role: 'prop', svg: icon('#ff7eb3', '🖌') },
   'item.portapacchi': { role: 'prop', svg: icon('#8a6a3c', '🧳') },
+  'item.carburatore': { role: 'prop', svg: icon('#7a4b2a', '⛽') },
+  'item.candele': { role: 'prop', svg: icon('#3d6bd6', '⚡') },
+  'item.turbo': { role: 'prop', svg: icon('#12a3a3', '🌪') },
+  'item.alettone': { role: 'prop', svg: icon('#c0392b', '🏁') },
+  // Cappello di Babbo Natale: bozza vettoriale, si appoggia sulla testa di chi gioca (vedi docs/grafiche-da-generare.md).
+  'prop.cappello-natale': { role: 'prop', svg: `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="400" viewBox="0 0 480 400"><path d="M70 300C70 170 150 60 262 44c70-10 128 24 160 92l-58 26c-14-30-38-48-70-46 46 44 76 106 84 184Z" fill="#d81e2c"/><path d="M262 44c70-10 128 24 160 92l-58 26c-14-30-38-48-70-46-12-10-24-18-36-24Z" fill="#b01522"/><path d="M120 250c40-70 100-110 174-134 46 44 76 106 84 184H70c8-18 26-34 50-50Z" fill="#e8323f" opacity=".55"/><circle cx="408" cy="156" r="44" fill="#fff"/><circle cx="396" cy="146" r="14" fill="#f1f3f8"/><rect x="30" y="272" width="400" height="96" rx="48" fill="#fff"/><path d="M60 330c60 22 280 22 340 0v10c-60 26-280 26-340 0Z" fill="#dfe4ee"/></svg>\n` },
   'item.casa': { role: 'prop', svg: icon('#3ddc97', '⌂') },
   'reward.badge': { role: 'prop', svg: svg(400, 400, `<path d="M200 20 248 130 368 142 278 222 304 340 200 280 96 340 122 222 32 142 152 130Z" fill="#ffd23f" stroke="#b8860b" stroke-width="10"/>`) },
 };

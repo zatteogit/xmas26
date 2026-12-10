@@ -19,7 +19,8 @@ export function useClock(paused: boolean, resetKey: unknown) {
 /** Esegue `fn` una volta quando il clock supera `ms`. */
 export function useAfter(t: number, ms: number | undefined, enabled: boolean, fn: () => void) {
   const done = useRef(false);
-  useEffect(() => { if (enabled && ms !== undefined && t >= ms && !done.current) { done.current = true; fn(); } });
+  // Quando il clock riparte da capo (nuova domanda, nuova fase) l'appuntamento torna valido.
+  useEffect(() => { if (ms !== undefined && t < ms) done.current = false; if (enabled && ms !== undefined && t >= ms && !done.current) { done.current = true; fn(); } });
 }
 
 /** Passo di simulazione per i giochi d'azione: `step(dt)` a ogni fotogramma, fermo in pausa. Ridisegna dopo ogni passo. */

@@ -11,5 +11,5 @@ export function Choice({ project, node, runner, complete, auto, paused }: Module
     id: choice.id, speaker: choice.speaker, pose: choice.pose, shot: choice.shot, side: 'right', text: choice.prompt, durationMs: half, replyMs: half,
     fx: 'nessuno', emote: 'nessuna', tone: 'normale', options: choice.options.map((o) => ({ ...o, reply: o.reply || ' ' })),
   }], [choice, half]);
-  return <Conversation project={project} layoutId={node.layout} lines={lines} fallback={node.fallback} counter={false} auto={auto} paused={paused} onPick={(id) => runner.choose(choice.id, id)} onDone={(outcome, effects) => complete(outcome, effects)} />;
+  return <Conversation wear={runner.state.game.wear} project={project} layoutId={node.layout} lines={lines} fallback={node.fallback} counter={false} auto={auto} paused={paused} onPick={(id) => runner.choose(choice.id, id)} onDone={(outcome, effects) => complete(outcome, effects)} />;
 }

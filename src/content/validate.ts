@@ -105,10 +105,32 @@ export function validateProject(p: Project): Issue[] {
         if (t.topic === 'bilancio' && !q.source) warn(f, `Domanda «${q.id}»: manca la fonte del dato`);
       }
     }
+    if (t.kind === 'gran-premio') {
+      const r = t.race;
+      if (!r) err(f, 'Un gran premio ha bisogno del circuito: aggiungi la sezione «race»');
+      else {
+        if (r.track.length < 4) err(f, 'Il circuito ha bisogno di almeno 4 punti');
+        if (!r.rivals.length) warn(f, 'Nessun avversario in pista: così il primo posto è regalato');
+        for (const v of r.rivals) has(f, 'characters', v.character, `Avversario «${v.name || v.id}»`);
+        for (const c of r.challenges) {
+          if (c.lap > r.laps) err(f, `Prova «${c.id}»: è al giro ${c.lap} ma i giri sono ${r.laps}`);
+          if (c.kind === 'domanda' && (!c.question || c.question.options.filter((o) => o.correct).length !== 1)) err(f, `Prova «${c.id}»: la domanda deve avere esattamente una risposta corretta`);
+        }
+      }
+    }
   }
   for (const c of Object.values(p.choices)) { const f = fileOf('choices', c.id); has(f, 'characters', c.speaker, 'Chi chiede'); for (const o of c.options) effects(f, o.effects); }
   for (const g of Object.values(p.galleries)) for (const e of g.entries) asset(fileOf('galleries', g.id), e.image, `Voce «${e.id}»`);
-  for (const s of Object.values(p.shops)) { const f = fileOf('shops', s.id); has(f, 'characters', s.keeper, 'Negoziante'); for (const e of s.entries) has(f, 'items', e.item, 'Catalogo'); }
+  for (const s of Object.values(p.shops)) { const f = fileOf('shops', s.id); has(f, 'characters', s.keeper, 'Negoziante'); for (const e of s.entries) has(f, 'items', e.item, 'Catalogo');
+    has(f, 'characters', s.model, 'Chi prova i vestiti');
+    for (const r of s.required) if (!s.entries.some((e) => e.item === r)) err(f, `«${r}» è obbligatorio ma non è in catalogo: da qui non si uscirebbe più`);
+  }
+  for (const i of Object.values(p.items)) if (i.kind === 'vestito') {
+    const f = fileOf('items', i.id);
+    if (!i.slot) err(f, 'Vestito senza posto: scrivi dove si indossa (Outfit, Testa…)');
+    if (!i.look && !i.overlay) err(f, 'Vestito senza grafica: serve la figura intera («look») o il capo da sovrapporre («overlay»)');
+    asset(f, i.look, 'Figura vestita'); asset(f, i.overlay, 'Capo sovrapposto');
+  }
   for (const i of Object.values(p.items)) if (i.kind === 'ricambio' && !i.slot) err(fileOf('items', i.id), 'Ricambio senza posto sull’auto: scrivi dove si monta (Motore, Gomme…)');
   for (const i of Object.values(p.items)) asset(fileOf('items', i.id), i.icon, 'Icona');
   for (const r of Object.values(p.rewards)) { const f = fileOf('rewards', r.id); asset(f, r.image, 'Immagine'); effects(f, r.effects); }

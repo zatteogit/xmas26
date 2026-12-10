@@ -1,0 +1,14 @@
+{
+  "id": "outfit-05",
+  "name": "Casacca da baseball",
+  "description": "Nove inning e una riunione.",
+  "icon": "outfit.luigi.pose.05",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.05",
+  "head": {
+    "x": 0.433,
+    "y": 0,
+    "w": 0.318
+  }
+}

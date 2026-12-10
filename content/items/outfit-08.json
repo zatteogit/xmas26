@@ -1,0 +1,14 @@
+{
+  "id": "outfit-08",
+  "name": "Tuta acetata turchese",
+  "description": "Fruscia a ogni passo: ti sentono arrivare.",
+  "icon": "outfit.luigi.pose.08",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.08",
+  "head": {
+    "x": 0.444,
+    "y": 0,
+    "w": 0.358
+  }
+}

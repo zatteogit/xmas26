@@ -1,0 +1,14 @@
+{
+  "id": "outfit-18",
+  "name": "Giacca a vento anni Novanta",
+  "description": "Tre colori che non si vedevano dal 1994.",
+  "icon": "outfit.luigi.pose.18",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.18",
+  "head": {
+    "x": 0.424,
+    "y": 0,
+    "w": 0.283
+  }
+}

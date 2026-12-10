@@ -108,7 +108,6 @@ test('Puzzle, scelta e tributo giocati a mano', async ({ page }) => {
   await expect(page.getByTestId('puzzle-feedback')).toContainText('comunicato');
   await page.getByTestId('puzzle-continue').click();
   expect((await game(page)).credits).toBe(20);
-  expect(await node(page)).toBe('social-premio');
 
   // Associazione.
   await page.goto('/?mode=play&from=analytics-puzzle');
@@ -123,11 +122,11 @@ test('Puzzle, scelta e tributo giocati a mano', async ({ page }) => {
   await expect(page.getByTestId('shop-line')).toContainText('40 punti auto');
   expect((await game(page)).inventory['casa-fungo']).toBeUndefined();
   await page.goto('/?mode=play&from=design-shop'); await expect(page.getByTestId('car-score')).toContainText('0'); await give(200);
-  await page.getByTestId('buy-marmitta').click();
-  await page.getByTestId('buy-ammortizzatori').click();
+  await page.getByTestId('shop-tab-Reparto speciale').click(); await page.getByTestId('buy-marmitta').click();
+  await page.getByTestId('shop-tab-Dal meccanico').click(); await page.getByTestId('buy-ammortizzatori').click();
   await expect(page.getByTestId('car-score')).toContainText('63');
   await expect(page.getByTestId('hud-car')).toContainText('63');
-  const saved = (await game(page)).car; expect(saved).toEqual({ Motore: 'marmitta', Sospensioni: 'ammortizzatori' });
+  const saved = (await game(page)).car; expect(saved).toEqual({ Scarico: 'marmitta', Sospensioni: 'ammortizzatori' });
   // lo stato passa alla scena dopo: la casa ora si compra e compare tra i traguardi
   await page.evaluate(() => (window as any).__runner.store.setState((s: any) => ({ game: { ...s.game, currentNode: 'analytics-shop', visit: s.game.visit + 1 } })));
   await page.getByTestId('buy-casa-fungo').click();
@@ -264,5 +263,42 @@ test('La sfida di Daniele: persa a mani ferme non blocca, in Autoplay si vince e
 
   await page.goto('/?mode=autoplay&from=design-sfida&speed=4');
   await expect.poll(() => game(page).then((g) => g.choices['design-sfida']), { timeout: 30_000 }).toBe('passed');
+  expect(problems).toEqual([]);
+});
+
+test('Boutique: senza cappello di Babbo Natale non si esce, gli abiti cambiano la figura', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('/?mode=play&from=social-shop'); await expect(page.getByTestId('shop')).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(await node(page)).toBe('social-shop'); // la porta resta chiusa
+  await expect(page.getByTestId('shop-line')).toContainText('cappello');
+  expect((await game(page)).wear.Testa).toBeUndefined();
+  await page.getByTestId('buy-cappello-natale').click();
+  await expect(page.getByTestId('fitting')).toHaveAttribute('data-hat', 'on');
+  expect((await game(page)).wear.Testa).toBe('cappello-natale');
+  // Reparto abiti: quello gratuito si compra e si indossa in un colpo, e la figura cambia.
+  await page.keyboard.press('Tab');
+  await page.getByTestId('buy-outfit-01').click();
+  await expect(page.getByTestId('fitting')).toHaveAttribute('data-look', 'outfit.luigi.pose.01');
+  expect((await game(page)).wear.Outfit).toBe('outfit-01');
+  await page.keyboard.press('Escape');
+  expect(await node(page)).toBe('social-premio');
+  expect(problems).toEqual([]);
+});
+
+test('Gran Premio Lundquist: sfidante in sala, a mani ferme non si vince, in Autoplay si arriva primi', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('/?mode=play&from=analytics-gp&speed=4');
+  await expect(page.getByTestId('trial-live')).toHaveAttribute('data-live', 'false');
+  await page.keyboard.press('k'); await expect(page.getByTestId('trial-live')).toHaveAttribute('data-live', 'true');
+  await page.keyboard.press('k'); await expect(page.getByTestId('trial-live')).toHaveAttribute('data-live', 'false');
+  await page.getByTestId('trial-start').click();
+  await expect(page.getByTestId('trial-race')).toBeVisible();
+  await expect(page.getByTestId('trial-result')).toHaveAttribute('data-passed', 'false', { timeout: 30_000 });
+  await page.getByTestId('trial-continue').click();
+  expect(await node(page)).toBe('analytics-dialogo'); // perdere non blocca
+
+  await page.goto('/?mode=autoplay&from=analytics-gp&speed=4');
+  await expect.poll(() => game(page).then((g) => g.choices['analytics-gp']), { timeout: 40_000 }).toBe('passed');
   expect(problems).toEqual([]);
 });

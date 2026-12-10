@@ -5,6 +5,7 @@
   "icon": "item.trombe",
   "kind": "ricambio",
   "slot": "Clacson",
+  "aisle": "Dal meccanico",
   "mods": {
     "style": 14
   }
