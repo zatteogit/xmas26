@@ -1,0 +1,12 @@
+{
+  "id": "vernice",
+  "name": "Rosa tramonto EUR",
+  "description": "Addio azzurro polvere. Si torna indietro solo dal carrozziere.",
+  "icon": "item.vernice",
+  "kind": "ricambio",
+  "slot": "Carrozzeria",
+  "mods": {
+    "style": 12
+  },
+  "paint": "#ff9ec4"
+}

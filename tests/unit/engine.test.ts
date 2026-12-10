@@ -3,7 +3,8 @@ import { buildProject, projectToFiles } from '../../src/content/project';
 import { pathDurations, validateProject } from '../../src/content/validate';
 import { END, nextNodeId } from '../../src/engine/graph';
 import { StoryRunner } from '../../src/engine/runner';
-import { applyTx, check, initialState } from '../../src/engine/state';
+import { applyTx, carMods, carScore, check, initialState } from '../../src/engine/state';
+import { discounts, priceOf, unlocked } from '../../src/engine/shop';
 import { galleryDurationSec } from '../../src/gameplay/Gallery';
 import { isSolved, shuffled } from '../../src/gameplay/Puzzle';
 import { poseOnRoute, sampleRoute } from '../../src/gameplay/route';
@@ -47,7 +48,23 @@ describe('stato ed effetti', () => {
     const s1 = applyTx(s0, 'tx', [{ type: 'addCredits', amount: 10 }, { type: 'addItem', item: 'caffe' }]);
     const s2 = applyTx(s1, 'tx', [{ type: 'addCredits', amount: 10 }, { type: 'addItem', item: 'caffe' }]);
     expect(s2).toBe(s1); expect(s1.credits).toBe(s0.credits + 10); expect(s1.inventory.caffe).toBe(1);
-    expect(check(s1, { type: 'hasItem', item: 'caffe' })).toBe(true); expect(check(s1, { type: 'creditsGte', amount: 9999 })).toBe(false);
+    expect(check(s1, { type: 'hasItem', item: 'caffe' }, project)).toBe(true); expect(check(s1, { type: 'creditsGte', amount: 9999 }, project)).toBe(false);
+  });
+  it('garage: i ricambi montati fanno il punteggio dell’auto, uno per posto, e sbloccano ciò che lo richiede', () => {
+    const { project } = load(); let s = initialState(project);
+    expect(carScore(project, s)).toBe(0);
+    s = applyTx(s, 'a', [{ type: 'installPart', slot: 'Motore', item: 'marmitta' }, { type: 'installPart', slot: 'Tetto', item: 'portapacchi' }]);
+    expect(carMods(project, s).topSpeed).toBe(10); expect(carScore(project, s)).toBe(40);
+    const casa = project.shops['analytics-bottega'].entries.find((e) => e.item === 'casa-fungo')!;
+    expect(unlocked(project, initialState(project), casa)).toBe(false); expect(unlocked(project, s, casa)).toBe(true);
+    s = applyTx(s, 'b', [{ type: 'installPart', slot: 'Motore', item: 'gomme' }]); // stesso posto: il ricambio vecchio esce
+    expect(Object.values(s.car)).not.toContain('marmitta');
+  });
+  it('negozio: gli sconti a condizione e quelli degli oggetti posseduti si sommano', () => {
+    const { project } = load(); const shop = project.shops['design-bottega'], e = shop.entries.find((x) => x.item === 'marmitta')!; let s = initialState(project);
+    expect(priceOf(project, s, shop, e)).toBe(45);
+    s = applyTx(s, 'a', [{ type: 'completeMission', mission: 'copy' }, { type: 'addItem', item: 'penna-rossa' }]);
+    expect(discounts(project, s, shop).percent).toBe(25); expect(priceOf(project, s, shop, e)).toBe(34);
   });
   it('i crediti non scendono sotto zero', () => {
     const { project } = load();

@@ -1,0 +1,12 @@
+{
+  "id": "gomme",
+  "name": "Gomme da sampietrino",
+  "description": "Tengono sul bagnato, sull’asciutto e sul lavoro arretrato.",
+  "icon": "item.gomme",
+  "kind": "ricambio",
+  "slot": "Gomme",
+  "mods": {
+    "grip": 18,
+    "steering": 6
+  }
+}

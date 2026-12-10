@@ -5,7 +5,7 @@ import { useStore } from 'zustand';
 import type { NodeType, Project } from '../../schemas';
 import { StoryRunner, type Mode } from '../engine/runner';
 import { time } from '../engine/time';
-import type { GameState } from '../engine/state';
+import { carScore, type GameState } from '../engine/state';
 import { Cutscene } from '../gameplay/Cutscene';
 import { Dialogue } from '../gameplay/Dialogue';
 import { Choice } from '../gameplay/Choice';
@@ -57,6 +57,7 @@ function Hud({ runner }: { runner: StoryRunner }) {
   const g = useStore(runner.store, (s) => s.game);
   const mission = runner.project.game.missions.find((m) => m.id === runner.node?.mission);
   const items = Object.values(g.inventory).reduce((a, b) => a + b, 0);
+  const p = runner.project, score = carScore(p, g), homes = Object.keys(g.inventory).filter((id) => p.items[id]?.kind === 'casa');
   return (
     <div className="hud" data-testid="hud">
       {mission && <span className="chip mission">{mission.title}</span>}
@@ -64,6 +65,8 @@ function Hud({ runner }: { runner: StoryRunner }) {
       <span className="chip" data-testid="hud-credits">● {g.credits}</span>
       <span className="chip">XP {g.xp}</span>
       <span className="chip">Zaino {items}</span>
+      {score !== 0 && <span className="chip" data-testid="hud-car">{p.game.garage.score} {score}</span>}
+      {homes.map((id) => <span key={id} className="chip home" data-testid="hud-home">⌂ {p.items[id].name}</span>)}
     </div>
   );
 }

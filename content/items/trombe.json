@@ -1,0 +1,11 @@
+{
+  "id": "trombe",
+  "name": "Trombe bitonali",
+  "description": "Non spostano il traffico. Lo informano.",
+  "icon": "item.trombe",
+  "kind": "ricambio",
+  "slot": "Clacson",
+  "mods": {
+    "style": 14
+  }
+}

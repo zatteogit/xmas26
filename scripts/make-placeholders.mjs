@@ -31,6 +31,14 @@ export const PLACEHOLDERS = {
   'item.vocabolario': { role: 'prop', svg: icon('#3d8bff', 'A') },
   'item.caffe': { role: 'prop', svg: icon('#8a5a3c', '☕') },
   'item.penna-rossa': { role: 'prop', svg: icon('#e23d3d', '✎') },
+  // Ricambi del garage e casa: icone provvisorie.
+  'item.marmitta': { role: 'prop', svg: icon('#5b6472', '💨') },
+  'item.gomme': { role: 'prop', svg: icon('#2b2b33', '◎') },
+  'item.ammortizzatori': { role: 'prop', svg: icon('#2e7d9b', '🌀') },
+  'item.trombe': { role: 'prop', svg: icon('#d9892b', '📯') },
+  'item.vernice': { role: 'prop', svg: icon('#ff7eb3', '🖌') },
+  'item.portapacchi': { role: 'prop', svg: icon('#8a6a3c', '🧳') },
+  'item.casa': { role: 'prop', svg: icon('#3ddc97', '⌂') },
   'reward.badge': { role: 'prop', svg: svg(400, 400, `<path d="M200 20 248 130 368 142 278 222 304 340 200 280 96 340 122 222 32 142 152 130Z" fill="#ffd23f" stroke="#b8860b" stroke-width="10"/>`) },
 };
 

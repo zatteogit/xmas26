@@ -1,0 +1,13 @@
+{
+  "id": "marmitta",
+  "name": "Marmitta ad interim",
+  "description": "Fa più rumore che strada. Ma un po’ di strada la fa.",
+  "icon": "item.marmitta",
+  "kind": "ricambio",
+  "slot": "Motore",
+  "mods": {
+    "topSpeed": 14,
+    "acceleration": 10,
+    "style": 4
+  }
+}

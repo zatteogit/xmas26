@@ -111,6 +111,14 @@ Studio → Dialoghi: ogni battuta ha piano, cambio di posa, effetto di fondo, si
 
 Studio → Città → «Vita di strada»: quanti motorini, autobus, auto in doppia fila, buche e vigili, se si può scendere e prendere le auto degli altri, e tutte le battute. Tasti: frecce o WASD per guidare e camminare, `E` o Invio per scendere e salire, `C` per il clacson, spazio per il freno a mano.
 
+## Negozi, garage e case
+
+Studio → Negozi: ogni voce del catalogo può avere un requisito («si sblocca solo se…») e la frase del negoziante finché è bloccata; il negozio può avere sconti a condizione, ricomprare l'usato e reagire con le sue battute. Con «Tipo: garage» mostra l'auto, i posti e le prestazioni.
+
+Studio → Oggetti: «ricambio» + posto sull'auto + quanto cambia ogni prestazione (punti percentuali) + colore facoltativo. «casa» per gli immobili. Gli oggetti normali possono dare uno sconto o crediti in più alla guida finché li possiedi.
+
+I punti auto sono la somma delle prestazioni montate. Per legare qualcosa all'auto si usa la condizione `carScoreGte` (su una voce di negozio o in «Salta se» di una scena).
+
 ## Font
 
 Tema → Font: `display` solo per titoli e logo, `heading` per intestazioni e numeri, `body` per i testi. Ogni testo di un layout sceglie il suo ruolo dal menu «Font».

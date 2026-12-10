@@ -88,6 +88,7 @@ export function validateProject(p: Project): Issue[] {
   for (const c of Object.values(p.choices)) { const f = fileOf('choices', c.id); has(f, 'characters', c.speaker, 'Chi chiede'); for (const o of c.options) effects(f, o.effects); }
   for (const g of Object.values(p.galleries)) for (const e of g.entries) asset(fileOf('galleries', g.id), e.image, `Voce «${e.id}»`);
   for (const s of Object.values(p.shops)) { const f = fileOf('shops', s.id); has(f, 'characters', s.keeper, 'Negoziante'); for (const e of s.entries) has(f, 'items', e.item, 'Catalogo'); }
+  for (const i of Object.values(p.items)) if (i.kind === 'ricambio' && !i.slot) err(fileOf('items', i.id), 'Ricambio senza posto sull’auto: scrivi dove si monta (Motore, Gomme…)');
   for (const i of Object.values(p.items)) asset(fileOf('items', i.id), i.icon, 'Icona');
   for (const r of Object.values(p.rewards)) { const f = fileOf('rewards', r.id); asset(f, r.image, 'Immagine'); effects(f, r.effects); }
   for (const c of Object.values(p.characters)) {

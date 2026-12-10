@@ -61,7 +61,7 @@ export class StoryRunner {
   }
   private skipIfNeeded() {
     const n = this.node;
-    if (n && n.skipIf.length && n.skipIf.every((c) => check(this.state.game, c))) this.complete(n.fallback);
+    if (n && n.skipIf.length && n.skipIf.every((c) => check(this.state.game, c, this.project))) this.complete(n.fallback);
   }
 
   /* ---- Regia ---- */

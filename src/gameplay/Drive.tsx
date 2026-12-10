@@ -3,7 +3,8 @@ import Phaser from 'phaser';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { time } from '../engine/time';
 import { engine, sfx } from '../ui/audio';
-import type { Project, Route } from '../../schemas';
+import type { CarStat, Project, Route } from '../../schemas';
+import { carMods, carPaint, perk } from '../engine/state';
 import { activeTheme, assetUrl, hexToNumber, tokenColor } from '../render/theme';
 import { buildCity, groundMask, hitRect, nearestIndex, rng, ROAD, SOLID, WATER, type World } from './city';
 import { readPad } from './gamepad';
@@ -23,12 +24,18 @@ const STEER = 2.9, GRIP = 12, GRIP_HANDBRAKE = 1.3;
 /** Oltre questa frazione della durata prevista il GPS porta a destinazione comunque. */
 const DEADLINE = 1.2;
 
-function createScene(project: Project, route: Route, city: World, controls: Controls, hooks: Hooks) {
+/** Come arriva l'auto dal garage: prestazioni dei ricambi montati, colore, crediti in più dagli oggetti posseduti. */
+type Tune = { mods: Record<CarStat, number>; paint?: string; bonus: number };
+
+function createScene(project: Project, route: Route, city: World, controls: Controls, hooks: Hooks, tune: Tune) {
   const theme = activeTheme(project);
   const col = (name: string, fallback: string) => hexToNumber(tokenColor(theme, name, fallback));
   const { main, roadWidth } = city; const last = main.length - 1; const end = main[last];
   const K = city.def.vehicleScale, V = K * city.def.speedScale, ground = city.def.ground, S = city.def.worldScale;
-  const H = city.def.handling, L = city.def.look, ST = city.def.street, WALK = 190 * V * ST.walkSpeed;
+  const up = (k: CarStat) => 1 + tune.mods[k] / 100, H0 = city.def.handling;
+  const H = { ...H0, topSpeed: H0.topSpeed * up('topSpeed'), acceleration: H0.acceleration * up('acceleration'), steering: H0.steering * up('steering'), grip: H0.grip * up('grip') };
+  const HOLE = Math.min(1, 0.55 + Math.max(0, tune.mods.suspension) / 100); // quanta velocità resta dopo una buca
+  const L = city.def.look, ST = city.def.street, WALK = 190 * V * ST.walkSpeed;
   const ACCEL = 720 * V * H.acceleration, BRAKE = 1500 * V, REVERSE = 320 * V, TOP = 780 * V * H.topSpeed, TOP_GRASS = TOP * H.offroad, RADIUS = 44 * K;
   const label = (size: number, stroke: number) => ({ fontFamily: theme.fonts.heading ?? theme.fonts.body, fontSize: `${Math.round(size * K)}px`, fontStyle: 'bold', color: tokenColor(theme, 'text'), stroke: tokenColor(theme, 'bg'), strokeThickness: Math.round(stroke * K) });
   return class DriveScene extends Phaser.Scene {
@@ -165,6 +172,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         for (const sx of [-1, 1]) for (const [len, al] of [[320, 0.04], [250, 0.05], [180, 0.06], [110, 0.07]] as const) g2.fillStyle(0xfff0b8, al).fillTriangle(sx * 26 * K, -58 * K, sx * 26 * K - 70 * K * (len / 300), -(58 + len) * K, sx * 26 * K + 70 * K * (len / 300), -(58 + len) * K);
       }
       this.car = this.add.image(this.x, this.y, route.vehicle).setDisplaySize(cw, chh);
+      if (tune.paint) this.car.setTint(hexToNumber(tune.paint));
       this.ride = { img: this.car, x: this.x, y: this.y, heading: 0, rot: Math.PI / 2 };
       this.walker = this.add.image(this.x, this.y, 'walker').setScale(K * 2.1).setVisible(false);
       this.heading = poseOnRoute(main, 0).angle; this.rail = controls.autopilot;
@@ -388,7 +396,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       const speedNow = Math.hypot(this.vx, this.vy);
       for (const h of this.holes) if (!this.onFoot && this.clock - h.hit > 2 && Math.hypot(h.x - this.x, h.y - this.y) < 34 * K) {
         h.hit = this.clock; this.cameras.main.shake(130, 0.006); hooks.onSound('bump'); this.say(ST.lines.pothole);
-        if (!this.rail) { this.vx *= 0.55; this.vy *= 0.55; }
+        if (!this.rail) { this.vx *= HOLE; this.vy *= HOLE; }
       }
       for (const w of this.wardens) if (!this.onFoot && this.clock - w.last > 5 && speedNow > TOP * 0.6 && Math.hypot(w.x - this.x, w.y - this.y) < 190 * K) {
         w.last = this.clock; hooks.onSound('whistle'); this.say(ST.lines.warden, w.x, w.y); if (!this.rail) hooks.onCrime();
@@ -418,7 +426,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       for (const i of this.items) {
         if (!i.taken && Math.hypot(i.x - this.x, i.y - this.y) < 84 * K) {
           // Raccolte consecutive senza mancarne una né urtare: la serie moltiplica il premio.
-          i.taken = true; this.combo++; const gain = i.credits * Math.min(3, 1 + Math.floor((this.combo - 1) / 3));
+          i.taken = true; this.combo++; const gain = Math.round(i.credits * (1 + tune.bonus / 100)) * Math.min(3, 1 + Math.floor((this.combo - 1) / 3));
           this.total += gain; hooks.onPickup(gain, this.total, this.combo);
           this.tweens.killTweensOf(i.img); this.tweens.add({ targets: i.img, scale: i.img.scale * 2.2, alpha: 0, duration: 260 });
           this.float(`+${gain}`, tokenColor(theme, 'accent2')); this.cameras.main.shake(80, 0.003);
@@ -477,7 +485,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
         onCrime: () => { setStars((n) => Math.min(5, n + 1)); },
         onSound: (name) => sfx(name),
         onArrive: () => { sfx('arrive'); done.current('arrived', total ? [{ type: 'addCredits', amount: total }] : []); },
-      }),
+      }, { mods: carMods(project, runner.state.game), paint: carPaint(project, runner.state.game), bonus: perk(project, runner.state.game, 'pickupBonus') }),
     }); });
     const key = (down: boolean) => (e: KeyboardEvent) => {
       const c = controls.current;

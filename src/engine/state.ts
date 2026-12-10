@@ -1,4 +1,4 @@
-import { SCHEMA_VERSION, type Condition, type Effect, type Project } from '../../schemas';
+import { CAR_STATS, SCHEMA_VERSION, type CarStat, type Condition, type Effect, type Project } from '../../schemas';
 
 /** Stato di gioco: serializzabile, nessun riferimento a DOM o Phaser. */
 export type GameState = {
@@ -11,6 +11,8 @@ export type GameState = {
   flags: Record<string, boolean>;
   choices: Record<string, string>;
   completedMissions: string[];
+  /** Ricambi montati: posto sull'auto → oggetto. */
+  car: Record<string, string>;
   elapsedSec: number;
   appliedTx: string[];
 };
@@ -18,7 +20,7 @@ export type GameState = {
 export const initialState = (p: Project, nodeId = p.game.sequence[0]): GameState => ({
   schemaVersion: SCHEMA_VERSION, currentNode: nodeId, visit: 0,
   credits: p.game.start.credits, xp: p.game.start.xp,
-  inventory: {}, flags: {}, choices: {}, completedMissions: [], elapsedSec: 0, appliedTx: [],
+  inventory: {}, flags: {}, choices: {}, completedMissions: [], car: {}, elapsedSec: 0, appliedTx: [],
 });
 
 export function applyEffect(s: GameState, e: Effect): GameState {
@@ -32,6 +34,7 @@ export function applyEffect(s: GameState, e: Effect): GameState {
       return { ...s, inventory: inv };
     }
     case 'setFlag': return { ...s, flags: { ...s.flags, [e.flag]: e.value } };
+    case 'installPart': return { ...s, car: { ...s.car, [e.slot]: e.item } };
     case 'completeMission': return s.completedMissions.includes(e.mission) ? s : { ...s, completedMissions: [...s.completedMissions, e.mission] };
   }
 }
@@ -42,11 +45,26 @@ export function applyTx(s: GameState, txId: string, effects: Effect[]): GameStat
   return { ...effects.reduce(applyEffect, s), appliedTx: [...s.appliedTx, txId] };
 }
 
-export function check(s: GameState, c: Condition): boolean {
+/** Somma di ciò che i ricambi montati cambiano, prestazione per prestazione. */
+export function carMods(p: Project, s: Pick<GameState, 'car'>): Record<CarStat, number> {
+  const out = Object.fromEntries(CAR_STATS.map((k) => [k, 0])) as Record<CarStat, number>;
+  for (const id of Object.values(s.car ?? {})) { const m = p.items[id]?.mods; if (m) for (const k of CAR_STATS) out[k] += m[k]; }
+  return out;
+}
+/** Punteggio dell'auto: la somma di tutte le prestazioni guadagnate. */
+export const carScore = (p: Project, s: Pick<GameState, 'car'>) => Object.values(carMods(p, s)).reduce((a, b) => a + b, 0);
+export const carPaint = (p: Project, s: Pick<GameState, 'car'>) => Object.values(s.car ?? {}).map((id) => p.items[id]?.paint).findLast(Boolean);
+/** Vantaggi degli oggetti posseduti: si sommano. */
+export const perk = (p: Project, s: GameState, key: 'discount' | 'pickupBonus') => Object.keys(s.inventory).reduce((a, id) => a + (p.items[id]?.[key] ?? 0), 0);
+
+export function check(s: GameState, c: Condition, p: Project): boolean {
   switch (c.type) {
     case 'flag': return (s.flags[c.flag] ?? false) === c.value;
     case 'hasItem': return (s.inventory[c.item] ?? 0) > 0;
     case 'creditsGte': return s.credits >= c.amount;
     case 'missionDone': return s.completedMissions.includes(c.mission);
+    case 'xpGte': return s.xp >= c.amount;
+    case 'carScoreGte': return carScore(p, s) >= c.amount;
+    case 'partInstalled': return Object.values(s.car ?? {}).includes(c.item);
   }
 }

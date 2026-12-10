@@ -22,6 +22,7 @@ export const Effect = z.discriminatedUnion('type', [
   z.object({ type: z.literal('removeItem'), item: ref('items', 'Oggetto') }),
   z.object({ type: z.literal('setFlag'), flag: z.string().meta(title('Flag')), value: z.boolean().default(true).meta(title('Valore')) }),
   z.object({ type: z.literal('completeMission'), mission: z.string().meta(title('Missione')) }),
+  z.object({ type: z.literal('installPart'), slot: z.string().meta(title('Posto sull’auto')), item: ref('items', 'Ricambio') }),
 ]);
 export type Effect = z.infer<typeof Effect>;
 
@@ -30,8 +31,16 @@ export const Condition = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hasItem'), item: ref('items', 'Oggetto') }),
   z.object({ type: z.literal('creditsGte'), amount: z.number().int() }),
   z.object({ type: z.literal('missionDone'), mission: z.string() }),
+  z.object({ type: z.literal('xpGte'), amount: z.number().int() }),
+  z.object({ type: z.literal('carScoreGte'), amount: z.number().int() }),
+  z.object({ type: z.literal('partInstalled'), item: ref('items', 'Ricambio') }),
 ]);
 export type Condition = z.infer<typeof Condition>;
+
+/** Prestazioni dell'auto che i ricambi possono cambiare. La somma di tutte è il punteggio dell'auto. */
+export const CAR_STATS = ['topSpeed', 'acceleration', 'steering', 'grip', 'suspension', 'style'] as const;
+export type CarStat = (typeof CAR_STATS)[number];
+const CAR_STAT_TITLES: Record<CarStat, string> = { topSpeed: 'Velocità', acceleration: 'Ripresa', steering: 'Sterzo', grip: 'Tenuta', suspension: 'Sospensioni (buche)', style: 'Stile' };
 
 /* ---------- Grafo: nodi ---------- */
 export const NODE_TYPES = ['cutscene', 'drive', 'dialogue', 'quiz', 'puzzle', 'choice', 'shop', 'reward', 'gallery', 'end'] as const;
@@ -249,11 +258,28 @@ export const Shop = z.object({
   title: z.string().meta(title('Titolo')),
   keeper: ref('characters', 'Negoziante').optional(),
   greeting: longText('Saluto').default(''),
+  kind: z.enum(['negozio', 'garage']).default('negozio').meta(title('Tipo: negozio, oppure garage (mostra l’auto, i posti e le prestazioni)')),
+  vehicle: asset('Auto mostrata nel garage').optional(),
   entries: z.array(z.object({
     item: ref('items', 'Oggetto'),
     price: z.number().int().min(0).meta(title('Prezzo')),
     stock: z.number().int().min(0).default(1).meta(title('Disponibilità')),
+    requires: z.array(Condition).default([]).meta(title('Si sblocca solo se (tutte vere)')),
+    lockedText: z.string().default('').meta(title('Cosa dice il negoziante finché è bloccato')),
   })).default([]).meta(title('Catalogo')),
+  offers: z.array(z.object({
+    id: Id,
+    label: z.string().meta(title('Nome dello sconto')),
+    percent: z.number().min(1).max(90).meta(title('Sconto (%)')),
+    when: z.array(Condition).default([]).meta(title('Vale solo se (tutte vere)')),
+  })).default([]).meta(title('Sconti a condizione')),
+  buyback: z.number().min(0).max(100).default(0).meta(title('Ricompra l’usato a questa percentuale del prezzo (0 = non ricompra)')),
+  lines: z.object({
+    buy: z.array(z.string()).default([]).meta(title('Dopo un acquisto')),
+    poor: z.array(z.string()).default([]).meta(title('Se i crediti non bastano')),
+    sell: z.array(z.string()).default([]).meta(title('Quando ricompra l’usato')),
+    install: z.array(z.string()).default([]).meta(title('Quando monta un ricambio')),
+  }).prefault({}).meta(title('Battute del negoziante')),
 });
 export type Shop = z.infer<typeof Shop>;
 
@@ -262,6 +288,14 @@ export const Item = z.object({
   name: z.string().meta(title('Nome')),
   description: longText('Descrizione').default(''),
   icon: asset('Icona'),
+  kind: z.enum(['oggetto', 'ricambio', 'casa']).default('oggetto').meta(title('Tipo: oggetto, ricambio per l’auto, casa')),
+  slot: z.string().optional().meta(title('Ricambi: posto sull’auto (Motore, Gomme…). Uno solo per posto')),
+  mods: z.object(Object.fromEntries(CAR_STATS.map((k) => [k, z.number().min(-100).max(100).default(0).meta(title(CAR_STAT_TITLES[k]))])) as Record<CarStat, z.ZodDefault<z.ZodNumber>>).prefault({}).meta(title('Ricambi: quanto cambia l’auto (punti percentuali)')),
+  paint: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().meta(title('Ricambi: colore della carrozzeria (#hex)')),
+  discount: z.number().min(0).max(90).default(0).meta(title('Finché lo possiedi: sconto in tutti i negozi (%)')),
+  pickupBonus: z.number().min(0).max(300).default(0).meta(title('Finché lo possiedi: crediti in più raccolti alla guida (%)')),
+  consumable: z.boolean().default(false).meta(title('Si consuma subito (non finisce nello zaino)')),
+  onBuy: z.array(Effect).default([]).meta(title('Effetti all’acquisto')),
 });
 export type Item = z.infer<typeof Item>;
 
@@ -434,6 +468,15 @@ export const Game = z.object({
     pauseMs: z.number().min(0).max(1000).default(220).meta(title('Pausa su punto, punto esclamativo e interrogativo (ms)')),
     choiceHint: z.string().default('↑ ↓ per scegliere · Invio per confermare').meta(title('Suggerimento sotto le scelte')),
   }).prefault({}).meta(title('Dialoghi: regia e testo')),
+  garage: z.object({
+    stats: z.object(Object.fromEntries(CAR_STATS.map((k) => [k, z.string().default(CAR_STAT_TITLES[k])])) as Record<CarStat, z.ZodDefault<z.ZodString>>).prefault({}).meta(title('Nomi delle prestazioni')),
+    score: z.string().default('Punti auto').meta(title('Nome del punteggio dell’auto')),
+    counter: z.string().default('Banco').meta(title('Nome del reparto con gli oggetti che non sono ricambi')),
+    labels: z.object({
+      buy: z.string().default('Compra'), fit: z.string().default('Monta'), buyFit: z.string().default('Compra e monta'), fitted: z.string().default('Montato'),
+      owned: z.string().default('Ne hai'), soldOut: z.string().default('Esaurito'), locked: z.string().default('Bloccato'), sell: z.string().default('Vendi'), exit: z.string().default('Esci ▸'), credits: z.string().default('crediti'), discount: z.string().default('sui prezzi'), pickup: z.string().default('crediti alla guida'),
+    }).prefault({}).meta(title('Scritte dei tasti')),
+  }).prefault({}).meta(title('Negozi e garage: nomi e scritte')),
   audio: z.object({
     musicVolume: z.number().min(0).max(1).default(0.5).meta(title('Volume musica')),
     sfxVolume: z.number().min(0).max(1).default(1).meta(title('Volume effetti')),

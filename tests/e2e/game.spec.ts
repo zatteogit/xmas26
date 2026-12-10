@@ -116,6 +116,23 @@ test('Puzzle, scelta e tributo giocati a mano', async ({ page }) => {
   await page.getByTestId('puzzle-confirm').click();
   await expect(page.getByTestId('puzzle-feedback')).toContainText('I numeri tornano');
 
+  // Garage e casa: senza un'auto all'altezza la casa resta bloccata; montati i ricambi giusti si compra.
+  const give = (n: number) => page.evaluate((amount) => (window as any).__runner.apply(`t${Math.random()}`, [{ type: 'addCredits', amount }]), n);
+  await page.goto('/?mode=play&from=analytics-shop'); await expect(page.getByTestId('shop')).toBeVisible(); await give(200);
+  await page.getByTestId('buy-casa-fungo').click();
+  await expect(page.getByTestId('shop-line')).toContainText('40 punti auto');
+  expect((await game(page)).inventory['casa-fungo']).toBeUndefined();
+  await page.goto('/?mode=play&from=design-shop'); await expect(page.getByTestId('car-score')).toContainText('0'); await give(200);
+  await page.getByTestId('buy-marmitta').click();
+  await page.getByTestId('shop-tab-Sospensioni').click(); await page.getByTestId('buy-ammortizzatori').click();
+  await expect(page.getByTestId('car-score')).toContainText('63');
+  await expect(page.getByTestId('hud-car')).toContainText('63');
+  const saved = (await game(page)).car; expect(saved).toEqual({ Motore: 'marmitta', Sospensioni: 'ammortizzatori' });
+  // lo stato passa alla scena dopo: la casa ora si compra e compare tra i traguardi
+  await page.evaluate(() => (window as any).__runner.store.setState((s: any) => ({ game: { ...s.game, currentNode: 'analytics-shop', visit: s.game.visit + 1 } })));
+  await page.getByTestId('buy-casa-fungo').click();
+  await expect(page.getByTestId('hud-home')).toContainText('Monolocale sul Fungo');
+
   // Scelta: l'opzione è l'outcome registrato.
   await page.goto('/?mode=play&from=social-scelta');
   await page.getByTestId('choice-gif').click();

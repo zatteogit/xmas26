@@ -1,0 +1,12 @@
+{
+  "id": "portapacchi",
+  "name": "Portapacchi con valigia",
+  "description": "La valigia è vuota. Fa curriculum.",
+  "icon": "item.portapacchi",
+  "kind": "ricambio",
+  "slot": "Tetto",
+  "mods": {
+    "style": 16,
+    "topSpeed": -4
+  }
+}

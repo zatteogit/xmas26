@@ -19,5 +19,15 @@
       "price": 25,
       "stock": 1
     }
-  ]
+  ],
+  "lines": {
+    "buy": [
+      "Venduto. Era un refuso, ma venduto."
+    ],
+    "poor": [
+      "Mancano crediti. E una virgola."
+    ],
+    "sell": [],
+    "install": []
+  }
 }

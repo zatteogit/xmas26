@@ -2377,6 +2377,24 @@
       },
       "sha256": "18e588a55382fdcb8a978d1f9f0e9f4ee3ed9cd8cf0e5d0353d09cbd1f188c4e"
     },
+    "item.ammortizzatori": {
+      "id": "item.ammortizzatori",
+      "path": "item/ammortizzatori.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs",
+        "hash": "prop@512:4720a02af205fdd6b7989f97cd8daa6d4e6f0e846365e2480bdb972729d71ead"
+      },
+      "sha256": "4720a02af205fdd6b7989f97cd8daa6d4e6f0e846365e2480bdb972729d71ead"
+    },
     "item.caffe": {
       "id": "item.caffe",
       "path": "item/caffe.svg",
@@ -2412,6 +2430,42 @@
         "hash": "prop@512:bc04d11041a33eb411069ccfea4d71e993e1ded761068ff8529acd2d53736d6e"
       },
       "sha256": "bc04d11041a33eb411069ccfea4d71e993e1ded761068ff8529acd2d53736d6e"
+    },
+    "item.casa": {
+      "id": "item.casa",
+      "path": "item/casa.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs",
+        "hash": "prop@512:f23c6ccb057b4811dd1a861b408b6c027f4aaa65c714f49ddd2f2485baca4c31"
+      },
+      "sha256": "f23c6ccb057b4811dd1a861b408b6c027f4aaa65c714f49ddd2f2485baca4c31"
+    },
+    "item.gomme": {
+      "id": "item.gomme",
+      "path": "item/gomme.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs",
+        "hash": "prop@512:d3f63f8af6379d92b542a8832802827bdfdec5af49e7e8b84257aca26ba171c4"
+      },
+      "sha256": "d3f63f8af6379d92b542a8832802827bdfdec5af49e7e8b84257aca26ba171c4"
     },
     "item.grafico": {
       "id": "item.grafico",
@@ -2449,6 +2503,24 @@
       },
       "sha256": "380d47b3ae93c341dace22c0c4e738355bd3c408deebe9c0018ccfc3d4d13583"
     },
+    "item.marmitta": {
+      "id": "item.marmitta",
+      "path": "item/marmitta.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs",
+        "hash": "prop@512:8a9a52b49f85c6c3c1b2d2348db42299247c8ec63abc4b681c1b0f7aac5886f9"
+      },
+      "sha256": "8a9a52b49f85c6c3c1b2d2348db42299247c8ec63abc4b681c1b0f7aac5886f9"
+    },
     "item.penna-rossa": {
       "id": "item.penna-rossa",
       "path": "item/penna-rossa.svg",
@@ -2467,6 +2539,24 @@
       },
       "sha256": "0cdbfd5d77378f963f3967f59a476cf73b737302525eb95ec5cd6ecdb45d2bbd"
     },
+    "item.portapacchi": {
+      "id": "item.portapacchi",
+      "path": "item/portapacchi.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs",
+        "hash": "prop@512:5a2a9160f6d1908ae626154bb269c93648e33283f70fb7035e0f1b3f95bb659b"
+      },
+      "sha256": "5a2a9160f6d1908ae626154bb269c93648e33283f70fb7035e0f1b3f95bb659b"
+    },
     "item.righello": {
       "id": "item.righello",
       "path": "item/righello.svg",
@@ -2484,6 +2574,42 @@
         "hash": "prop@512:33335015bd619a078c7f580e59ef4ebd032408cc071b47435c8089dfedea9c59"
       },
       "sha256": "33335015bd619a078c7f580e59ef4ebd032408cc071b47435c8089dfedea9c59"
+    },
+    "item.trombe": {
+      "id": "item.trombe",
+      "path": "item/trombe.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs",
+        "hash": "prop@512:04bab4286538465d026bff9a9f72153e9c2aa24b5a7cb8f6e1dec64dcef9dc47"
+      },
+      "sha256": "04bab4286538465d026bff9a9f72153e9c2aa24b5a7cb8f6e1dec64dcef9dc47"
+    },
+    "item.vernice": {
+      "id": "item.vernice",
+      "path": "item/vernice.svg",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "placeholder",
+      "source": {
+        "type": "generated",
+        "origin": "scripts/make-placeholders.mjs",
+        "hash": "prop@512:b33293c3ed8d42575b01410bbfec282bf53d29bce79d443c782519202e6010b3"
+      },
+      "sha256": "b33293c3ed8d42575b01410bbfec282bf53d29bce79d443c782519202e6010b3"
     },
     "item.vocabolario": {
       "id": "item.vocabolario",

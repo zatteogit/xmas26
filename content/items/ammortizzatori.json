@@ -1,0 +1,11 @@
+{
+  "id": "ammortizzatori",
+  "name": "Ammortizzatori antibuca",
+  "description": "Omologati per il centro di Roma.",
+  "icon": "item.ammortizzatori",
+  "kind": "ricambio",
+  "slot": "Sospensioni",
+  "mods": {
+    "suspension": 35
+  }
+}

@@ -18,6 +18,31 @@
       "item": "caffe",
       "price": 10,
       "stock": 3
+    },
+    {
+      "item": "casa-fungo",
+      "price": 60,
+      "stock": 1,
+      "requires": [
+        {
+          "type": "carScoreGte",
+          "amount": 40
+        }
+      ],
+      "lockedText": "«Con quella 500? Il condominio ha un decoro.» Servono 40 punti auto: passa dall’officina."
     }
-  ]
+  ],
+  "buyback": 50,
+  "lines": {
+    "buy": [
+      "Registrato. Conversione: una."
+    ],
+    "poor": [
+      "Saldo insufficiente. Ho controllato due volte."
+    ],
+    "sell": [
+      "Reso contabilizzato."
+    ],
+    "install": []
+  }
 }
