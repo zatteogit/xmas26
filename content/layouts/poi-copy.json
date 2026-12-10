@@ -15,13 +15,13 @@
       "locked": true
     },
     {
-      "id": "paolo",
-      "name": "Paolo",
+      "id": "marta",
+      "name": "Marta",
       "kind": "image",
-      "assetId": "char.paolo.pose.braccia-incrociate",
+      "assetId": "char.marta.pose.braccia-incrociate",
       "x": 820,
       "y": 900,
-      "width": 181,
+      "width": 182,
       "height": 520,
       "anchorX": 0.5,
       "anchorY": 1,

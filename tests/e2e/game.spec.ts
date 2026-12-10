@@ -124,7 +124,7 @@ test('Puzzle, scelta e tributo giocati a mano', async ({ page }) => {
   for (let i = 0; i < 10; i++) await page.getByTestId('gallery-next').click();
   await expect(page.getByTestId('gallery-avatar-10')).toBeVisible();
   await page.getByTestId('gallery-next').click(); await page.getByTestId('gallery-next').click();
-  await expect.poll(() => node(page)).toBe('finale');
+  await expect.poll(() => node(page)).toBe('finale-scena');
   expect(problems).toEqual([]);
 });
 
@@ -149,4 +149,15 @@ test('Guida libera: si guida a mano, si urta senza bloccarsi, il GPS porta comun
   await expect.poll(() => node(page), { timeout: 15_000 }).toBe('copy-dialogo');
   expect((await game(page)).elapsedSec).toBeLessThan(26);
   expect(problems).toEqual([]);
+});
+
+test('Audio: la musica della scena suona, non satura e il muto la spegne', async ({ page }) => {
+  await page.goto('/?mode=show&from=copy-dialogo');
+  await page.mouse.click(8, 8); // i browser sbloccano l'audio al primo gesto
+  const level = () => page.evaluate(() => (window as any).__audioLevel?.() ?? { state: 'assente', peak: 0, rms: 0 });
+  let peak = 0;
+  await expect.poll(async () => { const l = await level(); peak = Math.max(peak, l.peak); return l.rms; }, { timeout: 10_000 }).toBeGreaterThan(0.002);
+  expect(peak).toBeLessThan(0.95);
+  await page.keyboard.press('m');
+  await expect.poll(async () => (await level()).rms, { timeout: 5_000 }).toBeLessThan(0.0005);
 });

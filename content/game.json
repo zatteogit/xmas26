@@ -2,6 +2,8 @@
   "schemaVersion": 1,
   "id": "xmas26",
   "title": "Xmas26",
+  "subtitle": "Una storia ad interim",
+  "titleLayout": "titolo",
   "canvas": {
     "width": 1920,
     "height": 1080
@@ -34,6 +36,7 @@
     "analytics-premio",
     "analytics-chiusura",
     "tributo",
+    "finale-scena",
     "finale"
   ],
   "start": {
@@ -69,5 +72,23 @@
       "subtitle": "La copia che conta",
       "place": "Palazzo dello Sport"
     }
-  ]
+  ],
+  "audio": {
+    "musicVolume": 0.7,
+    "sfxVolume": 1,
+    "voices": true,
+    "title": "alba",
+    "scenes": {
+      "cutscene": "alba",
+      "drive": "guida",
+      "dialogue": "chiacchiera",
+      "quiz": "chiacchiera",
+      "puzzle": "chiacchiera",
+      "choice": "chiacchiera",
+      "shop": "chiacchiera",
+      "reward": "chiacchiera",
+      "gallery": "tributo",
+      "end": "alba"
+    }
+  }
 }

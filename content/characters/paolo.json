@@ -8,5 +8,6 @@
     "braccia-incrociate": "char.paolo.pose.braccia-incrociate",
     "saluto": "char.paolo.pose.saluto"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "voice": 120
 }

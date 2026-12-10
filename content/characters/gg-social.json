@@ -8,5 +8,7 @@
     "decisa": "char.luigi.pose.posa-1",
     "pensierosa": "char.luigi.pose.posa-6"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "color": "#3ddcc6",
+  "voice": 250
 }

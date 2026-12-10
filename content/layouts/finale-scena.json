@@ -1,0 +1,176 @@
+{
+  "id": "finale-scena",
+  "title": "Finale · Il Fungo",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "fondale",
+      "name": "Fondale",
+      "kind": "image",
+      "assetId": "bg.fungo",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080,
+      "locked": true
+    },
+    {
+      "id": "copia-1",
+      "name": "GG Copy",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-2",
+      "x": 230,
+      "y": 985,
+      "width": 214,
+      "height": 600,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false
+    },
+    {
+      "id": "copia-2",
+      "name": "GG Design",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-5",
+      "x": 440,
+      "y": 995,
+      "width": 323,
+      "height": 620,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false
+    },
+    {
+      "id": "copia-3",
+      "name": "GG Social",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-6",
+      "x": 1530,
+      "y": 995,
+      "width": 193,
+      "height": 620,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": true
+    },
+    {
+      "id": "copia-4",
+      "name": "GG Analytics",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-3",
+      "x": 1740,
+      "y": 985,
+      "width": 207,
+      "height": 600,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": true
+    },
+    {
+      "id": "paolo",
+      "name": "Paolo",
+      "kind": "image",
+      "assetId": "char.paolo.pose.rilassata",
+      "x": 760,
+      "y": 1010,
+      "width": 261,
+      "height": 760,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false
+    },
+    {
+      "id": "luigi",
+      "name": "Luigi",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-4",
+      "x": 1170,
+      "y": 1010,
+      "width": 308,
+      "height": 760,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": true
+    },
+    {
+      "id": "petalo-1",
+      "name": "Petalo 1",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 120,
+      "y": 90,
+      "width": 56,
+      "height": 56
+    },
+    {
+      "id": "petalo-2",
+      "name": "Petalo 2",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 420,
+      "y": -40,
+      "width": 56,
+      "height": 56
+    },
+    {
+      "id": "petalo-3",
+      "name": "Petalo 3",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 900,
+      "y": -60,
+      "width": 56,
+      "height": 56
+    },
+    {
+      "id": "petalo-4",
+      "name": "Petalo 4",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 1300,
+      "y": 40,
+      "width": 56,
+      "height": 56
+    },
+    {
+      "id": "petalo-5",
+      "name": "Petalo 5",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 1650,
+      "y": 120,
+      "width": 56,
+      "height": 56
+    },
+    {
+      "id": "petalo-6",
+      "name": "Petalo 6",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 1850,
+      "y": 330,
+      "width": 56,
+      "height": 56
+    },
+    {
+      "id": "petalo-7",
+      "name": "Petalo 7",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 60,
+      "y": 380,
+      "width": 56,
+      "height": 56
+    },
+    {
+      "id": "petalo-8",
+      "name": "Petalo 8",
+      "kind": "image",
+      "assetId": "prop.petalo",
+      "x": 1100,
+      "y": -50,
+      "width": 56,
+      "height": 56
+    }
+  ]
+}

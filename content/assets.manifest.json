@@ -29,13 +29,13 @@
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
         "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "background:9f3c29a6acaaa98fdc8471733d912029686159f75398122f9905a5335a00d35c"
+        "origin": "scripts/fondali/genera.mjs",
+        "hash": "background:6c130bf9c71991665338b9402d80aca7b885f75f6c663d1f70bc39d7b87f64f7"
       },
-      "sha256": "9f3c29a6acaaa98fdc8471733d912029686159f75398122f9905a5335a00d35c"
+      "sha256": "6c130bf9c71991665338b9402d80aca7b885f75f6c663d1f70bc39d7b87f64f7"
     },
     "bg.poi.analytics": {
       "id": "bg.poi.analytics",
@@ -47,13 +47,13 @@
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
         "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "background:3f17b77d6f9fcfbf45746414938cef8ea21b780d9f9cc769245fec218441b7f5"
+        "origin": "scripts/fondali/genera.mjs",
+        "hash": "background:7087bf4891925ffd3aa47c28199c94e2bbc23a37a5b3b814ef53ccb0173ea9fc"
       },
-      "sha256": "3f17b77d6f9fcfbf45746414938cef8ea21b780d9f9cc769245fec218441b7f5"
+      "sha256": "7087bf4891925ffd3aa47c28199c94e2bbc23a37a5b3b814ef53ccb0173ea9fc"
     },
     "bg.poi.copy": {
       "id": "bg.poi.copy",
@@ -65,13 +65,13 @@
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
         "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "background:fabe16148fe1cface3c9416457cb570912810712aab6de7e19991118a2d17810"
+        "origin": "scripts/fondali/genera.mjs",
+        "hash": "background:5cfbba1c2596293feb321ed8cf50ce5fc9bd978df35d3e0c627dd0eb71cbdd93"
       },
-      "sha256": "fabe16148fe1cface3c9416457cb570912810712aab6de7e19991118a2d17810"
+      "sha256": "5cfbba1c2596293feb321ed8cf50ce5fc9bd978df35d3e0c627dd0eb71cbdd93"
     },
     "bg.poi.design": {
       "id": "bg.poi.design",
@@ -83,13 +83,13 @@
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
         "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "background:935ecdb56883bd726afed56f847aba9ffe9060cdd7d26dceda7f533f0eba874c"
+        "origin": "scripts/fondali/genera.mjs",
+        "hash": "background:7a5a9edf19858ed635939df7e4831eeefc54411a14dfaab089f8643d2cf207d9"
       },
-      "sha256": "935ecdb56883bd726afed56f847aba9ffe9060cdd7d26dceda7f533f0eba874c"
+      "sha256": "7a5a9edf19858ed635939df7e4831eeefc54411a14dfaab089f8643d2cf207d9"
     },
     "bg.poi.social": {
       "id": "bg.poi.social",
@@ -101,13 +101,13 @@
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
         "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "background:bca27e97fae94d40ab73db9d1de8b36fd44e2c61be88f14098728aff4f5cbc3f"
+        "origin": "scripts/fondali/genera.mjs",
+        "hash": "background:a945e81cb10be677b9cc69d9017de91a1f5d8e4e1406f5a1d70d7d606d5c0874"
       },
-      "sha256": "bca27e97fae94d40ab73db9d1de8b36fd44e2c61be88f14098728aff4f5cbc3f"
+      "sha256": "a945e81cb10be677b9cc69d9017de91a1f5d8e4e1406f5a1d70d7d606d5c0874"
     },
     "bg.tributo": {
       "id": "bg.tributo",
@@ -2317,13 +2317,13 @@
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
         "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop:84d0ca6105f1d62746cbd5eed0aca5c9e34197e8b06de4aa6961dfdfa9677139"
+        "origin": "scripts/fondali/genera.mjs",
+        "hash": "prop:06636792ea480dcdd89c55f56c0489dd4187e3f13aa720b485116ec97ee6b03f"
       },
-      "sha256": "84d0ca6105f1d62746cbd5eed0aca5c9e34197e8b06de4aa6961dfdfa9677139"
+      "sha256": "06636792ea480dcdd89c55f56c0489dd4187e3f13aa720b485116ec97ee6b03f"
     }
   }
 }

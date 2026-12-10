@@ -6,6 +6,9 @@ import { StoryRunner, type Mode } from './engine/runner';
 import { time } from './engine/time';
 import { FitBox } from './render/Stage';
 import { Player } from './ui/Player';
+import { Stage } from './render/Stage';
+import { setMusic } from './ui/audio';
+import { assetUrl } from './render/theme';
 import './ui/styles.css';
 
 // I contenuti entrano nel bundle: a runtime nessuna richiesta esterna.
@@ -20,10 +23,14 @@ function App() {
   if (errors.length) return <div className="errors"><h1>Contenuti non validi</h1><ul>{errors.map((e, i) => <li key={i}><code>{e.file}</code> {e.message}</li>)}</ul></div>;
   if (start) return <Player project={project} mode={start.mode} from={params.get('from') ?? undefined} state={start.resume ? StoryRunner.loadSave() : undefined} persist />;
   const save = StoryRunner.loadSave();
+  const tune = project.game.audio.title ? project.music[project.game.audio.title] : undefined;
+  setMusic(tune, assetUrl(project, tune?.asset));
   return (
     <FitBox project={project}>
+      <Stage project={project} layoutId={project.game.titleLayout} />
       <div className="stage title-screen">
         <h1>{project.game.title}</h1>
+        {project.game.subtitle && <p className="subtitle">{project.game.subtitle}</p>}
         <div className="title-actions">
           <button className="btn" data-testid="start-play" onClick={() => setStart({ mode: 'play', resume: false })}>Gioca</button>
           <button className="btn ghost" data-testid="start-show" onClick={() => setStart({ mode: 'show', resume: false })}>Show</button>

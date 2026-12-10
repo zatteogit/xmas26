@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { time } from '../engine/time';
-import { sfx } from '../ui/sfx';
+import { engine, sfx } from '../ui/audio';
 import type { Project, Route } from '../../schemas';
 import { activeTheme, assetUrl, hexToNumber, tokenColor } from '../render/theme';
 import { buildCity, groundMask, hitRect, nearestIndex, rng, ROAD, SOLID, WATER, type World } from './city';
@@ -307,6 +307,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
 
   useEffect(() => {
     let total = 0, shown = 0, starred = 0, game: Phaser.Game | null = null, gone = false;
+    const motor = engine();
     // Il font dei titoli deve essere pronto prima che Phaser disegni le scritte.
     const fonts = document.fonts?.load(`40px ${activeTheme(project).fonts.display}`).catch(() => []) ?? Promise.resolve([]);
     void fonts.then(() => { if (gone) return; game = new Phaser.Game({
@@ -315,8 +316,8 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
       scale: { mode: Phaser.Scale.NONE }, input: { keyboard: false, mouse: false, touch: false },
       scene: createScene(project, route, city, controls.current, {
         onPickup: (gain, t, c) => { total = t; setCredits(t); setCombo(c); if (gain) sfx('pickup'); },
-        onMove: (t) => { const now = performance.now(); if (now - shown > 90) { shown = now; setTel(t); } },
-        onBump: () => { sfx('ko'); const now = performance.now(); if (now - starred > 2000) { starred = now; setStars((n) => Math.min(5, n + 1)); } }, // una stella per urto, non per ogni rimbalzo
+        onMove: (t) => { const now = performance.now(); if (now - shown > 90) { shown = now; setTel(t); motor.set(t.kmh, controls.current.handbrake && t.kmh > 25, !controls.current.paused); } },
+        onBump: () => { sfx('bump'); const now = performance.now(); if (now - starred > 2000) { starred = now; setStars((n) => Math.min(5, n + 1)); } }, // una stella per urto, non per ogni rimbalzo
         onArrive: () => { sfx('arrive'); done.current('arrived', total ? [{ type: 'addCredits', amount: total }] : []); },
       }),
     }); });
@@ -332,7 +333,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
     };
     const kd = key(true), ku = key(false);
     window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
-    return () => { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); gone = true; game?.destroy(true); };
+    return () => { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); gone = true; motor.stop(); game?.destroy(true); };
   }, [route, city]);
 
   const hold = (k: 'left' | 'right' | 'gas' | 'brake' | 'handbrake') => ({

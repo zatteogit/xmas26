@@ -1,0 +1,70 @@
+{
+  "id": "titolo",
+  "title": "Schermata iniziale",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "fondale",
+      "name": "Fondale",
+      "kind": "image",
+      "assetId": "bg.fungo",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080,
+      "locked": true
+    },
+    {
+      "id": "copia-1",
+      "name": "Copia 1",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-2",
+      "x": 230,
+      "y": 1040,
+      "width": 207,
+      "height": 580,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false
+    },
+    {
+      "id": "copia-2",
+      "name": "Copia 2",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-5",
+      "x": 500,
+      "y": 1050,
+      "width": 323,
+      "height": 620,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false
+    },
+    {
+      "id": "copia-3",
+      "name": "Copia 3",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-6",
+      "x": 1420,
+      "y": 1050,
+      "width": 193,
+      "height": 620,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": true
+    },
+    {
+      "id": "copia-4",
+      "name": "Copia 4",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-3",
+      "x": 1690,
+      "y": 1040,
+      "width": 200,
+      "height": 580,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": true
+    }
+  ]
+}

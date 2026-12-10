@@ -80,6 +80,20 @@ Fuori dalla guida il joypad fa da tastiera: A conferma, X/Y/B rispondono 1/2/3, 
 3. **Un asset nuovo:** come sopra con un ID nuovo; comparirà nel browser asset dello Studio.
 4. **Dallo Studio, senza toccare file:** scheda Asset → «＋ Importa». Si può trascinare un file dal computer, incollare il link di un frame Figma, incollare l'indirizzo di un'immagine (galleria condivisa, repository) o scegliere dalla galleria delle cartelle `assets/`. Basta dare l'ID logico: il resto (ridimensionamento, manifest) è automatico.
 
+### Cambiare musica, voci e volumi
+
+Tutto l'audio è sintetizzato dal gioco: nessun file, nessuna licenza, funziona offline.
+
+- **Musiche:** nello Studio, raccolta «Musiche» (`content/music/`). Ogni musica è una base a passi, 16 per battuta: `x` colpo forte, `o` piano, `.` pausa per cassa, rullante e charleston; per basso e melodia il carattere è il grado della scala (`0`–`9`, poi `a`, `b`…), `-` tiene la nota. Gli accordi sono uno per battuta, gradi separati da spazio.
+- **Usare un brano vero:** importa un file audio come asset e sceglilo nel campo «File audio» della musica. Se c'è, suona quello al posto della base.
+- **Quale musica in quale scena:** `game.json` → Audio → «Musica per tipo di scena». Una singola scena può sceglierne un'altra dal suo campo «Musica».
+- **Voci dei dialoghi:** una nota per sillaba mentre il testo si scrive; l'altezza è nel campo «Voce» del personaggio. Si spengono da `game.json` → Audio.
+- **In presentazione:** `M` toglie l'audio; in pausa (`P`) la musica si abbassa da sola.
+
+### Fondali illustrati
+
+I fondali delle scene e l'auto sono disegnati da `scripts/fondali/genera.mjs` (palette in cima al file). Dopo una modifica: `node scripts/fondali/genera.mjs && npm run sync:assets`. Un file con lo stesso ID da Figma o in `inbox/` li sostituisce.
+
 ### Licenze
 
 Dipendenze a runtime: Phaser, React, Zod, Zustand, tutte MIT. I loghi nella pagina «Grafiche» di Figma **non sono usati dal gioco**: le licenze non sono state verificate. La mappa dell'EUR (`bg.eur.mappa`) è disegnata da `scripts/mappa-eur/` con dati © OpenStreetMap contributors (licenza ODbL, https://www.openstreetmap.org/copyright): l'attribuzione va mostrata dove si mostra la mappa. Il font dei titoli è Pricedown (`font/Pricedown Bl.otf`): licenza da verificare; gli altri font in `font/` non sono usati.

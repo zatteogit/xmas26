@@ -1,7 +1,7 @@
 {
   "id": "finale",
-  "title": "Finale (da approvare)",
+  "title": "Fine",
   "type": "end",
-  "targetDurationSec": 60,
+  "targetDurationSec": 15,
   "layout": "finale"
 }

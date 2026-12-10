@@ -55,6 +55,7 @@ export const Node = z.object({
   fallback: z.string().default('default').meta(title('Outcome di fallback')),
   outcomes: z.record(z.string(), z.string()).default({}).meta(title('Diramazioni (outcome → scena)')),
   skipIf: z.array(Condition).default([]).meta(title('Salta se')),
+  music: ref('music', 'Musica (vuoto = quella prevista per il tipo di scena)').optional(),
 });
 export type Node = z.infer<typeof Node>;
 
@@ -253,6 +254,8 @@ export const Character = z.object({
   avatar: asset('Avatar'),
   poses: z.record(z.string(), asset('Posa')).default({}).meta(title('Pose')),
   defaultPose: z.string().meta(title('Posa predefinita')),
+  color: color('Colore (alone e nome nei dialoghi)').optional(),
+  voice: z.number().min(60).max(600).optional().meta(title('Voce: altezza in Hz (vuoto = automatica)')),
 });
 export type Character = z.infer<typeof Character>;
 
@@ -344,16 +347,47 @@ export const Game = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   id: Id,
   title: z.string().meta(title('Titolo')),
+  subtitle: z.string().default('').meta(title('Sottotitolo')),
+  titleLayout: ref('layouts', 'Layout della schermata iniziale').optional(),
   canvas: z.object({ width: z.number(), height: z.number() }),
   theme: ref('themes', 'Tema'),
   sequence: z.array(z.string()).meta(title('Ordine delle scene')),
   start: z.object({ credits: z.number().int().default(0), xp: z.number().int().default(0) }),
   budget: z.object({ nominalSec: z.number(), maxSec: z.number() }),
+  audio: z.object({
+    musicVolume: z.number().min(0).max(1).default(0.5).meta(title('Volume musica')),
+    sfxVolume: z.number().min(0).max(1).default(1).meta(title('Volume effetti')),
+    voices: z.boolean().default(true).meta(title('Voce dei personaggi nei dialoghi')),
+    title: ref('music', 'Musica della schermata iniziale').optional(),
+    scenes: z.record(z.string(), z.string()).default({}).meta(title('Musica per tipo di scena (tipo → musica)')),
+  }).prefault({}).meta(title('Audio')),
   missions: z.array(z.object({ id: Id, title: z.string().meta(title('Titolo')), subtitle: z.string().default('').meta(title('Sottotitolo')), place: z.string().default('').meta(title('Luogo')) })).default([]).meta(title('Missioni')),
 });
 export type Game = z.infer<typeof Game>;
 
 export const ASSET_STATUS = ['approvato', 'da-sistemare', 'placeholder'] as const;
+/* ---------- Musica: base a passi, 16 per battuta ---------- */
+const steps = (t: string) => z.string().default('').meta(title(t));
+export const Music = z.object({
+  id: Id,
+  name: z.string().meta(title('Nome')),
+  asset: asset('File audio (se c’è, suona quello al posto della base)').optional(),
+  volume: z.number().min(0).max(1).default(0.7).meta(title('Volume')),
+  bpm: z.number().min(40).max(200).default(100).meta(title('Velocità (bpm)')),
+  swing: z.number().min(0).max(0.5).default(0).meta(title('Swing')),
+  root: z.number().int().min(24).max(72).default(45).meta(title('Tonica (nota MIDI)')),
+  scale: z.array(z.number().int()).default([0, 2, 3, 5, 7, 8, 10]).meta(title('Scala (semitoni dalla tonica)')),
+  kick: steps('Cassa (x forte, o piano, . pausa)'),
+  snare: steps('Rullante'),
+  hat: steps('Charleston'),
+  bass: steps('Basso (grado della scala 0-9 a-z, - tiene, . pausa)'),
+  lead: steps('Melodia'),
+  leadWave: z.enum(['sine', 'triangle', 'square', 'sawtooth']).default('triangle').meta(title('Timbro della melodia')),
+  chords: z.array(z.string()).default([]).meta(title('Accordi, uno per battuta (gradi separati da spazio)')),
+  chordRhythm: steps('Ritmo degli accordi'),
+});
+export type Music = z.infer<typeof Music>;
+
 export const Asset = z.object({
   id: z.string(),
   path: z.string(),
@@ -389,6 +423,7 @@ export const COLLECTIONS = {
   routes: { schema: Route, label: 'Percorsi' },
   cities: { schema: City, label: 'Città' },
   themes: { schema: Theme, label: 'Temi' },
+  music: { schema: Music, label: 'Musiche' },
 } as const;
 export type CollectionName = keyof typeof COLLECTIONS;
 export const COLLECTION_NAMES = Object.keys(COLLECTIONS) as CollectionName[];
@@ -411,4 +446,5 @@ export type Project = {
   routes: Record<string, Route>;
   cities: Record<string, City>;
   themes: Record<string, Theme>;
+  music: Record<string, Music>;
 };

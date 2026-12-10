@@ -1,0 +1,463 @@
+{
+  "id": "finale-scena",
+  "title": "Finale (proposta)",
+  "durationMs": 45000,
+  "tracks": [
+    {
+      "id": "personaggi",
+      "name": "Personaggi",
+      "kind": "personaggi",
+      "clips": [
+        {
+          "id": "luigi-show",
+          "type": "show",
+          "target": "luigi",
+          "startMs": 0,
+          "durationMs": 45000,
+          "fadeInMs": 600
+        },
+        {
+          "id": "luigi-entra",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 0,
+          "durationMs": 2200,
+          "from": {
+            "x": 2100
+          },
+          "to": {
+            "x": 1170
+          },
+          "ease": "out"
+        },
+        {
+          "id": "luigi-ah",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 27000,
+          "durationMs": 700,
+          "to": {
+            "scale": 0.94,
+            "rotation": -3
+          },
+          "ease": "back"
+        },
+        {
+          "id": "luigi-su",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 40500,
+          "durationMs": 800,
+          "to": {
+            "scale": 1.04,
+            "rotation": 0
+          },
+          "ease": "back"
+        },
+        {
+          "id": "paolo-show",
+          "type": "show",
+          "target": "paolo",
+          "startMs": 16500,
+          "durationMs": 28500,
+          "fadeInMs": 2800
+        },
+        {
+          "id": "paolo-arriva",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 16500,
+          "durationMs": 3000,
+          "from": {
+            "y": 960,
+            "scale": 1.08
+          },
+          "to": {
+            "y": 1010,
+            "scale": 1
+          },
+          "ease": "out"
+        },
+        {
+          "id": "copia-1-show",
+          "type": "show",
+          "target": "copia-1",
+          "startMs": 2200,
+          "durationMs": 42800,
+          "fadeInMs": 700
+        },
+        {
+          "id": "copia-1-salto",
+          "type": "tween",
+          "target": "copia-1",
+          "startMs": 27420,
+          "durationMs": 500,
+          "to": {
+            "scale": 1.05
+          },
+          "ease": "back"
+        },
+        {
+          "id": "copia-2-show",
+          "type": "show",
+          "target": "copia-2",
+          "startMs": 2900,
+          "durationMs": 42100,
+          "fadeInMs": 700
+        },
+        {
+          "id": "copia-2-salto",
+          "type": "tween",
+          "target": "copia-2",
+          "startMs": 27540,
+          "durationMs": 500,
+          "to": {
+            "scale": 1.05
+          },
+          "ease": "back"
+        },
+        {
+          "id": "copia-3-show",
+          "type": "show",
+          "target": "copia-3",
+          "startMs": 3600,
+          "durationMs": 41400,
+          "fadeInMs": 700
+        },
+        {
+          "id": "copia-3-salto",
+          "type": "tween",
+          "target": "copia-3",
+          "startMs": 27660,
+          "durationMs": 500,
+          "to": {
+            "scale": 1.05
+          },
+          "ease": "back"
+        },
+        {
+          "id": "copia-4-show",
+          "type": "show",
+          "target": "copia-4",
+          "startMs": 4300,
+          "durationMs": 40700,
+          "fadeInMs": 700
+        },
+        {
+          "id": "copia-4-salto",
+          "type": "tween",
+          "target": "copia-4",
+          "startMs": 27780,
+          "durationMs": 500,
+          "to": {
+            "scale": 1.05
+          },
+          "ease": "back"
+        }
+      ]
+    },
+    {
+      "id": "oggetti",
+      "name": "Oggetti",
+      "kind": "oggetti",
+      "clips": [
+        {
+          "id": "petalo-1-show",
+          "type": "show",
+          "target": "petalo-1",
+          "startMs": 13250,
+          "durationMs": 5500,
+          "fadeInMs": 400,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-1-torna",
+          "type": "tween",
+          "target": "petalo-1",
+          "startMs": 13250,
+          "durationMs": 5200,
+          "to": {
+            "x": 740,
+            "y": 490,
+            "rotation": -400
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "petalo-2-show",
+          "type": "show",
+          "target": "petalo-2",
+          "startMs": 13500,
+          "durationMs": 5500,
+          "fadeInMs": 400,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-2-torna",
+          "type": "tween",
+          "target": "petalo-2",
+          "startMs": 13500,
+          "durationMs": 5200,
+          "to": {
+            "x": 780,
+            "y": 600,
+            "rotation": -440
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "petalo-3-show",
+          "type": "show",
+          "target": "petalo-3",
+          "startMs": 13750,
+          "durationMs": 5500,
+          "fadeInMs": 400,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-3-torna",
+          "type": "tween",
+          "target": "petalo-3",
+          "startMs": 13750,
+          "durationMs": 5200,
+          "to": {
+            "x": 820,
+            "y": 380,
+            "rotation": -480
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "petalo-4-show",
+          "type": "show",
+          "target": "petalo-4",
+          "startMs": 14000,
+          "durationMs": 5500,
+          "fadeInMs": 400,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-4-torna",
+          "type": "tween",
+          "target": "petalo-4",
+          "startMs": 14000,
+          "durationMs": 5200,
+          "to": {
+            "x": 700,
+            "y": 490,
+            "rotation": -520
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "petalo-5-show",
+          "type": "show",
+          "target": "petalo-5",
+          "startMs": 14250,
+          "durationMs": 5500,
+          "fadeInMs": 400,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-5-torna",
+          "type": "tween",
+          "target": "petalo-5",
+          "startMs": 14250,
+          "durationMs": 5200,
+          "to": {
+            "x": 740,
+            "y": 600,
+            "rotation": -560
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "petalo-6-show",
+          "type": "show",
+          "target": "petalo-6",
+          "startMs": 14500,
+          "durationMs": 5500,
+          "fadeInMs": 400,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-6-torna",
+          "type": "tween",
+          "target": "petalo-6",
+          "startMs": 14500,
+          "durationMs": 5200,
+          "to": {
+            "x": 780,
+            "y": 380,
+            "rotation": -600
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "petalo-7-show",
+          "type": "show",
+          "target": "petalo-7",
+          "startMs": 14750,
+          "durationMs": 5500,
+          "fadeInMs": 400,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-7-torna",
+          "type": "tween",
+          "target": "petalo-7",
+          "startMs": 14750,
+          "durationMs": 5200,
+          "to": {
+            "x": 820,
+            "y": 490,
+            "rotation": -640
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "petalo-8-show",
+          "type": "show",
+          "target": "petalo-8",
+          "startMs": 15000,
+          "durationMs": 5500,
+          "fadeInMs": 400,
+          "fadeOutMs": 1200
+        },
+        {
+          "id": "petalo-8-torna",
+          "type": "tween",
+          "target": "petalo-8",
+          "startMs": 15000,
+          "durationMs": 5200,
+          "to": {
+            "x": 700,
+            "y": 600,
+            "rotation": -680
+          },
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "id": "camera",
+      "name": "Camera",
+      "kind": "camera",
+      "clips": [
+        {
+          "id": "apertura",
+          "type": "tween",
+          "target": "@camera",
+          "startMs": 0,
+          "durationMs": 6000,
+          "from": {
+            "scale": 1.15
+          },
+          "to": {
+            "scale": 1
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "stringe",
+          "type": "tween",
+          "target": "@camera",
+          "startMs": 20000,
+          "durationMs": 3000,
+          "to": {
+            "scale": 1.14,
+            "y": -30
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "allarga",
+          "type": "tween",
+          "target": "@camera",
+          "startMs": 31000,
+          "durationMs": 2500,
+          "to": {
+            "scale": 1,
+            "y": 0
+          },
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "id": "dialoghi",
+      "name": "Dialoghi",
+      "kind": "dialoghi",
+      "clips": [
+        {
+          "id": "sub-1",
+          "type": "caption",
+          "startMs": 1000,
+          "durationMs": 5000,
+          "text": "Sera. Luigi torna in cima al Fungo. Sono in cinque, e sono tutti lui."
+        },
+        {
+          "id": "sub-2",
+          "type": "caption",
+          "startMs": 7000,
+          "durationMs": 5800,
+          "text": "Fatto, Paolo. Copy, design, social, analytics. Tutto ad interim. Tutto io.",
+          "speaker": "luigi"
+        },
+        {
+          "id": "sub-3",
+          "type": "caption",
+          "startMs": 13500,
+          "durationMs": 4500,
+          "text": "I petali tornano indietro. Con calma, come chi li ha lasciati."
+        },
+        {
+          "id": "sub-4",
+          "type": "caption",
+          "startMs": 20000,
+          "durationMs": 6500,
+          "text": "Luigi. Avevo detto A.I. Intelligenza artificiale.",
+          "speaker": "paolo"
+        },
+        {
+          "id": "sub-5",
+          "type": "caption",
+          "startMs": 27000,
+          "durationMs": 3400,
+          "text": "…Ah.",
+          "speaker": "luigi"
+        },
+        {
+          "id": "sub-6",
+          "type": "caption",
+          "startMs": 31000,
+          "durationMs": 4300,
+          "text": "L’avevo segnalato. C’era uno scarto.",
+          "speaker": "gg-analytics"
+        },
+        {
+          "id": "sub-7",
+          "type": "caption",
+          "startMs": 36000,
+          "durationMs": 4300,
+          "text": "Però, per uno che ha fatto tutto a mano, niente male.",
+          "speaker": "paolo"
+        },
+        {
+          "id": "sub-8",
+          "type": "caption",
+          "startMs": 41000,
+          "durationMs": 3800,
+          "text": "La prossima volta, scrivilo per esteso.",
+          "speaker": "luigi"
+        }
+      ]
+    },
+    {
+      "id": "musica",
+      "name": "Musica",
+      "kind": "musica",
+      "clips": []
+    }
+  ]
+}

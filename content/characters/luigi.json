@@ -11,5 +11,6 @@
     "posa-5": "char.luigi.pose.posa-5",
     "posa-6": "char.luigi.pose.posa-6"
   },
-  "defaultPose": "posa-1"
+  "defaultPose": "posa-1",
+  "voice": 190
 }

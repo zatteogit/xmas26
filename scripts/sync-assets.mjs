@@ -12,6 +12,14 @@ const INBOX = path.join(ROOT, 'assets/sorgenti-gioco/inbox'); // file manuali: i
 const jobs = new Map();
 for (const p of await writePlaceholders()) jobs.set(p.id, p);
 
+// Fondali illustrati generati (scripts/fondali/genera.mjs): meglio del segnaposto, cedono a Figma e all'inbox.
+const DRAWN = path.join(ROOT, 'assets/sorgenti-gioco/illustrati');
+if (existsSync(DRAWN)) for (const f of await readdir(DRAWN)) {
+  if (!f.endsWith('.svg')) continue;
+  const id = path.parse(f).name;
+  jobs.set(id, { id, src: path.join(DRAWN, f), role: id.startsWith('bg.') ? 'background' : 'prop', status: 'da-sistemare', source: { type: 'generated', origin: 'scripts/fondali/genera.mjs' } });
+}
+
 const map = await readJson(FIGMA_MAP, { entries: [] });
 for (const e of map.entries) {
   const downloaded = path.join(SRC, `${e.id}.png`);
