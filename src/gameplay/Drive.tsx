@@ -23,13 +23,13 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
   const theme = activeTheme(project);
   const col = (name: string, fallback: string) => hexToNumber(tokenColor(theme, name, fallback));
   const { main, roadWidth } = city; const last = main.length - 1; const end = main[last];
-  const K = city.def.vehicleScale, ground = city.def.ground, S = city.def.worldScale;
+  const K = city.def.vehicleScale, V = K * city.def.speedScale, ground = city.def.ground, S = city.def.worldScale;
   const H = city.def.handling, L = city.def.look;
-  const ACCEL = 720 * K * H.acceleration, BRAKE = 1500 * K, REVERSE = 320 * K, TOP = 780 * K * H.topSpeed, TOP_GRASS = TOP * H.offroad, RADIUS = 44 * K;
+  const ACCEL = 720 * V * H.acceleration, BRAKE = 1500 * V, REVERSE = 320 * V, TOP = 780 * V * H.topSpeed, TOP_GRASS = TOP * H.offroad, RADIUS = 44 * K;
   const label = (size: number, stroke: number) => ({ fontFamily: theme.fonts.heading ?? theme.fonts.body, fontSize: `${Math.round(size * K)}px`, fontStyle: 'bold', color: tokenColor(theme, 'text'), stroke: tokenColor(theme, 'bg'), strokeThickness: Math.round(stroke * K) });
   return class DriveScene extends Phaser.Scene {
     car!: Phaser.GameObjects.Image; gps!: Phaser.GameObjects.Graphics; skid!: Phaser.GameObjects.Graphics; beacon!: Phaser.GameObjects.Arc;
-    x = main[0].x; y = main[0].y; heading = 0; vx = 0; vy = 0;
+    x = main[0].x; y = main[0].y; heading = 0; vx = 0; vy = 0; lookX = 0; lookY = 0;
     index = 0; elapsed = 0; total = 0; combo = 0; arrived = false; arriveT = 0; handed = false;
     carShadow!: Phaser.GameObjects.Image; beams: Phaser.GameObjects.Graphics | null = null; puffs: Phaser.GameObjects.Particles.ParticleEmitter | null = null; skids = 0; tick = 0; lastBump = 0; clock = 0;
     /** Guida sui binari del GPS: autopilota, oppure traino quando il tempo stringe. */
@@ -106,7 +106,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       for (let i = 0; i < city.def.traffic && city.roads.length > 1; i++) {
         const road = 1 + Math.floor(rand() * (city.roads.length - 1)); const r = city.roads[road];
         let len = 0; for (let k = 1; k < r.length; k++) len += Math.hypot(r[k].x - r[k - 1].x, r[k].y - r[k - 1].y);
-        this.npcs.push({ road, len, d: rand() * len, dir: rand() < 0.5 ? 1 : -1, speed: (200 + rand() * 160) * K, x: -9999, y: -9999, img: this.add.image(0, 0, 'npc').setScale(K).setTint(paint[i % paint.length]) });
+        this.npcs.push({ road, len, d: rand() * len, dir: rand() < 0.5 ? 1 : -1, speed: (200 + rand() * 160) * V, x: -9999, y: -9999, img: this.add.image(0, 0, 'npc').setScale(K).setTint(paint[i % paint.length]) });
       }
 
       // Fumo di gomme e polvere: una nuvoletta riusata.
@@ -152,7 +152,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       for (const a of city.areas) if (a.label) this.add.text(a.center.x, a.center.y, a.label, label(40, 10)).setOrigin(0.5);
       if (route.destinationLabel) this.add.text(end.x, end.y - roadWidth * 0.95 - 30 * K, route.destinationLabel, label(58, 12)).setOrigin(0.5);
 
-      this.cameras.main.setZoom(0.9 * L.zoom).startFollow(this.car, true, 0.12, 0.12);
+      this.cameras.main.setZoom(0.9 * L.zoom).startFollow(this.car, true, 0.3, 0.3);
       if (ground) this.cameras.main.setBounds(0, 0, city.width, city.height); // la mappa finisce lì: niente prato finto oltre il bordo
     }
 
@@ -170,8 +170,8 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
 
     bump(impact: number, lines = city.def.bumpLines) {
       this.combo = 0; hooks.onPickup(0, this.total, 0);
-      if (impact < 140 * K || this.clock - this.lastBump < 0.5) return;
-      this.lastBump = this.clock; this.cameras.main.shake(140, Math.min(0.012, impact / K / 60000)); hooks.onBump(); if (lines.length) this.float(lines[Math.floor(this.clock * 7) % lines.length], tokenColor(theme, 'ko'));
+      if (impact < 140 * V || this.clock - this.lastBump < 0.5) return;
+      this.lastBump = this.clock; this.cameras.main.shake(140, Math.min(0.012, impact / V / 60000)); hooks.onBump(); if (lines.length) this.float(lines[Math.floor(this.clock * 7) % lines.length], tokenColor(theme, 'ko'));
     }
 
     /** Il GPS prende il volante dalla posizione attuale e si riallinea al percorso senza scatti. */
@@ -187,7 +187,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       const gas = Math.max(controls.gas ? 1 : 0, pad.gas), brake = Math.max(controls.brake ? 1 : 0, pad.brake), hand = controls.handbrake || pad.handbrake;
       const road = this.under(this.x, this.y) === ROAD;
       let fx = Math.cos(this.heading), fy = Math.sin(this.heading); const speed = this.vx * fx + this.vy * fy;
-      this.heading += steer * STEER * H.steering * Math.min(1, Math.abs(speed) / (170 * K)) * Math.sign(speed || 1) * (hand ? 1.35 : 1) * dt;
+      this.heading += steer * STEER * H.steering * Math.min(1, Math.abs(speed) / (170 * V)) * Math.sign(speed || 1) * (hand ? 1.35 : 1) * dt;
       // Aiuto: a volante fermo e gas premuto l'auto si raddrizza lungo la strada del GPS, se ci è sopra.
       if (H.assist > 0 && !steer && gas > 0 && !hand && speed > 0) {
         const near = nearestIndex(main, this.x, this.y, this.index);
@@ -199,12 +199,12 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       fx = Math.cos(this.heading); fy = Math.sin(this.heading);
       let vf = this.vx * fx + this.vy * fy, vl = -this.vx * fy + this.vy * fx;
       vf += gas * ACCEL * dt;
-      if (brake > 0) vf -= brake * (vf > 20 * K ? BRAKE : REVERSE) * dt;
+      if (brake > 0) vf -= brake * (vf > 20 * V ? BRAKE : REVERSE) * dt;
       if (!gas && !brake) vf -= vf * Math.min(1, 1.5 * dt); // a pedali rilasciati l'auto rallenta da sola
       const top = road ? TOP : TOP_GRASS;
       if (vf > top) vf -= (vf - top) * Math.min(1, 12 * dt);
       if (hand) vf -= vf * Math.min(1, 1.4 * dt);
-      vf = Math.max(-300 * K, vf);
+      vf = Math.max(-300 * V, vf);
       vl *= Math.exp(-(hand ? GRIP_HANDBRAKE : GRIP * H.grip * (road ? 1 : 0.6)) * dt);
       this.vx = fx * vf - fy * vl; this.vy = fy * vf + fx * vl;
 
@@ -235,12 +235,12 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       this.x = Math.max(RADIUS, Math.min(city.width - RADIUS, this.x)); this.y = Math.max(RADIUS, Math.min(city.height - RADIUS, this.y));
 
       // Segni di gomme quando l'auto scivola di lato.
-      if (Math.abs(vl) > 120 * K && road) {
+      if (Math.abs(vl) > 120 * V && road) {
         if (++this.skids > 900) { this.skid.clear(); this.skids = 0; }
         this.skid.fillStyle(0x000000, 0.22);
         for (const side of [-1, 1]) this.skid.fillCircle(this.x - fx * 46 * K - fy * side * 28 * K, this.y - fy * 46 * K + fx * side * 28 * K, 7 * K);
         this.puffs?.setParticleTint(0xffffff).emitParticleAt(this.x - fx * 50 * K, this.y - fy * 50 * K, 1);
-      } else if (!road && Math.abs(vf) > 160 * K && Math.floor(this.clock * 30) % 2 === 0) this.puffs?.setParticleTint(0xcdb48a).emitParticleAt(this.x - fx * 50 * K, this.y - fy * 50 * K, 1);
+      } else if (!road && Math.abs(vf) > 160 * V && Math.floor(this.clock * 30) % 2 === 0) this.puffs?.setParticleTint(0xcdb48a).emitParticleAt(this.x - fx * 50 * K, this.y - fy * 50 * K, 1);
     }
 
     update() {
@@ -308,6 +308,9 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       this.car.setPosition(this.x, this.y).setRotation(this.heading + Math.PI / 2);
       this.carShadow.setPosition(this.x + 9 * K, this.y + 12 * K).setRotation(this.car.rotation); this.beams?.setPosition(this.x, this.y).setRotation(this.car.rotation);
       const cam = this.cameras.main; cam.setZoom(cam.zoom + ((0.95 - 0.25 * Math.min(1, speed / TOP)) * L.zoom - cam.zoom) * Math.min(1, 2 * dt));
+      // La camera guarda avanti: più si corre, più strada si vede davanti al cofano.
+      const reach = Math.min(0.32 * Math.min(cam.width, cam.height) / cam.zoom, 0.45 * speed) / (speed || 1), ease = Math.min(1, 3 * dt);
+      this.lookX += (this.vx * reach - this.lookX) * ease; this.lookY += (this.vy * reach - this.lookY) * ease; cam.setFollowOffset(-this.lookX, -this.lookY);
       cam.setFollowOffset(cam.followOffset.x + (-this.vx * 0.3 - cam.followOffset.x) * Math.min(1, 3 * dt), cam.followOffset.y + (-this.vy * 0.3 - cam.followOffset.y) * Math.min(1, 3 * dt));
       // Linea del GPS: dal punto del percorso più vicino in avanti.
       const ahead = main.slice(this.index, Math.min(last, this.index + 170) + 1).map((p) => new Phaser.Math.Vector2(p.x, p.y));
@@ -315,7 +318,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       this.gps.lineStyle(26 * K, col('accent', '#ff3d81'), 0.95).strokePoints(ahead, false, false);
 
       const left = Math.hypot(end.x - this.x, end.y - this.y);
-      hooks.onMove({ x: this.x / city.def.worldScale, y: this.y / city.def.worldScale, heading: this.heading, kmh: Math.round((speed * 0.16) / K), progress: this.index / last, meters: Math.round(left / 12 / K), towing: this.towing });
+      hooks.onMove({ x: this.x / city.def.worldScale, y: this.y / city.def.worldScale, heading: this.heading, kmh: Math.round((speed * 0.16) / V), progress: this.index / last, meters: Math.round(left / 12 / K), towing: this.towing });
       if ((left < roadWidth * 0.6 + RADIUS && this.index > last * 0.8) || (this.rail && this.p >= 1) || (controls.timed && this.elapsed >= deadline + 1)) { this.arrived = true; this.cameras.main.flash(260, 255, 240, 200); const halo = this.add.circle(end.x, end.y, roadWidth * 0.5).setStrokeStyle(16 * K, col('accent2', '#ffd23f'), 1); this.tweens.add({ targets: halo, scale: 5, alpha: 0, duration: 650 }); }
     }
   };

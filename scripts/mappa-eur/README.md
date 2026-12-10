@@ -7,7 +7,7 @@ Servono Python 3, Pillow e numpy. Da questa cartella:
 ```
 curl -o map.osm "https://api.openstreetmap.org/api/0.6/map?bbox=12.4540,41.8215,12.4810,41.8405"
 python3 parse.py     # legge map.osm
-python3 render.py    # disegna eur-osm.webp (4200×3939) e named.json (luoghi con nome e posizione)
+python3 render.py    # disegna eur-osm.webp (5600×5252, con mezzeria tratteggiata sulle strade principali) e named.json (luoghi con nome e posizione)
 python3 route.py     # calcola percorsi e strade del traffico in paths.json, anteprima in paths.png
 ```
 

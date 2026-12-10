@@ -5,7 +5,7 @@ W_,S_,E_,N_=12.4540,41.8215,12.4810,41.8405
 MPP=1.6                      # metri per pixel di mappa
 KX=math.cos(math.radians((S_+N_)/2))*111320; KY=110574
 MW=round((E_-W_)*KX/MPP); MH=round((N_-S_)*KY/MPP)
-Z=3; SS=2; F=Z*SS            # immagine a 3x, disegnata a 6x per l'antialias
+Z=4; SS=2; F=Z*SS            # immagine a 4x, disegnata a 8x per l'antialias: nel gioco l'auto è piccola e la camera vicina
 def xy(p): return ((p[0]-W_)*KX/MPP, (N_-p[1])*KY/MPP)
 def pts(nd): return [xy(nodes[i]) for i in nd if i in nodes]
 def sc(l): return [(x*F,y*F) for x,y in l]
@@ -29,7 +29,7 @@ def area_of(pred):
         if t.get('type')=='multipolygon' and pred(t): res.append((t,rings(m,'outer'),rings(m,'inner')))
     return res
 C=dict(ground='#dfe8c6',grass='#a6d68c',wood='#8cc878',water='#45b8dc',shore='#8fd6ea',plaza='#efe6cc',foot='#e6dcb8',casing='#a9a294',road='#f3f1ec',
-       building='#e9bf8e',bline='#b08552',landmark='#ffc9a3',lline='#c9805a',poste='#ffd23f',pline='#8a6a00',tree='#4f9e52',tree2='#6fba68',pitch='#7fc7a0',rail='#8d8aa0')
+       building='#e9bf8e',bline='#b08552',landmark='#ffc9a3',lline='#c9805a',poste='#ffd23f',pline='#8a6a00',tree='#4f9e52',tree2='#6fba68',mark='#d2cdc0',pitch='#7fc7a0',rail='#8d8aa0')
 im=Image.new('RGB',(MW*F,MH*F),C['ground']); d=ImageDraw.Draw(im)
 def poly(a,fill,hole,outline=None,width=0):
     t,outs,ins=a
@@ -81,6 +81,21 @@ def stroke(l,w,col):
 roads.sort(key=lambda r:r[0])
 for w,l,h in roads: stroke(l,w+1.6,C['casing'])
 for w,l,h in roads: stroke(l,w,C['road'])
+# Segnaletica: mezzeria tratteggiata sulle strade principali (3 m di tratto, 4,5 m di vuoto), in metri veri.
+# Il colore resta chiaro e poco saturo: per il gioco è ancora strada.
+def dashes(l,on=3/MPP,off=4.5/MPP,w=0.55/MPP):
+    acc=0.0
+    for (x1,y1),(x2,y2) in zip(l,l[1:]):
+        seg=math.hypot(x2-x1,y2-y1)
+        if seg<1e-6: continue
+        ux,uy=(x2-x1)/seg,(y2-y1)/seg; t=-acc if acc<on else on+off-acc
+        while t<seg:
+            a=max(0,t); b=min(seg,t+on)
+            if b>a: d.line([((x1+ux*a)*F,(y1+uy*a)*F),((x1+ux*b)*F,(y1+uy*b)*F)],fill=C['mark'],width=max(1,round(w*F)))
+            t+=on+off
+        acc=(acc+seg)%(on+off)
+for w,l,h in roads:
+    if h in('primary','secondary','tertiary','trunk') and len(l)>1: dashes(l)
 # solo strade, alla scala della mappa: serve a calcolare i percorsi
 rm=Image.new('L',(MW*2,MH*2),0); rd=ImageDraw.Draw(rm)
 for w,l,h in roads:

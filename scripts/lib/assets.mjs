@@ -15,7 +15,7 @@ export const ROLES = {
   pose: { maxHeight: 1440, trim: true, anchor: { x: 0.5, y: 1 } }, // anchor ai piedi
   avatar: { maxHeight: 512, trim: false, anchor: { x: 0.5, y: 0.5 } },
   background: { maxHeight: 1080, trim: false, anchor: { x: 0.5, y: 0.5 } },
-  map: { maxHeight: 4096, trim: false, anchor: { x: 0.5, y: 0.5 } }, // mappe della guida: si vedono ingrandite
+  map: { maxHeight: 5400, trim: false, anchor: { x: 0.5, y: 0.5 } }, // mappe della guida: si vedono ingrandite
   prop: { maxHeight: 512, trim: true, anchor: { x: 0.5, y: 0.5 } },
 };
 
