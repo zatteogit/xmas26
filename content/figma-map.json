@@ -908,6 +908,249 @@
       "character": "cristina-t",
       "name": "Cristina T",
       "pose": "saluto"
+    },
+    {
+      "id": "char.gg-analytics.avatar",
+      "role": "avatar",
+      "nodeId": "467:5",
+      "local": "assets/figma-attuale/gioco/gg-analytics/avatar.png",
+      "status": "da-sistemare",
+      "character": "gg-analytics",
+      "name": "GG Analytics"
+    },
+    {
+      "id": "char.gg-analytics.pose.rilassata",
+      "role": "pose",
+      "nodeId": "467:6",
+      "local": "assets/figma-attuale/gioco/gg-analytics/rilassata.png",
+      "status": "da-sistemare",
+      "character": "gg-analytics",
+      "name": "GG Analytics",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.gg-analytics.pose.decisa",
+      "role": "pose",
+      "nodeId": "467:7",
+      "local": "assets/figma-attuale/gioco/gg-analytics/decisa.png",
+      "status": "da-sistemare",
+      "character": "gg-analytics",
+      "name": "GG Analytics",
+      "pose": "decisa"
+    },
+    {
+      "id": "char.gg-analytics.pose.pensierosa",
+      "role": "pose",
+      "nodeId": "467:8",
+      "local": "assets/figma-attuale/gioco/gg-analytics/pensierosa.png",
+      "status": "da-sistemare",
+      "character": "gg-analytics",
+      "name": "GG Analytics",
+      "pose": "pensierosa"
+    },
+    {
+      "id": "char.gg-design.avatar",
+      "role": "avatar",
+      "nodeId": "467:11",
+      "local": "assets/figma-attuale/gioco/gg-design/avatar.png",
+      "status": "da-sistemare",
+      "character": "gg-design",
+      "name": "GG Design"
+    },
+    {
+      "id": "char.gg-design.pose.rilassata",
+      "role": "pose",
+      "nodeId": "467:12",
+      "local": "assets/figma-attuale/gioco/gg-design/rilassata.png",
+      "status": "da-sistemare",
+      "character": "gg-design",
+      "name": "GG Design",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.gg-design.pose.decisa",
+      "role": "pose",
+      "nodeId": "467:13",
+      "local": "assets/figma-attuale/gioco/gg-design/decisa.png",
+      "status": "da-sistemare",
+      "character": "gg-design",
+      "name": "GG Design",
+      "pose": "decisa"
+    },
+    {
+      "id": "char.gg-design.pose.pensierosa",
+      "role": "pose",
+      "nodeId": "467:14",
+      "local": "assets/figma-attuale/gioco/gg-design/pensierosa.png",
+      "status": "da-sistemare",
+      "character": "gg-design",
+      "name": "GG Design",
+      "pose": "pensierosa"
+    },
+    {
+      "id": "char.gg-copy.avatar",
+      "role": "avatar",
+      "nodeId": "467:17",
+      "local": "assets/figma-attuale/gioco/gg-copy/avatar.png",
+      "status": "da-sistemare",
+      "character": "gg-copy",
+      "name": "GG Copy"
+    },
+    {
+      "id": "char.gg-copy.pose.pensierosa",
+      "role": "pose",
+      "nodeId": "467:18",
+      "local": "assets/figma-attuale/gioco/gg-copy/pensierosa.png",
+      "status": "da-sistemare",
+      "character": "gg-copy",
+      "name": "GG Copy",
+      "pose": "pensierosa"
+    },
+    {
+      "id": "char.gg-copy.pose.decisa",
+      "role": "pose",
+      "nodeId": "467:19",
+      "local": "assets/figma-attuale/gioco/gg-copy/decisa.png",
+      "status": "da-sistemare",
+      "character": "gg-copy",
+      "name": "GG Copy",
+      "pose": "decisa"
+    },
+    {
+      "id": "char.gg-copy.pose.rilassata",
+      "role": "pose",
+      "nodeId": "467:20",
+      "local": "assets/figma-attuale/gioco/gg-copy/rilassata.png",
+      "status": "da-sistemare",
+      "character": "gg-copy",
+      "name": "GG Copy",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.gg-social.avatar",
+      "role": "avatar",
+      "nodeId": "467:23",
+      "local": "assets/figma-attuale/gioco/gg-social/avatar.png",
+      "status": "da-sistemare",
+      "character": "gg-social",
+      "name": "GG Social"
+    },
+    {
+      "id": "char.gg-social.pose.rilassata",
+      "role": "pose",
+      "nodeId": "467:24",
+      "local": "assets/figma-attuale/gioco/gg-social/rilassata.png",
+      "status": "da-sistemare",
+      "character": "gg-social",
+      "name": "GG Social",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.gg-social.pose.decisa",
+      "role": "pose",
+      "nodeId": "467:25",
+      "local": "assets/figma-attuale/gioco/gg-social/decisa.png",
+      "status": "da-sistemare",
+      "character": "gg-social",
+      "name": "GG Social",
+      "pose": "decisa"
+    },
+    {
+      "id": "char.gg-social.pose.pensierosa",
+      "role": "pose",
+      "nodeId": "467:26",
+      "local": "assets/figma-attuale/gioco/gg-social/pensierosa.png",
+      "status": "da-sistemare",
+      "character": "gg-social",
+      "name": "GG Social",
+      "pose": "pensierosa"
+    },
+    {
+      "id": "char.paolo.avatar-taichi",
+      "role": "avatar",
+      "nodeId": "483:9",
+      "local": "assets/figma-attuale/gioco/paolo-taichi/avatar.png",
+      "status": "da-sistemare",
+      "character": "paolo",
+      "name": "Paolo · Tai chi"
+    },
+    {
+      "id": "char.paolo.pose.taichi-apertura",
+      "role": "pose",
+      "nodeId": "483:11",
+      "local": "assets/figma-attuale/gioco/paolo-taichi/apertura.png",
+      "status": "da-sistemare",
+      "character": "paolo",
+      "name": "Paolo · Tai chi",
+      "pose": "taichi-apertura"
+    },
+    {
+      "id": "char.paolo.pose.taichi-sfera",
+      "role": "pose",
+      "nodeId": "483:13",
+      "local": "assets/figma-attuale/gioco/paolo-taichi/sfera.png",
+      "status": "da-sistemare",
+      "character": "paolo",
+      "name": "Paolo · Tai chi",
+      "pose": "taichi-sfera"
+    },
+    {
+      "id": "char.paolo.pose.taichi-nuvole",
+      "role": "pose",
+      "nodeId": "483:15",
+      "local": "assets/figma-attuale/gioco/paolo-taichi/nuvole.png",
+      "status": "da-sistemare",
+      "character": "paolo",
+      "name": "Paolo · Tai chi",
+      "pose": "taichi-nuvole"
+    },
+    {
+      "id": "bg.fungo",
+      "role": "background",
+      "nodeId": "487:3",
+      "local": "assets/figma-attuale/gioco/fondali/cascatelle-e-fungo.jpg",
+      "status": "da-sistemare",
+      "name": "Cascatelle e Fungo"
+    },
+    {
+      "id": "bg.fungo.strada",
+      "role": "background",
+      "nodeId": "389:8",
+      "local": "assets/figma-attuale/gioco/fondali/fungo-strada.jpg",
+      "status": "da-sistemare",
+      "name": "Fungo dalla strada"
+    },
+    {
+      "id": "bg.poi.copy",
+      "role": "background",
+      "nodeId": "565:2",
+      "local": "assets/figma-attuale/gioco/fondali/palazzo-della-civilta.jpg",
+      "status": "da-sistemare",
+      "name": "Palazzo della Civiltà"
+    },
+    {
+      "id": "bg.poi.social",
+      "role": "background",
+      "nodeId": "565:8",
+      "local": "assets/figma-attuale/gioco/fondali/laghetto.jpg",
+      "status": "da-sistemare",
+      "name": "Laghetto"
+    },
+    {
+      "id": "bg.poi.analytics",
+      "role": "background",
+      "nodeId": "396:11",
+      "local": "assets/figma-attuale/gioco/fondali/palazzo-dello-sport.jpg",
+      "status": "da-sistemare",
+      "name": "Palazzo dello Sport"
+    },
+    {
+      "id": "bg.poi.design",
+      "role": "background",
+      "nodeId": "543:2",
+      "local": "assets/figma-attuale/gioco/fondali/viale-e-vasche.jpg",
+      "status": "da-sistemare",
+      "name": "Viale e vasche (manca il Palazzo dei Congressi)"
     }
   ]
 }

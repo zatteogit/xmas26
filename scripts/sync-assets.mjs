@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { FIGMA_MAP, GAME_ASSETS, MANIFEST, ROOT, normalize, readJson, sha256, writeJson } from './lib/assets.mjs';
+import { FIGMA_MAP, GAME_ASSETS, MANIFEST, ROLES, ROOT, normalize, readJson, sha256, writeJson } from './lib/assets.mjs';
 import { writePlaceholders } from './make-placeholders.mjs';
 
 const SRC = path.join(ROOT, 'assets/sorgenti-gioco/figma');     // download da Figma (sync:figma)
@@ -38,7 +38,7 @@ if (existsSync(INBOX)) for (const f of await readdir(INBOX)) {
 const assets = {}; let changed = 0;
 for (const job of [...jobs.values()].sort((a, b) => a.id.localeCompare(b.id))) {
   // Sorgente identico all'ultima volta e file già pronto: non si rielabora (un import dura un attimo).
-  const hash = `${job.role ?? 'prop'}:${sha256(await readFile(job.src))}`; const old = previous.assets[job.id];
+  const hash = `${job.role ?? 'prop'}@${(ROLES[job.role] ?? ROLES.prop).maxHeight}:${sha256(await readFile(job.src))}`; const old = previous.assets[job.id];
   const entry = old?.source?.hash === hash && existsSync(path.join(GAME_ASSETS, old.path))
     ? { ...old, status: job.status, source: { ...job.source, hash } }
     : await normalize({ ...job, source: { ...job.source, hash } });

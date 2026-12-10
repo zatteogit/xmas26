@@ -1,6 +1,6 @@
 /** Guida libera in città, vista dall'alto (Phaser). Il GPS indica la strada; se serve prende il volante: l'arrivo è garantito. */
 import Phaser from 'phaser';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { time } from '../engine/time';
 import { engine, sfx } from '../ui/audio';
 import type { Project, Route } from '../../schemas';
@@ -24,13 +24,14 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
   const col = (name: string, fallback: string) => hexToNumber(tokenColor(theme, name, fallback));
   const { main, roadWidth } = city; const last = main.length - 1; const end = main[last];
   const K = city.def.vehicleScale, ground = city.def.ground, S = city.def.worldScale;
-  const H = city.def.handling;
+  const H = city.def.handling, L = city.def.look;
   const ACCEL = 720 * K * H.acceleration, BRAKE = 1500 * K, REVERSE = 320 * K, TOP = 780 * K * H.topSpeed, TOP_GRASS = TOP * H.offroad, RADIUS = 44 * K;
   const label = (size: number, stroke: number) => ({ fontFamily: theme.fonts.display, fontSize: `${Math.round(size * K)}px`, fontStyle: 'bold', color: tokenColor(theme, 'text'), stroke: tokenColor(theme, 'bg'), strokeThickness: Math.round(stroke * K) });
   return class DriveScene extends Phaser.Scene {
     car!: Phaser.GameObjects.Image; gps!: Phaser.GameObjects.Graphics; skid!: Phaser.GameObjects.Graphics; beacon!: Phaser.GameObjects.Arc;
     x = main[0].x; y = main[0].y; heading = 0; vx = 0; vy = 0;
-    index = 0; elapsed = 0; total = 0; combo = 0; arrived = false; skids = 0; tick = 0; lastBump = 0; clock = 0;
+    index = 0; elapsed = 0; total = 0; combo = 0; arrived = false; arriveT = 0; handed = false;
+    carShadow!: Phaser.GameObjects.Image; beams: Phaser.GameObjects.Graphics | null = null; puffs: Phaser.GameObjects.Particles.ParticleEmitter | null = null; skids = 0; tick = 0; lastBump = 0; clock = 0;
     /** Guida sui binari del GPS: autopilota, oppure traino quando il tempo stringe. */
     /** Strade e acqua lette dalla mappa, un valore per pixel (solo quando si guida sulla mappa). */
     mask: Uint8Array | null = null; mw = 0; mh = 0;
@@ -51,11 +52,23 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       g.fillStyle(col('grass', '#2f6f5e'), 1).fillRect(-3000, -3000, city.width + 6000, city.height + 6000); // prato oltre i confini: la camera non si blocca ai bordi
       if (ground && this.textures.exists(city.def.background)) {
         // La mappa illustrata è il terreno: strade e acqua si leggono dai suoi colori.
-        this.add.image(0, 0, city.def.background).setOrigin(0).setDisplaySize(city.width, city.height);
+        this.add.image(0, 0, city.def.background).setOrigin(0).setDisplaySize(city.width, city.height).setTint(hexToNumber(L.tint));
         const src = this.textures.get(city.def.background).getSourceImage() as HTMLImageElement;
         const cv = document.createElement('canvas'); cv.width = this.mw = Math.round(city.width / S); cv.height = this.mh = Math.round(city.height / S);
         const cx = cv.getContext('2d', { willReadFrequently: true })!; cx.drawImage(src, 0, 0, cv.width, cv.height);
         this.mask = groundMask(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, city.def.detect);
+        if (L.shadow > 0) { // ombre lunghe dei palazzi, ricavate dagli stessi colori che fanno da muro
+          const m = this.mask, w = this.mw, h = this.mh, sh = cx.createImageData(w, h), n = Math.round(L.shadow);
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+            const i = y * w + x; if (m[i] === SOLID) continue;
+            for (let k = 1; k <= n; k++) { const sx = x - k, sy = y - k; if (sx < 0 || sy < 0) break; if (m[sy * w + sx] === SOLID) { sh.data[i * 4 + 3] = 255 * (1 - (k - 1) / (n * 1.6)); sh.data[i * 4] = 30; sh.data[i * 4 + 2] = 60; break; } }
+          }
+          const raw = document.createElement('canvas'); raw.width = w; raw.height = h; raw.getContext('2d')!.putImageData(sh, 0, 0);
+          cx.clearRect(0, 0, w, h); cx.filter = 'blur(1.1px)'; cx.drawImage(raw, 0, 0); cx.filter = 'none'; // bordo morbido: niente scalini
+          if (this.textures.exists('city-shade')) this.textures.remove('city-shade');
+          this.textures.addCanvas('city-shade', cv);
+          this.add.image(0, 0, 'city-shade').setOrigin(0).setDisplaySize(city.width, city.height).setAlpha(L.shadowOpacity);
+        }
       } else {
         const fills = { water: col('water', '#6fb7d9'), park: col('park', '#6aa86f'), plaza: col('sidewalk', '#cfc8b8') };
         for (const a of city.areas) g.fillStyle(fills[a.kind], 1).fillPoints(a.points.map((p) => new Phaser.Math.Vector2(p.x, p.y)), true);
@@ -96,8 +109,16 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         this.npcs.push({ road, len, d: rand() * len, dir: rand() < 0.5 ? 1 : -1, speed: (200 + rand() * 160) * K, x: -9999, y: -9999, img: this.add.image(0, 0, 'npc').setScale(K).setTint(paint[i % paint.length]) });
       }
 
-      const a = project.manifest.assets[route.vehicle];
-      this.car = this.add.image(this.x, this.y, route.vehicle).setDisplaySize((a ? (136 * a.width) / a.height : 80) * K, 136 * K);
+      // Fumo di gomme e polvere: una nuvoletta riusata.
+      const puff = this.make.graphics({}, false); puff.fillStyle(0xffffff, 1).fillCircle(16, 16, 16); puff.generateTexture('puff', 32, 32); puff.destroy();
+      this.puffs = this.add.particles(0, 0, 'puff', { lifespan: 520, speed: { min: 10 * K, max: 60 * K }, scale: { start: 0.5 * K, end: 2 * K }, alpha: { start: 0.42, end: 0 }, emitting: false });
+      const a = project.manifest.assets[route.vehicle]; const cw = (a ? (136 * a.width) / a.height : 80) * K, chh = 136 * K;
+      this.carShadow = this.add.image(this.x, this.y, route.vehicle).setDisplaySize(cw, chh).setTint(0x1a0f30).setAlpha(0.38); this.carShadow.tintMode = Phaser.TintModes.FILL;
+      if (L.headlights) { // due coni di luce davanti al muso (l'auto guarda verso -y nella sua grafica)
+        const g2 = this.beams = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
+        for (const sx of [-1, 1]) for (const [len, al] of [[320, 0.04], [250, 0.05], [180, 0.06], [110, 0.07]] as const) g2.fillStyle(0xfff0b8, al).fillTriangle(sx * 26 * K, -58 * K, sx * 26 * K - 70 * K * (len / 300), -(58 + len) * K, sx * 26 * K + 70 * K * (len / 300), -(58 + len) * K);
+      }
+      this.car = this.add.image(this.x, this.y, route.vehicle).setDisplaySize(cw, chh);
       this.heading = poseOnRoute(main, 0).angle; this.rail = controls.autopilot;
 
       const top = this.add.graphics(); const tones = [col('building', '#e9dfc8'), col('buildingAlt', '#d7c7ea'), col('buildingShade', '#f6f1e6'), col('buildingWarm', '#d8ccb6')];
@@ -131,7 +152,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       for (const a of city.areas) if (a.label) this.add.text(a.center.x, a.center.y, a.label, label(40, 10)).setOrigin(0.5);
       if (route.destinationLabel) this.add.text(end.x, end.y - roadWidth * 0.95 - 30 * K, route.destinationLabel, label(58, 12)).setOrigin(0.5);
 
-      this.cameras.main.setZoom(0.9).startFollow(this.car, true, 0.12, 0.12);
+      this.cameras.main.setZoom(0.9 * L.zoom).startFollow(this.car, true, 0.12, 0.12);
       if (ground) this.cameras.main.setBounds(0, 0, city.width, city.height); // la mappa finisce lì: niente prato finto oltre il bordo
     }
 
@@ -218,13 +239,20 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         if (++this.skids > 900) { this.skid.clear(); this.skids = 0; }
         this.skid.fillStyle(0x000000, 0.22);
         for (const side of [-1, 1]) this.skid.fillCircle(this.x - fx * 46 * K - fy * side * 28 * K, this.y - fy * 46 * K + fx * side * 28 * K, 7 * K);
-      }
+        this.puffs?.setParticleTint(0xffffff).emitParticleAt(this.x - fx * 50 * K, this.y - fy * 50 * K, 1);
+      } else if (!road && Math.abs(vf) > 160 * K && Math.floor(this.clock * 30) % 2 === 0) this.puffs?.setParticleTint(0xcdb48a).emitParticleAt(this.x - fx * 50 * K, this.y - fy * 50 * K, 1);
     }
 
     update() {
       // Orologio reale, non il delta di Phaser: a frame rate basso Phaser lo appiattisce e la guida sforerebbe il budget.
       const now = performance.now(); const real = this.tick ? (now - this.tick) / 1000 : 0; this.tick = now;
-      if (controls.paused || this.arrived) return;
+      if (this.arrived) { // arrivo: la camera stringe un attimo sull'auto, poi la scena passa oltre
+        if (!controls.paused) this.arriveT += Math.min(0.25, real) * time.scale;
+        const cam = this.cameras.main; cam.setZoom(cam.zoom + (1.5 * L.zoom - cam.zoom) * Math.min(1, 4 * Math.min(0.25, real)));
+        if (this.arriveT >= 0.7 && !this.handed) { this.handed = true; hooks.onArrive(); }
+        return;
+      }
+      if (controls.paused) return;
       const dt = Math.min(0.25, real) * time.scale; this.elapsed += dt; this.clock += dt;
       const deadline = route.durationSec * DEADLINE;
 
@@ -272,20 +300,23 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
           this.total += gain; hooks.onPickup(gain, this.total, this.combo);
           this.tweens.killTweensOf(i.img); this.tweens.add({ targets: i.img, scale: i.img.scale * 2.2, alpha: 0, duration: 260 });
           this.float(`+${gain}`, tokenColor(theme, 'accent2')); this.cameras.main.shake(80, 0.003);
+          const ring = this.add.circle(i.x, i.y, 44 * K).setStrokeStyle(10 * K, col('accent2', '#ffd23f'), 1); this.tweens.add({ targets: ring, scale: 2.6, alpha: 0, duration: 380, onComplete: () => ring.destroy() });
         } else if (!i.taken && !i.missed && i.index < this.index - 14) { i.missed = true; this.combo = 0; hooks.onPickup(0, this.total, 0); }
       }
 
       const speed = Math.hypot(this.vx, this.vy);
       this.car.setPosition(this.x, this.y).setRotation(this.heading + Math.PI / 2);
-      const cam = this.cameras.main; cam.setZoom(cam.zoom + (0.95 - 0.25 * Math.min(1, speed / TOP) - cam.zoom) * Math.min(1, 2 * dt));
+      this.carShadow.setPosition(this.x + 9 * K, this.y + 12 * K).setRotation(this.car.rotation); this.beams?.setPosition(this.x, this.y).setRotation(this.car.rotation);
+      const cam = this.cameras.main; cam.setZoom(cam.zoom + ((0.95 - 0.25 * Math.min(1, speed / TOP)) * L.zoom - cam.zoom) * Math.min(1, 2 * dt));
       cam.setFollowOffset(cam.followOffset.x + (-this.vx * 0.3 - cam.followOffset.x) * Math.min(1, 3 * dt), cam.followOffset.y + (-this.vy * 0.3 - cam.followOffset.y) * Math.min(1, 3 * dt));
       // Linea del GPS: dal punto del percorso più vicino in avanti.
-      this.gps.clear().lineStyle(30 * K, col('accent', '#ff3d81'), ground ? 0.75 : 0.5);
-      this.gps.strokePoints(main.slice(this.index, Math.min(last, this.index + 170) + 1).map((p) => new Phaser.Math.Vector2(p.x, p.y)), false, false);
+      const ahead = main.slice(this.index, Math.min(last, this.index + 170) + 1).map((p) => new Phaser.Math.Vector2(p.x, p.y));
+      this.gps.clear().lineStyle(44 * K, col('bg', '#1a1430'), 0.55).strokePoints(ahead, false, false); // bordo scuro: la linea si legge su qualsiasi luce
+      this.gps.lineStyle(26 * K, col('accent', '#ff3d81'), 0.95).strokePoints(ahead, false, false);
 
       const left = Math.hypot(end.x - this.x, end.y - this.y);
       hooks.onMove({ x: this.x / city.def.worldScale, y: this.y / city.def.worldScale, heading: this.heading, kmh: Math.round((speed * 0.16) / K), progress: this.index / last, meters: Math.round(left / 12 / K), towing: this.towing });
-      if ((left < roadWidth * 0.6 + RADIUS && this.index > last * 0.8) || (this.rail && this.p >= 1) || (controls.timed && this.elapsed >= deadline + 1)) { this.arrived = true; hooks.onArrive(); }
+      if ((left < roadWidth * 0.6 + RADIUS && this.index > last * 0.8) || (this.rail && this.p >= 1) || (controls.timed && this.elapsed >= deadline + 1)) { this.arrived = true; this.cameras.main.flash(260, 255, 240, 200); const halo = this.add.circle(end.x, end.y, roadWidth * 0.5).setStrokeStyle(16 * K, col('accent2', '#ffd23f'), 1); this.tweens.add({ targets: halo, scale: 5, alpha: 0, duration: 650 }); }
     }
   };
 }
@@ -346,7 +377,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   const edge = (p: { x: number; y: number }) => { const dx = p.x - tel.x, dy = p.y - tel.y, d = Math.hypot(dx, dy), k = d > R * 0.9 ? (R * 0.9) / d : 1; return { x: tel.x + dx * k, y: tel.y + dy * k }; };
   const goal = edge(dest); const wanted = stars ? def.wantedLines[Math.min(stars, def.wantedLines.length) - 1] : '';
   return (
-    <div className="stage drive" data-testid="drive" data-x={Math.round(tel.x)} data-y={Math.round(tel.y)} data-kmh={tel.kmh} data-towing={tel.towing}>
+    <div className="stage drive" style={{ '--vignette': def.look.vignette } as CSSProperties} data-testid="drive" data-x={Math.round(tel.x)} data-y={Math.round(tel.y)} data-kmh={tel.kmh} data-towing={tel.towing}>
       <div ref={host} className="phaser-host" />
       <div className="drive-card" key={route.id}><small>{def.title}</small><b>{route.title}</b></div>
       <div className="drive-hud">
@@ -358,7 +389,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
       {tel.towing && def.towMessage && <div className="tow" data-testid="drive-tow">{def.towMessage}</div>}
       <div className="radar">
         <svg viewBox={`${tel.x - R} ${tel.y - R} ${R * 2} ${R * 2}`}>
-          {map ? <image href={map} width={def.width} height={def.height} /> : def.streets.map((s) => <polyline key={s.id} className="street" points={line(s.points)} style={{ strokeWidth: u }} />)}
+          {map ? <><image href={map} width={def.width} height={def.height} /><rect width={def.width} height={def.height} fill={def.look.tint} style={{ mixBlendMode: 'multiply' }} /></> : def.streets.map((s) => <polyline key={s.id} className="street" points={line(s.points)} style={{ strokeWidth: u }} />)}
           <polyline className="gps" style={{ strokeWidth: u * 1.3 }} points={line(city.main.filter((_, i) => i % 4 === 0 || i === city.main.length - 1).map((p) => ({ x: p.x / def.worldScale, y: p.y / def.worldScale })))} />
           {def.landmarks.filter((l) => l.featured).map((l) => { const p = edge(l); return <rect key={l.id} className="poi" x={p.x - u} y={p.y - u} width={u * 2} height={u * 2} rx={u * 0.4} style={{ strokeWidth: u * 0.3 }} />; })}
           <circle className="dest" cx={goal.x} cy={goal.y} r={u * 1.2} style={{ strokeWidth: u * 0.3 }} />

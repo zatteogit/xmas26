@@ -72,6 +72,7 @@ export const Element = z.object({
   height: z.number().min(1).meta(title('Altezza')),
   rotation: z.number().default(0).meta(title('Rotazione °')),
   opacity: z.number().min(0).max(1).default(1).meta({ title: 'Opacità', step: 0.05 }),
+  blur: z.number().min(0).max(60).default(0).meta({ title: 'Sfocatura (px): profondità di campo', step: 0.5 }),
   flipX: z.boolean().default(false).meta(title('Specchia')),
   anchorX: z.number().min(0).max(1).default(0.5).meta({ title: 'Anchor X', step: 0.05 }),
   anchorY: z.number().min(0).max(1).default(0.5).meta({ title: 'Anchor Y', step: 0.05 }),
@@ -100,7 +101,7 @@ export const CAMERA_TARGET = '@camera';
 
 const Props = z.object({
   x: z.number().optional(), y: z.number().optional(), scale: z.number().optional(),
-  opacity: z.number().optional(), rotation: z.number().optional(),
+  opacity: z.number().optional(), rotation: z.number().optional(), blur: z.number().optional(),
 });
 export type Props = z.infer<typeof Props>;
 
@@ -295,6 +296,14 @@ export const City = z.object({
     solid: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).default([]).meta(title('Colori degli edifici: contro questi si urta (#hex)')),
   }).default({ minLight: 200, maxSpread: 28, tolerance: 2, waterMargin: 60, solid: [] }).meta(title('Riconoscimento di strade e acqua dai colori della mappa')),
   vehicleScale: z.number().min(0.2).max(2).default(1).meta({ title: 'Grandezza di auto e oggetti', step: 0.05 }),
+  look: z.object({
+    tint: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#ffffff').meta(title('Luce sulla mappa (#hex; bianco = nessuna)')),
+    shadow: z.number().min(0).max(20).default(0).meta(title('Lunghezza delle ombre dei palazzi (px della mappa; 0 = nessuna)')),
+    shadowOpacity: z.number().min(0).max(1).default(0.35).meta({ title: 'Intensità delle ombre', step: 0.05 }),
+    zoom: z.number().min(0.5).max(3).default(1).meta({ title: 'Vicinanza della camera (1 = normale)', step: 0.05 }),
+    headlights: z.boolean().default(false).meta(title('Fari accesi')),
+    vignette: z.number().min(0).max(1).default(0).meta({ title: 'Bordi scuri dello schermo', step: 0.05 }),
+  }).prefault({}).meta(title('Aspetto della guida')),
   handling: z.object({
     topSpeed: z.number().min(0.3).max(2).default(0.85).meta({ title: 'Velocità massima (1 = normale)', step: 0.05 }),
     acceleration: z.number().min(0.3).max(2).default(1).meta({ title: 'Ripresa', step: 0.05 }),
@@ -354,6 +363,15 @@ export const Game = z.object({
   sequence: z.array(z.string()).meta(title('Ordine delle scene')),
   start: z.object({ credits: z.number().int().default(0), xp: z.number().int().default(0) }),
   budget: z.object({ nominalSec: z.number(), maxSec: z.number() }),
+  shot: z.object({
+    blur: z.number().min(0).max(40).default(7).meta({ title: 'Sfocatura dello sfondo (px)', step: 0.5 }),
+    zoom: z.number().min(1).max(2).default(1.14).meta({ title: 'Ingrandimento dello sfondo', step: 0.01 }),
+    dim: z.number().min(0).max(1).default(0.18).meta({ title: 'Scurimento dello sfondo', step: 0.02 }),
+    actorHeight: z.number().min(400).max(2400).default(1500).meta(title('Altezza dei personaggi (px)')),
+    actorDrop: z.number().min(0).max(1600).default(540).meta(title('Quanto escono dal basso (px): 0 = figura intera')),
+    pan: z.number().min(0).max(120).default(26).meta(title('Spostamento di camera verso chi parla (px)')),
+    panelBlur: z.number().min(0).max(40).default(5).meta({ title: 'Sfocatura dietro quiz, negozio e premi (px)', step: 0.5 }),
+  }).prefault({}).meta(title('Inquadratura dei dialoghi')),
   audio: z.object({
     musicVolume: z.number().min(0).max(1).default(0.5).meta(title('Volume musica')),
     sfxVolume: z.number().min(0).max(1).default(1).meta(title('Volume effetti')),

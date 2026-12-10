@@ -16,7 +16,7 @@ const EASE: Record<string, (k: number) => number> = {
   back: (k) => { const c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); },
 };
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-const KEYS = ['x', 'y', 'scale', 'opacity', 'rotation'] as const;
+const KEYS = ['x', 'y', 'scale', 'opacity', 'rotation', 'blur'] as const;
 
 function applyTweens(base: Required<Props>, clips: Clip[], t: number): Required<Props> {
   const out = { ...base };
@@ -48,10 +48,10 @@ export function evalStage(layout: Layout | undefined, timeline: Timeline | undef
       if (c.fadeOutMs > 0) opacity *= Math.min(1, left / c.fadeOutMs);
       if (c.assetId) assetId = c.assetId;
     }
-    const p = applyTweens({ x: el.x, y: el.y, scale: 1, opacity, rotation: el.rotation }, by('tween', el.id), t);
+    const p = applyTweens({ x: el.x, y: el.y, scale: 1, opacity, rotation: el.rotation, blur: el.blur }, by('tween', el.id), t);
     elements.push({ ...el, ...p, assetId });
   }
-  const cam = applyTweens({ x: 0, y: 0, scale: 1, opacity: 1, rotation: 0 }, by('tween', CAMERA_TARGET), t);
+  const cam = applyTweens({ x: 0, y: 0, scale: 1, opacity: 1, rotation: 0, blur: 0 }, by('tween', CAMERA_TARGET), t);
   return {
     elements,
     camera: { x: cam.x, y: cam.y, scale: cam.scale },

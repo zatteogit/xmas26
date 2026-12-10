@@ -2,11 +2,11 @@
   "id": "gg-social",
   "name": "GG Social",
   "role": "La copia che risponde",
-  "avatar": "char.luigi.avatar",
+  "avatar": "char.gg-social.avatar",
   "poses": {
-    "rilassata": "char.luigi.pose.posa-2",
-    "decisa": "char.luigi.pose.posa-1",
-    "pensierosa": "char.luigi.pose.posa-6"
+    "rilassata": "char.gg-social.pose.rilassata",
+    "decisa": "char.gg-social.pose.decisa",
+    "pensierosa": "char.gg-social.pose.pensierosa"
   },
   "defaultPose": "rilassata",
   "color": "#3ddcc6",

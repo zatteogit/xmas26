@@ -4,6 +4,61 @@
   "durationMs": 45000,
   "tracks": [
     {
+      "id": "fondali",
+      "name": "Fondale e messa a fuoco",
+      "kind": "fondali",
+      "clips": [
+        {
+          "id": "fuoco-paolo",
+          "type": "tween",
+          "target": "fondale",
+          "startMs": 20000,
+          "durationMs": 1600,
+          "to": {
+            "scale": 1.14,
+            "blur": 7
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "fuoco-tutto",
+          "type": "tween",
+          "target": "fondale",
+          "startMs": 26000,
+          "durationMs": 900,
+          "to": {
+            "scale": 1,
+            "blur": 0
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "fuoco-luigi",
+          "type": "tween",
+          "target": "fondale",
+          "startMs": 27000,
+          "durationMs": 500,
+          "to": {
+            "scale": 1.14,
+            "blur": 7
+          },
+          "ease": "out"
+        },
+        {
+          "id": "fuoco-fine",
+          "type": "tween",
+          "target": "fondale",
+          "startMs": 30200,
+          "durationMs": 800,
+          "to": {
+            "scale": 1,
+            "blur": 0
+          },
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
       "id": "personaggi",
       "name": "Personaggi",
       "kind": "personaggi",
@@ -29,18 +84,6 @@
             "x": 1170
           },
           "ease": "out"
-        },
-        {
-          "id": "luigi-ah",
-          "type": "tween",
-          "target": "luigi",
-          "startMs": 27000,
-          "durationMs": 700,
-          "to": {
-            "scale": 0.94,
-            "rotation": -3
-          },
-          "ease": "back"
         },
         {
           "id": "luigi-su",
@@ -90,7 +133,7 @@
           "id": "copia-1-salto",
           "type": "tween",
           "target": "copia-1",
-          "startMs": 27420,
+          "startMs": 31420,
           "durationMs": 500,
           "to": {
             "scale": 1.05
@@ -109,7 +152,7 @@
           "id": "copia-2-salto",
           "type": "tween",
           "target": "copia-2",
-          "startMs": 27540,
+          "startMs": 31540,
           "durationMs": 500,
           "to": {
             "scale": 1.05
@@ -128,7 +171,7 @@
           "id": "copia-3-salto",
           "type": "tween",
           "target": "copia-3",
-          "startMs": 27660,
+          "startMs": 31660,
           "durationMs": 500,
           "to": {
             "scale": 1.05
@@ -147,12 +190,284 @@
           "id": "copia-4-salto",
           "type": "tween",
           "target": "copia-4",
-          "startMs": 27780,
+          "startMs": 31780,
           "durationMs": 500,
           "to": {
             "scale": 1.05
           },
           "ease": "back"
+        },
+        {
+          "id": "paolo-primo-piano",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 20000,
+          "durationMs": 1600,
+          "to": {
+            "x": 900,
+            "y": 1520,
+            "scale": 1.9
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "paolo-torna",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 26000,
+          "durationMs": 900,
+          "to": {
+            "x": 760,
+            "y": 1010,
+            "scale": 1
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "copia-1-via-paolo",
+          "type": "tween",
+          "target": "copia-1",
+          "startMs": 20000,
+          "durationMs": 600,
+          "to": {
+            "opacity": 0
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "copia-1-torna-paolo",
+          "type": "tween",
+          "target": "copia-1",
+          "startMs": 26100,
+          "durationMs": 800,
+          "to": {
+            "opacity": 1
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "copia-2-via-paolo",
+          "type": "tween",
+          "target": "copia-2",
+          "startMs": 20000,
+          "durationMs": 600,
+          "to": {
+            "opacity": 0
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "copia-2-torna-paolo",
+          "type": "tween",
+          "target": "copia-2",
+          "startMs": 26100,
+          "durationMs": 800,
+          "to": {
+            "opacity": 1
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "copia-3-via-paolo",
+          "type": "tween",
+          "target": "copia-3",
+          "startMs": 20000,
+          "durationMs": 600,
+          "to": {
+            "opacity": 0
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "copia-3-torna-paolo",
+          "type": "tween",
+          "target": "copia-3",
+          "startMs": 26100,
+          "durationMs": 800,
+          "to": {
+            "opacity": 1
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "copia-4-via-paolo",
+          "type": "tween",
+          "target": "copia-4",
+          "startMs": 20000,
+          "durationMs": 600,
+          "to": {
+            "opacity": 0
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "copia-4-torna-paolo",
+          "type": "tween",
+          "target": "copia-4",
+          "startMs": 26100,
+          "durationMs": 800,
+          "to": {
+            "opacity": 1
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "luigi-via-paolo",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 20000,
+          "durationMs": 600,
+          "to": {
+            "opacity": 0
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "luigi-torna-paolo",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 26100,
+          "durationMs": 800,
+          "to": {
+            "opacity": 1
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "luigi-primo-piano",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 27000,
+          "durationMs": 500,
+          "to": {
+            "x": 960,
+            "y": 1560,
+            "scale": 1.95
+          },
+          "ease": "out"
+        },
+        {
+          "id": "luigi-torna",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 30200,
+          "durationMs": 800,
+          "to": {
+            "x": 1170,
+            "y": 1010,
+            "scale": 1
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "paolo-via-luigi",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 27000,
+          "durationMs": 600,
+          "to": {
+            "opacity": 0
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "paolo-torna-luigi",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 30300,
+          "durationMs": 800,
+          "to": {
+            "opacity": 1
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "copia-1-sfoca",
+          "type": "tween",
+          "target": "copia-1",
+          "startMs": 27000,
+          "durationMs": 500,
+          "to": {
+            "blur": 6
+          },
+          "ease": "out"
+        },
+        {
+          "id": "copia-1-fuoco",
+          "type": "tween",
+          "target": "copia-1",
+          "startMs": 30200,
+          "durationMs": 800,
+          "to": {
+            "blur": 0
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "copia-2-sfoca",
+          "type": "tween",
+          "target": "copia-2",
+          "startMs": 27000,
+          "durationMs": 500,
+          "to": {
+            "blur": 6
+          },
+          "ease": "out"
+        },
+        {
+          "id": "copia-2-fuoco",
+          "type": "tween",
+          "target": "copia-2",
+          "startMs": 30200,
+          "durationMs": 800,
+          "to": {
+            "blur": 0
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "copia-3-sfoca",
+          "type": "tween",
+          "target": "copia-3",
+          "startMs": 27000,
+          "durationMs": 500,
+          "to": {
+            "blur": 6
+          },
+          "ease": "out"
+        },
+        {
+          "id": "copia-3-fuoco",
+          "type": "tween",
+          "target": "copia-3",
+          "startMs": 30200,
+          "durationMs": 800,
+          "to": {
+            "blur": 0
+          },
+          "ease": "inOut"
+        },
+        {
+          "id": "copia-4-sfoca",
+          "type": "tween",
+          "target": "copia-4",
+          "startMs": 27000,
+          "durationMs": 500,
+          "to": {
+            "blur": 6
+          },
+          "ease": "out"
+        },
+        {
+          "id": "copia-4-fuoco",
+          "type": "tween",
+          "target": "copia-4",
+          "startMs": 30200,
+          "durationMs": 800,
+          "to": {
+            "blur": 0
+          },
+          "ease": "inOut"
         }
       ]
     },
@@ -357,30 +672,6 @@
             "scale": 1
           },
           "ease": "inOut"
-        },
-        {
-          "id": "stringe",
-          "type": "tween",
-          "target": "@camera",
-          "startMs": 20000,
-          "durationMs": 3000,
-          "to": {
-            "scale": 1.14,
-            "y": -30
-          },
-          "ease": "inOut"
-        },
-        {
-          "id": "allarga",
-          "type": "tween",
-          "target": "@camera",
-          "startMs": 31000,
-          "durationMs": 2500,
-          "to": {
-            "scale": 1,
-            "y": 0
-          },
-          "ease": "inOut"
         }
       ]
     },
@@ -394,7 +685,7 @@
           "type": "caption",
           "startMs": 1000,
           "durationMs": 5000,
-          "text": "Sera. Luigi torna in cima al Fungo. Sono in cinque, e sono tutti lui."
+          "text": "Sera. Luigi torna alle cascatelle, sotto il Fungo. Sono in cinque, e sono tutti lui."
         },
         {
           "id": "sub-2",

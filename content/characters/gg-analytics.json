@@ -2,11 +2,11 @@
   "id": "gg-analytics",
   "name": "GG Analytics",
   "role": "La copia che conta",
-  "avatar": "char.luigi.avatar",
+  "avatar": "char.gg-analytics.avatar",
   "poses": {
-    "rilassata": "char.luigi.pose.posa-2",
-    "decisa": "char.luigi.pose.posa-6",
-    "pensierosa": "char.luigi.pose.posa-6"
+    "rilassata": "char.gg-analytics.pose.rilassata",
+    "decisa": "char.gg-analytics.pose.decisa",
+    "pensierosa": "char.gg-analytics.pose.pensierosa"
   },
   "defaultPose": "rilassata",
   "color": "#a78bfa",

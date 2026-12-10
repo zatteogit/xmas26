@@ -90,6 +90,13 @@ Tutto l'audio è sintetizzato dal gioco: nessun file, nessuna licenza, funziona 
 - **Voci dei dialoghi:** una nota per sillaba mentre il testo si scrive; l'altezza è nel campo «Voce» del personaggio. Si spengono da `game.json` → Audio.
 - **In presentazione:** `M` toglie l'audio; in pausa (`P`) la musica si abbassa da sola.
 
+### Inquadratura, profondità e luce
+
+- **Dialoghi**: Studio → Gioco → «Inquadratura dei dialoghi» (`game.json → shot`): altezza dei personaggi, quanto escono dal basso (0 = figura intera), sfocatura, ingrandimento e scurimento dello sfondo, spostamento di camera.
+- **Qualsiasi elemento** di un layout ha «Sfocatura»; nei clip *tween* della timeline la sfocatura si anima (cambio di fuoco). I primi piani di prologo e finale sono fatti così.
+- **Guida**: Studio → Città → «Aspetto della guida» (`look`): luce, ombre dei palazzi, vicinanza della camera, fari, bordi scuri.
+- **Personaggi e fondali nuovi da Figma**: stanno in `assets/figma-attuale/gioco/` e in `content/figma-map.json`. Per sostituirne uno: stesso ID nell'inbox, poi `npm run sync:assets`.
+
 ### Fondali illustrati
 
 I fondali delle scene e l'auto sono disegnati da `scripts/fondali/genera.mjs` (palette in cima al file). Dopo una modifica: `node scripts/fondali/genera.mjs && npm run sync:assets`. Un file con lo stesso ID da Figma o in `inbox/` li sostituisce.

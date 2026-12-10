@@ -164,3 +164,27 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .stage:has(> .panel)::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--c-bg) 32%, transparent); z-index: 1; animation: fade .3s both; } .stage > .panel, .stage > .confetti { z-index: 2; }
 @keyframes fade { from { opacity: 0; } }
 .stage { isolation: isolate; }
+
+/* Inquadratura dei dialoghi: piano americano, sfondo ingrandito e fuori fuoco, chi ascolta arretra. Valori in game.json → shot. */
+.stage-world { z-index: 0; transition: translate .9s cubic-bezier(.3, 0, .2, 1), scale .9s cubic-bezier(.3, 0, .2, 1), filter .5s; }
+.stage.closeup .stage-world { scale: var(--shot-zoom); transform-origin: 50% 62%; filter: blur(var(--shot-blur)) brightness(calc(1 - var(--shot-dim))) saturate(1.08); animation: rack .7s ease-out both; }
+.stage.closeup.speak-left .stage-world { translate: var(--shot-pan) 0; } .stage.closeup.speak-right .stage-world { translate: calc(-1 * var(--shot-pan)) 0; }
+.stage.closeup .stage-world img.alive { animation: none; }
+@keyframes rack { from { filter: none; scale: 1; } }
+.stage.closeup::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 42%, transparent 55%, color-mix(in srgb, var(--c-bg) 62%, transparent)); }
+.stage.closeup::after { content: ''; position: absolute; inset: auto 0 0 0; height: 46%; z-index: 3; pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--c-bg) 88%, transparent), transparent); }
+.actor { z-index: 2; left: 28%; right: auto; width: 0; height: var(--actor-h); bottom: calc(-1 * var(--actor-drop)); display: flex; justify-content: center; transform: none; transform-origin: 50% 70%;
+  filter: brightness(.58) saturate(.75) blur(3px); scale: .9; transition: filter .45s, scale .6s cubic-bezier(.3, 0, .2, 1), translate .6s cubic-bezier(.3, 0, .2, 1); }
+.actor.right { left: 72%; right: auto; transform: none; }
+.actor.left { translate: -70px 0; } .actor.right { translate: 70px 0; }
+.actor.active { filter: none; scale: 1; translate: 0 0; z-index: 2; transform: none; } .actor.right.active { transform: none; }
+.actor img { flex: none; height: 100%; }
+.actor.left { animation: actor-l .6s cubic-bezier(.2, .9, .3, 1) both; } .actor.right { animation: actor-r .6s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes actor-l { from { opacity: 0; translate: -260px 0; } } @keyframes actor-r { from { opacity: 0; translate: 260px 0; } }
+.actor.active img { filter: drop-shadow(0 0 26px color-mix(in srgb, var(--aura, transparent) 70%, transparent)) drop-shadow(0 24px 30px #0007); }
+.dialogue-box { z-index: 4; bottom: 44px; width: 1280px; min-height: 170px; }
+.dialogue-box .portrait { width: 96px; height: 96px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c-text) 18%, transparent); }
+.stage:has(> .panel) .stage-world { filter: blur(var(--panel-blur)); scale: 1.05; }
+
+/* Guida: bordi scuri (valore in città → Aspetto della guida) e mappa del radar nella stessa luce. */
+.stage.drive > .phaser-host::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 75% at 50% 50%, transparent 50%, color-mix(in srgb, var(--c-bg) calc(var(--vignette, 0) * 100%), transparent)); }

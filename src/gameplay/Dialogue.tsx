@@ -37,7 +37,7 @@ export function Dialogue({ project, node, complete, auto, paused }: ModuleProps)
   // Ogni lato mostra chi ha parlato per ultimo da quella parte; chi deve ancora parlare è già in scena.
   const last = (side: 'left' | 'right') => dialogue.lines.slice(0, i + 1).findLast((l) => l.side === side) ?? dialogue.lines.find((l) => l.side === side);
   return (
-    <Stage project={project} layoutId={node.layout}>
+    <Stage project={project} layoutId={node.layout} className={`closeup speak-${line.side}`}>
       {(['left', 'right'] as const).map((side) => { const l = last(side); return l && <Actor key={side} project={project} ch={project.characters[l.speaker]} pose={l.pose} side={side} active={l === line} talking={l === line && !full} />; })}
       <button className={`dialogue-box ${line.side}`} onClick={next} data-testid="dialogue-next">
         {speaker && <img className="portrait" src={assetUrl(project, speaker.avatar)} alt="" />}

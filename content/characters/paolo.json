@@ -2,12 +2,15 @@
   "id": "paolo",
   "name": "Paolo",
   "role": "",
-  "avatar": "char.paolo.avatar",
+  "avatar": "char.paolo.avatar-taichi",
   "poses": {
+    "taichi-apertura": "char.paolo.pose.taichi-apertura",
+    "taichi-sfera": "char.paolo.pose.taichi-sfera",
+    "taichi-nuvole": "char.paolo.pose.taichi-nuvole",
     "rilassata": "char.paolo.pose.rilassata",
     "braccia-incrociate": "char.paolo.pose.braccia-incrociate",
     "saluto": "char.paolo.pose.saluto"
   },
-  "defaultPose": "rilassata",
+  "defaultPose": "taichi-apertura",
   "voice": 120
 }

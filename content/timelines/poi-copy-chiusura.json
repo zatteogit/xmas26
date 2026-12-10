@@ -15,8 +15,9 @@
           "startMs": 3800,
           "durationMs": 2400,
           "to": {
-            "x": 760,
-            "opacity": 0
+            "x": 700,
+            "opacity": 0,
+            "scale": 0.96
           },
           "ease": "in"
         }

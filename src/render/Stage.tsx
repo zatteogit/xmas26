@@ -17,10 +17,13 @@ export function FitBox({ project, children, onScale }: { project: Project; child
   }, [width, height]);
   return (
     <div ref={ref} className="fitbox">
-      <div className="canvas" style={{ width, height, transform: `translate(-50%, -50%) scale(${scale})`, ...themeVars(activeTheme(project)) }}>{children}</div>
+      <div className="canvas" style={{ width, height, transform: `translate(-50%, -50%) scale(${scale})`, ...themeVars(activeTheme(project)), ...shotVars(project) }}>{children}</div>
     </div>
   );
 }
+
+/** Inquadratura dei dialoghi come variabili CSS: i valori stanno in game.json, non nello stile. */
+const shotVars = (project: Project) => { const s = project.game.shot; return { '--shot-blur': `${s.blur}px`, '--shot-zoom': s.zoom, '--shot-dim': s.dim, '--actor-h': `${s.actorHeight}px`, '--actor-drop': `${s.actorDrop}px`, '--shot-pan': `${s.pan}px`, '--panel-blur': `${s.panelBlur}px` } as CSSProperties; };
 
 export const elementStyle = (el: Drawn): CSSProperties => ({
   position: 'absolute',
@@ -28,6 +31,7 @@ export const elementStyle = (el: Drawn): CSSProperties => ({
   transformOrigin: `${el.anchorX * 100}% ${el.anchorY * 100}%`,
   transform: `rotate(${el.rotation}deg) scale(${el.scale * (el.flipX ? -1 : 1)}, ${el.scale})`,
   opacity: el.opacity,
+  filter: el.blur > 0.05 ? `blur(${el.blur}px)` : undefined,
 });
 
 type StageProps = {
@@ -36,15 +40,16 @@ type StageProps = {
   onElementDown?: (e: PointerEvent, el: Drawn) => void;
   overlay?: (frame: Frame) => ReactNode;
   captions?: boolean;
+  className?: string;
   children?: ReactNode;
 };
 
-export function Stage({ project, layoutId, timelineId, t = 0, onElementDown, overlay, captions = true, children }: StageProps) {
+export function Stage({ project, layoutId, timelineId, t = 0, onElementDown, overlay, captions = true, className, children }: StageProps) {
   const layout = layoutId ? project.layouts[layoutId] : undefined;
   const frame = evalStage(layout, timelineId ? project.timelines[timelineId] : undefined, t);
   const cam = frame.camera;
   return (
-    <div className="stage" style={{ background: cssColor(layout?.background, 'var(--c-bg)') }}>
+    <div className={`stage ${className ?? ''}`} style={{ background: cssColor(layout?.background, 'var(--c-bg)') }}>
       <div className="stage-world" style={{ transform: `translate(${-cam.x}px, ${-cam.y}px) scale(${cam.scale})` }}>
         {frame.elements.map((el) => {
           const common = { 'data-el': el.id, style: elementStyle(el), onPointerDown: onElementDown && ((e: PointerEvent) => onElementDown(e, el)) };

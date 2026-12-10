@@ -124,7 +124,7 @@ export function AssetBrowser({ project }: { project: Project }) {
     }
     const h = Math.min(a.height || 300, id.startsWith('bg.') ? 1080 : 700); const eid = newId(id.split('.').slice(-2).join('-').replace(/[^a-z0-9-]/g, ''), layout.elements.map((e) => e.id));
     const pose = a.anchor.y === 1;
-    const element: Element = { id: eid, name: id, kind: 'image', assetId: id, x: 960, y: pose ? 1010 : 540, width: a.height ? Math.round((h * a.width) / a.height) : h, height: h, rotation: 0, opacity: 1, flipX: false, anchorX: a.anchor.x, anchorY: a.anchor.y, visible: true, locked: false };
+    const element: Element = { id: eid, name: id, kind: 'image', assetId: id, x: 960, y: pose ? 1010 : 540, width: a.height ? Math.round((h * a.width) / a.height) : h, height: h, rotation: 0, opacity: 1, blur: 0, flipX: false, anchorX: a.anchor.x, anchorY: a.anchor.y, visible: true, locked: false };
     commit(setDoc(project, 'layouts', { ...layout, elements: [...layout.elements, element] })); select({ nodeId: sel.nodeId, elementId: eid });
   };
   const sync = async (path: string) => { if (DEMO) { set({ status: 'La sincronizzazione degli asset funziona solo nello Studio in locale.' }); return; } set({ status: 'Sincronizzazione in corso…' }); const r = await (await fetch(path, { method: 'POST' })).json(); set({ status: (r.log ?? '').trim().split('\n').at(-1) ?? 'Fatto' }); if (r.ok) { const cur = useStudio.getState().project!; const m = (await (await fetch('/api/content')).json())['assets.manifest.json']; useStudio.setState({ project: { ...cur, manifest: m } }); } };
@@ -262,7 +262,7 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
   const coll = NODE_CONTENT[node.type]; const content = coll && node.content ? (project[coll] as Record<string, any>)[node.content] : undefined;
   const addEl = (kind: 'text' | 'rect') => {
     if (!layout) return; const id = newId(kind === 'text' ? 'testo' : 'forma', layout.elements.map((e) => e.id));
-    const e: Element = { id, name: kind === 'text' ? 'Testo' : 'Forma', kind, x: 960, y: 540, width: kind === 'text' ? 800 : 400, height: kind === 'text' ? 100 : 300, rotation: 0, opacity: 1, flipX: false, anchorX: 0.5, anchorY: 0.5, visible: true, locked: false,
+    const e: Element = { id, name: kind === 'text' ? 'Testo' : 'Forma', kind, x: 960, y: 540, width: kind === 'text' ? 800 : 400, height: kind === 'text' ? 100 : 300, rotation: 0, opacity: 1, blur: 0, flipX: false, anchorX: 0.5, anchorY: 0.5, visible: true, locked: false,
       ...(kind === 'text' ? { text: 'Nuovo testo', color: 'token:text', fontSize: 56, fontToken: 'display', align: 'center' as const } : { color: 'token:surface', radius: 20 }) };
     commit(setDoc(project, 'layouts', { ...layout, elements: [...layout.elements, e] })); select({ nodeId: node.id, elementId: id });
   };

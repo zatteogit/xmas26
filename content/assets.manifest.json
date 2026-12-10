@@ -15,13 +15,13 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/bg.eur.mappa.webp",
-        "hash": "map:c62bdea50f4a73cf7c32ff01b86bd0ca1bffdba3278ef25ee6f400d7656585a3"
+        "hash": "map@4096:c62bdea50f4a73cf7c32ff01b86bd0ca1bffdba3278ef25ee6f400d7656585a3"
       },
       "sha256": "232b3faf76ecf7cd24e4f0ada31bb9da0085649a24e22c47191c0f8b5325255c"
     },
     "bg.fungo": {
       "id": "bg.fungo",
-      "path": "bg/fungo.svg",
+      "path": "bg/fungo.webp",
       "kind": "image",
       "width": 1920,
       "height": 1080,
@@ -31,51 +31,77 @@
       },
       "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/fondali/genera.mjs",
-        "hash": "background:6c130bf9c71991665338b9402d80aca7b885f75f6c663d1f70bc39d7b87f64f7"
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "487:3",
+        "origin": "assets/figma-attuale/gioco/fondali/cascatelle-e-fungo.jpg",
+        "hash": "background@1080:f0e32d2a38054513470afb6e0a1921d42f57805e251c49e0c15d8f8e4934d6fc"
       },
-      "sha256": "6c130bf9c71991665338b9402d80aca7b885f75f6c663d1f70bc39d7b87f64f7"
+      "sha256": "7c47d6df0b33011d3e62b1db1b0058c58cf43ff448ed4edb12e3a1d5616cd5b2"
+    },
+    "bg.fungo.strada": {
+      "id": "bg.fungo.strada",
+      "path": "bg/fungo/strada.webp",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "389:8",
+        "origin": "assets/figma-attuale/gioco/fondali/fungo-strada.jpg",
+        "hash": "background@1080:8be60f7a00f7e279062d5c24f6706512b65309009b1087ed0798c9fb1c0ed9ea"
+      },
+      "sha256": "e9cdd66ca045d71869adf13834f25bc2c71a4ec978d0d975b04bfd4ed2e74c11"
     },
     "bg.poi.analytics": {
       "id": "bg.poi.analytics",
-      "path": "bg/poi/analytics.svg",
+      "path": "bg/poi/analytics.webp",
       "kind": "image",
-      "width": 1920,
-      "height": 1080,
+      "width": 1600,
+      "height": 900,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
       "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/fondali/genera.mjs",
-        "hash": "background:7087bf4891925ffd3aa47c28199c94e2bbc23a37a5b3b814ef53ccb0173ea9fc"
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "396:11",
+        "origin": "assets/figma-attuale/gioco/fondali/palazzo-dello-sport.jpg",
+        "hash": "background@1080:491f8e89b92c6cc58c950811a2acf2c5733964af694f139cc399cca5eff7ba32"
       },
-      "sha256": "7087bf4891925ffd3aa47c28199c94e2bbc23a37a5b3b814ef53ccb0173ea9fc"
+      "sha256": "d14468c31118e2f12b6c097137d56ecb44c28b881ded2b456119e64bc181129b"
     },
     "bg.poi.copy": {
       "id": "bg.poi.copy",
-      "path": "bg/poi/copy.svg",
+      "path": "bg/poi/copy.webp",
       "kind": "image",
-      "width": 1920,
-      "height": 1080,
+      "width": 1536,
+      "height": 864,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
       "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/fondali/genera.mjs",
-        "hash": "background:5cfbba1c2596293feb321ed8cf50ce5fc9bd978df35d3e0c627dd0eb71cbdd93"
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "565:2",
+        "origin": "assets/figma-attuale/gioco/fondali/palazzo-della-civilta.jpg",
+        "hash": "background@1080:626982755fa8c0713d81b279f725a930f6b2f43bff8c60d406b93402cacac380"
       },
-      "sha256": "5cfbba1c2596293feb321ed8cf50ce5fc9bd978df35d3e0c627dd0eb71cbdd93"
+      "sha256": "90085bc3e983a0717365f368be3d402e23b920738ecff854ce43ba8df29b4214"
     },
     "bg.poi.design": {
       "id": "bg.poi.design",
-      "path": "bg/poi/design.svg",
+      "path": "bg/poi/design.webp",
       "kind": "image",
       "width": 1920,
       "height": 1080,
@@ -85,29 +111,33 @@
       },
       "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/fondali/genera.mjs",
-        "hash": "background:7a5a9edf19858ed635939df7e4831eeefc54411a14dfaab089f8643d2cf207d9"
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "543:2",
+        "origin": "assets/figma-attuale/gioco/fondali/viale-e-vasche.jpg",
+        "hash": "background@1080:d575f1e28f0fdc0ec8c302d2fe10916d9ec26d2922d2e81cbd5478e2d5efdf4a"
       },
-      "sha256": "7a5a9edf19858ed635939df7e4831eeefc54411a14dfaab089f8643d2cf207d9"
+      "sha256": "3da4d0b38c993183b5a3d30d06cb696df1416983af242a468c8f2d942238613d"
     },
     "bg.poi.social": {
       "id": "bg.poi.social",
-      "path": "bg/poi/social.svg",
+      "path": "bg/poi/social.webp",
       "kind": "image",
-      "width": 1920,
-      "height": 1080,
+      "width": 1536,
+      "height": 864,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
       "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/fondali/genera.mjs",
-        "hash": "background:a945e81cb10be677b9cc69d9017de91a1f5d8e4e1406f5a1d70d7d606d5c0874"
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "565:8",
+        "origin": "assets/figma-attuale/gioco/fondali/laghetto.jpg",
+        "hash": "background@1080:ef478ddf9dda478518608b4bd7d1c6e952765a685c039f3a4a063fb28656d4d2"
       },
-      "sha256": "a945e81cb10be677b9cc69d9017de91a1f5d8e4e1406f5a1d70d7d606d5c0874"
+      "sha256": "13d04d304105a4fe4f6a0c1e438e50790183cc78ed8a9b7007515dc729942841"
     },
     "bg.tributo": {
       "id": "bg.tributo",
@@ -123,7 +153,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "background:66cc2f46d795b53ad55818aeaa27c2abc776e766d706ba1fdcb6471c9d5486fe"
+        "hash": "background@1080:66cc2f46d795b53ad55818aeaa27c2abc776e766d706ba1fdcb6471c9d5486fe"
       },
       "sha256": "66cc2f46d795b53ad55818aeaa27c2abc776e766d706ba1fdcb6471c9d5486fe"
     },
@@ -143,7 +173,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:32",
         "origin": "assets/figma-attuale/ok/Andrea-S/avatar/avatar.png",
-        "hash": "avatar:a26be03fa5c0a8ce6b92f2e7757b74b09ff1a6fadbfbfad6b22d98a947d59aba"
+        "hash": "avatar@512:a26be03fa5c0a8ce6b92f2e7757b74b09ff1a6fadbfbfad6b22d98a947d59aba"
       },
       "sha256": "4bcfb5e8ded6a2f4e69cd0b674cd34065d6ee4c19630e0edd85b60f1f08f65b2"
     },
@@ -151,8 +181,8 @@
       "id": "char.andrea-s.pose.braccia-incrociate",
       "path": "char/andrea-s/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 418,
-      "height": 1080,
+      "width": 557,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -163,16 +193,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:310",
         "origin": "assets/figma-attuale/ok/Andrea-S/pose/02-braccia-incrociate.png",
-        "hash": "pose:05b2aa97776d8001f084208a7fc33e167e304906c9918028cce74119fa2de560"
+        "hash": "pose@1440:05b2aa97776d8001f084208a7fc33e167e304906c9918028cce74119fa2de560"
       },
-      "sha256": "1861f7aa566bf9e275b198c5439d65b96e3fb348a5690fbcc33e8b856ed80f4a"
+      "sha256": "dec6d0664b13a8d967fa5826e6ffde7b42cc15dc0a88b5dd364323c58a031497"
     },
     "char.andrea-s.pose.rilassata": {
       "id": "char.andrea-s.pose.rilassata",
       "path": "char/andrea-s/pose/rilassata.webp",
       "kind": "image",
-      "width": 384,
-      "height": 1080,
+      "width": 512,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -183,16 +213,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:309",
         "origin": "assets/figma-attuale/ok/Andrea-S/pose/01-posa-rilassata.png",
-        "hash": "pose:01d20c797032e699e8a9c2ec9c7804b55cc9373bb824b463cb46a313b5f0adcc"
+        "hash": "pose@1440:01d20c797032e699e8a9c2ec9c7804b55cc9373bb824b463cb46a313b5f0adcc"
       },
-      "sha256": "5493359c9ce58765a2e6464836fb1615f5e11ad11aab059b91db1f9302a80ab5"
+      "sha256": "756a46b92e81331abe687a14c59682bfb836758743c706ec0fbcfd36dff02c17"
     },
     "char.andrea-s.pose.saluto": {
       "id": "char.andrea-s.pose.saluto",
       "path": "char/andrea-s/pose/saluto.webp",
       "kind": "image",
-      "width": 559,
-      "height": 1080,
+      "width": 745,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -203,9 +233,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:311",
         "origin": "assets/figma-attuale/ok/Andrea-S/pose/03-saluto.png",
-        "hash": "pose:1110933ae6ff870e3235d11190241b1f1b35a40e9100b6878011445b7f9f4a82"
+        "hash": "pose@1440:1110933ae6ff870e3235d11190241b1f1b35a40e9100b6878011445b7f9f4a82"
       },
-      "sha256": "090bf16e3c277e03380336045ce919373e9e8b304f3bd696dbb492474786df4f"
+      "sha256": "1de4ce5e9036ea63b584f65280e164ba3b636ee1a2bf2bacfe0a6a7aafe2d507"
     },
     "char.antonella.avatar": {
       "id": "char.antonella.avatar",
@@ -223,7 +253,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:23",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/avatar/avatar.png",
-        "hash": "avatar:90b9fb52001d59955e685ca54f4398b5826c727295ea5e38fc0a940878881ebc"
+        "hash": "avatar@512:90b9fb52001d59955e685ca54f4398b5826c727295ea5e38fc0a940878881ebc"
       },
       "sha256": "6d705527962f670ee0e576a4a87138477734a079f2fac74a892a2add979808b6"
     },
@@ -231,8 +261,8 @@
       "id": "char.antonella.pose.braccia-incrociate",
       "path": "char/antonella/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 392,
-      "height": 1080,
+      "width": 522,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -243,16 +273,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:27",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/pose/02-braccia-incrociate.png",
-        "hash": "pose:aba6fb33952bbaffb65f22f3c8eb8861472e3f2d33c5b4e3b50a185fda9a1878"
+        "hash": "pose@1440:aba6fb33952bbaffb65f22f3c8eb8861472e3f2d33c5b4e3b50a185fda9a1878"
       },
-      "sha256": "8ba6f5eda659c20ed844f49f8ccaf858d8f596166302cee4c58dd4d4c43f6d78"
+      "sha256": "93b6423de4c9bb87963893657af86399eadbe52c597d6d4815c640979679097c"
     },
     "char.antonella.pose.rilassata": {
       "id": "char.antonella.pose.rilassata",
       "path": "char/antonella/pose/rilassata.webp",
       "kind": "image",
-      "width": 377,
-      "height": 1080,
+      "width": 503,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -263,16 +293,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:26",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/pose/01-posa-rilassata.png",
-        "hash": "pose:465e59adf0fa7d9c51c1ad8680682a154165a446ce3c7495499e21119333cdca"
+        "hash": "pose@1440:465e59adf0fa7d9c51c1ad8680682a154165a446ce3c7495499e21119333cdca"
       },
-      "sha256": "3d0c6311ee45186f200651b6f06b913bcd49a9cd6d88d77738c568be0577313e"
+      "sha256": "38f03d23d8af8603cb07c8df8fc4cb69d896323d6dd9898d040c68ffdbbcc004"
     },
     "char.antonella.pose.saluto": {
       "id": "char.antonella.pose.saluto",
       "path": "char/antonella/pose/saluto.webp",
       "kind": "image",
-      "width": 507,
-      "height": 1080,
+      "width": 676,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -283,9 +313,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:28",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/pose/03-saluto.png",
-        "hash": "pose:ef49c66d23ceb7eb1533af68a5a2ca2ba713525c448a5ec274f096fa93e02952"
+        "hash": "pose@1440:ef49c66d23ceb7eb1533af68a5a2ca2ba713525c448a5ec274f096fa93e02952"
       },
-      "sha256": "b6abb64a92f93c4afbbe463da7aecc150cf3dad6458bfe874b92811489c1a4bd"
+      "sha256": "9d3e59d850d51ce77703cbb668f9878dc0ab4f6068e0f120f432189cff6668cd"
     },
     "char.cristina-m.avatar": {
       "id": "char.cristina-m.avatar",
@@ -303,7 +333,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:16",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/avatar/avatar.png",
-        "hash": "avatar:4e686be34ab66bfbab67a2618d2fa7d00953b702fa65d0f39258f538096d10fe"
+        "hash": "avatar@512:4e686be34ab66bfbab67a2618d2fa7d00953b702fa65d0f39258f538096d10fe"
       },
       "sha256": "d5d2cea672ccefce0413c477471972e776a0efb39513b7592d4bc21e279cfe06"
     },
@@ -311,8 +341,8 @@
       "id": "char.cristina-m.pose.braccia-incrociate",
       "path": "char/cristina-m/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 444,
-      "height": 1080,
+      "width": 593,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -323,16 +353,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:260",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/pose/02-braccia-incrociate.png",
-        "hash": "pose:b28c1812bc670f7eaa5112ccefbe1f815e14ba174f6dde384840084c0796c8c7"
+        "hash": "pose@1440:b28c1812bc670f7eaa5112ccefbe1f815e14ba174f6dde384840084c0796c8c7"
       },
-      "sha256": "6edba83aeba009720e2083a0c6a32ef2bd8ae1c353655b39378419a57f47e480"
+      "sha256": "768ba2337f96c795a2a51cd92b9c508a16679baa674aeac281248e8fd63350b3"
     },
     "char.cristina-m.pose.rilassata": {
       "id": "char.cristina-m.pose.rilassata",
       "path": "char/cristina-m/pose/rilassata.webp",
       "kind": "image",
-      "width": 457,
-      "height": 1080,
+      "width": 609,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -343,16 +373,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:259",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/pose/01-posa-rilassata.png",
-        "hash": "pose:cef83005f5ac9c1c69af38223c103e6a754bfff542a90425e18146d076dc5380"
+        "hash": "pose@1440:cef83005f5ac9c1c69af38223c103e6a754bfff542a90425e18146d076dc5380"
       },
-      "sha256": "779824b2c4920a78590650e2a7e0f71c4293e1bf1c302d039d297d1f8f3c38a4"
+      "sha256": "a1b2e60ecbd8770c461e1663e98dc173a3a581108fe862e5c3dcf7a97453fbbe"
     },
     "char.cristina-m.pose.saluto": {
       "id": "char.cristina-m.pose.saluto",
       "path": "char/cristina-m/pose/saluto.webp",
       "kind": "image",
-      "width": 413,
-      "height": 1080,
+      "width": 551,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -363,9 +393,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:261",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/pose/03-saluto.png",
-        "hash": "pose:1389fae0f3590b1414acd85cc5f3fbc048ae24778d99639fbe57e49475273eaf"
+        "hash": "pose@1440:1389fae0f3590b1414acd85cc5f3fbc048ae24778d99639fbe57e49475273eaf"
       },
-      "sha256": "2dfcaae564340f58b25ab837d9e08ce47636a4ab46dd1eede33e14ae0e2f9e64"
+      "sha256": "f81002b28b775b1a59f41e4a05cfced332f36a69459fd3e043b94fc9a5dc95d0"
     },
     "char.cristina-p.avatar": {
       "id": "char.cristina-p.avatar",
@@ -383,7 +413,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "254:5",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/avatar/baddie.png",
-        "hash": "avatar:171b870955e69e41b271208474de6b64226b3ff15610668ce067d5d7a1a3b8f9"
+        "hash": "avatar@512:171b870955e69e41b271208474de6b64226b3ff15610668ce067d5d7a1a3b8f9"
       },
       "sha256": "0357d06175bcf413a12b1797efd3f2e594d1eb7f2b7aec031865454b5a178728"
     },
@@ -391,8 +421,8 @@
       "id": "char.cristina-p.pose.posa-1",
       "path": "char/cristina-p/pose/posa-1.webp",
       "kind": "image",
-      "width": 361,
-      "height": 1080,
+      "width": 481,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -403,16 +433,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:12",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/pose/01-posa-rilassata.png",
-        "hash": "pose:44e5ff0caa8f990528dd82ca8da30b72a6af56c8459501518f736f7685ad9976"
+        "hash": "pose@1440:44e5ff0caa8f990528dd82ca8da30b72a6af56c8459501518f736f7685ad9976"
       },
-      "sha256": "c6e92367fd2e5536b41a950d889cb4531a17f55366fa6dc65ad5f9f21c2f680b"
+      "sha256": "c50c775383fbc0b19d421903e40f384b836f091a4fbe42cf832b5678797ee0d3"
     },
     "char.cristina-p.pose.posa-2": {
       "id": "char.cristina-p.pose.posa-2",
       "path": "char/cristina-p/pose/posa-2.webp",
       "kind": "image",
-      "width": 381,
-      "height": 1080,
+      "width": 508,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -423,16 +453,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:13",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/pose/02-posa-braccia-incrociate.png",
-        "hash": "pose:0793cd2b118939be532a084146a2515a1dc58b149797eb8461ada66f08f1d2e5"
+        "hash": "pose@1440:0793cd2b118939be532a084146a2515a1dc58b149797eb8461ada66f08f1d2e5"
       },
-      "sha256": "fc33ddd0a032981f72e000bcbd58b70d8d0a1e253fb16d5b9f2498dfb847bfe1"
+      "sha256": "2a1237885c8fdb20a51673bab12d2a17e3cbce694ef9173eb77e17d82ee8acbe"
     },
     "char.cristina-p.pose.posa-3": {
       "id": "char.cristina-p.pose.posa-3",
       "path": "char/cristina-p/pose/posa-3.webp",
       "kind": "image",
-      "width": 453,
-      "height": 1080,
+      "width": 605,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -443,9 +473,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:14",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/pose/03-posa-tre-quarti.png",
-        "hash": "pose:1f7eab29d62d5b674030044a24f38d0001fa1f124f07e23748e62f7611aaee4d"
+        "hash": "pose@1440:1f7eab29d62d5b674030044a24f38d0001fa1f124f07e23748e62f7611aaee4d"
       },
-      "sha256": "a87692ba7993806ccf45c0f33e7e06c9e5e26e105d17aa3984bae6490584ddc0"
+      "sha256": "2480af5f067278f559c44cd95870a11bb0d140ceb157fa5753fceba22d8075e4"
     },
     "char.cristina-t.avatar": {
       "id": "char.cristina-t.avatar",
@@ -463,7 +493,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:28",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/avatar/avatar.png",
-        "hash": "avatar:120cc9b38c057fce3e845ba6f7124d899039d4a32f9d253082547e53618d99eb"
+        "hash": "avatar@512:120cc9b38c057fce3e845ba6f7124d899039d4a32f9d253082547e53618d99eb"
       },
       "sha256": "2a28556453800724ede23011207596b7227e52db4eee2c3a59b19cd3d724d448"
     },
@@ -471,8 +501,8 @@
       "id": "char.cristina-t.pose.braccia-incrociate",
       "path": "char/cristina-t/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 387,
-      "height": 1080,
+      "width": 516,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -483,16 +513,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:300",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/pose/02-braccia-incrociate.png",
-        "hash": "pose:2fbe53a73a09e66dc2c6c7ebf231c7af5f70a144b1a29ddf104b076573983e70"
+        "hash": "pose@1440:2fbe53a73a09e66dc2c6c7ebf231c7af5f70a144b1a29ddf104b076573983e70"
       },
-      "sha256": "b3ee9b0cad19efc75675f7cc5213a0af4d8792b193eea6627be23ef577239573"
+      "sha256": "05aa4c71d4e3e80bb07e6595c0c39edd251ad0f2f78678d192f74e35f2659177"
     },
     "char.cristina-t.pose.rilassata": {
       "id": "char.cristina-t.pose.rilassata",
       "path": "char/cristina-t/pose/rilassata.webp",
       "kind": "image",
-      "width": 387,
-      "height": 1080,
+      "width": 516,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -503,16 +533,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:299",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/pose/01-posa-rilassata.png",
-        "hash": "pose:9019df1b2ed7178bc0828644112bb700ea86951297a0539020c9d765a14490cc"
+        "hash": "pose@1440:9019df1b2ed7178bc0828644112bb700ea86951297a0539020c9d765a14490cc"
       },
-      "sha256": "6fb3df3550be612f3f9867c60003447f38099d266335fa45e894753628a2bf70"
+      "sha256": "88549dbe33113ea72c372e37fb1c72fb844df7c2dbb934060a3ad36c45eabc0d"
     },
     "char.cristina-t.pose.saluto": {
       "id": "char.cristina-t.pose.saluto",
       "path": "char/cristina-t/pose/saluto.webp",
       "kind": "image",
-      "width": 449,
-      "height": 1080,
+      "width": 599,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -523,9 +553,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:301",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/pose/03-saluto.png",
-        "hash": "pose:12fcc293e1b966a860587c69ea07e3ad0699008c1f9e0ca4185695c8720ecee2"
+        "hash": "pose@1440:12fcc293e1b966a860587c69ea07e3ad0699008c1f9e0ca4185695c8720ecee2"
       },
-      "sha256": "d0fd6a6c0387321c0bfdd0e1eb5e71f525be277d35880c8aff5a351dedfd8f8d"
+      "sha256": "ed478b04083ecdca06a01caab1910d99a9356b68a486293df8b80547dcd4b2bc"
     },
     "char.daniele.avatar": {
       "id": "char.daniele.avatar",
@@ -543,7 +573,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:12",
         "origin": "assets/figma-attuale/ok/Daniele/avatar/avatar.png",
-        "hash": "avatar:eb34b38782a597d0a0f9869b59b87c01f884f536049a1e828089d20587b0b60d"
+        "hash": "avatar@512:eb34b38782a597d0a0f9869b59b87c01f884f536049a1e828089d20587b0b60d"
       },
       "sha256": "5ca921d792645f6e9b216edd62406b1d69f1df658bf6034a055fa9f6d3b4c869"
     },
@@ -551,8 +581,8 @@
       "id": "char.daniele.pose.braccia-incrociate",
       "path": "char/daniele/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 420,
-      "height": 1080,
+      "width": 561,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -563,16 +593,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:245",
         "origin": "assets/figma-attuale/ok/Daniele/pose/02-braccia-incrociate.png",
-        "hash": "pose:695a4a6f51c20dbaf1abcd64955ea32b2882ff98cbc778a44017ae71fabccd2e"
+        "hash": "pose@1440:695a4a6f51c20dbaf1abcd64955ea32b2882ff98cbc778a44017ae71fabccd2e"
       },
-      "sha256": "17b15932f34d465ec80fd661607cbf2c7227496e36d597ca2f1d171f51ae6d10"
+      "sha256": "3c325ab625cbab27459ee83d15fcde049b93423138cb13bf1ba7f6e3838884ca"
     },
     "char.daniele.pose.rilassata": {
       "id": "char.daniele.pose.rilassata",
       "path": "char/daniele/pose/rilassata.webp",
       "kind": "image",
-      "width": 475,
-      "height": 1080,
+      "width": 634,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -583,16 +613,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:244",
         "origin": "assets/figma-attuale/ok/Daniele/pose/01-posa-rilassata.png",
-        "hash": "pose:6f3e31b68b99687d18214fa086435674e85de6f209b4ce634230471022c48553"
+        "hash": "pose@1440:6f3e31b68b99687d18214fa086435674e85de6f209b4ce634230471022c48553"
       },
-      "sha256": "54187c15e8297e0dbda35a0f999ceb8886e21972d54cff35c0f5a8baa61f684e"
+      "sha256": "d83d76db2b221c00eef6f4ef27457b27e813d0efb1b6fd5368fe58bfabc92777"
     },
     "char.daniele.pose.saluto": {
       "id": "char.daniele.pose.saluto",
       "path": "char/daniele/pose/saluto.webp",
       "kind": "image",
-      "width": 436,
-      "height": 1080,
+      "width": 581,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -603,9 +633,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:246",
         "origin": "assets/figma-attuale/ok/Daniele/pose/03-saluto.png",
-        "hash": "pose:b8e5ebc2874097600ad5aae9bd7020bff3595020e4ce49aa4123125374105cca"
+        "hash": "pose@1440:b8e5ebc2874097600ad5aae9bd7020bff3595020e4ce49aa4123125374105cca"
       },
-      "sha256": "4395ecaf191678e654cdb39557b5b5e9427af4328c016fe97a58f974bfc44ae6"
+      "sha256": "39369dfe367eca0c76ae00bd98277f47c7e4f3f6eaf7875279055b36cdd88c2c"
     },
     "char.david.avatar": {
       "id": "char.david.avatar",
@@ -623,7 +653,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:30",
         "origin": "assets/figma-attuale/ok/David/avatar/avatar.png",
-        "hash": "avatar:8ea3b5e326c19a1b36bec1ea29c2b44bc7f282bf95cf7a883f3cb470d8e3c326"
+        "hash": "avatar@512:8ea3b5e326c19a1b36bec1ea29c2b44bc7f282bf95cf7a883f3cb470d8e3c326"
       },
       "sha256": "9dca5a2e802e5832505e1b38818003b442133d178927a6a158c2aee49e233dbe"
     },
@@ -631,8 +661,8 @@
       "id": "char.david.pose.braccia-incrociate",
       "path": "char/david/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 414,
-      "height": 1080,
+      "width": 551,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -643,16 +673,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:305",
         "origin": "assets/figma-attuale/ok/David/pose/02-braccia-incrociate.png",
-        "hash": "pose:e753b3c04d297ac8f396d144368cc3c33c59dfa66d935d420df806ad06a2c854"
+        "hash": "pose@1440:e753b3c04d297ac8f396d144368cc3c33c59dfa66d935d420df806ad06a2c854"
       },
-      "sha256": "ce6aac1e68a972e3f980dbe536de7b18d5cf26e417b2101af6364086d933e222"
+      "sha256": "7f9f8c2e2bbcdec50d487d202ac7c2770bef43d4321b87e72d52fb86c5b5d5d3"
     },
     "char.david.pose.rilassata": {
       "id": "char.david.pose.rilassata",
       "path": "char/david/pose/rilassata.webp",
       "kind": "image",
-      "width": 408,
-      "height": 1080,
+      "width": 544,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -663,16 +693,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:304",
         "origin": "assets/figma-attuale/ok/David/pose/01-posa-rilassata.png",
-        "hash": "pose:a4dd7a4aae228f6b6a14eef51983d0692313857fec5f528a79a2780483abc609"
+        "hash": "pose@1440:a4dd7a4aae228f6b6a14eef51983d0692313857fec5f528a79a2780483abc609"
       },
-      "sha256": "db1733e70dbe044ea88cdd813b24fb053ddf28c50e35aecaa7ec8d43d6f100bb"
+      "sha256": "1f0009b9082cfe27e0f70ea6de8d402349ccefcd1089a7f39f7ef7a59cb2d2c9"
     },
     "char.david.pose.saluto": {
       "id": "char.david.pose.saluto",
       "path": "char/david/pose/saluto.webp",
       "kind": "image",
-      "width": 473,
-      "height": 1080,
+      "width": 631,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -683,9 +713,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:306",
         "origin": "assets/figma-attuale/ok/David/pose/03-saluto.png",
-        "hash": "pose:47547855871800a799a189627d47b9b70136578dd6a6896768c2d921e22042d7"
+        "hash": "pose@1440:47547855871800a799a189627d47b9b70136578dd6a6896768c2d921e22042d7"
       },
-      "sha256": "b0ab6f7c0059182c60313c52488b82087cfe963593a749abf06cdf2d81020b05"
+      "sha256": "748aee96f0b16923e561bf2e5770026a82bd4dece8245c8fcbf629fea7d2d362"
     },
     "char.gaetano.avatar": {
       "id": "char.gaetano.avatar",
@@ -703,7 +733,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:14",
         "origin": "assets/figma-attuale/ok/Gaetano/avatar/avatar.png",
-        "hash": "avatar:88e1f6dc8a38fc0f24681eb8552ade4992b1283a632e511147d88814bbb68e42"
+        "hash": "avatar@512:88e1f6dc8a38fc0f24681eb8552ade4992b1283a632e511147d88814bbb68e42"
       },
       "sha256": "65f98bb8dfa09d0772829580e349584b3ed861d1f20cf9943aff1d31b351a3e3"
     },
@@ -711,8 +741,8 @@
       "id": "char.gaetano.pose.braccia-incrociate",
       "path": "char/gaetano/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 404,
-      "height": 1080,
+      "width": 539,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -723,16 +753,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:255",
         "origin": "assets/figma-attuale/ok/Gaetano/pose/02-braccia-incrociate.png",
-        "hash": "pose:bb4ae194de3af90bc96d1047a80633777bb2b7988e943e3c458584b3c49c9508"
+        "hash": "pose@1440:bb4ae194de3af90bc96d1047a80633777bb2b7988e943e3c458584b3c49c9508"
       },
-      "sha256": "1a0d9d8925fd9a222a51c02b78950cd9443efb6794f9a239b4a1306fc3bc6d9b"
+      "sha256": "a6ad9cc9fcf054227973fb904614fd80a6cd22218c745c5a690e20522fa469e1"
     },
     "char.gaetano.pose.rilassata": {
       "id": "char.gaetano.pose.rilassata",
       "path": "char/gaetano/pose/rilassata.webp",
       "kind": "image",
-      "width": 398,
-      "height": 1080,
+      "width": 531,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -743,16 +773,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:254",
         "origin": "assets/figma-attuale/ok/Gaetano/pose/01-posa-rilassata.png",
-        "hash": "pose:f4e7749c20e2706c6406cc4cbc92ac96ec81f9135617a205c2ce9f7088e99acc"
+        "hash": "pose@1440:f4e7749c20e2706c6406cc4cbc92ac96ec81f9135617a205c2ce9f7088e99acc"
       },
-      "sha256": "d811f0e5232b19822601ffbd8d46f63a46b873b6ee42b3dbd75f451ec8ef027f"
+      "sha256": "4a5b3e873694e74a52a62bc8069056268c6cb4f4e092008541f0b2262a50a8b7"
     },
     "char.gaetano.pose.saluto": {
       "id": "char.gaetano.pose.saluto",
       "path": "char/gaetano/pose/saluto.webp",
       "kind": "image",
-      "width": 456,
-      "height": 1080,
+      "width": 608,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -763,9 +793,329 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:256",
         "origin": "assets/figma-attuale/ok/Gaetano/pose/03-saluto.png",
-        "hash": "pose:7f40f7ba235d32fdd40f7352295263eaffd63bb197ddd8743983a3dbcca25b86"
+        "hash": "pose@1440:7f40f7ba235d32fdd40f7352295263eaffd63bb197ddd8743983a3dbcca25b86"
       },
-      "sha256": "ae6a30046060a0acaba911b0639cec7b20f00701dd0fa73f22ceec9b202e5150"
+      "sha256": "6a72e52a34f5b9d0517e20c86a4026c0f9cf7d589ab9ab75eff462571ea2dc87"
+    },
+    "char.gg-analytics.avatar": {
+      "id": "char.gg-analytics.avatar",
+      "path": "char/gg-analytics/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:5",
+        "origin": "assets/figma-attuale/gioco/gg-analytics/avatar.png",
+        "hash": "avatar@512:f9f7e3355830a776097419cd07b45f5ab2c16d1e8c85324c8c2e1e32e2dd4a80"
+      },
+      "sha256": "3da55cb65238f08e101eaa2eaf7418eb116c69494cb7a63ea4d552e8a118323d"
+    },
+    "char.gg-analytics.pose.decisa": {
+      "id": "char.gg-analytics.pose.decisa",
+      "path": "char/gg-analytics/pose/decisa.webp",
+      "kind": "image",
+      "width": 590,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:7",
+        "origin": "assets/figma-attuale/gioco/gg-analytics/decisa.png",
+        "hash": "pose@1440:cb35f11dad08a66edafcd9201bde049c730a80292e40a6e810226dcde4a6bebe"
+      },
+      "sha256": "87895555894c5bdb378802a738cb54ca18aa1aa35bfb7d7dc73c830cfa8ddfce"
+    },
+    "char.gg-analytics.pose.pensierosa": {
+      "id": "char.gg-analytics.pose.pensierosa",
+      "path": "char/gg-analytics/pose/pensierosa.webp",
+      "kind": "image",
+      "width": 470,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:8",
+        "origin": "assets/figma-attuale/gioco/gg-analytics/pensierosa.png",
+        "hash": "pose@1440:3e56e82b6b1121a479b26e977d7e784e32c30f000aad0dadd097039aa8243857"
+      },
+      "sha256": "28c0a3efb5ee4a5d4413b909b9c86df846d0e98b9493ae7dbfdfe242ba74c9d2"
+    },
+    "char.gg-analytics.pose.rilassata": {
+      "id": "char.gg-analytics.pose.rilassata",
+      "path": "char/gg-analytics/pose/rilassata.webp",
+      "kind": "image",
+      "width": 491,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:6",
+        "origin": "assets/figma-attuale/gioco/gg-analytics/rilassata.png",
+        "hash": "pose@1440:4e2a136b991dc71eb09b51980ae9ca067352eae229ab140d8ac31966927794de"
+      },
+      "sha256": "f8392f918be0c5128a157b910a459918905944c67b51770d3be40b3024a94b16"
+    },
+    "char.gg-copy.avatar": {
+      "id": "char.gg-copy.avatar",
+      "path": "char/gg-copy/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:17",
+        "origin": "assets/figma-attuale/gioco/gg-copy/avatar.png",
+        "hash": "avatar@512:7bed9387f5efa9fc0ad411e577058559c2aae74bd6cb1234b43ccf19e1bb2184"
+      },
+      "sha256": "76556160aa747ed6194d8b054e4f7bf8573aaccca03e7e2049c6b19d9183f2f1"
+    },
+    "char.gg-copy.pose.decisa": {
+      "id": "char.gg-copy.pose.decisa",
+      "path": "char/gg-copy/pose/decisa.webp",
+      "kind": "image",
+      "width": 620,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:19",
+        "origin": "assets/figma-attuale/gioco/gg-copy/decisa.png",
+        "hash": "pose@1440:0b9970b71d02fb41c20072b24defd64e3cfecfa1fcb1165f9b30548b584d873d"
+      },
+      "sha256": "20961f4b0f8c9f6a4c75f36d4526135273edede2801cab6716b882450d474ae5"
+    },
+    "char.gg-copy.pose.pensierosa": {
+      "id": "char.gg-copy.pose.pensierosa",
+      "path": "char/gg-copy/pose/pensierosa.webp",
+      "kind": "image",
+      "width": 502,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:18",
+        "origin": "assets/figma-attuale/gioco/gg-copy/pensierosa.png",
+        "hash": "pose@1440:8dba7361fd0cb0b3d7869e06d8344f3138017b0a8c4ee81306377ac858efe4ed"
+      },
+      "sha256": "9d3bd3b26481aa50494fcde0080d612dbd0f7cf007f905106191e6ad9d6431e3"
+    },
+    "char.gg-copy.pose.rilassata": {
+      "id": "char.gg-copy.pose.rilassata",
+      "path": "char/gg-copy/pose/rilassata.webp",
+      "kind": "image",
+      "width": 484,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:20",
+        "origin": "assets/figma-attuale/gioco/gg-copy/rilassata.png",
+        "hash": "pose@1440:f6cbaf3268bb1c4f8f65c071cbd0571d165e5abc501cf6b3943f530512b54977"
+      },
+      "sha256": "addaeafa8a26aad50371673668826d4be049c49b651c525685b9fc901369826b"
+    },
+    "char.gg-design.avatar": {
+      "id": "char.gg-design.avatar",
+      "path": "char/gg-design/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:11",
+        "origin": "assets/figma-attuale/gioco/gg-design/avatar.png",
+        "hash": "avatar@512:7327fcd961bf6c94f80483e71add4943c68f47f3670eb80308e7e0738c996945"
+      },
+      "sha256": "a392cc4d6eb02412e87023865663f1470fe83a3c8fa51e566b7f01f9d9e887d3"
+    },
+    "char.gg-design.pose.decisa": {
+      "id": "char.gg-design.pose.decisa",
+      "path": "char/gg-design/pose/decisa.webp",
+      "kind": "image",
+      "width": 640,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:13",
+        "origin": "assets/figma-attuale/gioco/gg-design/decisa.png",
+        "hash": "pose@1440:e6441a6d807bef6c091c4c7940bc2d193eb3b86a34f4a03908b3770ed650ecec"
+      },
+      "sha256": "a9c3b2d3e64bc240c4d438040aa25e8ea30cf4b731db97bfa7dcce8dee1952a7"
+    },
+    "char.gg-design.pose.pensierosa": {
+      "id": "char.gg-design.pose.pensierosa",
+      "path": "char/gg-design/pose/pensierosa.webp",
+      "kind": "image",
+      "width": 457,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:14",
+        "origin": "assets/figma-attuale/gioco/gg-design/pensierosa.png",
+        "hash": "pose@1440:ef2a8bc77e11fd2eeecef516f25315db557d7e8b359a5930b7219dea4cd81374"
+      },
+      "sha256": "accc1b8dc0bab5a67331cb076d4b5e8b469f122d3f333a0fbc309bcbabd89d49"
+    },
+    "char.gg-design.pose.rilassata": {
+      "id": "char.gg-design.pose.rilassata",
+      "path": "char/gg-design/pose/rilassata.webp",
+      "kind": "image",
+      "width": 485,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:12",
+        "origin": "assets/figma-attuale/gioco/gg-design/rilassata.png",
+        "hash": "pose@1440:9b3887ea54432cf4458772651ff0ccd38532ba4675d89a0ebd27688152fcbc8f"
+      },
+      "sha256": "77630d0eb32d77707a66165ed2e7a68ae2f233e0ec48f6f76fde23f6ff1bd6d1"
+    },
+    "char.gg-social.avatar": {
+      "id": "char.gg-social.avatar",
+      "path": "char/gg-social/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:23",
+        "origin": "assets/figma-attuale/gioco/gg-social/avatar.png",
+        "hash": "avatar@512:2e7276af16ad86f3d02b0ad2701e68a0c527ee69105f382a17efa4e978e9c8fb"
+      },
+      "sha256": "4f4355334942db79e824f9d60be576d2cd19650369a000d468be94ec51c5198d"
+    },
+    "char.gg-social.pose.decisa": {
+      "id": "char.gg-social.pose.decisa",
+      "path": "char/gg-social/pose/decisa.webp",
+      "kind": "image",
+      "width": 661,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:25",
+        "origin": "assets/figma-attuale/gioco/gg-social/decisa.png",
+        "hash": "pose@1440:e39474541f079236ce3ea92639ac718ef43b891f17f38b194dc82bf9163590cf"
+      },
+      "sha256": "d4609f697a1fed8afe482869d00a380479c5284fa972c769f365c984e001c200"
+    },
+    "char.gg-social.pose.pensierosa": {
+      "id": "char.gg-social.pose.pensierosa",
+      "path": "char/gg-social/pose/pensierosa.webp",
+      "kind": "image",
+      "width": 431,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:26",
+        "origin": "assets/figma-attuale/gioco/gg-social/pensierosa.png",
+        "hash": "pose@1440:75cf2afb2a9439707af00a1ec3bd304fd60bf7affc9b5f7f69f4a241609a51a4"
+      },
+      "sha256": "d49be7420b0ab7a5107cde6e769938a787811e4846379cca89407d62735d5d0f"
+    },
+    "char.gg-social.pose.rilassata": {
+      "id": "char.gg-social.pose.rilassata",
+      "path": "char/gg-social/pose/rilassata.webp",
+      "kind": "image",
+      "width": 582,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "467:24",
+        "origin": "assets/figma-attuale/gioco/gg-social/rilassata.png",
+        "hash": "pose@1440:3f38ce3522439da445cfb5483bd252b3026fd10a4024efcb2b8e014d9dbad9b7"
+      },
+      "sha256": "62de22868bc857ab8b61ecc3c5ad69c07fb85495b9ae1c0df8f758173ff65535"
     },
     "char.gianluca.avatar": {
       "id": "char.gianluca.avatar",
@@ -783,7 +1133,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:6",
         "origin": "assets/figma-attuale/ok/Gianluca/avatar/avatar.png",
-        "hash": "avatar:fff0877c125dffbe0f601a8df473d8cdd9e79341632e4d10d5b511b3207dfbf6"
+        "hash": "avatar@512:fff0877c125dffbe0f601a8df473d8cdd9e79341632e4d10d5b511b3207dfbf6"
       },
       "sha256": "b9de66ee3dfba6d40082c610ab76dfc1d745ba1623cd6a67980505c6c44dc523"
     },
@@ -791,8 +1141,8 @@
       "id": "char.gianluca.pose.braccia-incrociate",
       "path": "char/gianluca/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 380,
-      "height": 1080,
+      "width": 506,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -803,16 +1153,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:361",
         "origin": "assets/figma-attuale/ok/Gianluca/pose/02-braccia-incrociate.png",
-        "hash": "pose:c3082cc9553d8ab9765e13ec02b2b680510dc8984adbc6dbb6f1dcea18124221"
+        "hash": "pose@1440:c3082cc9553d8ab9765e13ec02b2b680510dc8984adbc6dbb6f1dcea18124221"
       },
-      "sha256": "5f43a22a996923fccb4a7143a52522d285d404d9b7b26bbafd0434bdf42367c6"
+      "sha256": "eefac6aeda50ec9de82165d790c5782e4cef48da36bfc72630f31ded5a674186"
     },
     "char.gianluca.pose.rilassata": {
       "id": "char.gianluca.pose.rilassata",
       "path": "char/gianluca/pose/rilassata.webp",
       "kind": "image",
-      "width": 437,
-      "height": 1080,
+      "width": 583,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -823,16 +1173,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:360",
         "origin": "assets/figma-attuale/ok/Gianluca/pose/01-posa-rilassata.png",
-        "hash": "pose:e214a657459fd656c594a9383e6cfa16372d9fc5fd5d520e36a4e11db14be2d2"
+        "hash": "pose@1440:e214a657459fd656c594a9383e6cfa16372d9fc5fd5d520e36a4e11db14be2d2"
       },
-      "sha256": "e8e33d7fe41eaa631fea3dc067e3261a27218017366a876251690d6c92cc5dd9"
+      "sha256": "1acc690f86a27aca0c900d4bd8a5fd04024c8caf40ddfb773ba023fb8aecc134"
     },
     "char.gianluca.pose.saluto": {
       "id": "char.gianluca.pose.saluto",
       "path": "char/gianluca/pose/saluto.webp",
       "kind": "image",
-      "width": 516,
-      "height": 1080,
+      "width": 688,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -843,9 +1193,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:362",
         "origin": "assets/figma-attuale/ok/Gianluca/pose/03-saluto.png",
-        "hash": "pose:3898f33e0e2658997c087a2fa5ac7ab6ac5f5275f6f95193af0ff43989e8254c"
+        "hash": "pose@1440:3898f33e0e2658997c087a2fa5ac7ab6ac5f5275f6f95193af0ff43989e8254c"
       },
-      "sha256": "a7f0ba49f8648109f01f5d02abab3ce8118083ea6892384068594fd6aaff28b4"
+      "sha256": "783e8d57cb2d84cb4c7b860a70ae3b120956a9eae40242c2e00650f888dc917a"
     },
     "char.gianni.avatar": {
       "id": "char.gianni.avatar",
@@ -863,7 +1213,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:26",
         "origin": "assets/figma-attuale/ok/Gianni/avatar/avatar.png",
-        "hash": "avatar:e0286b7a03f6c060bc0a23b01b4d9d6ed93c0696b86243f8f75d08a942bcc857"
+        "hash": "avatar@512:e0286b7a03f6c060bc0a23b01b4d9d6ed93c0696b86243f8f75d08a942bcc857"
       },
       "sha256": "9afcf58b148566dce55ea0b6f16dc8ed5fcd0b7c826237115d16f381301ede0b"
     },
@@ -871,8 +1221,8 @@
       "id": "char.gianni.pose.braccia-incrociate",
       "path": "char/gianni/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 414,
-      "height": 1080,
+      "width": 552,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -883,16 +1233,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:295",
         "origin": "assets/figma-attuale/ok/Gianni/pose/02-braccia-incrociate.png",
-        "hash": "pose:a8d5b1b5ecffcf0ee732f6a3fa6127b71cf4e1259f128fce05840fd5f8993a5e"
+        "hash": "pose@1440:a8d5b1b5ecffcf0ee732f6a3fa6127b71cf4e1259f128fce05840fd5f8993a5e"
       },
-      "sha256": "21fd5f357785291393a40bf5fd0b97be26d7152c7321c4843b2b792b07974943"
+      "sha256": "75cbffba9f3178cd3ea76ed4771c3452c0165765f83fb88f5426cf968cfa97b6"
     },
     "char.gianni.pose.rilassata": {
       "id": "char.gianni.pose.rilassata",
       "path": "char/gianni/pose/rilassata.webp",
       "kind": "image",
-      "width": 536,
-      "height": 1080,
+      "width": 714,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -903,16 +1253,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:294",
         "origin": "assets/figma-attuale/ok/Gianni/pose/01-posa-rilassata.png",
-        "hash": "pose:79eea404ca7a4331d6334dad3126b1614a330c962802544712adcbd44d91fc49"
+        "hash": "pose@1440:79eea404ca7a4331d6334dad3126b1614a330c962802544712adcbd44d91fc49"
       },
-      "sha256": "cab3933acd06f9b2f96e3a4bd6d54fc3a2368b3d70ac587bbfe14038d014e42c"
+      "sha256": "c6eb89b34141b7128e8a05e90f69d5d71a0f8178b65093e5e706ab8a18579875"
     },
     "char.gianni.pose.saluto": {
       "id": "char.gianni.pose.saluto",
       "path": "char/gianni/pose/saluto.webp",
       "kind": "image",
-      "width": 476,
-      "height": 1080,
+      "width": 635,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -923,9 +1273,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:296",
         "origin": "assets/figma-attuale/ok/Gianni/pose/03-saluto.png",
-        "hash": "pose:7b762291c68be462821ea409c78a26f9e6f9d92110333779a02e73842b7c320a"
+        "hash": "pose@1440:7b762291c68be462821ea409c78a26f9e6f9d92110333779a02e73842b7c320a"
       },
-      "sha256": "18e2b5f9a1d2e0e9125b14de511b96068e8d05a030b58f7807ec719680672ead"
+      "sha256": "9ff56ea49b1fd63924ec4d1f39b163ba2c93d4fbca414833f0aae12d8c706ff8"
     },
     "char.luigi.avatar": {
       "id": "char.luigi.avatar",
@@ -943,7 +1293,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:2",
         "origin": "assets/figma-attuale/ok/Luigi/avatar/avatar.png",
-        "hash": "avatar:77800b297587d863c6043dca5ac175c80476bbb00d338b5d3221f4024b7f9785"
+        "hash": "avatar@512:77800b297587d863c6043dca5ac175c80476bbb00d338b5d3221f4024b7f9785"
       },
       "sha256": "3081a998b0b773a721d9e31fc85e2849fe097286e9f27aeb01f63952b4cf3dcf"
     },
@@ -951,8 +1301,8 @@
       "id": "char.luigi.pose.posa-1",
       "path": "char/luigi/pose/posa-1.webp",
       "kind": "image",
-      "width": 335,
-      "height": 1080,
+      "width": 447,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -963,16 +1313,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "105:6080",
         "origin": "assets/figma-attuale/ok/Luigi/pose/01-bambola-con-smartwatch-garmin-10-24-9-1.png",
-        "hash": "pose:5dcdd712ffb98d768551f84e62ca5a60272e79582cbd6af27734bd113467753f"
+        "hash": "pose@1440:5dcdd712ffb98d768551f84e62ca5a60272e79582cbd6af27734bd113467753f"
       },
-      "sha256": "9241cb6d0c90b5dccf4c1a0c851d0f7fc4b9f6ff36df51902dce09c145a81d9c"
+      "sha256": "13df30230e7eebc313fc038c604a6e738150fd9b3a122f58b89c859a4c9ad26c"
     },
     "char.luigi.pose.posa-2": {
       "id": "char.luigi.pose.posa-2",
       "path": "char/luigi/pose/posa-2.webp",
       "kind": "image",
-      "width": 386,
-      "height": 1080,
+      "width": 515,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -983,16 +1333,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "105:6075",
         "origin": "assets/figma-attuale/ok/Luigi/pose/02-bambolotto-ken-con-maglione-e-smartwatch-1-1.png",
-        "hash": "pose:bb62bc7edeb59793a2524c353e155b71ea798b86b285b2c98761a30dc9590ea1"
+        "hash": "pose@1440:bb62bc7edeb59793a2524c353e155b71ea798b86b285b2c98761a30dc9590ea1"
       },
-      "sha256": "d135e62d24a418d90bf2fa122213ece513ddd601fed5a10fed0c232ad9fa4c95"
+      "sha256": "24525884e9935af3e07c30623c35a1cfbab4aa9990838c9c4c3d5b52fadd0aae"
     },
     "char.luigi.pose.posa-3": {
       "id": "char.luigi.pose.posa-3",
       "path": "char/luigi/pose/posa-3.webp",
       "kind": "image",
-      "width": 372,
-      "height": 1080,
+      "width": 496,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1003,16 +1353,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "105:6077",
         "origin": "assets/figma-attuale/ok/Luigi/pose/03-action-figure-con-smartwatch-garmin-12-1.png",
-        "hash": "pose:4d05cd792ab7bb6074bf254d9492ca37a365ad30a600f5118fdedede64e92e88"
+        "hash": "pose@1440:4d05cd792ab7bb6074bf254d9492ca37a365ad30a600f5118fdedede64e92e88"
       },
-      "sha256": "d1a47112c767c3abfbf50f1c402c1f52c8323f04575a7744603b36b683c56eb4"
+      "sha256": "67dddb079fa9b4baccaf9866bebe170ef31c1eeaf0af2c8d3228259e64f82bdd"
     },
     "char.luigi.pose.posa-4": {
       "id": "char.luigi.pose.posa-4",
       "path": "char/luigi/pose/posa-4.webp",
       "kind": "image",
-      "width": 438,
-      "height": 1080,
+      "width": 584,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1023,16 +1373,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "105:6082",
         "origin": "assets/figma-attuale/ok/Luigi/pose/04-action-figure-con-smartwatch-garmin-7-1.png",
-        "hash": "pose:72712d44527e9f540e56ca4ed3b641bed8c024842bcc5722b2204b2dde318b9f"
+        "hash": "pose@1440:72712d44527e9f540e56ca4ed3b641bed8c024842bcc5722b2204b2dde318b9f"
       },
-      "sha256": "0d24570ca647a5f252874c43fb79d941248ac0b4735687ec9bdee6e4056945a7"
+      "sha256": "2843b07f5428f79081b33ebedf5a31a9f23b6e4abc12d95c2a8056b672a11b5d"
     },
     "char.luigi.pose.posa-5": {
       "id": "char.luigi.pose.posa-5",
       "path": "char/luigi/pose/posa-5.webp",
       "kind": "image",
-      "width": 562,
-      "height": 1080,
+      "width": 749,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1043,16 +1393,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "105:6073",
         "origin": "assets/figma-attuale/ok/Luigi/pose/05-action-figure-con-smartwatch-garmin-3-1.png",
-        "hash": "pose:c879bbf73fdccee3215877b18e6ca3c400f14fc846129dcbc8e24ec9f15ae54e"
+        "hash": "pose@1440:c879bbf73fdccee3215877b18e6ca3c400f14fc846129dcbc8e24ec9f15ae54e"
       },
-      "sha256": "3444e6b15d6a87ca10e172018ea2fc800c657212d846b843c6303e019adef40d"
+      "sha256": "b051e89b603dcfab5f04d2018da55337248e3017bba47490bff4f6f438d48b1d"
     },
     "char.luigi.pose.posa-6": {
       "id": "char.luigi.pose.posa-6",
       "path": "char/luigi/pose/posa-6.webp",
       "kind": "image",
-      "width": 337,
-      "height": 1080,
+      "width": 449,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1063,9 +1413,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "105:6076",
         "origin": "assets/figma-attuale/ok/Luigi/pose/06-bambola-fashion-con-smartwatch-garmin-in-posa-pensierosa-13-1.png",
-        "hash": "pose:b6e12ed052934cb35681434a7fb0c9cbab6ba34aa3f296511d7a3256ab2304af"
+        "hash": "pose@1440:b6e12ed052934cb35681434a7fb0c9cbab6ba34aa3f296511d7a3256ab2304af"
       },
-      "sha256": "c50a13467a2f5858e8f74a6efd7159a4dd49e08d2c543bf69ac5351248a45695"
+      "sha256": "61df5f09d5a1bda9d807968d307da7c1c36f41cc9176e34bc167038901413c18"
     },
     "char.manolo.avatar": {
       "id": "char.manolo.avatar",
@@ -1083,7 +1433,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:20",
         "origin": "assets/figma-attuale/ok/Manolo/avatar/avatar.png",
-        "hash": "avatar:5820beea3df557018d577094ed6d7cfdf433abd5adb801afddb5375cd38c48d6"
+        "hash": "avatar@512:5820beea3df557018d577094ed6d7cfdf433abd5adb801afddb5375cd38c48d6"
       },
       "sha256": "f5e1dba2b6652b15c3af8a83aab0422bba0e79033703c38a25ab37886a99b09c"
     },
@@ -1091,8 +1441,8 @@
       "id": "char.manolo.pose.braccia-incrociate",
       "path": "char/manolo/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 408,
-      "height": 1080,
+      "width": 544,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1103,16 +1453,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:280",
         "origin": "assets/figma-attuale/ok/Manolo/pose/02-braccia-incrociate.png",
-        "hash": "pose:c4ae07ee5dedd1c3c4174373211bfebed993a140a628ef34503380f79ef63aa9"
+        "hash": "pose@1440:c4ae07ee5dedd1c3c4174373211bfebed993a140a628ef34503380f79ef63aa9"
       },
-      "sha256": "69efa5e6890eed0680f81f3ebe169d6a5980989ff4c2270648e12593452a8a38"
+      "sha256": "62b0e2f2283141ce2d2911d12908add091a3c724d7613d98973d70719e4af415"
     },
     "char.manolo.pose.rilassata": {
       "id": "char.manolo.pose.rilassata",
       "path": "char/manolo/pose/rilassata.webp",
       "kind": "image",
-      "width": 420,
-      "height": 1080,
+      "width": 561,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1123,16 +1473,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:279",
         "origin": "assets/figma-attuale/ok/Manolo/pose/01-posa-rilassata.png",
-        "hash": "pose:cfb631bc584b0369b9e2a97c2afcbe63973bebcef19c0b40f050aa9702f419c0"
+        "hash": "pose@1440:cfb631bc584b0369b9e2a97c2afcbe63973bebcef19c0b40f050aa9702f419c0"
       },
-      "sha256": "8ce769ea746579c65fda304254653fed9a24ee9aa48b0ab89c4a13f1060e9096"
+      "sha256": "a7aa88e688ed81c0f209e8d153b821d7cdafee5ab1d58f6c8fdc4ed3efe40d9d"
     },
     "char.manolo.pose.saluto": {
       "id": "char.manolo.pose.saluto",
       "path": "char/manolo/pose/saluto.webp",
       "kind": "image",
-      "width": 573,
-      "height": 1080,
+      "width": 764,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1143,9 +1493,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:281",
         "origin": "assets/figma-attuale/ok/Manolo/pose/03-saluto.png",
-        "hash": "pose:9a527a5511f42bdd04ca18e2e3196178c13042b408d85932b342d1f3f9a85096"
+        "hash": "pose@1440:9a527a5511f42bdd04ca18e2e3196178c13042b408d85932b342d1f3f9a85096"
       },
-      "sha256": "21eebda85b06a4a47016b60787431234f556f63ad1f2e54d0c05af191cbe442a"
+      "sha256": "f4c1c605059ebe98f43985bfea0d427b9eda8a208c9963b4fa815774f4f0508d"
     },
     "char.maria-antonietta.avatar": {
       "id": "char.maria-antonietta.avatar",
@@ -1163,7 +1513,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:34",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/avatar/avatar.png",
-        "hash": "avatar:85790989deb4231c7b0795b99d71096a12d616bf2bb9c1f807be3c62677b2353"
+        "hash": "avatar@512:85790989deb4231c7b0795b99d71096a12d616bf2bb9c1f807be3c62677b2353"
       },
       "sha256": "a4d00fe9b5b4fe48f07160fe6de1739599b8c993c9785a9ea2cc9c05af70cc59"
     },
@@ -1171,8 +1521,8 @@
       "id": "char.maria-antonietta.pose.braccia-incrociate",
       "path": "char/maria-antonietta/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 396,
-      "height": 1080,
+      "width": 528,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1183,16 +1533,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:349",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/pose/02-braccia-incrociate.png",
-        "hash": "pose:b79d1e93d3cfe3ebc375b216b6ecc03de2e9afcbe772e322a895e39778ec808f"
+        "hash": "pose@1440:b79d1e93d3cfe3ebc375b216b6ecc03de2e9afcbe772e322a895e39778ec808f"
       },
-      "sha256": "9355d9cb447af6f0098bfc18ca34604487607a53e8c9a5bdabe7315fe60e3f26"
+      "sha256": "37d4e8f22f7b045aef043e3007a78473db8382a3e6f4076a47b1ad9b1828ebec"
     },
     "char.maria-antonietta.pose.rilassata": {
       "id": "char.maria-antonietta.pose.rilassata",
       "path": "char/maria-antonietta/pose/rilassata.webp",
       "kind": "image",
-      "width": 374,
-      "height": 1080,
+      "width": 498,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1203,16 +1553,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:348",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/pose/01-posa-rilassata.png",
-        "hash": "pose:edb94b93edaa2f75382170247bf2265fbe72f379188569b16debc38ef4cdc4d9"
+        "hash": "pose@1440:edb94b93edaa2f75382170247bf2265fbe72f379188569b16debc38ef4cdc4d9"
       },
-      "sha256": "2ca29cf6de68d1489cb036a51b6b3b750a4c4518bbb9fbf95923f521c98fa8f9"
+      "sha256": "043d90d742017369ab0141a8f0ea77e015467cc99497114ef8058b7f3e65838c"
     },
     "char.maria-antonietta.pose.saluto": {
       "id": "char.maria-antonietta.pose.saluto",
       "path": "char/maria-antonietta/pose/saluto.webp",
       "kind": "image",
-      "width": 375,
-      "height": 1080,
+      "width": 501,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1223,9 +1573,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:350",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/pose/03-saluto.png",
-        "hash": "pose:071efc5c3a5940140fcd3c453a3fba3d2ecc19baebbbea00514918861d1030f0"
+        "hash": "pose@1440:071efc5c3a5940140fcd3c453a3fba3d2ecc19baebbbea00514918861d1030f0"
       },
-      "sha256": "7868bf1623a8a950a62a03a1f22d40c2eb020932a9c8ce2d9014e90cb43bcd6e"
+      "sha256": "d251f7780c43d89462574023e1661a3a0af16391d18e37fe4c0425130bf2cee0"
     },
     "char.marina-l.avatar": {
       "id": "char.marina-l.avatar",
@@ -1243,7 +1593,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:16",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/avatar/avatar.png",
-        "hash": "avatar:f0f7df7dc631077f0f87cf198357816b58dbac655e6538ede007b31f9978899a"
+        "hash": "avatar@512:f0f7df7dc631077f0f87cf198357816b58dbac655e6538ede007b31f9978899a"
       },
       "sha256": "e81de10532e91800efcdad468676a164606039725d558dbc985bf40a1cf896f3"
     },
@@ -1251,8 +1601,8 @@
       "id": "char.marina-l.pose.braccia-incrociate",
       "path": "char/marina-l/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 397,
-      "height": 1080,
+      "width": 529,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1263,16 +1613,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:20",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/pose/02-braccia-incrociate.png",
-        "hash": "pose:ea7310835ed69098fecbc1955a187b38ce5bb8d84fa84af79f9f26e732653d62"
+        "hash": "pose@1440:ea7310835ed69098fecbc1955a187b38ce5bb8d84fa84af79f9f26e732653d62"
       },
-      "sha256": "d3bfe8f1e67d22def0b0726f3a1afefa5974b5614e008bd7432744b12867ac90"
+      "sha256": "bd190be8532c100e39fcd29a29581af14295f59048681cb2cf3a45e34356468d"
     },
     "char.marina-l.pose.rilassata": {
       "id": "char.marina-l.pose.rilassata",
       "path": "char/marina-l/pose/rilassata.webp",
       "kind": "image",
-      "width": 405,
-      "height": 1080,
+      "width": 540,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1283,16 +1633,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:19",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/pose/01-posa-rilassata.png",
-        "hash": "pose:1d981bdeb43cfa548d16924e7db50e6f45a39fe567b67f2ff97c376c7d2d1ac5"
+        "hash": "pose@1440:1d981bdeb43cfa548d16924e7db50e6f45a39fe567b67f2ff97c376c7d2d1ac5"
       },
-      "sha256": "1d8cc590c5c2428f58da86adfe7d10a92612e22e3de6b48ca5e8b7aef156aeab"
+      "sha256": "546e454f6805578f24cd74eec6b9375164a4d133ebc351a8d326dd2a3c3f3495"
     },
     "char.marina-l.pose.saluto": {
       "id": "char.marina-l.pose.saluto",
       "path": "char/marina-l/pose/saluto.webp",
       "kind": "image",
-      "width": 407,
-      "height": 1080,
+      "width": 543,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1303,9 +1653,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:21",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/pose/03-saluto.png",
-        "hash": "pose:31f8d5fd26279893bea84c266cd732fdeb7cc51ae926bdf2d8fe213f988513c1"
+        "hash": "pose@1440:31f8d5fd26279893bea84c266cd732fdeb7cc51ae926bdf2d8fe213f988513c1"
       },
-      "sha256": "06cbb2911ce8f53d483c262ca2961b30f1be8526384aecba80277d4451de60ed"
+      "sha256": "b6e49d04ffe0de15b955319a8c4c4a7984b0af4e441cf05d4dd17e4716bfe336"
     },
     "char.marta.avatar": {
       "id": "char.marta.avatar",
@@ -1323,7 +1673,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:8",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/avatar/avatar.png",
-        "hash": "avatar:f5fb9d2b64eadb8801fab24af05c2b472d95d335f6788d97f216820e9668fc03"
+        "hash": "avatar@512:f5fb9d2b64eadb8801fab24af05c2b472d95d335f6788d97f216820e9668fc03"
       },
       "sha256": "48ad581cf31aeaeab7b6ed8658d502f08c83fd82caf3341d921f0b3bfd47fb8d"
     },
@@ -1331,8 +1681,8 @@
       "id": "char.marta.pose.braccia-incrociate",
       "path": "char/marta/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 377,
-      "height": 1080,
+      "width": 503,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1343,16 +1693,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:339",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/pose/02-braccia-incrociate.png",
-        "hash": "pose:ba5d8f140f90c35b70f5f51fe8f1aef9b7bd0275fdfa0142460ed31293392b37"
+        "hash": "pose@1440:ba5d8f140f90c35b70f5f51fe8f1aef9b7bd0275fdfa0142460ed31293392b37"
       },
-      "sha256": "c1317557b7fa6cafba117b037ac66dc61a5a2a00a20c732449bc3d8863826fb3"
+      "sha256": "e1833fd2f254053066c7b27ccdb0f2ba5f1e86b57165130ddf3108cb0767c776"
     },
     "char.marta.pose.rilassata": {
       "id": "char.marta.pose.rilassata",
       "path": "char/marta/pose/rilassata.webp",
       "kind": "image",
-      "width": 423,
-      "height": 1080,
+      "width": 564,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1363,16 +1713,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:338",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/pose/01-posa-rilassata.png",
-        "hash": "pose:902a3265ad5c887e44347d01319a18057c10f32b49264b85ffecfe9beaa69a8e"
+        "hash": "pose@1440:902a3265ad5c887e44347d01319a18057c10f32b49264b85ffecfe9beaa69a8e"
       },
-      "sha256": "a3c27fc23c84b87eac3ffc81c931bfeb706f690225ec0772d5142e21c2ccec43"
+      "sha256": "8e78b80fa6b30d647a567ab1e1f6d5ba77256a6eba2b3ce1946a20eed43bfc43"
     },
     "char.marta.pose.saluto": {
       "id": "char.marta.pose.saluto",
       "path": "char/marta/pose/saluto.webp",
       "kind": "image",
-      "width": 447,
-      "height": 1080,
+      "width": 597,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1383,9 +1733,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:340",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/pose/03-saluto.png",
-        "hash": "pose:3a6b5706c020a39568c1eb793bd7014ac06de7356df1b4c581745dbed0bdc9b9"
+        "hash": "pose@1440:3a6b5706c020a39568c1eb793bd7014ac06de7356df1b4c581745dbed0bdc9b9"
       },
-      "sha256": "940cb4aaef9a32ee443114530ba5739f47015014963321d17f0cd3d63ad7590b"
+      "sha256": "86b448ae9fb5d86d577775c0a3978c8f766f5dc2be221223d201eeaeb0e2645d"
     },
     "char.matteo.avatar": {
       "id": "char.matteo.avatar",
@@ -1403,7 +1753,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:4",
         "origin": "assets/figma-attuale/ok/Matteo/avatar/avatar.png",
-        "hash": "avatar:65a83c3611212434eb215408a5763bbb0db92a486540b7faec3f4162036d4f69"
+        "hash": "avatar@512:65a83c3611212434eb215408a5763bbb0db92a486540b7faec3f4162036d4f69"
       },
       "sha256": "cf926e25597f828d3d0c26f7bea80e8e703467801e2ba76fed39d8e5842ccc66"
     },
@@ -1411,8 +1761,8 @@
       "id": "char.matteo.pose.posa-1",
       "path": "char/matteo/pose/posa-1.webp",
       "kind": "image",
-      "width": 370,
-      "height": 1080,
+      "width": 493,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1423,16 +1773,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "97:6067",
         "origin": "assets/figma-attuale/ok/Matteo/pose/01-action-figure-con-camicia-hawaiana-gialla-1-1.png",
-        "hash": "pose:23ade07cd8ca315879d1d97dc0987a80cbcf0ade64b448c5ec07cde367712a27"
+        "hash": "pose@1440:23ade07cd8ca315879d1d97dc0987a80cbcf0ade64b448c5ec07cde367712a27"
       },
-      "sha256": "a3185c2d1c423dc57a6a3f4d1a4200dc1dd6c2756089d99c6ef50c74c816a30b"
+      "sha256": "7c8918e4d0d737aa128a7d984d7781d8369b34ae8d563d7e2c362ebfcb5bcf8e"
     },
     "char.matteo.pose.posa-2": {
       "id": "char.matteo.pose.posa-2",
       "path": "char/matteo/pose/posa-2.webp",
       "kind": "image",
-      "width": 402,
-      "height": 1080,
+      "width": 536,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1443,16 +1793,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "97:6066",
         "origin": "assets/figma-attuale/ok/Matteo/pose/02-action-figure-in-stile-tropicale-2-1.png",
-        "hash": "pose:826d34094bff26167bd61e14b83c973c5e1d37976ccb793c2a69388bd9612987"
+        "hash": "pose@1440:826d34094bff26167bd61e14b83c973c5e1d37976ccb793c2a69388bd9612987"
       },
-      "sha256": "19e7f5751e747493200b4ef23086548b87f96f035fd36cbabf23d17dfd3e9110"
+      "sha256": "f910ed161cc7000102c1f3b51cf2af48bb4ba3baa5f72cfe0328e4fd9020d8de"
     },
     "char.matteo.pose.posa-3": {
       "id": "char.matteo.pose.posa-3",
       "path": "char/matteo/pose/posa-3.webp",
       "kind": "image",
-      "width": 362,
-      "height": 1080,
+      "width": 483,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1463,16 +1813,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "97:6069",
         "origin": "assets/figma-attuale/ok/Matteo/pose/03-action-figure-in-posa-sicura-e-colorata-1-1.png",
-        "hash": "pose:8231e31534008d1b5d58de7421b5f8f454913509ad1d102cb8c546560a884c63"
+        "hash": "pose@1440:8231e31534008d1b5d58de7421b5f8f454913509ad1d102cb8c546560a884c63"
       },
-      "sha256": "005565afdb60b8e4f4c2559a1d7436145ae87527302af1b7264e9f39333f48f4"
+      "sha256": "c14ef0225036e2035448320ecc510380e45095ef8d4ab7185cb70ef9002614e1"
     },
     "char.matteo.pose.posa-4": {
       "id": "char.matteo.pose.posa-4",
       "path": "char/matteo/pose/posa-4.webp",
       "kind": "image",
-      "width": 392,
-      "height": 1080,
+      "width": 522,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1483,16 +1833,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "97:6065",
         "origin": "assets/figma-attuale/ok/Matteo/pose/04-action-figure-con-pollice-in-su-3-1.png",
-        "hash": "pose:6456e057bf8631cdad1a09d9214fa3d84ee29fa2e157ad1a1246fb78afb87ed3"
+        "hash": "pose@1440:6456e057bf8631cdad1a09d9214fa3d84ee29fa2e157ad1a1246fb78afb87ed3"
       },
-      "sha256": "fd264bdf74a8e6f1dd263f7bd5aa28838a1b6919f88c456e8965f0641adbf4d0"
+      "sha256": "9470b6514f5867edfd9563fddedca4aba1211de04c8cae591d3bb8b448751d3b"
     },
     "char.matteo.pose.posa-5": {
       "id": "char.matteo.pose.posa-5",
       "path": "char/matteo/pose/posa-5.webp",
       "kind": "image",
-      "width": 406,
-      "height": 1080,
+      "width": 542,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1503,16 +1853,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "8:26",
         "origin": "assets/figma-attuale/ok/Matteo/pose/05-matteo.png",
-        "hash": "pose:5889afa278ae3033afd922aac80ac603050fcfe12eb4ad74db9c858ff4014312"
+        "hash": "pose@1440:5889afa278ae3033afd922aac80ac603050fcfe12eb4ad74db9c858ff4014312"
       },
-      "sha256": "305c52be444b9ea5b44604826599c7b5445e0af9b6ba4d9d0083c7ec1a91a251"
+      "sha256": "7e667eb6ce5bf792c0485fc344f009eebdb1370b065b27fe67ba493aba704ced"
     },
     "char.matteo.pose.posa-6": {
       "id": "char.matteo.pose.posa-6",
       "path": "char/matteo/pose/posa-6.webp",
       "kind": "image",
-      "width": 423,
-      "height": 1080,
+      "width": 564,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1523,16 +1873,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "97:6064",
         "origin": "assets/figma-attuale/ok/Matteo/pose/06-action-figure-in-hawaiian-shirt-al-tramonto-4-1.png",
-        "hash": "pose:6e28441e0b108c126e11ab1fac826420e07ba2808d8d0ec228f6e74de6918752"
+        "hash": "pose@1440:6e28441e0b108c126e11ab1fac826420e07ba2808d8d0ec228f6e74de6918752"
       },
-      "sha256": "2a96c7f72568a281708423e20f0571b48b5210bace77849968de4a679f305f64"
+      "sha256": "b41cd901bfb8bf970675701d17edd3009188032c22c1a6644505fa6f3fa1b4a7"
     },
     "char.matteo.pose.posa-7": {
       "id": "char.matteo.pose.posa-7",
       "path": "char/matteo/pose/posa-7.webp",
       "kind": "image",
-      "width": 588,
-      "height": 1080,
+      "width": 784,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1543,9 +1893,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "97:6063",
         "origin": "assets/figma-attuale/ok/Matteo/pose/07-action-figure-in-open-welcome-pose-5-1.png",
-        "hash": "pose:ee2f5d5015db870ecbbc74f94d3c3fad9c38debf073dd2ac5d3c809a3925d119"
+        "hash": "pose@1440:ee2f5d5015db870ecbbc74f94d3c3fad9c38debf073dd2ac5d3c809a3925d119"
       },
-      "sha256": "56d317646081c74eb13f500dcb4e1a45e0d497f39c25248dc3743980a20c60f9"
+      "sha256": "38b30841255eca209fe9bd6a1e9b7c47c8f62d65bef858eb3b89b1c921aac10d"
     },
     "char.paola.avatar": {
       "id": "char.paola.avatar",
@@ -1563,7 +1913,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:30",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/avatar/avatar.png",
-        "hash": "avatar:d405ae043f875fe3c408de4d3fbf5dd944a4729b2be848513b9ca2e0a6669738"
+        "hash": "avatar@512:d405ae043f875fe3c408de4d3fbf5dd944a4729b2be848513b9ca2e0a6669738"
       },
       "sha256": "104477ea68f0aa931203e69afaf55b91f20d4fa20df79660f21b810435ed035f"
     },
@@ -1571,8 +1921,8 @@
       "id": "char.paola.pose.braccia-incrociate",
       "path": "char/paola/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 401,
-      "height": 1080,
+      "width": 535,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1583,16 +1933,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:34",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/pose/02-braccia-incrociate.png",
-        "hash": "pose:c78e1601d2d83fb9af6e80272d635caca9f3e3ffb9cdff4add74e38f6cf769ed"
+        "hash": "pose@1440:c78e1601d2d83fb9af6e80272d635caca9f3e3ffb9cdff4add74e38f6cf769ed"
       },
-      "sha256": "cece467dbc1fb952661e9ccbb719f29d219d2f66bec527591de015c9cb2fee2b"
+      "sha256": "42f3bdc9b61426ddca1533d111537d2211ecee3ea5b3773d6afeb59a8c3f54ee"
     },
     "char.paola.pose.rilassata": {
       "id": "char.paola.pose.rilassata",
       "path": "char/paola/pose/rilassata.webp",
       "kind": "image",
-      "width": 337,
-      "height": 1080,
+      "width": 449,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1603,16 +1953,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:33",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/pose/01-posa-rilassata.png",
-        "hash": "pose:e84a6b5a5f12a76e30ced5c8d233c90e6b8a245c919359d74346f0c3f4833e5a"
+        "hash": "pose@1440:e84a6b5a5f12a76e30ced5c8d233c90e6b8a245c919359d74346f0c3f4833e5a"
       },
-      "sha256": "d627d3c547c7c8d9143c0c025b82c6eafc80ec1aebf6a121a8a203b7bae54d57"
+      "sha256": "bc6d19a2020ef2a14b4840660e09e8af2d8f69081f37e20450ff5b6bd4324028"
     },
     "char.paola.pose.saluto": {
       "id": "char.paola.pose.saluto",
       "path": "char/paola/pose/saluto.webp",
       "kind": "image",
-      "width": 360,
-      "height": 1080,
+      "width": 481,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1623,9 +1973,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "241:35",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/pose/03-saluto.png",
-        "hash": "pose:12e42dc99ba316545c90e832f10f896ce34332fc521668767129b5434ff65e47"
+        "hash": "pose@1440:12e42dc99ba316545c90e832f10f896ce34332fc521668767129b5434ff65e47"
       },
-      "sha256": "272f43b8054b7001f65ddc5d081b198183024028ed615dce295cd1e8c8397717"
+      "sha256": "79ab8beecf1ea3543396dc3803a57dd0004d0ad8925dedb0cb02a6bb06da4d9d"
     },
     "char.paolo.avatar": {
       "id": "char.paolo.avatar",
@@ -1643,16 +1993,36 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:18",
         "origin": "assets/figma-attuale/ok/Paolo/avatar/avatar.png",
-        "hash": "avatar:217886a0e3b2c230e1ff942383617837c9d000079fa75711456ba4ada18bcf5a"
+        "hash": "avatar@512:217886a0e3b2c230e1ff942383617837c9d000079fa75711456ba4ada18bcf5a"
       },
       "sha256": "774d49d2ce8b497e793b2cfefd8baf29aa4322939be5b1df6c0d45bd6ef10674"
+    },
+    "char.paolo.avatar-taichi": {
+      "id": "char.paolo.avatar-taichi",
+      "path": "char/paolo/avatar-taichi.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "483:9",
+        "origin": "assets/figma-attuale/gioco/paolo-taichi/avatar.png",
+        "hash": "avatar@512:ed9b7219965e9bc99e90975ec27943f3b30eed626a56f480ea84b6db29f8334e"
+      },
+      "sha256": "f355b7c99833b62953efd2c17ae738a2d9b644d7cecada3e4901fb4701fe00a6"
     },
     "char.paolo.pose.braccia-incrociate": {
       "id": "char.paolo.pose.braccia-incrociate",
       "path": "char/paolo/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 376,
-      "height": 1080,
+      "width": 502,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1663,16 +2033,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:265",
         "origin": "assets/figma-attuale/ok/Paolo/pose/02-braccia-incrociate.png",
-        "hash": "pose:0ee603d46779cf2f0d3b1e4da3d15ed8226921a3e8dfb45051d845eedd1589ff"
+        "hash": "pose@1440:0ee603d46779cf2f0d3b1e4da3d15ed8226921a3e8dfb45051d845eedd1589ff"
       },
-      "sha256": "3f36b23ac62ea016416aaafa9a7176c992fab371ed24dc3099b85a3aa2f31901"
+      "sha256": "af2ea61850d5f73b05c34ca19b8468908d5a48213ac71a6c5c2d7b830bae68b7"
     },
     "char.paolo.pose.rilassata": {
       "id": "char.paolo.pose.rilassata",
       "path": "char/paolo/pose/rilassata.webp",
       "kind": "image",
-      "width": 371,
-      "height": 1080,
+      "width": 494,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1683,16 +2053,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:264",
         "origin": "assets/figma-attuale/ok/Paolo/pose/01-posa-rilassata.png",
-        "hash": "pose:689015187ad77a9e66c755d620f81feed01854dd323967d49fba1974b65d38bc"
+        "hash": "pose@1440:689015187ad77a9e66c755d620f81feed01854dd323967d49fba1974b65d38bc"
       },
-      "sha256": "c819bc044b697caa7df20a90145ccefd869a5c9aa5121794909e59ff5834c478"
+      "sha256": "0445dbe0ae225a63566f670a7d03196f25628fc1c015cd267cc001020e8d29c8"
     },
     "char.paolo.pose.saluto": {
       "id": "char.paolo.pose.saluto",
       "path": "char/paolo/pose/saluto.webp",
       "kind": "image",
-      "width": 496,
-      "height": 1080,
+      "width": 661,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1703,9 +2073,69 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:266",
         "origin": "assets/figma-attuale/ok/Paolo/pose/03-saluto.png",
-        "hash": "pose:4a5225f4a981b44cbb1bd8d80e7505bbf6502cc3a9f0c7e0fe0e07248ef5bf1a"
+        "hash": "pose@1440:4a5225f4a981b44cbb1bd8d80e7505bbf6502cc3a9f0c7e0fe0e07248ef5bf1a"
       },
-      "sha256": "02f3eb67fabe89f99c7199879bc4232346735026486f19d34277fc66da499cdd"
+      "sha256": "f043a36b566c45c673f630db31d02593b64fc87b73a6168d8272537e1b5a2417"
+    },
+    "char.paolo.pose.taichi-apertura": {
+      "id": "char.paolo.pose.taichi-apertura",
+      "path": "char/paolo/pose/taichi-apertura.webp",
+      "kind": "image",
+      "width": 501,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "483:11",
+        "origin": "assets/figma-attuale/gioco/paolo-taichi/apertura.png",
+        "hash": "pose@1440:dba5c70234e5dc9094581840cbb2407ae18776267bdd0e4b79fdcd69e2af8d61"
+      },
+      "sha256": "d8f36f252fb7f02ac4e03282fef50a4958e41852a8a175aa62d2f3d3c61e29fc"
+    },
+    "char.paolo.pose.taichi-nuvole": {
+      "id": "char.paolo.pose.taichi-nuvole",
+      "path": "char/paolo/pose/taichi-nuvole.webp",
+      "kind": "image",
+      "width": 495,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "483:15",
+        "origin": "assets/figma-attuale/gioco/paolo-taichi/nuvole.png",
+        "hash": "pose@1440:b15269fe886efc2ff2409042eb85e660ec6742eae32ee5b168925c29c2ecdcb3"
+      },
+      "sha256": "82c088af198f9f2d81aca47672e873b17966e12eaa54ec24976ebc47ab8a4d62"
+    },
+    "char.paolo.pose.taichi-sfera": {
+      "id": "char.paolo.pose.taichi-sfera",
+      "path": "char/paolo/pose/taichi-sfera.webp",
+      "kind": "image",
+      "width": 499,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "483:13",
+        "origin": "assets/figma-attuale/gioco/paolo-taichi/sfera.png",
+        "hash": "pose@1440:e23a4f4fbe3b2a85dfd7afe9248bbc0ede07d8ef65aee1304a411b04e4c24b9b"
+      },
+      "sha256": "12431b40e74261e6c48ed87037f89de88a2ff3267868eb537849e9e040977ba9"
     },
     "char.riccardo.avatar": {
       "id": "char.riccardo.avatar",
@@ -1723,7 +2153,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:22",
         "origin": "assets/figma-attuale/ok/Riccardo/avatar/avatar.png",
-        "hash": "avatar:f33368d9b87eca3c3045bee1d6ad38d83495196908ff50b52550a9ee40b850e9"
+        "hash": "avatar@512:f33368d9b87eca3c3045bee1d6ad38d83495196908ff50b52550a9ee40b850e9"
       },
       "sha256": "84a61d85b2b4f66518027633744e71e7029eaa541db78c6ca7f7eabcfdb35f03"
     },
@@ -1731,8 +2161,8 @@
       "id": "char.riccardo.pose.braccia-incrociate",
       "path": "char/riccardo/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 411,
-      "height": 1080,
+      "width": 548,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1743,16 +2173,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:285",
         "origin": "assets/figma-attuale/ok/Riccardo/pose/02-braccia-incrociate.png",
-        "hash": "pose:a880262c40992e30bf92ad0c4eac1993a7bf4cbd6622b1e299b6a249847e63b6"
+        "hash": "pose@1440:a880262c40992e30bf92ad0c4eac1993a7bf4cbd6622b1e299b6a249847e63b6"
       },
-      "sha256": "27b0e3028fab0d0010a83fd082c72964b4d7e48b41ecfb3a4853a79479f5901f"
+      "sha256": "7a289c45ae35003418b7461214947a0a0561977e28874926a6111cd598f172e3"
     },
     "char.riccardo.pose.rilassata": {
       "id": "char.riccardo.pose.rilassata",
       "path": "char/riccardo/pose/rilassata.webp",
       "kind": "image",
-      "width": 378,
-      "height": 1080,
+      "width": 503,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1763,16 +2193,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:284",
         "origin": "assets/figma-attuale/ok/Riccardo/pose/01-posa-rilassata.png",
-        "hash": "pose:c9368531fb65b936fe9f5e8da84ea732282c21e4ed6f357616f5633a99bf1dc8"
+        "hash": "pose@1440:c9368531fb65b936fe9f5e8da84ea732282c21e4ed6f357616f5633a99bf1dc8"
       },
-      "sha256": "b5807a52e52aab72eaf0fca12a89147bf77e608f6a182711b256a5a8bf412a46"
+      "sha256": "bbcad320cf7ba5f4d0956a9708f206840d4f724919d568e61cc9084f37e77e44"
     },
     "char.riccardo.pose.saluto": {
       "id": "char.riccardo.pose.saluto",
       "path": "char/riccardo/pose/saluto.webp",
       "kind": "image",
-      "width": 558,
-      "height": 1080,
+      "width": 744,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1783,9 +2213,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:286",
         "origin": "assets/figma-attuale/ok/Riccardo/pose/03-saluto.png",
-        "hash": "pose:10db6420c56938b2e1ab68b1da293ac48d675d4409d8f3a77df43059e68e970d"
+        "hash": "pose@1440:10db6420c56938b2e1ab68b1da293ac48d675d4409d8f3a77df43059e68e970d"
       },
-      "sha256": "61c5bd1ba24ad4f081852e6a02037722594ae5954e374054a4729c844a3555a4"
+      "sha256": "4e03c762d62269bcf181a09bee444ad03d35e4aad4bb98e2543a7a53e225fa74"
     },
     "char.sabrina.avatar": {
       "id": "char.sabrina.avatar",
@@ -1803,7 +2233,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:10",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/avatar/avatar.png",
-        "hash": "avatar:eb7f860e72b452529527e47aae6e061dc12d9f1ee7b29542c58f834141a8b1d6"
+        "hash": "avatar@512:eb7f860e72b452529527e47aae6e061dc12d9f1ee7b29542c58f834141a8b1d6"
       },
       "sha256": "ccb07036016cf229264fc9a13cd4d6b7313db39d8f05d9054a111429266d0f82"
     },
@@ -1811,8 +2241,8 @@
       "id": "char.sabrina.pose.braccia-incrociate",
       "path": "char/sabrina/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 381,
-      "height": 1080,
+      "width": 508,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1823,16 +2253,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:240",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/pose/02-braccia-incrociate.png",
-        "hash": "pose:dc8abcb58455237951ac2f66eebc64b240fc92843026f49c334bea7fafed67f3"
+        "hash": "pose@1440:dc8abcb58455237951ac2f66eebc64b240fc92843026f49c334bea7fafed67f3"
       },
-      "sha256": "5d21ebffe7d13281d47bc68203cc630ee78eb49c3aef16f6150bee230abb2775"
+      "sha256": "210623a430bf602d215b2a8a5756ef98445b772cfa95aee7fc975f289cb1b7c9"
     },
     "char.sabrina.pose.rilassata": {
       "id": "char.sabrina.pose.rilassata",
       "path": "char/sabrina/pose/rilassata.webp",
       "kind": "image",
-      "width": 405,
-      "height": 1080,
+      "width": 540,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1843,16 +2273,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:239",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/pose/01-posa-rilassata.png",
-        "hash": "pose:3d321887c1774bd4cf60afdf78187be88a989a2a9cf2b10600ea4f184edde26f"
+        "hash": "pose@1440:3d321887c1774bd4cf60afdf78187be88a989a2a9cf2b10600ea4f184edde26f"
       },
-      "sha256": "2e0586af67869c9b8ab130f9525fd0088916ad83e56bbf97ef2215410a1fd1a0"
+      "sha256": "137c16ad05538725216b2cdc0d362f72c62497cd83e54245ce8e78fe0164ba22"
     },
     "char.sabrina.pose.saluto": {
       "id": "char.sabrina.pose.saluto",
       "path": "char/sabrina/pose/saluto.webp",
       "kind": "image",
-      "width": 608,
-      "height": 1080,
+      "width": 714,
+      "height": 1268,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1863,9 +2293,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:241",
         "origin": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/pose/03-saluto.png",
-        "hash": "pose:f0e38bd9f9c0cb0ca3ac70e38040581515f6db2f18ad19633c03c15b5cbc5c4b"
+        "hash": "pose@1440:f0e38bd9f9c0cb0ca3ac70e38040581515f6db2f18ad19633c03c15b5cbc5c4b"
       },
-      "sha256": "0308c7cc409294820ac9a40084f472eb0df462a45022c0651b0f116160d222e8"
+      "sha256": "338d85fd0ce3e7525410d228d146d0530f59ba8f948b1076eafca0aae576e7d8"
     },
     "char.serena.avatar": {
       "id": "char.serena.avatar",
@@ -1883,7 +2313,7 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "202:24",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/avatar/avatar.png",
-        "hash": "avatar:7a21374a56d3f9650d053501e3afec68be130c1e60e2be07cab546309cf36fe3"
+        "hash": "avatar@512:7a21374a56d3f9650d053501e3afec68be130c1e60e2be07cab546309cf36fe3"
       },
       "sha256": "9772b1b7f5293e8582f2893d5dda808bac8d28cdcda8b04fee71f838cca9f66c"
     },
@@ -1891,8 +2321,8 @@
       "id": "char.serena.pose.braccia-incrociate",
       "path": "char/serena/pose/braccia-incrociate.webp",
       "kind": "image",
-      "width": 484,
-      "height": 1080,
+      "width": 646,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1903,16 +2333,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:290",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/pose/02-braccia-incrociate.png",
-        "hash": "pose:d965b56aeeaa0ba73f307de93a1045c86d4d4df143f8cd6ff3abd9ce19b2bec4"
+        "hash": "pose@1440:d965b56aeeaa0ba73f307de93a1045c86d4d4df143f8cd6ff3abd9ce19b2bec4"
       },
-      "sha256": "3ca701e8f671624bbd3242aa80ade28542431c7143fb3f1d21a96b498e8c9b5a"
+      "sha256": "057c0dfcddeef2eb35bd11f00e37334b8ceb0fb2019c03c1a3c43f25bcecae21"
     },
     "char.serena.pose.rilassata": {
       "id": "char.serena.pose.rilassata",
       "path": "char/serena/pose/rilassata.webp",
       "kind": "image",
-      "width": 413,
-      "height": 1080,
+      "width": 550,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1923,16 +2353,16 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:289",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/pose/01-posa-rilassata.png",
-        "hash": "pose:cedcc6affef589fb66b5109860087a3a5ff35c9788c41a346d150087e21ceba6"
+        "hash": "pose@1440:cedcc6affef589fb66b5109860087a3a5ff35c9788c41a346d150087e21ceba6"
       },
-      "sha256": "c27f9e17ea24b9491cca0488c8e826ddd43408e40a590ba777d9e39cfa18a76f"
+      "sha256": "eb1c697d7dbd4dcc045b824e0c40c572d0745daa2825028bb4306434ab0143cc"
     },
     "char.serena.pose.saluto": {
       "id": "char.serena.pose.saluto",
       "path": "char/serena/pose/saluto.webp",
       "kind": "image",
-      "width": 463,
-      "height": 1080,
+      "width": 618,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -1943,9 +2373,9 @@
         "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
         "nodeId": "188:291",
         "origin": "assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/pose/03-saluto.png",
-        "hash": "pose:a94edf62571cf588bf7508995e33bd09dcd96d870586b1dc8baa720df090b230"
+        "hash": "pose@1440:a94edf62571cf588bf7508995e33bd09dcd96d870586b1dc8baa720df090b230"
       },
-      "sha256": "83bfb6e3067b98f703998d6fb6095f7f7ef9ee7d06ba452af1002d97249638d7"
+      "sha256": "18e588a55382fdcb8a978d1f9f0e9f4ee3ed9cd8cf0e5d0353d09cbd1f188c4e"
     },
     "item.caffe": {
       "id": "item.caffe",
@@ -1961,7 +2391,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop:c45a82baef7d28e221f7a8df0efc29e737ec6fb8338c8203cf8ff2fe4e50732c"
+        "hash": "prop@512:c45a82baef7d28e221f7a8df0efc29e737ec6fb8338c8203cf8ff2fe4e50732c"
       },
       "sha256": "c45a82baef7d28e221f7a8df0efc29e737ec6fb8338c8203cf8ff2fe4e50732c"
     },
@@ -1979,7 +2409,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop:bc04d11041a33eb411069ccfea4d71e993e1ded761068ff8529acd2d53736d6e"
+        "hash": "prop@512:bc04d11041a33eb411069ccfea4d71e993e1ded761068ff8529acd2d53736d6e"
       },
       "sha256": "bc04d11041a33eb411069ccfea4d71e993e1ded761068ff8529acd2d53736d6e"
     },
@@ -1997,7 +2427,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop:5929cdb9200246f3bd113a617ca6b72d0c6c877d34df3ff44a9983a6166f4961"
+        "hash": "prop@512:5929cdb9200246f3bd113a617ca6b72d0c6c877d34df3ff44a9983a6166f4961"
       },
       "sha256": "5929cdb9200246f3bd113a617ca6b72d0c6c877d34df3ff44a9983a6166f4961"
     },
@@ -2015,7 +2445,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop:380d47b3ae93c341dace22c0c4e738355bd3c408deebe9c0018ccfc3d4d13583"
+        "hash": "prop@512:380d47b3ae93c341dace22c0c4e738355bd3c408deebe9c0018ccfc3d4d13583"
       },
       "sha256": "380d47b3ae93c341dace22c0c4e738355bd3c408deebe9c0018ccfc3d4d13583"
     },
@@ -2033,7 +2463,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop:0cdbfd5d77378f963f3967f59a476cf73b737302525eb95ec5cd6ecdb45d2bbd"
+        "hash": "prop@512:0cdbfd5d77378f963f3967f59a476cf73b737302525eb95ec5cd6ecdb45d2bbd"
       },
       "sha256": "0cdbfd5d77378f963f3967f59a476cf73b737302525eb95ec5cd6ecdb45d2bbd"
     },
@@ -2051,7 +2481,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop:33335015bd619a078c7f580e59ef4ebd032408cc071b47435c8089dfedea9c59"
+        "hash": "prop@512:33335015bd619a078c7f580e59ef4ebd032408cc071b47435c8089dfedea9c59"
       },
       "sha256": "33335015bd619a078c7f580e59ef4ebd032408cc071b47435c8089dfedea9c59"
     },
@@ -2069,7 +2499,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop:278a28c9d5fe3e15e6eb1680fb8fc00735e9ff181695be8ecbeb1c115c800eb8"
+        "hash": "prop@512:278a28c9d5fe3e15e6eb1680fb8fc00735e9ff181695be8ecbeb1c115c800eb8"
       },
       "sha256": "278a28c9d5fe3e15e6eb1680fb8fc00735e9ff181695be8ecbeb1c115c800eb8"
     },
@@ -2087,7 +2517,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop:dcd81764d3966002a6ff40b95625d985e42d13689ee1d4963981826038b5dbaa"
+        "hash": "prop@512:dcd81764d3966002a6ff40b95625d985e42d13689ee1d4963981826038b5dbaa"
       },
       "sha256": "dcd81764d3966002a6ff40b95625d985e42d13689ee1d4963981826038b5dbaa"
     },
@@ -2105,7 +2535,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop:53701e7e64f22a8428104726dd8b706a5e0c997c7f03fa2c7e36c9466cb6a6c3"
+        "hash": "prop@512:53701e7e64f22a8428104726dd8b706a5e0c997c7f03fa2c7e36c9466cb6a6c3"
       },
       "sha256": "53701e7e64f22a8428104726dd8b706a5e0c997c7f03fa2c7e36c9466cb6a6c3"
     },
@@ -2123,7 +2553,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop:d5753b9b1d84e4343b01deb8b44ab9b17e6f56b4ca4ba9e2cba3bb6debb155ed"
+        "hash": "prop@512:d5753b9b1d84e4343b01deb8b44ab9b17e6f56b4ca4ba9e2cba3bb6debb155ed"
       },
       "sha256": "d5753b9b1d84e4343b01deb8b44ab9b17e6f56b4ca4ba9e2cba3bb6debb155ed"
     },
@@ -2141,7 +2571,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "avatar:00621080777fb5bf1afdca9a57457999b99f7b84983846f8d54288ee99c85c20"
+        "hash": "avatar@512:00621080777fb5bf1afdca9a57457999b99f7b84983846f8d54288ee99c85c20"
       },
       "sha256": "00621080777fb5bf1afdca9a57457999b99f7b84983846f8d54288ee99c85c20"
     },
@@ -2159,7 +2589,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "avatar:1a602e8bc48945511542aa7d1f4dea05d56c22e97d204a5b9779c581260eb05b"
+        "hash": "avatar@512:1a602e8bc48945511542aa7d1f4dea05d56c22e97d204a5b9779c581260eb05b"
       },
       "sha256": "1a602e8bc48945511542aa7d1f4dea05d56c22e97d204a5b9779c581260eb05b"
     },
@@ -2177,7 +2607,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "avatar:ebae30f1a0c5312ae7703b8592b12415e58dee048782e0d699b28b2c7243df3a"
+        "hash": "avatar@512:ebae30f1a0c5312ae7703b8592b12415e58dee048782e0d699b28b2c7243df3a"
       },
       "sha256": "ebae30f1a0c5312ae7703b8592b12415e58dee048782e0d699b28b2c7243df3a"
     },
@@ -2195,7 +2625,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "avatar:716f170f887988a102e4faabff6dea5558b7d6a3c899e20def9762a86298f4a3"
+        "hash": "avatar@512:716f170f887988a102e4faabff6dea5558b7d6a3c899e20def9762a86298f4a3"
       },
       "sha256": "716f170f887988a102e4faabff6dea5558b7d6a3c899e20def9762a86298f4a3"
     },
@@ -2213,7 +2643,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "avatar:36cffaf036989341cf95ec119b00cd573749c7d752a1d27f6013d6f0a682d6fa"
+        "hash": "avatar@512:36cffaf036989341cf95ec119b00cd573749c7d752a1d27f6013d6f0a682d6fa"
       },
       "sha256": "36cffaf036989341cf95ec119b00cd573749c7d752a1d27f6013d6f0a682d6fa"
     },
@@ -2231,7 +2661,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "avatar:0fda75ac573d03551cad0b66a1f613fa4df72eebfcfdcf75b726e5e38065d054"
+        "hash": "avatar@512:0fda75ac573d03551cad0b66a1f613fa4df72eebfcfdcf75b726e5e38065d054"
       },
       "sha256": "0fda75ac573d03551cad0b66a1f613fa4df72eebfcfdcf75b726e5e38065d054"
     },
@@ -2249,7 +2679,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "avatar:159ee2837ae0814ea3e03e0c334662928b16ac4a5df34d0c48c46c80576ada29"
+        "hash": "avatar@512:159ee2837ae0814ea3e03e0c334662928b16ac4a5df34d0c48c46c80576ada29"
       },
       "sha256": "159ee2837ae0814ea3e03e0c334662928b16ac4a5df34d0c48c46c80576ada29"
     },
@@ -2267,7 +2697,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "avatar:fb063a727485e3a632f62f439d6bb1a7bed9abfab855fb8bc9a2b0c667aff30c"
+        "hash": "avatar@512:fb063a727485e3a632f62f439d6bb1a7bed9abfab855fb8bc9a2b0c667aff30c"
       },
       "sha256": "fb063a727485e3a632f62f439d6bb1a7bed9abfab855fb8bc9a2b0c667aff30c"
     },
@@ -2285,7 +2715,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "avatar:c63531ef7387e9a5a7ba93f2cfd6183cb6f7d6268e2823b8bb71a37701a7ba31"
+        "hash": "avatar@512:c63531ef7387e9a5a7ba93f2cfd6183cb6f7d6268e2823b8bb71a37701a7ba31"
       },
       "sha256": "c63531ef7387e9a5a7ba93f2cfd6183cb6f7d6268e2823b8bb71a37701a7ba31"
     },
@@ -2303,7 +2733,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/make-placeholders.mjs",
-        "hash": "avatar:92eaba20a8634f62900adf194c59500d1b6096bf78d4c717c7dfa3ed9cbd32de"
+        "hash": "avatar@512:92eaba20a8634f62900adf194c59500d1b6096bf78d4c717c7dfa3ed9cbd32de"
       },
       "sha256": "92eaba20a8634f62900adf194c59500d1b6096bf78d4c717c7dfa3ed9cbd32de"
     },
@@ -2321,7 +2751,7 @@
       "source": {
         "type": "generated",
         "origin": "scripts/fondali/genera.mjs",
-        "hash": "prop:06636792ea480dcdd89c55f56c0489dd4187e3f13aa720b485116ec97ee6b03f"
+        "hash": "prop@512:06636792ea480dcdd89c55f56c0489dd4187e3f13aa720b485116ec97ee6b03f"
       },
       "sha256": "06636792ea480dcdd89c55f56c0489dd4187e3f13aa720b485116ec97ee6b03f"
     }

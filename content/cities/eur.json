@@ -1915,5 +1915,13 @@
     "Ritiro patente in vista.",
     "Ti cercano pure le Poste."
   ],
-  "credit": "Mappa © OpenStreetMap contributors"
+  "credit": "Mappa © OpenStreetMap contributors",
+  "look": {
+    "tint": "#ffd3c4",
+    "shadow": 7,
+    "shadowOpacity": 0.5,
+    "zoom": 1.3,
+    "headlights": true,
+    "vignette": 0.55
+  }
 }
