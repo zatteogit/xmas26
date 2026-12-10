@@ -74,6 +74,7 @@ export const Node = z.object({
 export type Node = z.infer<typeof Node>;
 
 /* ---------- Layout ---------- */
+export const MARKS = ['dialogo-sinistra', 'dialogo-destra'] as const;
 export const Element = z.object({
   id: Id,
   name: z.string().meta(title('Nome')),
@@ -92,6 +93,7 @@ export const Element = z.object({
   anchorY: z.number().min(0).max(1).default(0.5).meta({ title: 'Anchor Y', step: 0.05 }),
   visible: z.boolean().default(true).meta(title('Visibile')),
   locked: z.boolean().default(false).meta(title('Bloccato')),
+  role: z.enum(MARKS).optional().meta(title('Posto nel dialogo: chi parla da quel lato si mette qui, con i piedi e l’altezza di questa figura (in gioco la figura segnaposto non si vede)')),
   color: color('Colore (token o #hex)').optional(),
   fontSize: z.number().optional().meta(title('Corpo testo')),
   fontToken: z.string().optional().meta(title('Font (display = titoli · heading = intestazioni · body = testo)')),
@@ -286,6 +288,7 @@ export const Trial = z.object({
       character: ref('characters', 'Chi guida').optional(),
       name: z.string().default('').meta(title('Nome sul cartellino (vuoto = quello del personaggio)')),
       color: color('Colore dell’auto').default('#ff3d81'),
+      sprite: asset('Auto vista dall’alto col muso a destra (facoltativa: senza, la disegna il gioco col suo colore)').optional(),
       pace: z.number().min(0.5).max(1.2).default(0.9).meta({ title: 'Passo (1 = veloce quanto chi gioca al massimo)', step: 0.01 }),
     })).min(1).max(5).default([{ id: 'r1', name: 'Rivale', color: '#ff3d81', pace: 0.9 }]).meta(title('Avversari (il primo è quello che si può guidare dal vivo)')),
     challenges: z.array(z.object({

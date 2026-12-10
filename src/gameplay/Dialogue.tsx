@@ -20,13 +20,21 @@ const EMOTE: Record<string, string> = { sorpresa: '!', dubbio: '?', silenzio: 'â
 const aura = (ch?: Character) => (ch?.color ? { '--aura': ch.color } as CSSProperties : undefined);
 
 /** Figura in scena. Al cambio di posa quella vecchia sfuma sotto mentre la nuova entra col movimento scelto. */
-function Actor({ project, ch, pose, side, active, talking, enter, emote, wear }: { project: Project; ch?: Character; pose?: string; side: Side; active: boolean; talking: boolean; enter: string; emote?: string; wear?: Wear }) {
+/** Dove sta in piedi chi parla da un lato, nel campo lungo: lo dice il segno a terra messo nel layout dallo Studio. */
+function markOf(project: Project, layoutId: string | undefined, side: Side): CSSProperties | undefined {
+  const el = project.layouts[layoutId ?? '']?.elements.find((e) => e.role === (side === 'left' ? 'dialogo-sinistra' : 'dialogo-destra'));
+  if (!el) return undefined;
+  const { width, height } = project.game.canvas, feet = el.y + (1 - el.anchorY) * el.height;
+  return { '--mark-x': `${(el.x / width) * 100}%`, '--mark-b': `${height - feet}px`, '--mark-h': `${el.height}px` } as CSSProperties;
+}
+
+function Actor({ project, ch, pose, side, active, talking, enter, emote, wear, mark }: { project: Project; ch?: Character; pose?: string; side: Side; active: boolean; talking: boolean; enter: string; emote?: string; wear?: Wear; mark?: CSSProperties }) {
   const fig = figureOf(project, wear, ch, pose), src = fig.src;
   const seen = useRef(src); const [prev, setPrev] = useState<string>();
   if (seen.current !== src) { setPrev(seen.current); seen.current = src; }
   if (!src) return null;
   return (
-    <div className={`actor ${side} ${active ? 'active' : ''} ${talking ? 'talking' : ''}`} style={aura(ch)}>
+    <div className={`actor ${side} ${active ? 'active' : ''} ${talking ? 'talking' : ''}`} style={{ ...aura(ch), ...mark }} data-testid={`actor-${side}`}>
       {prev && <span key={`out-${prev}`} className="pose out"><img src={prev} alt="" draggable={false} /></span>}
       <span key={src} className={`pose in-${prev ? enter : 'primo'}`}><img src={src} alt={ch?.name ?? ''} draggable={false} /><Hat fig={fig} /></span>
       {emote && <span key={emote + src} className="emote">{EMOTE[emote]}</span>}
@@ -111,7 +119,7 @@ export function Conversation({ project, layoutId, lines, fallback, counter = tru
   return (
     <Stage project={project} layoutId={layoutId} className={`closeup vn shot-${shot} speak-${line.side} ${line.fx === 'shock' ? 'shaken' : ''}`}>
       {line.fx !== 'nessuno' && <div key={`fx-${key}`} className={`fx fx-${line.fx}`} style={aura(speaker)} />}
-      {(['left', 'right'] as const).map((side) => { const l = last(side); return l && <Actor key={side} wear={wear} project={project} ch={project.characters[l.speaker!]} pose={poseOf(l)} side={side} enter={enter} active={l === line} talking={l === line && !full} emote={l === line && !replying && line.emote !== 'nessuna' ? line.emote : undefined} />; })}
+      {(['left', 'right'] as const).map((side) => { const l = last(side); return l && <Actor key={side} wear={wear} mark={markOf(project, layoutId, side)} project={project} ch={project.characters[l.speaker!]} pose={poseOf(l)} side={side} enter={enter} active={l === line} talking={l === line && !full} emote={l === line && !replying && line.emote !== 'nessuna' ? line.emote : undefined} />; })}
       {shot === 'dettaglio' && <CutIn key={`cut-${key}`} project={project} ch={speaker} pose={poseOf(line)} side={line.side} />}
       {shot === 'confronto' && <div key={`duel-${key}`} className="duel">
         <CutIn project={project} ch={speaker} pose={poseOf(line)} side={line.side} half />

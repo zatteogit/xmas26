@@ -4,7 +4,7 @@
   "type": "shop",
   "targetDurationSec": 10,
   "mission": "design",
-  "layout": "poi-design",
+  "layout": "officina",
   "content": "design-bottega",
   "timeoutSec": 15
 }

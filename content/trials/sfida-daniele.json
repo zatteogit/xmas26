@@ -29,7 +29,10 @@
         "from": 0.25,
         "to": 0.4
       }
-    ]
+    ],
+    "playerSprite": "char.luigi.bici",
+    "rivalSprite": "char.daniele.bici",
+    "background": "bg.ciclabile"
   },
   "boxing": {
     "durationSec": 14,
@@ -50,7 +53,18 @@
     "taunts": [
       "Dai, su. Era un buffetto.",
       "Ti aspetto, fai con calma."
-    ]
+    ],
+    "sprites": {
+      "guardia": "char.daniele.box.guardia",
+      "sinistro": "char.daniele.box.sinistro",
+      "destro": "char.daniele.box.destro",
+      "montante": "char.daniele.box.montante",
+      "colpo": "char.daniele.box.colpo",
+      "scoperto": "char.daniele.box.scoperto",
+      "colpito": "char.daniele.box.colpito"
+    },
+    "gloves": "prop.guantoni",
+    "background": "bg.ring"
   },
   "successFeedback": "Va bene, hai vinto. Domani però si corre.",
   "failFeedback": "Non male, per uno che prende l’ascensore.",

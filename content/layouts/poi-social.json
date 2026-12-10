@@ -20,7 +20,7 @@
       "kind": "image",
       "assetId": "char.david.pose.saluto",
       "x": 820,
-      "y": 900,
+      "y": 815,
       "width": 228,
       "height": 520,
       "anchorX": 0.5,
@@ -33,12 +33,40 @@
       "kind": "image",
       "assetId": "char.andrea-s.pose.rilassata",
       "x": 1100,
-      "y": 900,
+      "y": 815,
       "width": 185,
       "height": 520,
       "anchorX": 0.5,
       "anchorY": 1,
       "flipX": true
+    },
+    {
+      "id": "posto-sinistra",
+      "name": "Posto a sinistra nel dialogo",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-1",
+      "x": 560,
+      "y": 838,
+      "width": 199,
+      "height": 640,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false,
+      "role": "dialogo-sinistra"
+    },
+    {
+      "id": "posto-destra",
+      "name": "Posto a destra nel dialogo",
+      "kind": "image",
+      "assetId": "char.gg-social.pose.rilassata",
+      "x": 1360,
+      "y": 838,
+      "width": 259,
+      "height": 640,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false,
+      "role": "dialogo-destra"
     }
   ]
 }

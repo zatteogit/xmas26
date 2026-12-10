@@ -4,6 +4,8 @@ Queste grafiche oggi sono segnaposto disegnati dal codice (forme, avatar tondi, 
 
 Vanno generate fuori da qui (Nano Banana, GPT Image o simili) partendo dalle foto del cast in Figma XXXmas26, così i personaggi restano riconoscibili.
 
+> **Stato (10/12/2026): consegnate tutte.** Le 52 grafiche sono nella tavola Figma «Grafiche di gioco · 52 asset» (pagina Grafiche, nodo 588:2), ogni riquadro col nome dell'ID. Sono state scaricate in `assets/sorgenti-gioco/inbox/` e collegate: pugilato e bici (`trials/sfida-daniele`), fondale e auto del Gran Premio, officina (layout `officina`), icone dei ricambi, cappello di Natale, 23 abiti in alta risoluzione. Il resto di questa pagina resta come riferimento per rigenerarle.
+
 ## Come consegnarle
 
 1. Salva il file con il nome indicato in tabella (PNG con trasparenza, tranne i fondali che possono essere WebP o JPG).

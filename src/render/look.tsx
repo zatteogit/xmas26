@@ -24,7 +24,7 @@ export function figureOf(project: Project, wear: Wear, ch: Character | undefined
     // Tutto in frazioni della figura: così il cappello resta al suo posto a qualsiasi grandezza.
     const f = hatItem.fit, w = head.w * f.scale, hh = (w * a.width * (h.height / h.width)) / a.height;
     const left = head.x + head.w * f.shift - w / 2, top = head.y - hh * f.lift;
-    fig.hat = { src: hatSrc, style: { left: `${left * 100}%`, top: `${top * 100}%`, width: `${w * 100}%`, transformOrigin: `${((0.5 - left) / w) * 100}% ${((1 - top) / hh) * 100}%` } };
+    fig.hat = { src: hatSrc, style: { left: `${left * 100}%`, top: `${top * 100}%`, width: `${w * 100}%`, aspectRatio: `${h.width} / ${h.height}`, transformOrigin: `${((0.5 - left) / w) * 100}% ${((1 - top) / hh) * 100}%` } };
   }
   return fig;
 }

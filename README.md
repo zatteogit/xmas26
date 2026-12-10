@@ -107,6 +107,8 @@ Le modifiche fatte online **non arrivano da sole nel repository**: prima della p
 
 Studio → Dialoghi: ogni battuta ha piano, cambio di posa, effetto di fondo, simbolo, tono e, se serve, le scelte del giocatore. Nel testo `*così*` mette in evidenza, `_così_` è sottovoce, `~così~` trema. I valori di partenza (piano, velocità del testo, pausa sulla punteggiatura) sono in Gioco → «Dialoghi: regia e testo». Se in una vignetta il viso non è centrato, si corregge in Personaggi → «Dove sta il viso nella posa».
 
+Nel campo lungo chi parla sta sui **posti nel dialogo** del layout: due figure segnaposto tratteggiate (elementi con «Posto nel dialogo» = sinistra o destra) che nello Studio si trascinano e si ridimensionano sul canvas. Piedi e altezza del segnaposto diventano quelli del personaggio; in gioco il segnaposto non si vede.
+
 ## Vita di strada
 
 Studio → Città → «Vita di strada»: quanti motorini, autobus, auto in doppia fila, buche e vigili, se si può scendere e prendere le auto degli altri, e tutte le battute. Tasti: frecce o WASD per guidare e camminare, `E` o Invio per scendere e salire, `C` per il clacson, spazio per il freno a mano.

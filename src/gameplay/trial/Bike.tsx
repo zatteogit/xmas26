@@ -108,7 +108,7 @@ export function Bike({ project, trial, auto, paused, live, finish }: StageProps)
   const bg = assetUrl(project, cfg.background);
   return (
     <div className={`bike ${s.hill ? 'hill' : ''}`} data-testid="trial-bike" data-me={Math.round(s.me)} data-rival={Math.round(s.rival)} style={{ '--scroll': `${-s.me * 16}px` } as CSSProperties}>
-      <div className="bike-sky" style={bg ? { backgroundImage: `url("${bg}")` } : undefined} /><div className="bike-far" /><div className="bike-road" />
+      <div className="bike-sky" style={bg ? { backgroundImage: `url("${bg}")` } : undefined} />{!bg && <div className="bike-far" />}<div className="bike-road" />
       {s.hill && <div className="bike-sign">{T.hill}</div>}
       <div className="bike-finish" style={{ transform: `translateX(${(cfg.distance - s.me) * 16}px)` }}>{T.finish}</div>
       <div className="lane rival" style={{ transform: `translateX(${gapPx}px)` }}><Rider src={assetUrl(project, who?.avatar)} sprite={assetUrl(project, cfg.rivalSprite)} lean={0} spin={s.rival * 12} tag={who?.name ?? ''} />{s.surge >= 0 && said.current && s.rival / cfg.distance < cfg.surges[s.surge].at + 0.12 && <em className="shout">{said.current}</em>}</div>

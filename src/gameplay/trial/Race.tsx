@@ -176,9 +176,13 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
   };
   useKey((e) => hold(e, true)); useKey((e) => hold(e, false), 'keyup');
   useFrame(paused, (dt) => {
-    let gas = keys.current.gas || padHeld().rt, brake = keys.current.brake || padHeld().lt;
-    if (auto) { const b = m.bot(); gas = b.gas; brake = b.brake; if (b.key && s.t - botKey.current > 240) { botKey.current = s.t; m.press(b.key); } }
-    const phase = s.phase; m.step(dt, gas, brake, { gas: keys.current.gas2 || padHeld(1).rt, brake: keys.current.brake2 || padHeld(1).lt });
+    const phase = s.phase;
+    // A passi di 16 ms al massimo: un fotogramma perso (o il tempo accelerato) non deve cambiare l'esito della gara.
+    for (let left = dt; left > 0.01; left -= 16) {
+      let gas = keys.current.gas || padHeld().rt, brake = keys.current.brake || padHeld().lt;
+      if (auto) { const b = m.bot(); gas = b.gas; brake = b.brake; if (b.key && s.t - botKey.current > 240) { botKey.current = s.t; m.press(b.key); } }
+      m.step(Math.min(16, left), gas, brake, { gas: keys.current.gas2 || padHeld(1).rt, brake: keys.current.brake2 || padHeld(1).lt });
+    }
     if (phase === 'lights' && s.phase === 'race') say(s.jumped ? cfg.lines.falseStart : cfg.lines.start);
     if (s.rocket && said.current.text !== cfg.lines.rocket && s.t - m.lightsOut < 500) say(cfg.lines.rocket);
     if (s.wide && s.wide !== said.current.wide) { said.current.wide = s.wide; say(pick(cfg.lines.wide) ?? T.tooFast); }
@@ -193,6 +197,7 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
   const lightsOn = s.phase === 'lights' ? Math.min(5, Math.floor((s.t / m.lightsOut) * 6)) : 0;
   const ch = s.ch, q = ch?.def.question, since = s.t - m.lightsOut;
   const sprite = assetUrl(project, cfg.vehicle), bg = assetUrl(project, cfg.background);
+  const rivalArt = cfg.rivals.map((v) => assetUrl(project, v.sprite));
   const line = s.t - said.current.at < 1800 ? said.current.text : '';
   const gates = cfg.challenges.filter((c) => c.lap === s.lap);
   return (
@@ -216,6 +221,7 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
             {cfg.night && <path d={`M${CAR / 2 - 4} -12 L${CAR / 2 + 230} -74 L${CAR / 2 + 230} 74 L${CAR / 2 - 4} 12Z`} fill="url(#beam)" className="beam" />}
             {c.boost > 0 && <path d={`M${-CAR / 2} -8 L${-CAR / 2 - 70} 0 L${-CAR / 2} 8Z`} className="flame" />}
             {mine && sprite ? <g transform="rotate(90)"><image href={sprite} x="-21" y={-CAR / 2} width="42" height={CAR} />{car.paint && <rect x="-21" y={-CAR / 2} width="42" height={CAR} rx="15" fill={car.paint} style={{ mixBlendMode: 'multiply' }} />}</g>
+              : rivalArt[i] ? <image href={rivalArt[i]} x={-CAR / 2 - 6} y="-21" width={CAR + 12} height="42" preserveAspectRatio="xMidYMid meet" />
               : <><rect x={-CAR / 2} y="-20" width={CAR} height="40" rx="14" fill={col} stroke="#0b0b12" strokeWidth="4" /><rect x="2" y="-14" width="14" height="28" rx="5" fill="#0b0b12" opacity=".7" /></>}
             <rect x={-CAR / 2 - 2} y="-17" width="5" height="9" fill="#ff2b2b" filter="url(#glow)" /><rect x={-CAR / 2 - 2} y="8" width="5" height="9" fill="#ff2b2b" filter="url(#glow)" />
             <g transform={`rotate(${(-p.a * 180) / Math.PI})`} className="plate"><rect x="-74" y="-78" width="148" height="38" rx="8" fill={mine ? '#fff' : col} /><text y="-50">{names[i]}</text></g>
