@@ -379,21 +379,21 @@
           "type": "caption",
           "startMs": 1500,
           "durationMs": 4500,
-          "text": "EUR, mattina presto. Sul Fungo qualcuno sposta l’aria con molta calma."
+          "text": "EUR, sette del mattino. In cima al Fungo qualcuno sposta l’aria. Piano."
         },
         {
           "id": "sub-2",
           "type": "caption",
           "startMs": 7000,
           "durationMs": 6000,
-          "text": "Paolo pratica tai chi. Gli riesce bene, perché non ha fretta."
+          "text": "È Paolo. Tai chi. L’unica riunione della giornata che finisce in orario."
         },
         {
           "id": "sub-3",
           "type": "caption",
           "startMs": 16500,
           "durationMs": 5000,
-          "text": "Paolo, ti cercavo. Ci sono quattro cose aperte e…",
+          "text": "Paolo! Copy, design, social, analytics: quattro posti scoperti e nessuno che li copre.",
           "speaker": "luigi"
         },
         {
@@ -401,7 +401,7 @@
           "type": "caption",
           "startMs": 22500,
           "durationMs": 4500,
-          "text": "Luigi. Respira.",
+          "text": "Luigi. Respira. La soluzione ce l’hai già.",
           "speaker": "paolo"
         },
         {
@@ -409,7 +409,7 @@
           "type": "caption",
           "startMs": 29000,
           "durationMs": 7000,
-          "text": "Qualunque cosa succeda… ricordati della I.",
+          "text": "Usa l’A.I.",
           "speaker": "paolo"
         },
         {
@@ -417,7 +417,7 @@
           "type": "caption",
           "startMs": 37000,
           "durationMs": 4000,
-          "text": "Della I? Quale I?",
+          "text": "L’A.I.? In che senso, l’A.I.?",
           "speaker": "luigi"
         },
         {
@@ -425,14 +425,14 @@
           "type": "caption",
           "startMs": 46000,
           "durationMs": 3500,
-          "text": "Paolo si dissolve in petali di ciliegio. Senza fretta, anche stavolta."
+          "text": "Paolo si dissolve in petali di ciliegio. I dettagli, come sempre, a seguire."
         },
         {
           "id": "sub-8",
           "type": "caption",
           "startMs": 51000,
           "durationMs": 8000,
-          "text": "La I… di «ad interim». Certo. Tocca a me. A tutti e quattro i me.",
+          "text": "A.I.… Ad Interim! Ma certo. Li copro io. Tutti e quattro. Che sarà mai.",
           "speaker": "luigi"
         }
       ]

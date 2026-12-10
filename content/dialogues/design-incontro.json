@@ -7,32 +7,32 @@
       "speaker": "luigi",
       "pose": "posa-2",
       "side": "left",
-      "text": "Fammi indovinare: tu sei me, ma allineato a sinistra.",
-      "durationMs": 4400
+      "text": "Fammi indovinare: sei me, ma allineato a sinistra.",
+      "durationMs": 4200
     },
     {
       "id": "l2",
       "speaker": "gg-design",
       "pose": "decisa",
       "side": "right",
-      "text": "Su una griglia a dodici colonne. Ad interim, tengo insieme i pezzi.",
-      "durationMs": 4400
+      "text": "Ad interim al design. Sto rinominando i livelli uno per uno. Sono a «Rettangolo 847».",
+      "durationMs": 5880
     },
     {
       "id": "l3",
       "speaker": "luigi",
       "pose": "posa-4",
       "side": "left",
-      "text": "E la I? Ha a che fare con un’icona?",
-      "durationMs": 4400
+      "text": "Non esiste un modo più veloce?",
+      "durationMs": 3600
     },
     {
       "id": "l4",
       "speaker": "gg-design",
       "pose": "pensierosa",
       "side": "right",
-      "text": "Con l’ordine delle cose. Mostrami che lo conosci.",
-      "durationMs": 4400
+      "text": "Dicono di sì. Una cosa con due lettere. Non ho avuto tempo di guardarla. Dammi una mano con questi.",
+      "durationMs": 6500
     }
   ]
 }

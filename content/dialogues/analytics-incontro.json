@@ -7,32 +7,32 @@
       "speaker": "luigi",
       "pose": "posa-2",
       "side": "left",
-      "text": "L’ultima copia. Tu conti le cose, vero?",
-      "durationMs": 4400
+      "text": "L’ultimo. Tu sei quello che conta le cose.",
+      "durationMs": 3816
     },
     {
       "id": "l2",
       "speaker": "gg-analytics",
       "pose": "decisa",
       "side": "right",
-      "text": "Conto tutto. Anche quante volte hai detto «ad interim»: undici.",
-      "durationMs": 4400
+      "text": "Tutte. Col pallottoliere. Esempio: tu hai detto «ad interim» undici volte. Paolo, zero.",
+      "durationMs": 5976
     },
     {
       "id": "l3",
       "speaker": "luigi",
       "pose": "posa-4",
       "side": "left",
-      "text": "Allora dimmelo tu: cos’è la I?",
-      "durationMs": 4400
+      "text": "Zero? Ha detto «A.I.», l’ho sentito benissimo.",
+      "durationMs": 4008
     },
     {
       "id": "l4",
       "speaker": "gg-analytics",
       "pose": "pensierosa",
       "side": "right",
-      "text": "Non ho abbastanza dati. Ma ho una prova, e quella sì che è significativa.",
-      "durationMs": 4400
+      "text": "Appunto. C’è uno scarto che non mi torna. Ma prima i numeri: abbinami questi.",
+      "durationMs": 5832
     }
   ]
 }

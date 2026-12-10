@@ -1,7 +1,7 @@
 {
   "id": "copy-missione",
   "title": "Missione GG Copy completata",
-  "text": "Hai recuperato la prima copia.",
+  "text": "Prima copia recuperata. Ha chiesto di rileggere questa frase.",
   "image": "reward.badge",
   "effects": [
     {
