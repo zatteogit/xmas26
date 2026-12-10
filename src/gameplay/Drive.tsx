@@ -10,9 +10,13 @@ import { readPad } from './gamepad';
 import { poseOnRoute } from './route';
 import type { ModuleProps } from './types';
 
-type Controls = { left: boolean; right: boolean; gas: boolean; brake: boolean; handbrake: boolean; paused: boolean; autopilot: boolean; timed: boolean };
-type Telemetry = { x: number; y: number; heading: number; kmh: number; progress: number; meters: number; towing: boolean };
-type Hooks = { onPickup: (gain: number, total: number, combo: number) => void; onMove: (t: Telemetry) => void; onBump: () => void; onArrive: () => void };
+/** `action` e `horn` contano le pressioni: la scena reagisce quando il numero cambia. */
+type Controls = { left: boolean; right: boolean; gas: boolean; brake: boolean; handbrake: boolean; paused: boolean; autopilot: boolean; timed: boolean; action: number; horn: number };
+type Telemetry = { x: number; y: number; heading: number; kmh: number; progress: number; meters: number; towing: boolean; onFoot: boolean; prompt: string };
+type Hooks = { onPickup: (gain: number, total: number, combo: number) => void; onMove: (t: Telemetry) => void; onBump: () => void; onArrive: () => void; onCrime: () => void; onSound: (name: 'horn' | 'whistle' | 'door' | 'bump') => void };
+/** Un veicolo fermo o guidato. `rot`: di quanto la sua grafica è ruotata rispetto alla direzione di marcia. */
+type Ride = { img: Phaser.GameObjects.Image; x: number; y: number; heading: number; rot: number; hazard?: Phaser.GameObjects.Graphics };
+type Npc = { kind: 'auto' | 'scooter' | 'bus'; road: number; d: number; len: number; dir: 1 | -1; speed: number; r: number; phase: number; scared: number; x: number; y: number; img: Phaser.GameObjects.Image };
 
 // Guida: valori in pixel mondo al secondo per un'auto lunga circa 130 px; la città li riduce con «Grandezza di auto e oggetti».
 const STEER = 2.9, GRIP = 12, GRIP_HANDBRAKE = 1.3;
@@ -24,7 +28,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
   const col = (name: string, fallback: string) => hexToNumber(tokenColor(theme, name, fallback));
   const { main, roadWidth } = city; const last = main.length - 1; const end = main[last];
   const K = city.def.vehicleScale, V = K * city.def.speedScale, ground = city.def.ground, S = city.def.worldScale;
-  const H = city.def.handling, L = city.def.look;
+  const H = city.def.handling, L = city.def.look, ST = city.def.street, WALK = 190 * V * ST.walkSpeed;
   const ACCEL = 720 * V * H.acceleration, BRAKE = 1500 * V, REVERSE = 320 * V, TOP = 780 * V * H.topSpeed, TOP_GRASS = TOP * H.offroad, RADIUS = 44 * K;
   const label = (size: number, stroke: number) => ({ fontFamily: theme.fonts.heading ?? theme.fonts.body, fontSize: `${Math.round(size * K)}px`, fontStyle: 'bold', color: tokenColor(theme, 'text'), stroke: tokenColor(theme, 'bg'), strokeThickness: Math.round(stroke * K) });
   return class DriveScene extends Phaser.Scene {
@@ -37,7 +41,10 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
     mask: Uint8Array | null = null; mw = 0; mh = 0;
     rail = false; towing = false; p = 0; lateral = 0; blend = 1; from = { x: 0, y: 0, h: 0 };
     items: { index: number; x: number; y: number; offset: number; credits: number; img: Phaser.GameObjects.Image; taken: boolean; missed: boolean }[] = [];
-    npcs: { road: number; d: number; len: number; dir: 1 | -1; speed: number; x: number; y: number; img: Phaser.GameObjects.Image }[] = [];
+    npcs: Npc[] = [];
+    /** A piedi o al volante; `ride` è il veicolo in uso (o l'ultimo lasciato), `parked` quelli fermi in cui si può salire. */
+    onFoot = false; ride!: Ride; parked: Ride[] = []; walker!: Phaser.GameObjects.Image; actionSeen = controls.action; hornSeen = controls.horn; prompt = ''; said = 0;
+    holes: { x: number; y: number; hit: number }[] = []; wardens: { x: number; y: number; last: number }[] = [];
 
     preload() {
       for (const id of [route.vehicle, route.pickupAsset, ...(ground ? [city.def.background] : []), ...city.landmarks.flatMap((l) => (l.image ? [l.image] : []))]) {
@@ -48,6 +55,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
     }
 
     create() {
+      if (import.meta.env.DEV) (window as unknown as { __drive?: unknown }).__drive = this; // solo in sviluppo: i test guardano dentro la scena
       const g = this.add.graphics();
       g.fillStyle(col('grass', '#2f6f5e'), 1).fillRect(-3000, -3000, city.width + 6000, city.height + 6000); // prato oltre i confini: la camera non si blocca ai bordi
       if (ground && this.textures.exists(city.def.background)) {
@@ -103,11 +111,49 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       shape.generateTexture('npc', 128, 70); shape.destroy();
       // Traffico: auto che vanno avanti e indietro sulle altre strade, tenendo la destra.
       const rand = rng(city.def.seed * 7919 + 13); const paint = [col('ok', '#3ddc97'), col('muted', '#c9bfe0'), col('ko', '#ff6b6b'), col('text', '#ffffff')];
-      for (let i = 0; i < city.def.traffic && city.roads.length > 1; i++) {
-        const road = 1 + Math.floor(rand() * (city.roads.length - 1)); const r = city.roads[road];
-        let len = 0; for (let k = 1; k < r.length; k++) len += Math.hypot(r[k].x - r[k - 1].x, r[k].y - r[k - 1].y);
-        this.npcs.push({ road, len, d: rand() * len, dir: rand() < 0.5 ? 1 : -1, speed: (200 + rand() * 160) * V, x: -9999, y: -9999, img: this.add.image(0, 0, 'npc').setScale(K).setTint(paint[i % paint.length]) });
-      }
+      const tex = (key: string, w: number, h: number, draw: (s: Phaser.GameObjects.Graphics) => void) => { const s = this.make.graphics({}, false); draw(s); s.generateTexture(key, w, h); s.destroy(); };
+      tex('scooter', 76, 34, (s) => { s.fillStyle(0xffffff, 1).fillRoundedRect(0, 10, 76, 14, 7); s.fillStyle(0x222233, 1).fillEllipse(34, 17, 22, 30); s.fillStyle(0xf2f2f2, 1).fillCircle(38, 17, 9); });
+      tex('bus', 250, 78, (s) => { s.fillStyle(0xffffff, 1).fillRoundedRect(0, 0, 250, 78, 14); s.fillStyle(0x222233, 1).fillRoundedRect(216, 8, 22, 62, 6); for (let x = 22; x < 200; x += 44) s.fillRoundedRect(x, 5, 30, 8, 3).fillRoundedRect(x, 65, 30, 8, 3); });
+      tex('walker', 44, 44, (s) => { s.fillStyle(0xffffff, 1).fillEllipse(20, 22, 20, 38); s.fillStyle(0x3a2a20, 1).fillCircle(23, 22, 10); });
+      tex('vigile', 52, 52, (s) => { s.fillStyle(0x24345c, 1).fillEllipse(24, 26, 22, 40); s.fillStyle(0xffffff, 1).fillCircle(27, 26, 12); s.fillStyle(0xd22b2b, 1).fillCircle(40, 6, 6); });
+      // Traffico: auto, motorini e autobus che vanno avanti e indietro sulle altre strade.
+      const spawn = (kind: Npc['kind'], count: number, key: string, speed: number, r: number, tint: (i: number) => number) => {
+        for (let i = 0; i < count && city.roads.length > 1; i++) {
+          const road = 1 + Math.floor(rand() * (city.roads.length - 1)); const line = city.roads[road];
+          let len = 0; for (let k = 1; k < line.length; k++) len += Math.hypot(line[k].x - line[k - 1].x, line[k].y - line[k - 1].y);
+          this.npcs.push({ kind, road, len, d: rand() * len, dir: rand() < 0.5 ? 1 : -1, speed: (200 + rand() * 160) * V * speed, r, phase: rand() * 6, scared: 0, x: -9999, y: -9999, img: this.add.image(0, 0, key).setScale(K).setTint(tint(i)) });
+        }
+      };
+      spawn('auto', city.def.traffic, 'npc', 1, 52 * K, (i) => paint[i % paint.length]);
+      spawn('scooter', ST.scooters, 'scooter', 1.5, 26 * K, (i) => paint[(i + 1) % paint.length]);
+      spawn('bus', ST.buses, 'bus', 0.55, 96 * K, () => col('ko', '#c8402f'));
+
+      // Vita di strada lungo il percorso: buche, auto in doppia fila con le quattro frecce, vigili sul marciapiede.
+      const along = (count: number, lateral: (side: number) => number, place: (pose: { x: number; y: number; angle: number }, i: number) => void) => {
+        for (let i = 0; i < count; i++) {
+          const at = 0.07 + (0.86 * (i + 0.2 + rand() * 0.6)) / count, side = rand() < 0.5 ? -1 : 1;
+          const busy = (sd: number) => route.pickups.some((pk) => Math.abs(pk.at - at) < 0.035 && pk.offset * sd > 0.2);
+          place(poseOnRoute(main, at, lateral(busy(side) ? -side : side)), i);
+        }
+      };
+      const holes = this.add.graphics();
+      along(ST.potholes, (sd) => sd * rand() * roadWidth * 0.2, (q) => {
+        if (this.under(q.x, q.y) !== ROAD) return;
+        holes.fillStyle(0x000000, 0.2).fillEllipse(q.x, q.y, 58 * K, 40 * K); holes.fillStyle(0x1c1626, 0.6).fillEllipse(q.x + 2 * K, q.y + 2 * K, 44 * K, 28 * K);
+        this.holes.push({ x: q.x, y: q.y, hit: -9 });
+      });
+      along(ST.doubleParked, (sd) => sd * roadWidth * 0.34, (q, i) => {
+        if (this.under(q.x, q.y) !== ROAD) return;
+        const img = this.add.image(q.x, q.y, 'npc').setScale(K).setTint(paint[(i + 2) % paint.length]).setRotation(q.angle);
+        const hazard = this.add.graphics().setPosition(q.x, q.y).setRotation(q.angle); hazard.fillStyle(0xffa320, 1);
+        for (const [hx, hy] of [[-58, -30], [-58, 30], [58, -30], [58, 30]]) hazard.fillCircle(hx * K, hy * K, 9 * K);
+        this.tweens.add({ targets: hazard, alpha: 0.05, duration: 380, yoyo: true, repeat: -1 });
+        this.parked.push({ img, x: q.x, y: q.y, heading: q.angle, rot: 0, hazard });
+      });
+      along(ST.wardens, (sd) => sd * roadWidth * 0.62, (q) => {
+        this.add.image(q.x, q.y, 'vigile').setScale(K * 2.1).setRotation(q.angle + Math.PI / 2);
+        this.wardens.push({ x: q.x, y: q.y, last: -9 });
+      });
 
       // Fumo di gomme e polvere: una nuvoletta riusata.
       const puff = this.make.graphics({}, false); puff.fillStyle(0xffffff, 1).fillCircle(16, 16, 16); puff.generateTexture('puff', 32, 32); puff.destroy();
@@ -119,6 +165,8 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         for (const sx of [-1, 1]) for (const [len, al] of [[320, 0.04], [250, 0.05], [180, 0.06], [110, 0.07]] as const) g2.fillStyle(0xfff0b8, al).fillTriangle(sx * 26 * K, -58 * K, sx * 26 * K - 70 * K * (len / 300), -(58 + len) * K, sx * 26 * K + 70 * K * (len / 300), -(58 + len) * K);
       }
       this.car = this.add.image(this.x, this.y, route.vehicle).setDisplaySize(cw, chh);
+      this.ride = { img: this.car, x: this.x, y: this.y, heading: 0, rot: Math.PI / 2 };
+      this.walker = this.add.image(this.x, this.y, 'walker').setScale(K * 2.1).setVisible(false);
       this.heading = poseOnRoute(main, 0).angle; this.rail = controls.autopilot;
 
       const top = this.add.graphics(); const tones = [col('building', '#e9dfc8'), col('buildingAlt', '#d7c7ea'), col('buildingShade', '#f6f1e6'), col('buildingWarm', '#d8ccb6')];
@@ -156,9 +204,59 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       if (ground) this.cameras.main.setBounds(0, 0, city.width, city.height); // la mappa finisce lì: niente prato finto oltre il bordo
     }
 
-    float(text: string, color: string) {
-      const t = this.add.text(this.x, this.y - 70 * K, text, { ...label(48, 10), color }).setOrigin(0.5);
+    float(text: string, color: string, x = this.x, y = this.y) {
+      const t = this.add.text(x, y - 70 * K, text, { ...label(48, 10), color }).setOrigin(0.5);
       this.tweens.add({ targets: t, y: t.y - 110 * K, alpha: 0, duration: 900, onComplete: () => t.destroy() });
+    }
+
+    /** Una battuta di strada, a rotazione: i testi stanno nei contenuti della città. */
+    say(lines: string[], x = this.x, y = this.y) { if (lines.length) this.float(lines[this.said++ % lines.length], tokenColor(theme, 'text'), x, y); }
+    solid(x: number, y: number) { const u = this.under(x, y); return u === WATER || u === SOLID; }
+
+    /** Il veicolo più vicino in cui salire: uno fermo, oppure quello di qualcun altro. */
+    reach(): { ride?: Ride; npc?: Npc } | undefined {
+      let best: { ride?: Ride; npc?: Npc } | undefined, min = 190 * K;
+      for (const r of this.parked) { const d = Math.hypot(r.x - this.x, r.y - this.y); if (d < min) { min = d; best = { ride: r }; } }
+      if (ST.carjack) for (const n of this.npcs) { const d = Math.hypot(n.x - this.x, n.y - this.y) - n.r * 0.5; if (d < min) { min = d; best = { npc: n }; } }
+      return best;
+    }
+    /** Si mette al volante di un veicolo. */
+    mount(r: Ride) {
+      this.parked = this.parked.filter((x) => x !== r); r.hazard?.destroy(); r.hazard = undefined;
+      this.ride = r; this.car = r.img; this.x = r.x; this.y = r.y; this.heading = r.heading; this.vx = this.vy = 0; this.onFoot = false;
+      this.walker.setVisible(false); this.children.bringToTop(r.img);
+      this.carShadow.setTexture(r.img.texture.key).setDisplaySize(r.img.displayWidth, r.img.displayHeight).setVisible(true);
+      this.cameras.main.startFollow(r.img, true, 0.3, 0.3); hooks.onSound('door');
+    }
+    /** Scende: l'auto resta dov'è, chi guida esce dal lato sinistro. */
+    alight() {
+      const r = this.ride, fx = Math.cos(this.heading), fy = Math.sin(this.heading);
+      r.x = this.x; r.y = this.y; r.heading = this.heading; this.parked.push(r); this.onFoot = true; this.vx = this.vy = 0;
+      const sx = this.x + fy * 44 * K, sy = this.y - fx * 44 * K; if (!this.solid(sx, sy)) { this.x = sx; this.y = sy; }
+      this.walker.setPosition(this.x, this.y).setVisible(true); this.children.bringToTop(this.walker); this.carShadow.setVisible(false);
+      this.cameras.main.startFollow(this.walker, true, 0.3, 0.3); hooks.onSound('door'); this.say(ST.lines.exit);
+    }
+    /** Sale sul veicolo a portata; se è di qualcun altro, quello resta a piedi a protestare. */
+    board() {
+      const t = this.reach(); if (!t) return;
+      if (t.ride) return this.mount(t.ride);
+      const n = t.npc!; this.npcs = this.npcs.filter((x) => x !== n);
+      const out = this.add.image(n.x + Math.sin(n.img.rotation) * 60 * K, n.y - Math.cos(n.img.rotation) * 60 * K, 'walker').setScale(K * 2.1).setTint(0xffd9a0);
+      this.tweens.add({ targets: out, angle: { from: -25, to: 25 }, duration: 160, yoyo: true, repeat: -1 });
+      this.say(ST.lines.carjack, out.x, out.y); hooks.onCrime();
+      this.mount({ img: n.img, x: n.x, y: n.y, heading: n.img.rotation, rot: 0 });
+    }
+    /** A piedi: stessi tasti dell'auto, senza inerzia. */
+    walk(dt: number) {
+      const pad = readPad();
+      const steer = Math.max(-1, Math.min(1, (controls.right ? 1 : 0) - (controls.left ? 1 : 0) + pad.steer));
+      const go = Math.max(controls.gas ? 1 : 0, pad.gas) - 0.6 * Math.max(controls.brake ? 1 : 0, pad.brake);
+      this.heading += steer * 4.2 * dt;
+      const fx = Math.cos(this.heading), fy = Math.sin(this.heading); this.vx = fx * go * WALK; this.vy = fy * go * WALK;
+      const nx = this.x + this.vx * dt, ny = this.y + this.vy * dt;
+      if (!this.solid(nx, ny) || this.solid(this.x, this.y)) { this.x = nx; this.y = ny; } else if (!this.solid(nx, this.y)) this.x = nx; else if (!this.solid(this.x, ny)) this.y = ny;
+      this.x = Math.max(RADIUS, Math.min(city.width - RADIUS, this.x)); this.y = Math.max(RADIUS, Math.min(city.height - RADIUS, this.y));
+      this.walker.setScale(K * 2.1 * (1 + (go ? 0.08 * Math.sin(this.clock * 16) : 0)));
     }
 
     /** Cosa c'è sotto le ruote: strada, acqua o altro. */
@@ -176,6 +274,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
 
     /** Il GPS prende il volante dalla posizione attuale e si riallinea al percorso senza scatti. */
     toRail(towing: boolean) {
+      if (this.onFoot) { this.ride.x = this.x; this.ride.y = this.y; this.ride.heading = this.heading; this.mount(this.ride); } // l'auto raggiunge chi è a piedi: il GPS non aspetta
       this.rail = true; this.towing = towing; this.p = this.index / last; this.lateral = 0;
       this.from = { x: this.x, y: this.y, h: this.heading }; this.blend = 0;
     }
@@ -275,20 +374,43 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         this.vx = (this.x - px) / Math.max(dt, 1e-3); this.vy = (this.y - py) / Math.max(dt, 1e-3);
         this.index = Math.round(Math.min(1, this.p) * last);
       } else {
-        this.drive(dt);
+        if (controls.action !== this.actionSeen && ST.onFoot) this.onFoot ? this.board() : this.alight();
+        if (this.onFoot) this.walk(dt); else this.drive(dt);
         this.index = nearestIndex(main, this.x, this.y, this.index).index;
         if (Math.floor(this.clock * 2) !== Math.floor((this.clock - dt) * 2)) { const far = nearestIndex(main, this.x, this.y, -1); if (far.dist < roadWidth && far.index > this.index && far.index - this.index < last * 0.4) this.index = far.index; } // scorciatoie sì, salti da un capo all'altro no
       }
 
+      this.actionSeen = controls.action;
+      if (controls.horn !== this.hornSeen) { // clacson: chi è davanti si fa da parte (di solito)
+        this.hornSeen = controls.horn;
+        if (!this.onFoot) { hooks.onSound('horn'); this.say(ST.lines.horn); for (const n of this.npcs) if (Math.hypot(n.x - this.x, n.y - this.y) < 520 * K) n.scared = this.clock + 1.6; }
+      }
+      const speedNow = Math.hypot(this.vx, this.vy);
+      for (const h of this.holes) if (!this.onFoot && this.clock - h.hit > 2 && Math.hypot(h.x - this.x, h.y - this.y) < 34 * K) {
+        h.hit = this.clock; this.cameras.main.shake(130, 0.006); hooks.onSound('bump'); this.say(ST.lines.pothole);
+        if (!this.rail) { this.vx *= 0.55; this.vy *= 0.55; }
+      }
+      for (const w of this.wardens) if (!this.onFoot && this.clock - w.last > 5 && speedNow > TOP * 0.6 && Math.hypot(w.x - this.x, w.y - this.y) < 190 * K) {
+        w.last = this.clock; hooks.onSound('whistle'); this.say(ST.lines.warden, w.x, w.y); if (!this.rail) hooks.onCrime();
+      }
+      if (!this.rail && !this.onFoot) for (const r of this.parked) { // auto ferme: ci si sbatte contro
+        const d = Math.hypot(this.x - r.x, this.y - r.y), min = RADIUS + 46 * K; if (d >= min || d < 1e-3) continue;
+        const nx = (this.x - r.x) / d, ny = (this.y - r.y) / d; this.x += nx * (min - d); this.y += ny * (min - d);
+        const vn = this.vx * nx + this.vy * ny; if (vn < 0) { this.vx -= 1.4 * vn * nx; this.vy -= 1.4 * vn * ny; this.bump(-vn, r.hazard && ST.lines.doubleParked.length ? ST.lines.doubleParked : undefined); }
+      }
+      this.prompt = '';
+      if (this.onFoot) { const t = this.reach(); this.prompt = t ? (t.npc ? ST.hints.steal : ST.hints.enter) : ''; }
+
       for (const n of this.npcs) {
-        const r = city.roads[n.road]; const near = Math.hypot(n.x - this.x, n.y - this.y);
-        if (near > 300 * K || this.rail) n.d += n.dir * n.speed * dt; // danno la precedenza a chi guida a mano
+        const r = city.roads[n.road]; const near = Math.hypot(n.x - this.x, n.y - this.y), scared = n.scared > this.clock;
+        if (near > 300 * K || this.rail || this.onFoot && near > 90 * K) n.d += n.dir * n.speed * (scared ? 1.5 : 1) * dt; // danno la precedenza a chi guida a mano e si fermano davanti a chi è a piedi
         if (n.d > n.len) { n.d = n.len; n.dir = -1; } else if (n.d < 0) { n.d = 0; n.dir = 1; }
-        const pose = poseOnRoute(r, n.d / n.len, ground ? 0 : n.dir * roadWidth * 0.24); n.x = pose.x; n.y = pose.y;
-        if (near < RADIUS + 52 * K) {
+        const weave = (n.kind === 'scooter' ? Math.sin(this.clock * 3 + n.phase) * roadWidth * 0.16 : 0) + (scared ? n.dir * roadWidth * 0.3 : 0);
+        const pose = poseOnRoute(r, n.d / n.len, (ground ? 0 : n.dir * roadWidth * 0.24) + weave); n.x = pose.x; n.y = pose.y;
+        if (near < RADIUS + n.r && !this.onFoot) {
           const nx = (this.x - n.x) / (near || 1), ny = (this.y - n.y) / (near || 1);
           if (this.rail) { n.x -= nx * 90 * K; n.y -= ny * 90 * K; } // si scansano davanti all'autopilota
-          else { this.x += nx * (RADIUS + 52 * K - near); this.y += ny * (RADIUS + 52 * K - near); const vn = this.vx * nx + this.vy * ny; if (vn < 0) { this.vx -= 1.5 * vn * nx; this.vy -= 1.5 * vn * ny; this.bump(-vn); } }
+          else { this.x += nx * (RADIUS + n.r - near); this.y += ny * (RADIUS + n.r - near); const vn = this.vx * nx + this.vy * ny; const lines = n.kind === 'scooter' ? ST.lines.scooter : n.kind === 'bus' ? ST.lines.bus : []; if (vn < 0) { this.vx -= 1.5 * vn * nx; this.vy -= 1.5 * vn * ny; this.bump(-vn, lines.length ? lines : undefined); } }
         }
         n.img.setPosition(n.x, n.y).setRotation(pose.angle + (n.dir < 0 ? Math.PI : 0));
       }
@@ -305,21 +427,21 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       }
 
       const speed = Math.hypot(this.vx, this.vy);
-      this.car.setPosition(this.x, this.y).setRotation(this.heading + Math.PI / 2);
-      this.carShadow.setPosition(this.x + 9 * K, this.y + 12 * K).setRotation(this.car.rotation); this.beams?.setPosition(this.x, this.y).setRotation(this.car.rotation);
-      const cam = this.cameras.main; cam.setZoom(cam.zoom + ((0.95 - 0.25 * Math.min(1, speed / TOP)) * L.zoom - cam.zoom) * Math.min(1, 2 * dt));
+      if (this.onFoot) this.walker.setPosition(this.x, this.y).setRotation(this.heading);
+      else { this.car.setPosition(this.x, this.y).setRotation(this.heading + this.ride.rot); this.carShadow.setPosition(this.x + 9 * K, this.y + 12 * K).setRotation(this.car.rotation); }
+      this.beams?.setVisible(!this.onFoot).setPosition(this.x, this.y).setRotation(this.heading + Math.PI / 2);
+      const cam = this.cameras.main; cam.setZoom(cam.zoom + ((this.onFoot ? 1.45 : 0.95 - 0.25 * Math.min(1, speed / TOP)) * L.zoom - cam.zoom) * Math.min(1, (this.onFoot ? 4 : 2) * dt));
       // La camera guarda avanti: più si corre, più strada si vede davanti al cofano.
       const reach = Math.min(0.32 * Math.min(cam.width, cam.height) / cam.zoom, 0.45 * speed) / (speed || 1), ease = Math.min(1, 3 * dt);
       this.lookX += (this.vx * reach - this.lookX) * ease; this.lookY += (this.vy * reach - this.lookY) * ease; cam.setFollowOffset(-this.lookX, -this.lookY);
-      cam.setFollowOffset(cam.followOffset.x + (-this.vx * 0.3 - cam.followOffset.x) * Math.min(1, 3 * dt), cam.followOffset.y + (-this.vy * 0.3 - cam.followOffset.y) * Math.min(1, 3 * dt));
       // Linea del GPS: dal punto del percorso più vicino in avanti.
       const ahead = main.slice(this.index, Math.min(last, this.index + 170) + 1).map((p) => new Phaser.Math.Vector2(p.x, p.y));
       this.gps.clear().lineStyle(44 * K, col('bg', '#1a1430'), 0.55).strokePoints(ahead, false, false); // bordo scuro: la linea si legge su qualsiasi luce
       this.gps.lineStyle(26 * K, col('accent', '#ff3d81'), 0.95).strokePoints(ahead, false, false);
 
       const left = Math.hypot(end.x - this.x, end.y - this.y);
-      hooks.onMove({ x: this.x / city.def.worldScale, y: this.y / city.def.worldScale, heading: this.heading, kmh: Math.round((speed * 0.16) / V), progress: this.index / last, meters: Math.round(left / 12 / K), towing: this.towing });
-      if ((left < roadWidth * 0.6 + RADIUS && this.index > last * 0.8) || (this.rail && this.p >= 1) || (controls.timed && this.elapsed >= deadline + 1)) { this.arrived = true; this.cameras.main.flash(260, 255, 240, 200); const halo = this.add.circle(end.x, end.y, roadWidth * 0.5).setStrokeStyle(16 * K, col('accent2', '#ffd23f'), 1); this.tweens.add({ targets: halo, scale: 5, alpha: 0, duration: 650 }); }
+      hooks.onMove({ x: this.x / city.def.worldScale, y: this.y / city.def.worldScale, heading: this.heading, kmh: Math.round((speed * 0.16) / V), progress: this.index / last, meters: Math.round(left / 12 / K), towing: this.towing, onFoot: this.onFoot, prompt: this.prompt });
+      if ((left < roadWidth * 0.6 + RADIUS && this.index > last * 0.8) || (this.rail && this.p >= 1) || (controls.timed && this.elapsed >= deadline + 1)) { this.arrived = true; this.say(ST.lines.arrive); this.cameras.main.flash(260, 255, 240, 200); const halo = this.add.circle(end.x, end.y, roadWidth * 0.5).setStrokeStyle(16 * K, col('accent2', '#ffd23f'), 1); this.tweens.add({ targets: halo, scale: 5, alpha: 0, duration: 650 }); }
     }
   };
 }
@@ -329,13 +451,13 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   const city = useMemo(() => buildCity(route, project.cities[route.city], project.game.canvas), [route, project.cities, project.game.canvas]);
   const host = useRef<HTMLDivElement>(null);
   const timed = runner.state.mode !== 'play'; // in Play decide chi gioca: nessun traino
-  const controls = useRef<Controls>({ left: false, right: false, gas: false, brake: false, handbrake: false, paused, autopilot: autopilot || auto, timed });
+  const controls = useRef<Controls>({ left: false, right: false, gas: false, brake: false, handbrake: false, paused, autopilot: autopilot || auto, timed, action: 0, horn: 0 });
   const [credits, setCredits] = useState(0);
   const [combo, setCombo] = useState(0);
   const [stars, setStars] = useState(0);
   // Le stelle calano da sole se si guida puliti per un po'.
   useEffect(() => { if (!stars) return; const t = setTimeout(() => setStars((n) => Math.max(0, n - 1)), 9000 / time.scale); return () => clearTimeout(t); }, [stars]);
-  const [tel, setTel] = useState<Telemetry>({ x: route.points[0].x, y: route.points[0].y, heading: 0, kmh: 0, progress: 0, meters: 0, towing: false });
+  const [tel, setTel] = useState<Telemetry>({ x: route.points[0].x, y: route.points[0].y, heading: 0, kmh: 0, progress: 0, meters: 0, towing: false, onFoot: false, prompt: '' });
   const done = useRef(complete); done.current = complete;
   controls.current.paused = paused; controls.current.autopilot = autopilot || auto; controls.current.timed = timed;
 
@@ -350,8 +472,10 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
       scale: { mode: Phaser.Scale.NONE }, input: { keyboard: false, mouse: false, touch: false },
       scene: createScene(project, route, city, controls.current, {
         onPickup: (gain, t, c) => { total = t; setCredits(t); setCombo(c); if (gain) sfx('pickup'); },
-        onMove: (t) => { const now = performance.now(); if (now - shown > 90) { shown = now; setTel(t); motor.set(t.kmh, controls.current.handbrake && t.kmh > 25, !controls.current.paused); } },
+        onMove: (t) => { const now = performance.now(); if (now - shown > 90) { shown = now; setTel(t); motor.set(t.onFoot ? 0 : t.kmh, !t.onFoot && controls.current.handbrake && t.kmh > 25, !controls.current.paused && !t.onFoot); } },
         onBump: () => { sfx('bump'); const now = performance.now(); if (now - starred > 2000) { starred = now; setStars((n) => Math.min(5, n + 1)); } }, // una stella per urto, non per ogni rimbalzo
+        onCrime: () => { setStars((n) => Math.min(5, n + 1)); },
+        onSound: (name) => sfx(name),
         onArrive: () => { sfx('arrive'); done.current('arrived', total ? [{ type: 'addCredits', amount: total }] : []); },
       }),
     }); });
@@ -362,6 +486,8 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
       else if (e.key === 'ArrowUp' || e.key === 'w') c.gas = down;
       else if (e.key === 'ArrowDown' || e.key === 's') c.brake = down;
       else if (e.key === ' ') c.handbrake = down;
+      else if (e.key === 'e' || e.key === 'Enter') { if (down && !e.repeat) c.action++; }
+      else if (e.key === 'c') { if (down && !e.repeat) c.horn++; }
       else return;
       e.preventDefault();
     };
@@ -380,7 +506,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   const edge = (p: { x: number; y: number }) => { const dx = p.x - tel.x, dy = p.y - tel.y, d = Math.hypot(dx, dy), k = d > R * 0.9 ? (R * 0.9) / d : 1; return { x: tel.x + dx * k, y: tel.y + dy * k }; };
   const goal = edge(dest); const wanted = stars ? def.wantedLines[Math.min(stars, def.wantedLines.length) - 1] : '';
   return (
-    <div className="stage drive" style={{ '--vignette': def.look.vignette } as CSSProperties} data-testid="drive" data-x={Math.round(tel.x)} data-y={Math.round(tel.y)} data-kmh={tel.kmh} data-towing={tel.towing}>
+    <div className="stage drive" style={{ '--vignette': def.look.vignette } as CSSProperties} data-testid="drive" data-x={Math.round(tel.x)} data-y={Math.round(tel.y)} data-kmh={tel.kmh} data-towing={tel.towing} data-foot={tel.onFoot}>
       <div ref={host} className="phaser-host" />
       <div className="drive-card" key={route.id}><small>{def.title}</small><b>{route.title}</b></div>
       <div className="drive-hud">
@@ -401,9 +527,12 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
         <div className="bar"><i style={{ width: `${tel.progress * 100}%` }} /></div>
         {def.credit && <small className="credit">{def.credit}</small>}
       </div>
-      <div className="speedo"><b>{tel.kmh}</b><small>km/h</small></div>
+      {!tel.onFoot && <div className="speedo"><b>{tel.kmh}</b><small>km/h</small></div>}
+      {tel.prompt && <div className="drive-prompt" key={tel.prompt}><kbd>E</kbd>{tel.prompt}</div>}
       {def.objective && <div className="objective">{def.objective.split('{luogo}')[0]}<b>{def.objective.includes('{luogo}') ? route.destinationLabel : ''}</b>{def.objective.split('{luogo}')[1] ?? ''} <span data-testid="drive-distance">{tel.meters} m</span></div>}
       <div className="drive-pad">
+        {def.street.onFoot && !controls.current.autopilot && <button className="wide" data-testid="drive-action" disabled={tel.onFoot && !tel.prompt} onClick={() => { controls.current.action++; }}>{tel.onFoot ? tel.prompt || def.street.hints.enter : def.street.hints.exit}<kbd>E</kbd></button>}
+        {!tel.onFoot && <button className="wide" onClick={() => { controls.current.horn++; }}>{def.street.hints.horn}<kbd>C</kbd></button>}
         <button {...hold('handbrake')} aria-label="Freno a mano" className="wide">Freno a mano</button>
         <button {...hold('left')} aria-label="Sinistra">◀</button>
         <button {...hold('brake')} aria-label="Frena">▼</button>

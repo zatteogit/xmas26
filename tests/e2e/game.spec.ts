@@ -48,8 +48,16 @@ test('Show: missione Copy a mano, errore non bloccante, acquisto e regia', async
   expect(afterDrive).toBeGreaterThan(20);
 
   // Dialogo: il primo clic completa la battuta che si sta scrivendo, il secondo avanza.
-  for (let i = 0; i < 12 && (await node(page)) === 'copy-dialogo'; i++) await page.getByTestId('dialogue-next').click();
+  // A metà c'è una scelta dentro la conversazione: elenco col cursore, risposta della copia, piccolo premio.
+  const xp = (await game(page)).xp;
+  await page.getByTestId('dialogue-next').click(); await page.getByTestId('dialogue-next').click();
+  await page.getByTestId('dialogue-next').click();
+  await page.keyboard.press('ArrowDown'); await expect(page.locator('.vn-choice.on')).toHaveAttribute('data-testid', 'choice-conta');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('choice-reply')).toContainText('Quarantatré');
+  for (let i = 0; i < 12 && (await node(page)) === 'copy-dialogo'; i++) await page.locator('.vn-box').click();
   expect(await node(page)).toBe('copy-quiz');
+  expect((await game(page)).xp).toBe(xp + 5);
 
   // Risposta sbagliata: feedback comico, si prosegue senza premio.
   await page.getByTestId('quiz-a').click();
@@ -112,7 +120,8 @@ test('Puzzle, scelta e tributo giocati a mano', async ({ page }) => {
   await page.goto('/?mode=play&from=social-scelta');
   await page.getByTestId('choice-gif').click();
   await expect(page.getByTestId('choice-reply')).toContainText('cuori');
-  await page.getByTestId('choice-continue').click();
+  // Come nei dialoghi: il primo clic completa la risposta che si sta scrivendo, il secondo prosegue.
+  for (let i = 0; i < 4 && (await node(page)) === 'social-scelta'; i++) await page.getByTestId('choice-continue').click();
   expect((await game(page)).choices['social-scelta']).toBe('gif');
 
   // Tributo: la regia non può saltarlo; si può solo scorrere fino in fondo.
@@ -141,6 +150,19 @@ test('Guida libera: si guida a mano, si urta senza bloccarsi, il GPS porta comun
   await page.keyboard.down('ArrowRight'); await page.waitForTimeout(4000); await page.keyboard.up('ArrowRight'); await page.keyboard.up('ArrowUp');
   expect(await node(page)).toBe('copy-guida'); // nessun traino in Play: decide chi gioca
   expect((await pos()).x).not.toBe(start.x);
+
+  // Si scende, si prende in prestito il mezzo di un altro (una stella e una protesta), si riparte.
+  await page.goto('/?mode=play&from=copy-guida');
+  await expect(drive).toBeVisible(); await page.waitForTimeout(1500);
+  await page.keyboard.press('e'); await expect(drive).toHaveAttribute('data-foot', 'true');
+  await page.evaluate(() => { const s = (window as any).__drive; const n = s.npcs.find((x: any) => x.kind === 'bus'); s.x = n.x + 6; s.y = n.y + 6; });
+  await expect(page.locator('.drive-prompt')).toContainText('Prendi in prestito');
+  await page.getByTestId('drive-action').click(); await expect(drive).toHaveAttribute('data-foot', 'false');
+  await expect(page.locator('.stars i.on')).toHaveCount(1);
+  const taken = await pos();
+  await page.keyboard.down('ArrowUp'); await page.waitForTimeout(1200);
+  const rolling = await pos(); await page.keyboard.up('ArrowUp');
+  expect(Math.hypot(rolling.x - taken.x, rolling.y - taken.y)).toBeGreaterThan(5);
 
   // Show con il volante in mano e senza toccare nulla: il GPS prende il controllo e si arriva entro il margine.
   await page.goto('/?mode=show&from=copy-guida&speed=3');

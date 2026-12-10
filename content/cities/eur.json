@@ -1924,5 +1924,64 @@
     "zoom": 2.7,
     "headlights": true,
     "vignette": 0.55
+  },
+  "street": {
+    "onFoot": true,
+    "carjack": true,
+    "walkSpeed": 1,
+    "scooters": 8,
+    "buses": 2,
+    "doubleParked": 5,
+    "potholes": 6,
+    "wardens": 1,
+    "hints": {
+      "exit": "Scendi",
+      "enter": "Sali",
+      "steal": "Prendi in prestito",
+      "horn": "Clacson"
+    },
+    "lines": {
+      "pothole": [
+        "Buca!",
+        "Era una buca o un cratere?",
+        "Roma 1 – Sospensioni 0",
+        "Questa c’era pure ieri."
+      ],
+      "doubleParked": [
+        "«Torno subito»",
+        "Quattro frecce: parcheggio regolare.",
+        "Sta lì dal 2019."
+      ],
+      "scooter": [
+        "Aò!",
+        "Motorino a ore dodici!",
+        "Da dove è uscito?!"
+      ],
+      "bus": [
+        "Il 714. In ritardo dal 1998.",
+        "Fuori servizio. Sempre."
+      ],
+      "warden": [
+        "Fiiii! Con calma, dottore.",
+        "Fiiii! Patente e libretto."
+      ],
+      "carjack": [
+        "Aò! Ma che stai a fa’?!",
+        "Guarda che c’ho il leasing!",
+        "Ahó, è a metano!"
+      ],
+      "horn": [
+        "PEEE!",
+        "Peee peee!",
+        "PEEEEE!"
+      ],
+      "exit": [
+        "Due passi.",
+        "Faccio prima a piedi."
+      ],
+      "arrive": [
+        "Parcheggiato in doppia fila. Come tutti."
+      ]
+    }
   }
 }

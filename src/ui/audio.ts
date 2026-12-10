@@ -71,6 +71,9 @@ const SOUNDS = {
   reward: (b, t) => [392, 523, 659, 784, 1047].forEach((f, i) => tone(b, b.sfx, f, t + i * 0.1, 'triangle', { d: 0.3, gain: 0.1 })),
   whoosh: (b, t) => hiss(b, b.sfx, t, 'bandpass', 900, { d: 0.4, gain: 0.12 }, 0.7),
   arrive: (b, t) => { tone(b, b.sfx, 659, t, 'triangle', { d: 0.14, gain: 0.1 }); tone(b, b.sfx, 988, t + 0.12, 'triangle', { d: 0.4, gain: 0.1 }); },
+  horn: (b, t) => { for (const f of [392, 494]) { tone(b, b.sfx, f, t, 'square', { a: 0.01, d: 0.16, gain: 0.07 }, undefined, 1600); tone(b, b.sfx, f, t + 0.2, 'square', { a: 0.01, d: 0.34, gain: 0.07 }, undefined, 1600); } },
+  whistle: (b, t) => { tone(b, b.sfx, 2300, t, 'sine', { a: 0.01, d: 0.12, gain: 0.09 }, 2700); tone(b, b.sfx, 2500, t + 0.16, 'sine', { a: 0.01, d: 0.4, gain: 0.09 }, 2100); },
+  door: (b, t) => { tone(b, b.sfx, 150, t, 'sine', { d: 0.09, gain: 0.25 }, 70); hiss(b, b.sfx, t, 'lowpass', 1400, { d: 0.06, gain: 0.18 }); },
   petals: (b, t) => [1568, 1319, 1175, 988, 880, 784].forEach((f, i) => tone(b, b.sfx, f, t + i * 0.13, 'sine', { d: 0.6, gain: 0.05 })),
 } satisfies Record<string, (b: Bus, t: number) => void>;
 export type SoundName = keyof typeof SOUNDS;

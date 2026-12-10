@@ -286,3 +286,8 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .vn-choice.on { background: var(--c-accent2); color: var(--c-bg); border-color: var(--c-text); translate: 20px 0; } .vn-choices.left .vn-choice.on { translate: -20px 0; }
 .vn-choice.on i { opacity: 1; animation: vn-nudge .4s ease-in-out infinite alternate; } @keyframes vn-nudge { to { translate: 7px -50%; } }
 .vn-choices small { color: var(--c-text); opacity: .7; font-size: 20px; text-shadow: 0 2px 6px #000; padding-left: 6px; }
+
+/* Guida: tasti con la lettera da premere e invito a salire quando si è a piedi */
+.drive-pad button.wide { display: inline-flex; align-items: center; gap: 12px; } .drive-pad button:disabled { opacity: .45; cursor: default; }
+.drive-pad kbd, .drive-prompt kbd { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 8px; background: var(--c-text); color: var(--c-bg); font: 800 20px var(--f-body); }
+.drive-prompt { position: absolute; left: 50%; bottom: 190px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 14px 28px; border-radius: 999px; background: var(--c-accent2); color: var(--c-bg); font: 800 34px var(--f-heading); box-shadow: 0 10px 30px #0008; animation: rise .25s both; }

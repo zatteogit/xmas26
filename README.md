@@ -103,7 +103,15 @@ Lo Studio pubblicato salva in un archivio condiviso: la barra in alto mostra «�
 
 Le modifiche fatte online **non arrivano da sole nel repository**: prima della presentazione vanno riportate in `content/` (e i file caricati in `assets/sorgenti-gioco/inbox/`).
 
-### Font
+### Regia dei dialoghi
+
+Studio → Dialoghi: ogni battuta ha piano, cambio di posa, effetto di fondo, simbolo, tono e, se serve, le scelte del giocatore. Nel testo `*così*` mette in evidenza, `_così_` è sottovoce, `~così~` trema. I valori di partenza (piano, velocità del testo, pausa sulla punteggiatura) sono in Gioco → «Dialoghi: regia e testo». Se in una vignetta il viso non è centrato, si corregge in Personaggi → «Dove sta il viso nella posa».
+
+## Vita di strada
+
+Studio → Città → «Vita di strada»: quanti motorini, autobus, auto in doppia fila, buche e vigili, se si può scendere e prendere le auto degli altri, e tutte le battute. Tasti: frecce o WASD per guidare e camminare, `E` o Invio per scendere e salire, `C` per il clacson, spazio per il freno a mano.
+
+## Font
 
 Tema → Font: `display` solo per titoli e logo, `heading` per intestazioni e numeri, `body` per i testi. Ogni testo di un layout sceglie il suo ruolo dal menu «Font».
 
