@@ -1,6 +1,6 @@
 /** Pannelli dello Studio: scene, asset, contenuti, ispettore. */
 import { useEffect, useState } from 'react';
-import { DEMO, uploadShared } from './backend';
+import { DEMO, uploadShared, sure } from './backend';
 import { COLLECTIONS, COLLECTION_NAMES, Game as GameSchema, Clip as ClipSchema, Element as ElementSchema, Layout as LayoutSchema, NODE_CONTENT, NODE_TYPES, Node as NodeSchema, type CollectionName, type Element, type Node, type NodeType, type Project } from '../../schemas';
 import { fileOf, type Issue } from '../content/project';
 import { activeTheme, assetUrl } from '../render/theme';
@@ -60,7 +60,7 @@ export function SceneList({ project }: { project: Project }) {
               <button title="Sposta su" disabled={i === 0} onClick={() => reorder(i, i - 1)} data-testid={`scene-up-${id}`}>↑</button>
               <button title="Sposta giù" disabled={i === seq.length - 1} onClick={() => reorder(i, i + 1)} data-testid={`scene-down-${id}`}>↓</button>
               <button title="Duplica" onClick={() => { const r = duplicateNode(project, id); commit(r.project); select({ nodeId: r.id }); }}>⧉</button>
-              <button title="Elimina" onClick={() => { const used = usagesOf(project, id).filter((u) => u !== 'game.json'); if (confirm(`Eliminare «${n.title}»?${used.length ? `\nÈ citata da: ${used.join(', ')}` : ''}`)) { commit(deleteNode(project, id)); select({ nodeId: seq[i + 1] ?? seq[i - 1] }); } }}>✕</button>
+              <button title="Elimina" onClick={() => { const used = usagesOf(project, id).filter((u) => u !== 'game.json'); if (sure(`Eliminare «${n.title}»?${used.length ? `\nÈ citata da: ${used.join(', ')}` : ''}`)) { commit(deleteNode(project, id)); select({ nodeId: seq[i + 1] ?? seq[i - 1] }); } }}>✕</button>
             </span>
           </div>
         );
@@ -181,7 +181,7 @@ export function ContentBrowser({ project }: { project: Project }) {
           <div key={d.id} className={`doc ${sel.doc?.collection === coll && sel.doc.id === d.id ? 'selected' : ''}`} onClick={() => select({ ...sel, elementId: undefined, clipId: undefined, doc: { collection: coll, id: d.id } })} data-testid={`doc-${coll}-${d.id}`}>
             <span><b>{d.title ?? d.name ?? d.id}</b><small>{d.id}</small></span>
             <button title="Duplica" onClick={(e) => { e.stopPropagation(); const id = newId(d.id.replace(/-\d+$/, ''), Object.keys(project[coll])); commit(setDoc(project, coll, { ...clone(d), id })); select({ ...sel, doc: { collection: coll, id } }); }}>⧉</button>
-            <button title="Elimina" onClick={(e) => { e.stopPropagation(); const used = usagesOf(project, d.id, { collection: coll, id: d.id }); if (used.length) { set({ status: `Non eliminabile: «${d.id}» è usato da ${used.join(', ')}` }); return; } if (confirm(`Eliminare «${d.id}»?`)) { commit(removeDoc(project, coll, d.id)); select({ nodeId: sel.nodeId }); } }}>✕</button>
+            <button title="Elimina" onClick={(e) => { e.stopPropagation(); const used = usagesOf(project, d.id, { collection: coll, id: d.id }); if (used.length) { set({ status: `Non eliminabile: «${d.id}» è usato da ${used.join(', ')}` }); return; } if (sure(`Eliminare «${d.id}»?`)) { commit(removeDoc(project, coll, d.id)); select({ nodeId: sel.nodeId }); } }}>✕</button>
           </div>
         ))}
       </div>
@@ -235,7 +235,7 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
           <button title="Duplica" onClick={() => { const id = newId(el.id.replace(/-\d+$/, ''), layout.elements.map((e) => e.id)); commit(setDoc(project, 'layouts', { ...layout, elements: [...layout.elements, { ...clone(el), id, x: el.x + 40, y: el.y + 40 }] })); select({ ...sel, elementId: id }); }}>⧉</button>
           <button title="Elimina" data-testid="element-delete" onClick={() => {
             const clips = tl?.tracks.flatMap((t) => t.clips).filter((c) => c.target === el.id) ?? [];
-            if (clips.length && !confirm(`«${el.name}» è usato da ${clips.length} clip della timeline. Eliminare anche quelli?`)) return;
+            if (clips.length && !sure(`«${el.name}» è usato da ${clips.length} clip della timeline. Eliminare anche quelli?`)) return;
             let p = setDoc(project, 'layouts', { ...layout, elements: layout.elements.filter((e) => e !== el) });
             if (tl && clips.length) p = setDoc(p, 'timelines', { ...tl, tracks: tl.tracks.map((t) => ({ ...t, clips: t.clips.filter((c) => c.target !== el.id) })) });
             commit(p); select({ nodeId: sel.nodeId });

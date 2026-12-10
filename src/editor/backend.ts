@@ -115,3 +115,6 @@ export async function watchShared(onChange: (files: FileDoc[], uploads: UploadDo
 
 /** Torna ai contenuti originali (solo quando si lavora nel browser). */
 export const resetDemo = () => { try { localStorage.removeItem(DEMO_KEY); } catch { /* ignora */ } };
+
+/** Conferma prima di un'azione distruttiva. Nella pagina pubblicata i dialoghi del browser sono vietati: lì si procede, c'è «Annulla». */
+export const sure = (message: string) => { if (DEMO) return true; try { return window.confirm(message); } catch { return true; } };

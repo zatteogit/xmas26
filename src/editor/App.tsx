@@ -1,6 +1,6 @@
 /** Xmas26 Studio: sinistra scene/asset/contenuti, centro canvas o anteprima, destra ispettore, in basso timeline. */
 import { useEffect, useMemo, useState } from 'react';
-import { DEMO, resetDemo } from './backend';
+import { DEMO, resetDemo, sure } from './backend';
 import { pathDurations } from '../content/validate';
 import { initialState } from '../engine/state';
 import { projectToFiles } from '../content/project';
@@ -78,7 +78,7 @@ export function App() {
         <button onClick={s.undo} disabled={!s.past.length} title="Annulla (Ctrl+Z)" data-testid="undo">↶ Annulla</button>
         <button onClick={s.redo} disabled={!s.future.length} title="Ripeti (Ctrl+Shift+Z)" data-testid="redo">↷ Ripeti</button>
         <button className={dirty ? 'primary' : ''} disabled={!dirty || errors > 0} onClick={() => setSaving(true)} title={errors ? 'Correggi gli errori prima di salvare' : 'Salva (Ctrl+S)'} data-testid="save">{dirty ? `Salva (${dirty})` : 'Salvato'}</button>
-        <button onClick={() => (!dirty || confirm('Scartare le modifiche non salvate e rileggere dal disco?')) && s.load()} title="Rilegge i file dal disco">⟲ Ricarica</button>
+        <button onClick={() => (!dirty || sure('Scartare le modifiche non salvate e rileggere dal disco?')) && s.load()} title="Rilegge i file dal disco">⟲ Ricarica</button>
         <span className={`budget ${d.nominal > project.game.budget.nominalSec ? 'late' : ''}`} title="Percorso nominale / budget · massimo / limite" data-testid="budget">⏱ {d.nominal}s / {project.game.budget.nominalSec}s · max {d.max}s / {project.game.budget.maxSec}s</span>
         <button className={`issues-btn ${errors ? 'ko' : issues.length ? 'warn' : 'ok'}`} onClick={() => setShowIssues(!showIssues)} data-testid="issues">{errors ? `✖ ${errors} errori` : issues.length ? `⚠ ${issues.length} avvisi` : '✔ Valido'}</button>
         <span className={`where ${s.where}`} data-testid="where" title={s.where === 'shared' ? 'Ciò che salvi e carichi lo vedono tutti quelli che aprono lo Studio' : s.where === 'disk' ? 'Si scrive nei file del repository' : 'Archivio condiviso non raggiungibile: le modifiche restano in questo browser'}>{s.where === 'shared' ? '● Condiviso' : s.where === 'disk' ? '● File locali' : '○ Solo questo browser'}</span>

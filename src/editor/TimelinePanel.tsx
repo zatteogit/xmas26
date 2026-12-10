@@ -1,4 +1,5 @@
 /** Timeline multitraccia: scrub, drag, trim. Lo scrub non tocca lo stato di gioco: valuta solo evalStage. */
+import { sure } from './backend';
 import { useEffect, useState } from 'react';
 import { TRACK_KINDS, type Clip, type Project, type Timeline, type Track } from '../../schemas';
 import { snap, startDrag } from './drag';
@@ -90,7 +91,7 @@ export function TimelinePanel({ project, nodeId }: { project: Project; nodeId: s
               <select value="" title="Aggiungi clip al playhead" onChange={(e) => e.target.value && addClip(tr, e.target.value as Clip['type'])} data-testid={`add-clip-${tr.id}`}>
                 <option value="">+</option>{CLIP_TYPES.map((k) => <option key={k}>{k}</option>)}
               </select>
-              <button title="Elimina traccia" onClick={() => (tr.clips.length === 0 || confirm(`Eliminare la traccia «${tr.name}» con ${tr.clips.length} clip?`)) && patchTrack(tr.id, null)}>✕</button>
+              <button title="Elimina traccia" onClick={() => (tr.clips.length === 0 || sure(`Eliminare la traccia «${tr.name}» con ${tr.clips.length} clip?`)) && patchTrack(tr.id, null)}>✕</button>
             </div>
           ))}
         </div>
