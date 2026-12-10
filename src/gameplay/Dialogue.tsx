@@ -115,20 +115,22 @@ export function Conversation({ project, layoutId, lines, fallback, counter = tru
         <CutIn project={project} ch={speaker} pose={poseOf(line)} side={line.side} half />
         {other && <CutIn project={project} ch={project.characters[other.speaker!]} pose={other.pose} side={other.side} half />}
       </div>}
-      {choosing && <div className={`vn-choices ${line.side}`} data-testid="choice">
+      <div className="vn-dock">
+        <button key={`box-${line.side}-${line.tone}`} className={`vn-box ${line.side} tone-${line.tone}`} style={aura(speaker)} onClick={next} data-testid={replying ? 'choice-continue' : 'dialogue-next'}>
+          {speaker && <b className="nameplate">{speaker.name}{speaker.role && <small>{speaker.role}</small>}</b>}
+          <span className="vn-text" data-testid={replying ? 'choice-reply' : 'dialogue-line'}>
+            {runs(glyphs, full ? glyphs.length : typed).map((r) => r.kind === 'wave' && !r.hidden
+              ? [...r.text].map((ch, n) => <span key={`${r.start}-${n}`} className="g-wave" style={{ animationDelay: `${-n * 70}ms` }}>{ch}</span>)
+              : <span key={`${r.start}${r.hidden}`} className={`${r.kind ? `g-${r.kind}` : ''} ${r.hidden ? 'g-hidden' : ''}`}>{r.text}</span>)}
+          </span>
+          {counter && <span className="vn-count">{i + 1}/{lines.length}</span>}
+          {!choosing && <span className={`vn-next ${full ? 'ready' : ''}`}>▼</span>}
+        </button>
+        {choosing && <div className={`vn-choices ${line.side}`} data-testid="choice">
         {line.options.map((o, n) => <button key={o.id} className={`vn-choice ${n === cursor ? 'on' : ''}`} style={{ '--n': n } as CSSProperties} onPointerEnter={() => setCursor(n)} onClick={() => pick(o.id)} data-testid={`choice-${o.id}`}><i>▶</i>{o.text}</button>)}
         <small>{cfg.choiceHint}</small>
       </div>}
-      <button key={`box-${line.side}-${line.tone}`} className={`vn-box ${line.side} tone-${line.tone}`} style={aura(speaker)} onClick={next} data-testid={replying ? 'choice-continue' : 'dialogue-next'}>
-        {speaker && <b className="nameplate">{speaker.name}{speaker.role && <small>{speaker.role}</small>}</b>}
-        <span className="vn-text" data-testid={replying ? 'choice-reply' : 'dialogue-line'}>
-          {runs(glyphs, full ? glyphs.length : typed).map((r) => r.kind === 'wave' && !r.hidden
-            ? [...r.text].map((ch, n) => <span key={`${r.start}-${n}`} className="g-wave" style={{ animationDelay: `${-n * 70}ms` }}>{ch}</span>)
-            : <span key={`${r.start}${r.hidden}`} className={`${r.kind ? `g-${r.kind}` : ''} ${r.hidden ? 'g-hidden' : ''}`}>{r.text}</span>)}
-        </span>
-        {counter && <span className="vn-count">{i + 1}/{lines.length}</span>}
-        {!choosing && <span className={`vn-next ${full ? 'ready' : ''}`}>▼</span>}
-      </button>
+      </div>
     </Stage>
   );
 }
