@@ -196,3 +196,93 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .title-screen .subtitle { font-size: 46px; text-transform: uppercase; letter-spacing: .22em; text-shadow: 0 3px 0 var(--c-bg); }
 .drive-hud .money, .speedo b { font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .drive-hud .wanted, .drive-hud .combo { text-transform: uppercase; letter-spacing: .08em; }
+
+/* ===== Dialoghi a piani, come nelle graphic novel e nei giochi di ruolo =====
+   Il piano, il cambio di posa, l'effetto e il tono si scelgono per battuta (Studio → Dialoghi). */
+.actor { --dir: -1; transition: filter .45s, scale .6s cubic-bezier(.3, 0, .2, 1), translate .6s cubic-bezier(.3, 0, .2, 1), height .55s cubic-bezier(.3, 0, .2, 1), bottom .55s cubic-bezier(.3, 0, .2, 1), left .55s cubic-bezier(.3, 0, .2, 1), opacity .35s; }
+.actor.right { --dir: 1; }
+.actor .pose { position: absolute; bottom: 0; left: 50%; height: 100%; translate: -50% 0; transform-origin: 50% 80%; }
+.actor .pose img { display: block; height: 100%; }
+.pose.out { animation: pose-out .28s ease-out both; } @keyframes pose-out { to { opacity: 0; } }
+.pose.in-scatto { animation: in-scatto .34s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes in-scatto { from { transform: translateX(calc(var(--dir) * 70px)) skewX(calc(var(--dir) * -4deg)); filter: brightness(2.2); opacity: .2; } 45% { filter: brightness(1.2); opacity: 1; } }
+.pose.in-dissolvenza { animation: in-dissolvenza .5s ease both; } @keyframes in-dissolvenza { from { opacity: 0; } }
+.pose.in-salto { animation: in-salto .5s cubic-bezier(.3, 0, .4, 1) both; }
+@keyframes in-salto { 0% { transform: translateY(0) scale(1.03, .97); } 35% { transform: translateY(-64px) scale(.98, 1.03); } 70% { transform: translateY(0) scale(1.03, .97); } 85% { transform: translateY(-14px); } }
+.pose.in-scossa { animation: in-scossa .45s linear both; }
+@keyframes in-scossa { 10%, 50%, 90% { transform: translateX(-22px); } 30%, 70% { transform: translateX(22px); } }
+.pose.in-zoom { animation: in-zoom .4s cubic-bezier(.2, 1.3, .4, 1) both; } @keyframes in-zoom { from { transform: scale(1.16); filter: brightness(1.6); } }
+.pose.in-taglio { animation: in-taglio .2s steps(2) both; } @keyframes in-taglio { from { filter: brightness(4) saturate(0); } }
+.emote { position: absolute; top: -10px; left: calc(50% - var(--dir) * 190px); translate: -50% 0; font: 900 120px var(--f-heading); color: var(--c-accent2); -webkit-text-stroke: 6px var(--c-bg); paint-order: stroke fill; text-shadow: 6px 8px 0 #0006; animation: emote .5s cubic-bezier(.2, 1.8, .4, 1) both, emote-float 1.2s .5s ease-in-out infinite alternate; }
+@keyframes emote { from { scale: 0; rotate: -30deg; } } @keyframes emote-float { to { translate: -50% -14px; } }
+
+/* Piani */
+.stage.vn.shot-campo-lungo { --actor-h: 740px; --actor-drop: -244px; }
+.stage.vn.shot-campo-lungo .stage-world { scale: 1.02; filter: blur(1.5px) saturate(1.05); }
+.stage.vn.shot-campo-lungo .actor { left: 37%; filter: brightness(.9); scale: 1; } .stage.vn.shot-campo-lungo .actor.right { left: 63%; } .stage.vn.shot-campo-lungo .actor.active { filter: none; }
+.stage.vn.shot-campo-lungo::before { opacity: .4; }
+.stage.vn.shot-primo-piano .stage-world { scale: calc(var(--shot-zoom) * 1.14); filter: blur(calc(var(--shot-blur) * 1.7)) brightness(calc(1 - var(--shot-dim) * 1.5)); }
+.stage.vn.shot-primo-piano .actor.active { height: calc(var(--actor-h) * 1.42); bottom: calc(-1 * var(--actor-drop) * 1.95); left: 41%; } .stage.vn.shot-primo-piano .actor.right.active { left: 59%; }
+.stage.vn.shot-primo-piano .actor:not(.active) { opacity: 0; translate: calc(var(--dir) * 340px) 0; }
+.stage.vn.shot-dettaglio .actor, .stage.vn.shot-confronto .actor { filter: brightness(.32) saturate(.5) blur(5px); }
+.stage.vn.shot-dettaglio .stage-world, .stage.vn.shot-confronto .stage-world { filter: blur(calc(var(--shot-blur) * 1.6)) brightness(.5); }
+
+/* Vignetta sul viso: fascia obliqua con bordo chiaro e linee cinetiche */
+.cutin { position: absolute; left: -40px; right: -40px; top: 200px; height: 420px; z-index: 3; --cut: polygon(0 16%, 100% 0, 100% 84%, 0 100%); clip-path: var(--cut); background: var(--c-text); animation: cut-open .3s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes cut-open { from { scale: 1 0; opacity: .4; } }
+.cutin > i { position: absolute; inset: 9px 0; clip-path: var(--cut); overflow: hidden;
+  background: repeating-linear-gradient(0deg, transparent 0 19px, #ffffff3d 19px 22px, transparent 22px 53px), linear-gradient(90deg, color-mix(in srgb, var(--aura, var(--c-accent)) 78%, var(--c-bg)), var(--aura, var(--c-accent))); }
+.cutin img { position: absolute; height: 2500px; top: calc(200px - var(--face) * 2500px); left: 50%; translate: -50% 0; filter: drop-shadow(14px 0 0 #0003); animation: cut-slide .5s cubic-bezier(.2, .9, .3, 1) both, cut-drift 7s .5s linear both; }
+.cutin.left img { --from: -260px; left: 44%; } .cutin.right img { --from: 260px; left: 56%; }
+@keyframes cut-slide { from { translate: calc(-50% + var(--from)) 0; opacity: 0; } } @keyframes cut-drift { to { translate: calc(-50% - var(--from) * .12) 0; } }
+.duel { position: absolute; inset: 0; z-index: 3; }
+.cutin.half { top: 80px; height: 650px; width: 1100px; animation: none; } .cutin.half > i { inset: 9px; }
+.cutin.half.left { right: auto; --cut: polygon(0 0, 100% 0, 84% 100%, 0 100%); animation: duel-l .32s cubic-bezier(.2, 1.2, .4, 1) both; }
+.cutin.half.right { left: auto; --cut: polygon(16% 0, 100% 0, 100% 100%, 0 100%); animation: duel-r .32s cubic-bezier(.2, 1.2, .4, 1) both; }
+@keyframes duel-l { from { translate: -500px 0; } } @keyframes duel-r { from { translate: 500px 0; } }
+.cutin.half img { height: 2100px; top: calc(300px - var(--face) * 2100px); left: 46%; } .cutin.half.right img { left: 54%; }
+.duel .cutin:not(:first-child) { filter: saturate(.55) brightness(.72); }
+
+/* Effetti di fondo */
+.fx { position: absolute; inset: 0; z-index: 1; pointer-events: none; --fx-x: 30%; } .speak-right .fx { --fx-x: 70%; }
+.shot-primo-piano.speak-left .fx { --fx-x: 41%; } .shot-primo-piano.speak-right .fx { --fx-x: 59%; }
+.fx-linee, .fx-shock { inset: -10%; background: repeating-conic-gradient(from 0deg at var(--fx-x) 38%, transparent 0 2.1deg, #ffffffb8 2.1deg 2.8deg, transparent 2.8deg 4.6deg, #ffffff70 4.6deg 4.9deg, transparent 4.9deg 7deg);
+  -webkit-mask: radial-gradient(ellipse 60% 62% at var(--fx-x) 38%, transparent 42%, #000 82%); mask: radial-gradient(ellipse 60% 62% at var(--fx-x) 38%, transparent 42%, #000 82%); animation: fx-flick .16s steps(2) infinite; }
+@keyframes fx-flick { to { rotate: 1.4deg; } }
+.fx-shock { background-color: color-mix(in srgb, var(--c-accent2) 55%, transparent); animation: fx-flick .12s steps(2) infinite, fx-flash .5s ease-out both; } @keyframes fx-flash { from { background-color: #fff; -webkit-mask: none; mask: none; } }
+.stage.shaken { animation: shaken .45s linear; } @keyframes shaken { 10%, 50%, 90% { translate: -14px 6px; } 30%, 70% { translate: 14px -6px; } }
+.fx-velocita { background: repeating-linear-gradient(0deg, transparent 0 17px, #ffffff8c 17px 20px, transparent 20px 44px, #ffffff4d 44px 46px, transparent 46px 71px); background-size: 100% 213px;
+  -webkit-mask: linear-gradient(90deg, #000, transparent 38%, transparent 62%, #000); mask: linear-gradient(90deg, #000, transparent 38%, transparent 62%, #000); animation: fx-speed .2s steps(3) infinite; }
+@keyframes fx-speed { to { background-position: 0 71px; } }
+.fx-cupo { background: repeating-linear-gradient(90deg, transparent 0 22px, #0000007a 22px 27px, transparent 27px 61px), linear-gradient(#000000c7, transparent 75%); -webkit-mask: linear-gradient(#000 20%, transparent 78%); mask: linear-gradient(#000 20%, transparent 78%); backdrop-filter: saturate(.35); animation: fx-gloom .6s ease-out both; }
+@keyframes fx-gloom { from { translate: 0 -100%; } }
+.fx-brillio { background: radial-gradient(circle, #fff 0 3px, transparent 5px) 0 0 / 190px 170px, radial-gradient(circle, #fff 0 5px, color-mix(in srgb, var(--aura, #fff) 60%, transparent) 6px, transparent 16px) 70px 90px / 310px 260px, radial-gradient(circle, #fff 0 2px, transparent 4px) 120px 40px / 130px 150px;
+  -webkit-mask: radial-gradient(ellipse 46% 60% at var(--fx-x) 40%, #000 30%, transparent 75%); mask: radial-gradient(ellipse 46% 60% at var(--fx-x) 40%, #000 30%, transparent 75%); animation: fx-twinkle 1.1s ease-in-out infinite alternate; }
+@keyframes fx-twinkle { from { opacity: .25; background-position: 0 0, 70px 90px, 120px 40px; } to { opacity: 1; background-position: 0 -18px, 70px 78px, 120px 30px; } }
+
+/* Riquadro del testo: targhetta col nome, testo che si scrive, freccia che invita a proseguire */
+.vn-box { position: absolute; z-index: 4; left: 260px; bottom: 42px; width: 1400px; min-height: 196px; padding: 46px 70px 34px; text-align: left; cursor: pointer; color: var(--c-text); font-family: var(--f-body);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c-surface) 93%, transparent), color-mix(in srgb, var(--c-bg) 95%, transparent)); border: 3px solid color-mix(in srgb, var(--c-text) 24%, transparent); border-radius: 16px;
+  box-shadow: 0 22px 60px #000a, inset 0 0 0 1px #fff1; animation: rise .3s cubic-bezier(.2, 1.3, .4, 1) both; }
+.vn-box.left { border-left: 12px solid var(--aura, var(--c-accent)); } .vn-box.right { border-right: 12px solid var(--aura, var(--c-accent)); }
+.nameplate { position: absolute; top: -32px; left: 44px; padding: 8px 30px 8px 26px; background: var(--aura, var(--c-accent)); color: var(--c-bg); font: 800 34px/1.1 var(--f-heading); letter-spacing: 1px; text-transform: uppercase; transform: skewX(-9deg); box-shadow: 7px 7px 0 #0007; white-space: nowrap; }
+.vn-box.right .nameplate { left: auto; right: 44px; }
+.nameplate small { margin-left: 14px; font-size: 20px; font-weight: 600; letter-spacing: .5px; opacity: .75; text-transform: none; }
+.vn-text { display: block; min-height: 2.6em; font-size: 40px; line-height: 1.3; white-space: pre-wrap; text-wrap: pretty; }
+.g-hidden { visibility: hidden; } .g-hl { color: var(--c-accent2); font-weight: 800; } .g-soft { font-style: italic; font-size: .86em; opacity: .72; }
+.g-wave { display: inline-block; white-space: pre; color: var(--c-accent); font-weight: 700; animation: g-wave .42s ease-in-out infinite alternate; } @keyframes g-wave { from { translate: 0 -5px; } to { translate: 0 5px; } }
+.vn-next { position: absolute; right: 30px; bottom: 16px; color: var(--c-accent2); font-size: 28px; opacity: 0; } .vn-next.ready { opacity: 1; animation: vn-bob .5s ease-in-out infinite alternate; } @keyframes vn-bob { to { translate: 0 8px; } }
+.vn-count { position: absolute; right: 76px; bottom: 20px; color: var(--c-muted); font-size: 20px; }
+.vn-box.tone-urlo { border-color: var(--c-accent2); border-width: 5px; animation: rise .3s both, shaken .4s .05s linear; } .tone-urlo .vn-text { font: 800 52px/1.15 var(--f-heading); letter-spacing: .5px; }
+.vn-box.tone-sussurro { border-style: dashed; background: color-mix(in srgb, var(--c-bg) 82%, transparent); } .tone-sussurro .vn-text { font-size: 33px; font-style: italic; opacity: .82; }
+.vn-box.tone-pensiero { border-radius: 70px; border-style: dotted; border-width: 5px; background: color-mix(in srgb, var(--c-text) 90%, transparent); color: var(--c-bg); } .tone-pensiero .vn-text { font-style: italic; } .tone-pensiero .g-hl { color: var(--c-accent); }
+
+/* Scelte dentro la conversazione: elenco col cursore, dal lato opposto a chi parla */
+.vn-choices { position: absolute; z-index: 5; bottom: 286px; width: 700px; display: grid; gap: 14px; } .vn-choices.right { left: 200px; } .vn-choices.left { right: 200px; }
+.vn-choice { position: relative; text-align: left; padding: 20px 30px 20px 70px; font: 700 34px/1.2 var(--f-body); color: var(--c-text); background: color-mix(in srgb, var(--c-bg) 92%, transparent); border: 3px solid color-mix(in srgb, var(--c-text) 24%, transparent); border-radius: 14px; cursor: pointer;
+  box-shadow: 0 10px 30px #0008; animation: choice-in .3s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: calc(var(--n) * 80ms); transition: translate .14s, background .14s, color .14s; }
+@keyframes choice-in { from { opacity: 0; translate: 0 30px; } }
+.vn-choice i { position: absolute; left: 26px; top: 50%; translate: 0 -50%; font-style: normal; font-size: 26px; opacity: 0; }
+.vn-choice.on { background: var(--c-accent2); color: var(--c-bg); border-color: var(--c-text); translate: 20px 0; } .vn-choices.left .vn-choice.on { translate: -20px 0; }
+.vn-choice.on i { opacity: 1; animation: vn-nudge .4s ease-in-out infinite alternate; } @keyframes vn-nudge { to { translate: 7px -50%; } }
+.vn-choices small { color: var(--c-text); opacity: .7; font-size: 20px; text-shadow: 0 2px 6px #000; padding-left: 6px; }

@@ -7,16 +7,19 @@
       "speaker": "luigi",
       "pose": "posa-2",
       "side": "left",
-      "text": "Fammi indovinare: sei me, ma allineato a sinistra.",
-      "durationMs": 4200
+      "text": "Fammi indovinare: sei me, ma _allineato a sinistra_.",
+      "durationMs": 4200,
+      "shot": "campo-lungo"
     },
     {
       "id": "l2",
       "speaker": "gg-design",
       "pose": "decisa",
       "side": "right",
-      "text": "Ad interim al design. Sto rinominando i livelli uno per uno. Sono a «Rettangolo 847».",
-      "durationMs": 5880
+      "text": "*Ad interim* al design. Sto rinominando i livelli uno per uno. Sono a «Rettangolo 847».",
+      "durationMs": 5880,
+      "shot": "a-due",
+      "emote": "sudore"
     },
     {
       "id": "l3",
@@ -24,15 +27,20 @@
       "pose": "posa-4",
       "side": "left",
       "text": "Non esiste un modo più veloce?",
-      "durationMs": 3600
+      "durationMs": 3600,
+      "shot": "primo-piano",
+      "enter": "zoom"
     },
     {
       "id": "l4",
       "speaker": "gg-design",
       "pose": "pensierosa",
       "side": "right",
-      "text": "Dicono di sì. Una cosa con due lettere. Non ho avuto tempo di guardarla. Dammi una mano con questi.",
-      "durationMs": 6500
+      "text": "Dicono di sì. Una cosa con *due lettere*. Non ho avuto tempo di guardarla. Dammi una mano con questi.",
+      "durationMs": 6500,
+      "shot": "dettaglio",
+      "fx": "brillio",
+      "enter": "dissolvenza"
     }
   ]
 }

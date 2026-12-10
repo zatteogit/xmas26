@@ -8,31 +8,39 @@
       "pose": "posa-1",
       "side": "left",
       "text": "Tu devi essere quello che risponde ai commenti.",
-      "durationMs": 4056
+      "durationMs": 4056,
+      "shot": "campo-lungo"
     },
     {
       "id": "l2",
       "speaker": "gg-social",
       "pose": "decisa",
       "side": "right",
-      "text": "A tutti. Uno per uno. Anche a quelli in maiuscolo. Ad interim, dalle sei di stamattina.",
-      "durationMs": 5976
+      "text": "A tutti. Uno per uno. Anche a quelli IN MAIUSCOLO. *Ad interim*, dalle sei di stamattina.",
+      "durationMs": 5976,
+      "shot": "a-due",
+      "fx": "velocita",
+      "enter": "salto"
     },
     {
       "id": "l3",
       "speaker": "luigi",
       "pose": "posa-4",
       "side": "left",
-      "text": "Paolo diceva «usa l’A.I.». Tu come la usi?",
-      "durationMs": 3816
+      "text": "Paolo diceva «usa l’*A.I.*». Tu come la usi?",
+      "durationMs": 3816,
+      "shot": "primo-piano"
     },
     {
       "id": "l4",
       "speaker": "gg-social",
       "pose": "pensierosa",
       "side": "right",
-      "text": "Fino in fondo: sono ad interim anche di me stesso. Ecco, ne è arrivato un altro. Fai tu.",
-      "durationMs": 6024
+      "text": "Fino in fondo: sono *ad interim* anche di me stesso. Ecco, ne è arrivato un altro. Fai tu.",
+      "durationMs": 6024,
+      "shot": "a-due",
+      "enter": "scossa",
+      "emote": "sorpresa"
     }
   ]
 }

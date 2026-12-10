@@ -7,32 +7,58 @@
       "speaker": "luigi",
       "pose": "posa-1",
       "side": "left",
-      "text": "Scusa, ma tu… sei me?",
-      "durationMs": 3600
+      "text": "Scusa, ma tu… _sei me?_",
+      "durationMs": 3600,
+      "shot": "campo-lungo",
+      "emote": "dubbio"
     },
     {
       "id": "l2",
       "speaker": "gg-copy",
       "pose": "decisa",
       "side": "right",
-      "text": "Sono te, ad interim al copy. Da stamattina ho riscritto lo stesso titolo quarantadue volte. A mano.",
-      "durationMs": 6500
-    },
-    {
-      "id": "l3",
-      "speaker": "luigi",
-      "pose": "posa-4",
-      "side": "left",
-      "text": "Paolo ha detto «usa l’A.I.». Lo stiamo facendo bene, no?",
-      "durationMs": 4488
+      "text": "Sono te, *ad interim* al copy. Da stamattina ho riscritto lo stesso titolo quarantadue volte. ~A mano.~",
+      "durationMs": 6500,
+      "shot": "a-due",
+      "enter": "scatto",
+      "options": [
+        {
+          "id": "ai",
+          "text": "«Paolo ha detto: usa l’A.I.»",
+          "reply": "E infatti: *ad interim*. Lo sto usando benissimo.",
+          "replyPose": "pensierosa",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "id": "conta",
+          "text": "«Quarantadue volte?!»",
+          "reply": "Quarantatré, se conto questa conversazione.",
+          "replyPose": "rilassata",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "l4",
       "speaker": "gg-copy",
       "pose": "pensierosa",
       "side": "right",
-      "text": "Benissimo. Ho solo un crampo al sinonimo. Tieni: scegli tu, io non distinguo più le parole.",
-      "durationMs": 6168
+      "text": "Ho solo un crampo al sinonimo. Tieni: scegli tu, io non distinguo più le parole.",
+      "durationMs": 6168,
+      "shot": "primo-piano",
+      "fx": "cupo",
+      "emote": "sudore",
+      "enter": "dissolvenza"
     }
   ]
 }

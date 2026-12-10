@@ -8,31 +8,41 @@
       "pose": "posa-2",
       "side": "left",
       "text": "L’ultimo. Tu sei quello che conta le cose.",
-      "durationMs": 3816
+      "durationMs": 3816,
+      "shot": "campo-lungo"
     },
     {
       "id": "l2",
       "speaker": "gg-analytics",
       "pose": "decisa",
       "side": "right",
-      "text": "Tutte. Col pallottoliere. Esempio: tu hai detto «ad interim» undici volte. Paolo, zero.",
-      "durationMs": 5976
+      "text": "Tutte. Col pallottoliere. Esempio: tu hai detto «ad interim» *undici volte*. Paolo, zero.",
+      "durationMs": 5976,
+      "shot": "a-due",
+      "emote": "idea"
     },
     {
       "id": "l3",
       "speaker": "luigi",
       "pose": "posa-4",
       "side": "left",
-      "text": "Zero? Ha detto «A.I.», l’ho sentito benissimo.",
-      "durationMs": 4008
+      "text": "Zero?! Ha detto «A.I.», l’ho sentito benissimo!",
+      "durationMs": 4008,
+      "shot": "confronto",
+      "fx": "shock",
+      "tone": "urlo",
+      "enter": "scossa"
     },
     {
       "id": "l4",
       "speaker": "gg-analytics",
       "pose": "pensierosa",
       "side": "right",
-      "text": "Appunto. C’è uno scarto che non mi torna. Ma prima i numeri: abbinami questi.",
-      "durationMs": 5832
+      "text": "Appunto. C’è uno scarto che _non mi torna_. Ma prima i numeri: abbinami questi.",
+      "durationMs": 5832,
+      "shot": "dettaglio",
+      "fx": "linee",
+      "enter": "taglio"
     }
   ]
 }

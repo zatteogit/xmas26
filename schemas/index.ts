@@ -142,17 +142,41 @@ export const Timeline = z.object({
 export type Timeline = z.infer<typeof Timeline>;
 
 /* ---------- Contenuti ---------- */
+/** Regia dei dialoghi, come nelle graphic novel e nei giochi di ruolo: ogni battuta può avere il suo piano. */
+export const SHOTS = ['campo-lungo', 'a-due', 'primo-piano', 'dettaglio', 'confronto'] as const;
+export const ENTERS = ['scatto', 'dissolvenza', 'salto', 'scossa', 'zoom', 'taglio'] as const;
+export const FXS = ['nessuno', 'linee', 'velocita', 'shock', 'cupo', 'brillio'] as const;
+export const EMOTES = ['nessuna', 'sorpresa', 'dubbio', 'silenzio', 'rabbia', 'sudore', 'idea', 'musica'] as const;
+export const TONES = ['normale', 'urlo', 'sussurro', 'pensiero'] as const;
+
+export const DialogueOption = z.object({
+  id: Id,
+  text: z.string().meta(title('Scelta')),
+  reply: z.string().default('').meta(title('Risposta di chi ha chiesto (facoltativa)')),
+  replyPose: z.string().optional().meta({ title: 'Posa nella risposta', widget: 'pose' }),
+  goto: z.string().optional().meta(title('Poi salta alla battuta (ID; vuoto = la successiva)')),
+  effects: z.array(Effect).default([]).meta(title('Effetti')),
+});
+export const DialogueLine = z.object({
+  id: Id,
+  speaker: ref('characters', 'Chi parla'),
+  pose: z.string().optional().meta({ title: 'Posa', widget: 'pose' }),
+  side: z.enum(['left', 'right']).default('left').meta(title('Lato')),
+  text: longText('Battuta (*enfasi*, _sottovoce_, ~tremolante~)'),
+  durationMs: z.number().min(200).default(3500).meta(title('Durata in Autoplay (ms)')),
+  shot: z.enum(SHOTS).optional().meta(title('Piano (vuoto = quello del gioco): campo lungo, a due, primo piano, dettaglio sul viso, confronto')),
+  enter: z.enum(ENTERS).optional().meta(title('Cambio di posa (vuoto = quello del gioco)')),
+  fx: z.enum(FXS).default('nessuno').meta(title('Effetto di fondo: linee di tensione, velocità, shock, cupo, brillio')),
+  emote: z.enum(EMOTES).default('nessuna').meta(title('Simbolo sopra la testa')),
+  tone: z.enum(TONES).default('normale').meta(title('Tono del riquadro')),
+  options: z.array(DialogueOption).default([]).meta(title('Scelte del giocatore (vuoto = battuta normale)')),
+  next: z.string().optional().meta(title('Poi salta alla battuta (ID; vuoto = la successiva)')),
+});
+export type DialogueLine = z.infer<typeof DialogueLine>;
 export const Dialogue = z.object({
   id: Id,
   title: z.string().meta(title('Titolo')),
-  lines: z.array(z.object({
-    id: Id,
-    speaker: ref('characters', 'Chi parla'),
-    pose: z.string().optional().meta({ title: 'Posa', widget: 'pose' }),
-    side: z.enum(['left', 'right']).default('left').meta(title('Lato')),
-    text: longText('Battuta'),
-    durationMs: z.number().min(200).default(3500).meta(title('Durata in Autoplay (ms)')),
-  })).default([]).meta(title('Battute')),
+  lines: z.array(DialogueLine).default([]).meta(title('Battute')),
 });
 export type Dialogue = z.infer<typeof Dialogue>;
 
@@ -192,6 +216,8 @@ export const Choice = z.object({
   id: Id,
   title: z.string().meta(title('Titolo')),
   speaker: ref('characters', 'Chi chiede').optional(),
+  pose: z.string().optional().meta({ title: 'Posa di chi chiede', widget: 'pose' }),
+  shot: z.enum(SHOTS).optional().meta(title('Piano (vuoto = quello del gioco)')),
   prompt: longText('Domanda'),
   options: z.array(z.object({
     id: Id,
@@ -257,6 +283,7 @@ export const Character = z.object({
   defaultPose: z.string().meta(title('Posa predefinita')),
   color: color('Colore (alone e nome nei dialoghi)').optional(),
   voice: z.number().min(60).max(600).optional().meta(title('Voce: altezza in Hz (vuoto = automatica)')),
+  face: z.number().min(0).max(0.6).default(0.1).meta({ title: 'Dove sta il viso nella posa (0 = in cima, 0.5 = a metà): serve ai dettagli', step: 0.01 }),
 });
 export type Character = z.infer<typeof Character>;
 
@@ -373,6 +400,13 @@ export const Game = z.object({
     pan: z.number().min(0).max(120).default(26).meta(title('Spostamento di camera verso chi parla (px)')),
     panelBlur: z.number().min(0).max(40).default(5).meta({ title: 'Sfocatura dietro quiz, negozio e premi (px)', step: 0.5 }),
   }).prefault({}).meta(title('Inquadratura dei dialoghi')),
+  dialogue: z.object({
+    shot: z.enum(SHOTS).default('a-due').meta(title('Piano di partenza')),
+    enter: z.enum(ENTERS).default('scatto').meta(title('Cambio di posa di partenza')),
+    speed: z.number().min(10).max(200).default(48).meta(title('Velocità del testo (lettere al secondo)')),
+    pauseMs: z.number().min(0).max(1000).default(220).meta(title('Pausa su punto, punto esclamativo e interrogativo (ms)')),
+    choiceHint: z.string().default('↑ ↓ per scegliere · Invio per confermare').meta(title('Suggerimento sotto le scelte')),
+  }).prefault({}).meta(title('Dialoghi: regia e testo')),
   audio: z.object({
     musicVolume: z.number().min(0).max(1).default(0.5).meta(title('Volume musica')),
     sfxVolume: z.number().min(0).max(1).default(1).meta(title('Volume effetti')),
