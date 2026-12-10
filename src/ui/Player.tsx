@@ -1,6 +1,6 @@
 /** Host del gioco: sceglie il modulo per la scena corrente e offre la regia. */
 import { Fragment, useEffect, useMemo, useState, type ComponentType } from 'react';
-import { bridgePadToKeys } from '../gameplay/gamepad';
+import { startPad } from './pad';
 import { useStore } from 'zustand';
 import type { NodeType, Project } from '../../schemas';
 import { StoryRunner, type Mode } from '../engine/runner';
@@ -15,6 +15,7 @@ import { Puzzle } from '../gameplay/Puzzle';
 import { Quiz } from '../gameplay/Quiz';
 import { Reward } from '../gameplay/Reward';
 import { Shop } from '../gameplay/Shop';
+import { Trial } from '../gameplay/Trial';
 import type { ModuleProps } from '../gameplay/types';
 import { useAfter, useClock } from '../gameplay/useClock';
 import { FitBox, Stage } from '../render/Stage';
@@ -24,7 +25,7 @@ import { assetUrl } from '../render/theme';
 
 /** Registro dei moduli: un tipo di scena = un componente. */
 export const MODULES: Record<Exclude<NodeType, 'end'>, ComponentType<ModuleProps>> = {
-  cutscene: Cutscene, drive: Drive, dialogue: Dialogue, quiz: Quiz, puzzle: Puzzle, choice: Choice, shop: Shop, reward: Reward, gallery: Gallery,
+  cutscene: Cutscene, drive: Drive, dialogue: Dialogue, quiz: Quiz, puzzle: Puzzle, choice: Choice, shop: Shop, reward: Reward, gallery: Gallery, trial: Trial,
 };
 
 function Scene({ runner }: { runner: StoryRunner }) {
@@ -109,7 +110,7 @@ export type PlayerProps = { project: Project; mode?: Mode; from?: string; state?
 export function Player({ project, mode = 'play', from, state, persist = false, director = true }: PlayerProps) {
   const runner = useMemo(() => new StoryRunner(project, { mode, from, state, persist }), [project, mode, from, state]);
   const [, force] = useState(0);
-  useEffect(() => bridgePadToKeys(), []);
+  useEffect(() => startPad(), []);
   useEffect(() => {
     (window as any).__runner = runner; // usato dai test e2e e dal debug
     // Lo schermo non deve spegnersi durante la presentazione.

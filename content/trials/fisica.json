@@ -1,0 +1,229 @@
+{
+  "id": "fisica",
+  "title": "Il fisico alla lavagna",
+  "topic": "fisica",
+  "kind": "domande",
+  "challenger": "gianluca",
+  "player": "luigi",
+  "intro": "Dici sempre che sei un fisico. Vediamo.",
+  "ask": 3,
+  "shuffle": false,
+  "secondsPerQuestion": 9,
+  "passAt": 2,
+  "questions": [
+    {
+      "id": "luce",
+      "text": "Quanto ci mette la luce del Sole ad arrivare sulla Terra?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Circa 8 secondi",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Circa 8 minuti",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Circa 8 ore",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Dipende dal traffico sulla Colombo",
+          "correct": false
+        }
+      ],
+      "explain": "Poco più di 8 minuti: 150 milioni di chilometri a 300.000 km al secondo.",
+      "source": "Distanza media Terra–Sole 1 UA ≈ 149,6 milioni di km; c = 299.792,458 km/s → circa 499 s."
+    },
+    {
+      "id": "caduta",
+      "text": "Un pacco cade dal Fungo. Senza aria, da cosa NON dipende il tempo di caduta?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dall’altezza",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Dalla gravità",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Dalla massa del pacco",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Da niente: dipende da tutto",
+          "correct": false
+        }
+      ],
+      "explain": "Dalla massa: senza aria una piuma e un pacco da 20 chili arrivano insieme. Lo diceva già Galileo.",
+      "source": "Caduta libera: t = √(2h/g), la massa non compare."
+    },
+    {
+      "id": "forza",
+      "text": "Secondo principio della dinamica: la forza è uguale a…",
+      "options": [
+        {
+          "id": "a",
+          "text": "massa × accelerazione",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "massa × velocità",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "massa × c²",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "urgenza × scadenza",
+          "correct": false
+        }
+      ],
+      "explain": "F = m·a. Si misura in newton.",
+      "source": "Seconda legge di Newton."
+    },
+    {
+      "id": "zero",
+      "text": "A quanti gradi Celsius corrisponde lo zero assoluto?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0 °C",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "−100 °C",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "−459,67 °C",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "−273,15 °C",
+          "correct": true
+        }
+      ],
+      "explain": "−273,15 °C, cioè 0 kelvin. (−459,67 è lo stesso valore, ma in gradi Fahrenheit.)",
+      "source": "Definizione della scala Kelvin: 0 K = −273,15 °C = −459,67 °F."
+    },
+    {
+      "id": "gatto",
+      "text": "Il gatto di Schrödinger, finché nessuno apre la scatola, è…",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vivo",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Vivo e morto insieme",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Morto",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "In riunione",
+          "correct": false
+        }
+      ],
+      "explain": "In sovrapposizione: vivo e morto insieme. Era un paradosso, non un consiglio per chi ha gatti.",
+      "source": "E. Schrödinger, 1935: esperimento mentale sulla sovrapposizione quantistica."
+    },
+    {
+      "id": "c",
+      "text": "In E = mc², che cos’è c?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Il calore",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "La carica elettrica",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "La velocità della luce nel vuoto",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Una costante che non serve a niente",
+          "correct": false
+        }
+      ],
+      "explain": "La velocità della luce nel vuoto: circa 300.000 chilometri al secondo.",
+      "source": "Relatività ristretta, Einstein 1905."
+    },
+    {
+      "id": "entropia",
+      "text": "L’entropia di un sistema isolato, lasciato a sé stesso…",
+      "options": [
+        {
+          "id": "a",
+          "text": "Non diminuisce mai",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Diminuisce sempre",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Resta a zero",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Si azzera il venerdì",
+          "correct": false
+        }
+      ],
+      "explain": "Non diminuisce mai: è il secondo principio della termodinamica. Vale anche per le cartelle condivise.",
+      "source": "Secondo principio della termodinamica."
+    }
+  ],
+  "successFeedback": "Va bene, sei un fisico. Ma la lavagna la cancelli tu.",
+  "failFeedback": "Fisico teorico, diciamo. Molto teorico.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 40
+    },
+    {
+      "type": "addXp",
+      "amount": 15
+    }
+  ],
+  "consolationEffects": [
+    {
+      "type": "addXp",
+      "amount": 5
+    }
+  ]
+}

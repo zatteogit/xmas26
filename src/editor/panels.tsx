@@ -1,7 +1,7 @@
 /** Pannelli dello Studio: scene, asset, contenuti, ispettore. */
 import { useEffect, useState } from 'react';
 import { DEMO, uploadShared, sure } from './backend';
-import { COLLECTIONS, COLLECTION_NAMES, Game as GameSchema, Clip as ClipSchema, Element as ElementSchema, Layout as LayoutSchema, NODE_CONTENT, NODE_TYPES, Node as NodeSchema, type CollectionName, type Element, type Node, type NodeType, type Project } from '../../schemas';
+import { COLLECTIONS, COLLECTION_NAMES, Game as GameSchema, Clip as ClipSchema, Element as ElementSchema, Layout as LayoutSchema, NODE_CONTENT, NODE_TYPES, TOPICS, Node as NodeSchema, type Topic, type CollectionName, type Element, type Node, type NodeType, type Project } from '../../schemas';
 import { fileOf, type Issue } from '../content/project';
 import { activeTheme, assetUrl } from '../render/theme';
 import { SchemaForm, defaultsOf, jsonSchemaOf } from './SchemaForm';
@@ -191,6 +191,43 @@ export function ContentBrowser({ project }: { project: Project }) {
         <input placeholder="Sostituisci con" value={repl} onChange={(e) => setRepl(e.target.value)} data-testid="replace" />
         <button disabled={!count.n} data-testid="replace-all" onClick={() => { let p = project; const c2 = { n: 0 }; for (const c of COLLECTION_NAMES) p = { ...p, [c]: replaceText(p[c], find, repl, c2) }; commit(p); set({ status: `${c2.n} occorrenze sostituite` }); }}>Sostituisci {count.n} occorrenze</button>
       </fieldset>
+    </div>
+  );
+}
+
+/** Tutte le prove in un posto solo: domande, sfide fisiche, quiz e puzzle, raggruppate per argomento.
+ *  Chi collabora ai testi lavora qui e non deve sapere in quale collezione sta un documento. */
+const TRIAL_COLLECTIONS = ['trials', 'quizzes', 'puzzles'] as const;
+export function TrialBrowser({ project }: { project: Project }) {
+  const { sel, commit, select, set } = useStudio();
+  const [topic, setTopic] = useState<Topic | 'tutte'>('tutte');
+  const names = project.game.trials.topics;
+  const all = TRIAL_COLLECTIONS.flatMap((coll) => Object.values(project[coll] as Record<string, any>).map((d) => ({ coll, d })));
+  const scenes = (id: string, coll: CollectionName) => Object.values(project.nodes).filter((n) => NODE_CONTENT[n.type] === coll && n.content === id).map((n) => n.title);
+  const kindOf = (coll: string, d: any) => (coll === 'trials' ? (d.kind === 'domande' ? `${d.questions.length} domande · ne chiede ${Math.min(d.ask, d.questions.length)}` : d.kind === 'bici-pugilato' ? 'bici e pugilato' : d.kind) : coll === 'quizzes' ? 'domanda singola' : `puzzle · ${d.kind}`);
+  const add = (kind: 'domande' | 'bici' | 'pugilato') => {
+    const id = newId('prova', Object.keys(project.trials)), t = topic === 'tutte' ? (kind === 'domande' ? 'lavoro' : 'sport') : topic;
+    commit(setDoc(project, 'trials', { ...defaultsOf(jsonSchemaOf(COLLECTIONS.trials.schema)), id, title: 'Nuova prova', topic: t, kind } as any)); select({ ...sel, doc: { collection: 'trials', id } });
+  };
+  return (
+    <div className="content-browser trials" data-testid="trial-browser">
+      <p className="hint">Qui stanno tutte le prove. Scegli un argomento, apri una prova e modifica domande, risposte e battute nel pannello a destra. «▶» la fa provare subito.</p>
+      <div className="topics">{(['tutte', ...TOPICS] as const).map((t) => { const n = all.filter((x) => t === 'tutte' || x.d.topic === t).length; return <button key={t} className={topic === t ? 'on' : ''} onClick={() => setTopic(t)} data-testid={`topic-${t}`}>{t === 'tutte' ? 'Tutte' : names[t]} <small>{n}</small></button>; })}</div>
+      <div className="doc-list">
+        {TOPICS.filter((t) => topic === 'tutte' || topic === t).map((t) => { const docs = all.filter((x) => x.d.topic === t); return docs.length ? (
+          <div key={t}><h4>{names[t]}</h4>
+            {docs.map(({ coll, d }) => { const used = scenes(d.id, coll); return (
+              <div key={`${coll}/${d.id}`} className={`doc ${sel.doc?.collection === coll && sel.doc.id === d.id ? 'selected' : ''}`} onClick={() => select({ ...sel, elementId: undefined, clipId: undefined, doc: { collection: coll, id: d.id } })} data-testid={`doc-${coll}-${d.id}`}>
+                <span><b>{d.title ?? d.id}</b><small>{kindOf(coll, d)}{used.length ? ` · in ${used.join(', ')}` : ' · non usata'}</small></span>
+                {coll === 'trials' && <button title="Prova subito" data-testid={`try-${d.id}`} onClick={(e) => { e.stopPropagation(); set({ tryTrial: d.id, preview: true, playing: false }); }}>▶</button>}
+                <button title="Duplica" onClick={(e) => { e.stopPropagation(); const id = newId(d.id.replace(/-\d+$/, ''), Object.keys(project[coll])); commit(setDoc(project, coll, { ...clone(d), id })); select({ ...sel, doc: { collection: coll, id } }); }}>⧉</button>
+                <button title="Elimina" onClick={(e) => { e.stopPropagation(); const u = usagesOf(project, d.id, { collection: coll, id: d.id }); if (u.length) { set({ status: `Non eliminabile: «${d.id}» è usato da ${u.join(', ')}` }); return; } if (sure(`Eliminare «${d.id}»?`)) { commit(removeDoc(project, coll, d.id)); select({ nodeId: sel.nodeId }); } }}>✕</button>
+              </div>
+            ); })}
+          </div>
+        ) : null; })}
+      </div>
+      <div className="row"><button className="add" onClick={() => add('domande')} data-testid="trial-add">+ Giro di domande</button><button className="add" onClick={() => add('bici')}>+ Bici</button><button className="add" onClick={() => add('pugilato')}>+ Pugilato</button></div>
     </div>
   );
 }

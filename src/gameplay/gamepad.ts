@@ -16,19 +16,3 @@ export function readPad(): Pad {
   };
 }
 
-/** Fuori dalla guida il joypad fa da tastiera: ogni pulsante vale un tasto del gioco. */
-const KEYS: Record<number, string> = { 0: 'Enter', 2: '1', 3: '2', 1: '3', 4: 'ArrowLeft', 5: 'ArrowRight', 14: 'ArrowLeft', 15: 'ArrowRight', 9: 'p', 8: 'o' };
-export function bridgePadToKeys(): () => void {
-  let down: Record<number, boolean> = {}, frame = 0;
-  const tick = () => {
-    frame = requestAnimationFrame(tick);
-    const pad = navigator.getGamepads ? [...navigator.getGamepads()].find((p) => p && p.connected) : null; if (!pad) return;
-    const driving = !!document.querySelector('.stage.drive'); // in guida frecce e A servono all'auto
-    for (const [i, key] of Object.entries(KEYS)) {
-      const pressed = (pad.buttons[Number(i)]?.value ?? 0) > 0.5, was = down[Number(i)]; down[Number(i)] = pressed;
-      if (pressed && !was && !(driving && key !== 'p' && key !== 'o')) window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-    }
-  };
-  frame = requestAnimationFrame(tick);
-  return () => cancelAnimationFrame(frame);
-}

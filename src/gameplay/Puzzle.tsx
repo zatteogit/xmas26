@@ -6,6 +6,7 @@ import { sfx } from '../ui/sfx';
 import type { ModuleProps } from './types';
 import { useAfter, useClock } from './useClock';
 import { useKey } from './useKey';
+import { Glyph, usePad } from '../ui/pad';
 
 /** Mescolata deterministica: stessa disposizione a ogni partita, mai già risolta. */
 export function shuffled<T extends { id: string }>(items: T[]): T[] {
@@ -51,10 +52,11 @@ export function Puzzle({ project, node, complete, auto, paused }: ModuleProps) {
   useAfter(t, node.targetDurationSec * 1000, auto, done);
   useKey((e) => { if (e.key === 'Enter') { e.preventDefault(); result === undefined ? ready && confirm() : done(); } });
 
+  usePad((b, down) => { if (down && b === 'y') { result === undefined ? ready && confirm() : done(); return true; } });
   const left = puzzle.kind === 'order' ? order.map(byId) : puzzle.items;
   return (
     <Stage project={project} layoutId={node.layout}>
-      <div className={`panel puzzle ${puzzle.kind}`} data-testid="puzzle">
+      <div className={`panel puzzle ${puzzle.kind}`} data-testid="puzzle" data-pad="focus">
         <h2>{puzzle.prompt}</h2>
         <div className="puzzle-board">
           <div className="puzzle-col">
@@ -76,8 +78,8 @@ export function Puzzle({ project, node, complete, auto, paused }: ModuleProps) {
           )}
         </div>
         {result === undefined
-          ? <div className="feedback"><span className="muted">{puzzle.kind === 'order' ? 'Tocca due tessere per scambiarle.' : puzzle.kind === 'match' ? 'Tocca una voce a sinistra, poi il suo abbinamento.' : 'Tocca tutte quelle giuste.'}</span><button className="btn" disabled={!ready} onClick={() => confirm()} data-testid="puzzle-confirm">Conferma</button></div>
-          : <div className={`feedback ${result ? 'ok' : 'ko'}`}><span data-testid="puzzle-feedback">{result ? puzzle.successFeedback : puzzle.failFeedback}</span><button className="btn" onClick={done} data-testid="puzzle-continue">Avanti ▸</button></div>}
+          ? <div className="feedback"><span className="muted">{puzzle.kind === 'order' ? 'Tocca due tessere per scambiarle.' : puzzle.kind === 'match' ? 'Tocca una voce a sinistra, poi il suo abbinamento.' : 'Tocca tutte quelle giuste.'}</span><button className="btn" disabled={!ready} onClick={() => confirm()} data-testid="puzzle-confirm"><Glyph pad="y" kbd="Invio" />Conferma</button></div>
+          : <div className={`feedback ${result ? 'ok' : 'ko'}`}><span data-testid="puzzle-feedback">{result ? puzzle.successFeedback : puzzle.failFeedback}</span><button className="btn" onClick={done} data-testid="puzzle-continue"><Glyph pad="y" kbd="Invio" />Avanti</button></div>}
       </div>
     </Stage>
   );

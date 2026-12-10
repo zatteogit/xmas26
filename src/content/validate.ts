@@ -1,7 +1,8 @@
 /** Validazione semantica: riferimenti, grafo, budget. Gli schemi li verifica buildProject. */
 import { CAMERA_TARGET, NODE_CONTENT, type Effect, type Project } from '../../schemas';
 import { fileOf, type Issue } from './project';
-import { nextNodeId, END } from '../engine/graph';
+import { exitsOf, pathDurations, END } from '../engine/graph';
+export { pathDurations };
 
 export function validateProject(p: Project): Issue[] {
   const issues: Issue[] = [];
@@ -38,9 +39,12 @@ export function validateProject(p: Project): Issue[] {
     if (seen.has(id)) err('game.json', `Sequenza: scena «${id}» ripetuta`);
     seen.add(id);
   }
+  const reached = new Set(Object.values(p.nodes).flatMap((n) => [...Object.values(n.outcomes), n.next ?? '']));
   for (const n of Object.values(p.nodes)) {
     const f = fileOf('nodes', n.id);
-    if (!seen.has(n.id)) warn(f, 'Scena non inserita nella sequenza');
+    if (!seen.has(n.id) && !reached.has(n.id)) warn(f, 'Scena non inserita nella sequenza e non raggiunta da nessuna diramazione');
+    if (!seen.has(n.id) && !n.next && n.type !== 'end') warn(f, 'Scena fuori sequenza senza «Poi vai a»: dopo questa il gioco finisce');
+    has(f, 'nodes', n.next, 'Poi vai a');
     has(f, 'layouts', n.layout, 'Layout');
     has(f, 'timelines', n.timeline, 'Timeline');
     const coll = NODE_CONTENT[n.type];
@@ -85,6 +89,23 @@ export function validateProject(p: Project): Issue[] {
     if (z.kind === 'match' && z.items.some((i) => !i.match)) err(f, 'In un puzzle «match» ogni elemento deve avere il suo abbinamento');
     if (z.kind === 'select' && !z.items.some((i) => i.correct)) err(f, 'In un puzzle «select» serve almeno un elemento da selezionare');
   }
+  for (const t of Object.values(p.trials)) {
+    const f = fileOf('trials', t.id); effects(f, t.rewardEffects); effects(f, t.consolationEffects);
+    has(f, 'characters', t.challenger, 'Chi sfida'); has(f, 'characters', t.player, 'Chi viene sfidato');
+    const ch = t.challenger ? p.characters[t.challenger] : undefined;
+    if (ch && t.challengerPose && !ch.poses[t.challengerPose]) warn(f, `${ch.name} non ha la posa «${t.challengerPose}», verrà usata quella predefinita`);
+    if (t.kind === 'domande') {
+      if (!t.questions.length) err(f, 'Una prova a domande ha bisogno di almeno una domanda');
+      if (t.questions.length < t.ask) warn(f, `Chiede ${t.ask} domande ma ne ha ${t.questions.length}: le farà tutte`);
+      if (t.passAt > Math.min(t.ask, t.questions.length)) err(f, 'Le risposte giuste richieste sono più delle domande fatte: la prova non si può superare');
+      const ids = new Set<string>();
+      for (const q of t.questions) {
+        if (ids.has(q.id)) err(f, `Domanda «${q.id}» duplicata`); ids.add(q.id);
+        if (q.options.filter((o) => o.correct).length !== 1) err(f, `Domanda «${q.id}»: serve esattamente una risposta corretta`);
+        if (t.topic === 'bilancio' && !q.source) warn(f, `Domanda «${q.id}»: manca la fonte del dato`);
+      }
+    }
+  }
   for (const c of Object.values(p.choices)) { const f = fileOf('choices', c.id); has(f, 'characters', c.speaker, 'Chi chiede'); for (const o of c.options) effects(f, o.effects); }
   for (const g of Object.values(p.galleries)) for (const e of g.entries) asset(fileOf('galleries', g.id), e.image, `Voce «${e.id}»`);
   for (const s of Object.values(p.shops)) { const f = fileOf('shops', s.id); has(f, 'characters', s.keeper, 'Negoziante'); for (const e of s.entries) has(f, 'items', e.item, 'Catalogo'); }
@@ -99,6 +120,11 @@ export function validateProject(p: Project): Issue[] {
   for (const r of Object.values(p.routes)) {
     const f = fileOf('routes', r.id); asset(f, r.vehicle, 'Veicolo'); asset(f, r.pickupAsset, 'Oggetto');
     if (!p.cities[r.city]) err(f, `Città «${r.city}» inesistente`);
+    for (const q of r.quests) {
+      has(f, 'characters', q.character, `Sfida «${q.id}»`);
+      const users = Object.values(p.nodes).filter((n) => n.type === 'drive' && n.content === r.id);
+      if (users.some((n) => !n.outcomes[q.outcome])) warn(f, `Sfida «${q.id}»: una scena di guida che usa questo percorso non ha la diramazione «${q.outcome}»`);
+    }
   }
   for (const c of Object.values(p.cities)) { const f = fileOf('cities', c.id); asset(f, c.background, 'Mappa'); for (const l of c.landmarks) if (l.image) asset(f, l.image, `Grafica di «${l.label || l.id}»`); }
 
@@ -112,30 +138,18 @@ export function validateProject(p: Project): Issue[] {
       if (canEnd.has(id)) return canEnd.get(id)!;
       if (stack.has(id)) return false;
       stack.add(id);
-      const targets = new Set([nextNodeId(p, id, n.fallback), ...Object.keys(n.outcomes).map((o) => nextNodeId(p, id, o))]);
-      const ok = n.type === 'end' || [...targets].some((t) => visit(t, stack));
+      const targets = exitsOf(p, id);
+      const ok = n.type === 'end' || targets.some((t) => visit(t, stack));
       stack.delete(id); canEnd.set(id, ok); return ok;
     };
     for (const id of Object.keys(p.nodes)) if (!visit(id, new Set())) err(fileOf('nodes', id), 'Da questa scena non si arriva alla fine (ciclo senza uscita)');
 
-    // Budget: percorso nominale (outcome di fallback) e massimo (timeout).
-    let nominal = 0, max = 0, cur = start; const guard = new Set<string>();
-    while (cur !== END && p.nodes[cur] && !guard.has(cur)) {
-      guard.add(cur); const n = p.nodes[cur];
-      nominal += n.targetDurationSec; max += n.timeoutSec ?? n.targetDurationSec;
-      cur = nextNodeId(p, cur, n.fallback);
-    }
+    // Budget: percorso nominale (outcome di fallback) e massimo (ogni timeout). Le deviazioni facoltative non contano:
+    // il gioco le offre solo quando c'è ancora tempo (vedi detourFits).
+    const { nominal, max } = pathDurations(p);
     if (nominal > p.game.budget.nominalSec) err('game.json', `Percorso nominale ${nominal}s oltre il budget di ${p.game.budget.nominalSec}s`);
     if (max > p.game.budget.maxSec) err('game.json', `Percorso massimo ${max}s oltre il limite di ${p.game.budget.maxSec}s`);
   }
   return issues;
 }
 
-export function pathDurations(p: Project) {
-  let nominal = 0, max = 0, cur = p.game.sequence[0] ?? END; const guard = new Set<string>();
-  while (cur !== END && p.nodes[cur] && !guard.has(cur)) {
-    guard.add(cur); const n = p.nodes[cur];
-    nominal += n.targetDurationSec; max += n.timeoutSec ?? n.targetDurationSec; cur = nextNodeId(p, cur, n.fallback);
-  }
-  return { nominal, max };
-}

@@ -1,0 +1,10 @@
+{
+  "id": "copy-sfida",
+  "title": "Copy · Sfida di strada",
+  "type": "trial",
+  "mission": "copy",
+  "content": "lavoro",
+  "targetDurationSec": 16,
+  "fallback": "failed",
+  "next": "copy-dialogo"
+}

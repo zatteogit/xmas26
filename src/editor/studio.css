@@ -93,3 +93,7 @@ fieldset.group, fieldset.list { border: 1px solid var(--line); border-radius: 8p
 
 .where { padding: 4px 10px; border-radius: 999px; font-size: 12px; white-space: nowrap; background: #ffffff14; }
 .where.shared { color: #3ddc97; } .where.browser { color: #ffb86b; }
+.trials .hint { margin: 0 0 8px; font-size: 12px; line-height: 1.35; opacity: .8; }
+.trials .topics { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; } .trials .topics button { padding: 3px 8px; border-radius: 999px; font-size: 12px; } .trials .topics button.on { background: var(--accent, #ff3d81); color: #fff; } .trials .topics small { opacity: .7; }
+.trials h4 { margin: 10px 0 2px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; opacity: .7; }
+.trials .row { display: flex; gap: 4px; margin-top: 8px; } .trials .row .add { flex: 1; }

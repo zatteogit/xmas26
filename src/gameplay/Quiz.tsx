@@ -4,6 +4,8 @@ import type { ModuleProps } from './types';
 import { useKey } from './useKey';
 import { sfx } from '../ui/sfx';
 import { useAfter, useClock } from './useClock';
+import { Glyph, usePad } from '../ui/pad';
+import { SLOTS } from './trial/Questions';
 
 export function Quiz({ project, node, complete, auto, paused }: ModuleProps) {
   const quiz = project.quizzes[node.content!];
@@ -21,6 +23,7 @@ export function Quiz({ project, node, complete, auto, paused }: ModuleProps) {
       if (!picked && n >= 1 && n <= quiz.options.length) setPicked(quiz.options[n - 1].id);
       else if (picked && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); done(); }
     });
+  usePad((b, down) => { if (!down) return; const k = SLOTS.indexOf(b); if (!picked && k >= 0 && k < quiz.options.length) { setPicked(quiz.options[k].id); return true; } if (picked && b === 'a') { done(); return true; } });
   return (
     <Stage project={project} layoutId={node.layout}>
       <div className="panel quiz">
@@ -29,11 +32,11 @@ export function Quiz({ project, node, complete, auto, paused }: ModuleProps) {
           {quiz.options.map((o, i) => (
             <button key={o.id} disabled={!!picked} data-testid={`quiz-${o.id}`} onClick={() => setPicked(o.id)}
               className={`option ${picked === o.id ? (o.correct ? 'ok' : 'ko') : ''} ${picked && o.correct ? 'reveal' : ''}`}>
-              <kbd>{i + 1}</kbd>{o.text}
+              <Glyph pad={SLOTS[i]} kbd={i + 1} />{o.text}
             </button>
           ))}
         </div>
-        {option && <div className={`feedback ${option.correct ? 'ok' : 'ko'}`}><span>{option.feedback}</span><button className="btn" onClick={done} data-testid="quiz-continue">Avanti ▸</button></div>}
+        {option && <div className={`feedback ${option.correct ? 'ok' : 'ko'}`}><span>{option.feedback}</span><button className="btn" onClick={done} data-testid="quiz-continue"><Glyph pad="a" kbd="Invio" />Avanti</button></div>}
       </div>
     </Stage>
   );

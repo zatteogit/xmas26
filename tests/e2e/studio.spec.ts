@@ -158,3 +158,20 @@ test('importa un asset dal computer e dalla galleria senza toccare file a mano',
     await page.getByTestId('import-url-go').click(); await expect(page.getByTestId('import-error')).toContainText('ID non valido');
   } finally { for (const f of made) rmSync(path.join(ROOT, f), { force: true }); }
 });
+
+test('le prove stanno tutte in una scheda: si filtrano per argomento, si modificano e si provano subito', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); });
+  page.on('pageerror', (e) => problems.push(e.message));
+  await page.addInitScript(() => localStorage.removeItem('xmas26.studio.draft'));
+  await page.goto('/studio.html');
+  await page.getByTestId('tab-prove').click();
+  for (const id of ['trials-fisica', 'trials-bilancio', 'trials-lavoro', 'trials-sfida-daniele', 'quizzes-copy-prova', 'puzzles-design-prova']) await expect(page.getByTestId(`doc-${id}`)).toBeVisible();
+  await page.getByTestId('topic-bilancio').click();
+  await expect(page.getByTestId('doc-trials-bilancio')).toBeVisible(); await expect(page.getByTestId('doc-trials-fisica')).toHaveCount(0);
+  await page.getByTestId('doc-trials-bilancio').click();
+  await expect(page.locator('.pane-right')).toContainText('Ricavi del Gruppo');
+  await page.getByTestId('try-bilancio').click();
+  await expect(page.getByTestId('trial-intro')).toContainText('I conti di Poste');
+  expect(problems).toEqual([]);
+});

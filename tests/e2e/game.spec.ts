@@ -124,7 +124,7 @@ test('Puzzle, scelta e tributo giocati a mano', async ({ page }) => {
   expect((await game(page)).inventory['casa-fungo']).toBeUndefined();
   await page.goto('/?mode=play&from=design-shop'); await expect(page.getByTestId('car-score')).toContainText('0'); await give(200);
   await page.getByTestId('buy-marmitta').click();
-  await page.getByTestId('shop-tab-Sospensioni').click(); await page.getByTestId('buy-ammortizzatori').click();
+  await page.getByTestId('buy-ammortizzatori').click();
   await expect(page.getByTestId('car-score')).toContainText('63');
   await expect(page.getByTestId('hud-car')).toContainText('63');
   const saved = (await game(page)).car; expect(saved).toEqual({ Motore: 'marmitta', Sospensioni: 'ammortizzatori' });
@@ -199,4 +199,70 @@ test('Audio: la musica della scena suona, non satura e il muto la spegne', async
   expect(peak).toBeLessThan(0.95);
   await page.keyboard.press('m');
   await expect.poll(async () => (await level()).rms, { timeout: 5_000 }).toBeLessThan(0.0005);
+});
+
+/** Joypad finto: il browser di test non ne ha uno, ma il gioco legge `navigator.getGamepads` come farebbe con uno vero. */
+async function fakePad(page: Page) {
+  await page.addInitScript(() => {
+    const pad = { connected: true, id: 'test', index: 0, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) };
+    (window as any).__pad = pad; navigator.getGamepads = () => [pad as unknown as Gamepad];
+  });
+  const NAMES = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'select', 'start', 'l3', 'r3', 'up', 'down', 'left', 'right'];
+  return async (name: string) => {
+    const i = NAMES.indexOf(name);
+    // Tenuto premuto finché il gioco non l'ha letto (due fotogrammi), poi rilasciato allo stesso modo: niente attese a tempo.
+    const frames = () => page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+    await page.evaluate((k) => { (window as any).__pad.buttons[k].value = 1; }, i); await frames();
+    await page.evaluate((k) => { (window as any).__pad.buttons[k].value = 0; }, i); await frames();
+  };
+}
+
+test('Sfida di strada e prova a domande, tutto da joypad', async ({ page }) => {
+  const problems = watch(page);
+  const press = await fakePad(page);
+  await page.goto('/?mode=play&from=copy-guida');
+  const drive = page.getByTestId('drive'); await expect(drive).toBeVisible(); await page.waitForTimeout(1500);
+  // Ci si ferma accanto a chi aspetta sul marciapiede: compare l'invito, Y accetta.
+  await page.evaluate(() => { const s = (window as any).__drive; const q = s.quests[0]; s.x = q.x + 40; s.y = q.y + 40; s.vx = 0; s.vy = 0; });
+  await expect(page.getByTestId('drive-prompt')).toContainText('Matteo ti sfida');
+  await press('y');
+  expect(await node(page)).toBe('copy-sfida');
+  await expect(page.getByTestId('trial-intro')).toContainText('Ma tu lo sai cosa facciamo?');
+  await press('a');
+  // Le risposte stanno su X, Y, A, B nell'ordine in cui sono scritte: prima giusta (Y), seconda sbagliata (X), terza giusta (X).
+  await expect(page.getByTestId('trial-question')).toContainText('Contrasto minimo');
+  await press('y'); await expect(page.getByTestId('trial-verdict')).toContainText('4,5 a 1'); await press('a');
+  await expect(page.getByTestId('trial-question')).toContainText('design system');
+  await press('x'); await expect(page.getByTestId('trial-verdict')).toContainText('Sbagliata'); await press('a');
+  await expect(page.getByTestId('trial-question')).toContainText('testo alternativo');
+  await press('x'); await expect(page.getByTestId('trial-score')).toContainText('2'); await press('a');
+  await expect(page.getByTestId('trial-result')).toHaveAttribute('data-passed', 'true');
+  const before = (await game(page)).credits;
+  await press('a');
+  expect(await node(page)).toBe('copy-dialogo'); // dopo la sfida si riprende la missione
+  expect((await game(page)).credits).toBe(before + 40);
+
+  // Negozio da joypad: giù sul secondo scaffale, A compra, B esce.
+  await page.goto('/?mode=play&from=copy-shop'); await expect(page.getByTestId('shop')).toBeVisible();
+  await press('down'); await press('a');
+  expect((await game(page)).credits).toBe(10); // 20 di partenza − 10 del caffè
+  await press('b');
+  expect(await node(page)).toBe('copy-premio');
+  expect(problems).toEqual([]);
+});
+
+test('La sfida di Daniele: persa a mani ferme non blocca, in Autoplay si vince e si prosegue', async ({ page }) => {
+  const problems = watch(page);
+  await page.goto('/?mode=play&from=design-sfida&speed=4');
+  await page.getByTestId('trial-start').click();
+  await expect(page.getByTestId('trial-bike')).toBeVisible();
+  await expect(page.getByTestId('trial-boxing')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('trial-result')).toHaveAttribute('data-passed', 'false', { timeout: 15_000 });
+  await page.getByTestId('trial-continue').click();
+  expect(await node(page)).toBe('design-dialogo');
+  expect((await game(page)).xp).toBe(5); // premio di consolazione
+
+  await page.goto('/?mode=autoplay&from=design-sfida&speed=4');
+  await expect.poll(() => game(page).then((g) => g.choices['design-sfida']), { timeout: 30_000 }).toBe('passed');
+  expect(problems).toEqual([]);
 });

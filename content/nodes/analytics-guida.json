@@ -4,5 +4,8 @@
   "type": "drive",
   "targetDurationSec": 20,
   "mission": "analytics",
-  "content": "eur-analytics"
+  "content": "eur-analytics",
+  "outcomes": {
+    "sfida": "analytics-sfida"
+  }
 }

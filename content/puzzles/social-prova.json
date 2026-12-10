@@ -1,6 +1,7 @@
 {
   "id": "social-prova",
   "title": "La prova del Social",
+  "topic": "lavoro",
   "kind": "select",
   "prompt": "Quali di questi sono davvero post, e non comunicati travestiti?",
   "items": [

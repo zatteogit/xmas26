@@ -21,3 +21,16 @@ export function useAfter(t: number, ms: number | undefined, enabled: boolean, fn
   const done = useRef(false);
   useEffect(() => { if (enabled && ms !== undefined && t >= ms && !done.current) { done.current = true; fn(); } });
 }
+
+/** Passo di simulazione per i giochi d'azione: `step(dt)` a ogni fotogramma, fermo in pausa. Ridisegna dopo ogni passo. */
+export function useFrame(paused: boolean, step: (dtMs: number) => void) {
+  const ref = useRef(step); ref.current = step;
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    if (paused) return;
+    let raf = 0, last = performance.now();
+    const loop = (now: number) => { const dt = Math.min(100, now - last) * time.scale; last = now; ref.current(dt); redraw((n) => n + 1); raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [paused]);
+}

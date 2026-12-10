@@ -1,0 +1,10 @@
+{
+  "id": "social-sfida",
+  "title": "Social · Sfida di strada",
+  "type": "trial",
+  "mission": "social",
+  "content": "fisica",
+  "targetDurationSec": 16,
+  "fallback": "failed",
+  "next": "social-dialogo"
+}

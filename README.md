@@ -119,6 +119,23 @@ Studio → Oggetti: «ricambio» + posto sull'auto + quanto cambia ogni prestazi
 
 I punti auto sono la somma delle prestazioni montate. Per legare qualcosa all'auto si usa la condizione `carScoreGte` (su una voce di negozio o in «Salta se» di una scena).
 
+## Prove e sfide di strada
+
+Tutte le prove si modificano dallo Studio, scheda **Prove**: giri di domande, sfide fisiche, quiz e puzzle, filtrati per argomento (il nostro lavoro, fisica, bilancio di Poste, prova fisica). «▶» fa provare subito una prova senza cercarla nel gioco. I file sono in `content/trials/`.
+
+- **Giro di domande**: da 2 a 4 risposte per domanda, una sola giusta; spiegazione mostrata dopo; `source` è la fonte del dato (non si vede in gioco). Si sceglie quante domande fare, i secondi a disposizione e quante giuste servono.
+- **Bici**: si pedala alternando i grilletti (o ◀ ▶) al ritmo indicato; a ruota dell'avversario si recupera fiato; A (o Spazio) è lo scatto. Lunghezza, salite e scatti dell'avversario sono nei contenuti.
+- **Pugilato**: l'avversario annuncia ogni colpo; si schiva dal lato indicato (◀ ▶) o si para (B o ▼), poi si contrattacca (A). Una schivata all'ultimo dà una stella per il colpo speciale (Y). La sequenza dei colpi è nei contenuti.
+- **Sfide di strada**: nei percorsi (`routes → quests`) si mette chi aspetta a bordo strada; nella scena di guida si collega l'outcome alla scena della prova, che con «Poi vai a» rientra nella missione. Sono facoltative e non contano nel percorso nominale; compaiono solo se c'è tempo per finirle entro il limite.
+
+### Joypad
+
+Schema standard (Xbox, PlayStation, generici). Menu: croce o levetta per spostarsi, **A** conferma, **B** indietro, **Start** pausa, **Select** autopilot. Domande: una risposta per pulsante (**X Y A B**). Negozi: **LB/RB** reparto, **A** compra o monta, **X** vendi, **B** esci. Guida: levetta, grilletti per gas e freno, **X** freno a mano, **Y** scendi/sali/accetta la sfida, **LB** clacson. Puzzle: croce e **A** per le tessere, **Y** conferma.
+
+### Grafiche da generare
+
+Le figure che servono per bici, pugilato e ricambi sono elencate in [docs/grafiche-da-generare.md](docs/grafiche-da-generare.md) con formato e prompt.
+
 ## Font
 
 Tema → Font: `display` solo per titoli e logo, `heading` per intestazioni e numeri, `body` per i testi. Ogni testo di un layout sceglie il suo ruolo dal menu «Font».

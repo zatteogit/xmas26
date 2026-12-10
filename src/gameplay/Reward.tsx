@@ -4,6 +4,7 @@ import { Stage } from '../render/Stage';
 import { assetUrl } from '../render/theme';
 import type { ModuleProps } from './types';
 import { useKey } from './useKey';
+import { Glyph } from '../ui/pad';
 import { sfx } from '../ui/sfx';
 import { useAfter, useClock } from './useClock';
 
@@ -33,7 +34,7 @@ export function Reward({ project, node, complete, auto, paused }: ModuleProps) {
         {reward.image && <img className="pop" src={assetUrl(project, reward.image)} alt="" />}
         <h2>{reward.title}</h2><p>{reward.text}</p>
         <ul>{reward.effects.map((e, i) => { const s = describeEffect(project, e); return s && <li key={i}>{s}</li>; })}</ul>
-        <button className="btn" onClick={done} data-testid="reward-continue">Avanti ▸</button>
+        <button className="btn" onClick={done} data-testid="reward-continue"><Glyph pad="a" kbd="Invio" />Avanti</button>
       </div>
     </Stage>
   );

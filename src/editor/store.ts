@@ -10,7 +10,7 @@ type Studio = {
   project: Project | null;
   disk: Record<string, string>; // testo dei file come sono su disco
   past: Project[]; future: Project[]; mergeKey?: string;
-  sel: Selection; t: number; playing: boolean; preview: boolean; draft: Record<string, string> | null; status: string;
+  sel: Selection; t: number; playing: boolean; preview: boolean; tryTrial?: string; draft: Record<string, string> | null; status: string;
   where: Where; remote: boolean; // dove si salva; «remote» = qualcun altro ha salvato mentre qui ci sono modifiche aperte
   load: () => Promise<void>;
   commit: (next: Project, mergeKey?: string) => void;

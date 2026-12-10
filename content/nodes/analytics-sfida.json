@@ -1,0 +1,10 @@
+{
+  "id": "analytics-sfida",
+  "title": "Analytics · Sfida di strada",
+  "type": "trial",
+  "mission": "analytics",
+  "content": "bilancio",
+  "targetDurationSec": 16,
+  "fallback": "failed",
+  "next": "analytics-dialogo"
+}

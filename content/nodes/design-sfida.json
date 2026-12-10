@@ -1,0 +1,10 @@
+{
+  "id": "design-sfida",
+  "title": "Design · Sfida di strada",
+  "type": "trial",
+  "mission": "design",
+  "content": "sfida-daniele",
+  "targetDurationSec": 20,
+  "fallback": "failed",
+  "next": "design-dialogo"
+}

@@ -40,14 +40,14 @@ export type Condition = z.infer<typeof Condition>;
 /** Prestazioni dell'auto che i ricambi possono cambiare. La somma di tutte è il punteggio dell'auto. */
 export const CAR_STATS = ['topSpeed', 'acceleration', 'steering', 'grip', 'suspension', 'style'] as const;
 export type CarStat = (typeof CAR_STATS)[number];
-const CAR_STAT_TITLES: Record<CarStat, string> = { topSpeed: 'Velocità', acceleration: 'Ripresa', steering: 'Sterzo', grip: 'Tenuta', suspension: 'Sospensioni (buche)', style: 'Stile' };
+const CAR_STAT_TITLES: Record<CarStat, string> = { topSpeed: 'Velocità', acceleration: 'Ripresa', steering: 'Sterzo', grip: 'Tenuta', suspension: 'Sospensioni', style: 'Stile' };
 
 /* ---------- Grafo: nodi ---------- */
-export const NODE_TYPES = ['cutscene', 'drive', 'dialogue', 'quiz', 'puzzle', 'choice', 'shop', 'reward', 'gallery', 'end'] as const;
+export const NODE_TYPES = ['cutscene', 'drive', 'dialogue', 'quiz', 'puzzle', 'choice', 'shop', 'reward', 'gallery', 'trial', 'end'] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
 /** Collezione a cui punta `content` per ciascun tipo di nodo. */
 export const NODE_CONTENT: Partial<Record<NodeType, CollectionName>> = {
-  drive: 'routes', dialogue: 'dialogues', quiz: 'quizzes', puzzle: 'puzzles', choice: 'choices', shop: 'shops', reward: 'rewards', gallery: 'galleries',
+  drive: 'routes', dialogue: 'dialogues', quiz: 'quizzes', puzzle: 'puzzles', choice: 'choices', shop: 'shops', reward: 'rewards', gallery: 'galleries', trial: 'trials',
 };
 
 export const Node = z.object({
@@ -63,6 +63,7 @@ export const Node = z.object({
   skippable: z.boolean().default(true).meta(title('Saltabile')),
   fallback: z.string().default('default').meta(title('Outcome di fallback')),
   outcomes: z.record(z.string(), z.string()).default({}).meta(title('Diramazioni (outcome → scena)')),
+  next: ref('nodes', 'Poi vai a (per le scene fuori sequenza, come le sfide di strada)').optional(),
   skipIf: z.array(Condition).default([]).meta(title('Salta se')),
   music: ref('music', 'Musica (vuoto = quella prevista per il tipo di scena)').optional(),
 });
@@ -189,9 +190,16 @@ export const Dialogue = z.object({
 });
 export type Dialogue = z.infer<typeof Dialogue>;
 
+/** Argomenti delle prove: servono a ritrovarle tutte insieme nello Studio, scheda «Prove». */
+export const TOPICS = ['lavoro', 'fisica', 'bilancio', 'sport', 'altro'] as const;
+export type Topic = (typeof TOPICS)[number];
+const TOPIC_TITLES: Record<Topic, string> = { lavoro: 'Il nostro lavoro', fisica: 'Fisica', bilancio: 'Bilancio di Poste', sport: 'Prova fisica', altro: 'Altro' };
+const topic = (d: Topic) => z.enum(TOPICS).default(d).meta(title('Argomento'));
+
 export const Quiz = z.object({
   id: Id,
   title: z.string().meta(title('Titolo')),
+  topic: topic('lavoro'),
   question: longText('Domanda'),
   options: z.array(z.object({
     id: Id,
@@ -203,10 +211,76 @@ export const Quiz = z.object({
 });
 export type Quiz = z.infer<typeof Quiz>;
 
+/* ---------- Prove: giri di domande e sfide fisiche ---------- */
+export const Question = z.object({
+  id: Id,
+  text: longText('Domanda'),
+  options: z.array(z.object({
+    id: Id,
+    text: z.string().meta(title('Risposta')),
+    correct: z.boolean().default(false).meta(title('Corretta')),
+  })).min(2).max(4).meta(title('Risposte (da 2 a 4: una sola corretta)')),
+  explain: longText('Spiegazione mostrata dopo la risposta').default(''),
+  source: z.string().default('').meta(title('Fonte (non si vede in gioco: serve a chi verifica)')),
+});
+export type Question = z.infer<typeof Question>;
+
+export const BOX_MOVES = ['sinistro', 'destro', 'montante'] as const;
+export type BoxMove = (typeof BOX_MOVES)[number];
+
+export const Trial = z.object({
+  id: Id,
+  title: z.string().meta(title('Titolo')),
+  topic: topic('altro'),
+  kind: z.enum(['domande', 'bici', 'pugilato', 'bici-pugilato']).default('domande').meta(title('Tipo (domande · bici · pugilato · prima bici poi pugilato)')),
+  challenger: ref('characters', 'Chi sfida').optional(),
+  challengerPose: z.string().optional().meta(title('Posa di chi sfida')),
+  player: ref('characters', 'Chi viene sfidato').optional(),
+  intro: longText('Battuta di sfida').default(''),
+  questions: z.array(Question).default([]).meta(title('Domande (solo per il tipo «domande»)')),
+  ask: z.number().int().min(1).default(3).meta(title('Quante domande fare per partita')),
+  shuffle: z.boolean().default(false).meta(title('Pesca a caso tra le domande (altrimenti in ordine)')),
+  secondsPerQuestion: z.number().min(3).default(8).meta(title('Secondi per rispondere')),
+  passAt: z.number().int().min(0).default(2).meta(title('Risposte giuste per superare la prova')),
+  bike: z.object({
+    distance: z.number().min(50).default(400).meta(title('Lunghezza della gara (m)')),
+    durationSec: z.number().min(5).default(16).meta(title('Tempo massimo (s): allo scadere vince chi è davanti')),
+    rivalSpeed: z.number().min(1).default(22).meta(title('Velocità dell’avversario (m/s)')),
+    surges: z.array(z.object({ at: z.number().min(0).max(1).meta({ title: 'Quando (0–1 della gara)', step: 0.05 }), boost: z.number().default(1.3).meta({ title: 'Moltiplicatore', step: 0.05 }), line: z.string().default('').meta(title('Battuta')) })).default([]).meta(title('Scatti dell’avversario')),
+    cadence: z.number().min(1).default(4).meta({ title: 'Pedalate al secondo ideali', step: 0.5 }),
+    hills: z.array(z.object({ from: z.number().min(0).max(1).meta({ title: 'Da (0–1)', step: 0.05 }), to: z.number().min(0).max(1).meta({ title: 'A (0–1)', step: 0.05 }) })).default([]).meta(title('Salite (si va più piano: conviene la scia)')),
+    background: asset('Fondale (facoltativo)').optional(),
+    playerSprite: asset('Chi gioca in bici, di profilo verso destra (facoltativo)').optional(),
+    rivalSprite: asset('Avversario in bici, di profilo verso destra (facoltativo)').optional(),
+  }).prefault({}).meta(title('Gara in bici')),
+  boxing: z.object({
+    durationSec: z.number().min(5).default(18).meta(title('Durata della ripresa (s)')),
+    rivalEnergy: z.number().int().min(1).default(8).meta(title('Colpi per mandare giù l’avversario')),
+    hearts: z.number().int().min(1).default(3).meta(title('Cuori di chi gioca')),
+    windupMs: z.number().min(200).default(750).meta(title('Preavviso prima di ogni colpo (ms)')),
+    openMs: z.number().min(200).default(1100).meta(title('Finestra per il contrattacco dopo una schivata (ms)')),
+    restMs: z.number().min(0).default(500).meta(title('Pausa tra un colpo e l’altro (ms)')),
+    pattern: z.array(z.enum(BOX_MOVES)).min(1).default(['sinistro', 'destro', 'sinistro', 'montante']).meta(title('Sequenza dei colpi (si ripete)')),
+    taunts: z.array(z.string()).default([]).meta(title('Battute dell’avversario')),
+    background: asset('Fondale (facoltativo)').optional(),
+    sprites: z.object({
+      guardia: asset('In guardia').optional(), sinistro: asset('Carica il sinistro').optional(), destro: asset('Carica il destro').optional(), montante: asset('Carica il montante').optional(),
+      colpo: asset('Colpo sferrato').optional(), scoperto: asset('Scoperto dopo la schivata').optional(), colpito: asset('Colpito').optional(), tappeto: asset('Al tappeto').optional(),
+    }).prefault({}).meta(title('Figure dell’avversario (facoltative: senza, si usa la posa del personaggio)')),
+    gloves: asset('Guantoni di chi gioca, visti da dietro (facoltativo)').optional(),
+  }).prefault({}).meta(title('Incontro di pugilato')),
+  successFeedback: z.string().default('').meta(title('Feedback se riesce')),
+  failFeedback: z.string().default('').meta(title('Feedback se non riesce')),
+  rewardEffects: z.array(Effect).default([]).meta(title('Premio se riesce')),
+  consolationEffects: z.array(Effect).default([]).meta(title('Premio di consolazione')),
+});
+export type Trial = z.infer<typeof Trial>;
+
 /** Tre giochi in uno schema: ordinare, associare, selezionare. */
 export const Puzzle = z.object({
   id: Id,
   title: z.string().meta(title('Titolo')),
+  topic: topic('lavoro'),
   kind: z.enum(['order', 'match', 'select']).meta(title('Tipo (ordina / associa / seleziona)')),
   prompt: longText('Consegna'),
   items: z.array(z.object({
@@ -257,6 +331,8 @@ export const Shop = z.object({
   id: Id,
   title: z.string().meta(title('Titolo')),
   keeper: ref('characters', 'Negoziante').optional(),
+  keeperPose: z.string().optional().meta(title('Posa del negoziante')),
+  sign: z.string().default('').meta(title('Scritta piccola sopra l’insegna (es. «Dal 1962»)')),
   greeting: longText('Saluto').default(''),
   kind: z.enum(['negozio', 'garage']).default('negozio').meta(title('Tipo: negozio, oppure garage (mostra l’auto, i posti e le prestazioni)')),
   vehicle: asset('Auto mostrata nel garage').optional(),
@@ -428,6 +504,14 @@ export const Route = z.object({
     offset: z.number().min(-1).max(1).meta({ title: 'Lato (−1…1)', step: 0.1 }),
     credits: z.number().int().default(10).meta(title('Crediti')),
   })).default([]).meta(title('Oggetti sul percorso')),
+  quests: z.array(z.object({
+    id: Id,
+    at: z.number().min(0).max(1).meta({ title: 'Posizione (0–1)', step: 0.01 }),
+    offset: z.number().min(-2).max(2).default(1.2).meta({ title: 'Lato (−2…2: oltre 1 è sul marciapiede)', step: 0.1 }),
+    character: ref('characters', 'Chi aspetta a bordo strada'),
+    label: z.string().default('').meta(title('Scritta sopra la testa')),
+    outcome: z.string().meta(title('Outcome della scena di guida (da collegare in «Diramazioni»)')),
+  })).default([]).meta(title('Sfide di strada (facoltative)')),
 });
 export type Route = z.infer<typeof Route>;
 
@@ -472,11 +556,23 @@ export const Game = z.object({
     stats: z.object(Object.fromEntries(CAR_STATS.map((k) => [k, z.string().default(CAR_STAT_TITLES[k])])) as Record<CarStat, z.ZodDefault<z.ZodString>>).prefault({}).meta(title('Nomi delle prestazioni')),
     score: z.string().default('Punti auto').meta(title('Nome del punteggio dell’auto')),
     counter: z.string().default('Banco').meta(title('Nome del reparto con gli oggetti che non sono ricambi')),
+    parts: z.string().default('Ricambi').meta(title('Nome del reparto dei ricambi (quando sono pochi stanno tutti insieme)')),
     labels: z.object({
       buy: z.string().default('Compra'), fit: z.string().default('Monta'), buyFit: z.string().default('Compra e monta'), fitted: z.string().default('Montato'),
-      owned: z.string().default('Ne hai'), soldOut: z.string().default('Esaurito'), locked: z.string().default('Bloccato'), sell: z.string().default('Vendi'), exit: z.string().default('Esci ▸'), credits: z.string().default('crediti'), discount: z.string().default('sui prezzi'), pickup: z.string().default('crediti alla guida'),
+      owned: z.string().default('Ne hai'), soldOut: z.string().default('Esaurito'), locked: z.string().default('Bloccato'), sell: z.string().default('Vendi'), exit: z.string().default('Esci'), aisle: z.string().default('Reparto'), wallet: z.string().default('Portafoglio'), fittedNow: z.string().default('Montato adesso'), empty: z.string().default('Posto libero'), price: z.string().default('Prezzo'), free: z.string().default('Gratis'), credits: z.string().default('crediti'), discount: z.string().default('sui prezzi'), pickup: z.string().default('crediti alla guida'),
     }).prefault({}).meta(title('Scritte dei tasti')),
   }).prefault({}).meta(title('Negozi e garage: nomi e scritte')),
+  trials: z.object({
+    topics: z.object(Object.fromEntries(TOPICS.map((k) => [k, z.string().default(TOPIC_TITLES[k])])) as Record<Topic, z.ZodDefault<z.ZodString>>).prefault({}).meta(title('Nomi degli argomenti')),
+    labels: z.object({
+      versus: z.string().default('VS'), accept: z.string().default('Accetta la sfida'), start: z.string().default('Via!'), next: z.string().default('Avanti'),
+      question: z.string().default('Domanda'), timeUp: z.string().default('Tempo scaduto!'), streak: z.string().default('di fila'), right: z.string().default('Giusta!'), wrong: z.string().default('Sbagliata'),
+      score: z.string().default('giuste'), passed: z.string().default('Prova superata'), failed: z.string().default('Prova non superata'),
+      pedal: z.string().default('Pedala alternando'), sprint: z.string().default('Scatto'), draft: z.string().default('In scia: recuperi fiato'), breath: z.string().default('Fiato'), cadence: z.string().default('Cadenza'), finish: z.string().default('Arrivo'), hill: z.string().default('Salita'),
+      dodge: z.string().default('Schiva'), block: z.string().default('Para'), punch: z.string().default('Colpisci'), power: z.string().default('Colpo speciale'), open: z.string().default('Adesso!'), down: z.string().default('Al tappeto… e di nuovo in piedi'), round: z.string().default('Ripresa'), stars: z.string().default('Stelle'),
+      questHint: z.string().default('Accetta la sfida'),
+    }).prefault({}).meta(title('Scritte')),
+  }).prefault({}).meta(title('Prove: nomi e scritte')),
   audio: z.object({
     musicVolume: z.number().min(0).max(1).default(0.5).meta(title('Volume musica')),
     sfxVolume: z.number().min(0).max(1).default(1).meta(title('Volume effetti')),
@@ -539,6 +635,7 @@ export const COLLECTIONS = {
   dialogues: { schema: Dialogue, label: 'Dialoghi' },
   quizzes: { schema: Quiz, label: 'Quiz' },
   puzzles: { schema: Puzzle, label: 'Puzzle' },
+  trials: { schema: Trial, label: 'Prove' },
   choices: { schema: Choice, label: 'Scelte' },
   galleries: { schema: Gallery, label: 'Gallerie' },
   shops: { schema: Shop, label: 'Negozi' },
@@ -562,6 +659,7 @@ export type Project = {
   dialogues: Record<string, Dialogue>;
   quizzes: Record<string, Quiz>;
   puzzles: Record<string, Puzzle>;
+  trials: Record<string, Trial>;
   choices: Record<string, Choice>;
   galleries: Record<string, Gallery>;
   shops: Record<string, Shop>;

@@ -4,5 +4,8 @@
   "type": "drive",
   "targetDurationSec": 20,
   "mission": "copy",
-  "content": "eur-copy"
+  "content": "eur-copy",
+  "outcomes": {
+    "sfida": "copy-sfida"
+  }
 }

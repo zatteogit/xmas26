@@ -1,0 +1,229 @@
+{
+  "id": "bilancio",
+  "title": "I conti di Poste",
+  "topic": "bilancio",
+  "kind": "domande",
+  "challenger": "riccardo",
+  "player": "luigi",
+  "intro": "Tutti parlano dei numeri. Tu li sai?",
+  "ask": 3,
+  "shuffle": false,
+  "secondsPerQuestion": 9,
+  "passAt": 2,
+  "questions": [
+    {
+      "id": "ricavi",
+      "text": "Ricavi del Gruppo Poste Italiane nel 2025?",
+      "options": [
+        {
+          "id": "a",
+          "text": "9,8 miliardi",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "11,4 miliardi",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "13,1 miliardi",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "15,6 miliardi",
+          "correct": false
+        }
+      ],
+      "explain": "13,1 miliardi di euro, +4,2% sul 2024: il livello più alto di sempre.",
+      "source": "Poste Italiane, comunicato stampa del 26 febbraio 2026 «Risultati preliminari dell’esercizio 2025» — https://www.posteitaliane.it/it/comunicati-stampa/risultati-preliminari-dellesercizio-2025-e-aggiornamento-del-piano-strategico-2026"
+    },
+    {
+      "id": "utile",
+      "text": "Utile netto del 2025?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0,9 miliardi",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "2,2 miliardi",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "3,1 miliardi",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "4,5 miliardi",
+          "correct": false
+        }
+      ],
+      "explain": "2,2 miliardi di euro, +10% sull’anno prima (dato al netto della partecipazione in TIM).",
+      "source": "Poste Italiane, comunicato stampa del 26 febbraio 2026 «Risultati preliminari dell’esercizio 2025» — https://www.posteitaliane.it/it/comunicati-stampa/risultati-preliminari-dellesercizio-2025-e-aggiornamento-del-piano-strategico-2026 · 2.220 milioni esclusa TIM, 2.235 milioni compresa."
+    },
+    {
+      "id": "dividendo",
+      "text": "Dividendo per azione proposto per il 2025?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0,80 euro",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "1,00 euro",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "1,08 euro",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "1,25 euro",
+          "correct": true
+        }
+      ],
+      "explain": "1,25 euro per azione, +16% sull’anno prima.",
+      "source": "Poste Italiane, comunicato stampa del 26 febbraio 2026 «Risultati preliminari dell’esercizio 2025» — https://www.posteitaliane.it/it/comunicati-stampa/risultati-preliminari-dellesercizio-2025-e-aggiornamento-del-piano-strategico-2026"
+    },
+    {
+      "id": "pacchi",
+      "text": "Quanti pacchi ha consegnato Poste nel 2025?",
+      "options": [
+        {
+          "id": "a",
+          "text": "349 milioni",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "120 milioni",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "35 milioni",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "1 miliardo",
+          "correct": false
+        }
+      ],
+      "explain": "349 milioni: quasi un milione al giorno.",
+      "source": "Poste Italiane, comunicato stampa del 26 febbraio 2026 «Risultati preliminari dell’esercizio 2025» — https://www.posteitaliane.it/it/comunicati-stampa/risultati-preliminari-dellesercizio-2025-e-aggiornamento-del-piano-strategico-2026 · «349 milioni di item consegnati nel 2025»."
+    },
+    {
+      "id": "ebit",
+      "text": "Risultato operativo (EBIT adjusted) del 2025?",
+      "options": [
+        {
+          "id": "a",
+          "text": "1,8 miliardi",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "3,2 miliardi",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "5,0 miliardi",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "0,6 miliardi",
+          "correct": false
+        }
+      ],
+      "explain": "3,2 miliardi di euro, circa +10% sul 2024.",
+      "source": "Poste Italiane, comunicato stampa del 26 febbraio 2026 «Risultati preliminari dell’esercizio 2025» — https://www.posteitaliane.it/it/comunicati-stampa/risultati-preliminari-dellesercizio-2025-e-aggiornamento-del-piano-strategico-2026 · 3.245 milioni in tabella."
+    },
+    {
+      "id": "attivita",
+      "text": "Quanto valgono i risparmi e gli investimenti che i clienti affidano al Gruppo?",
+      "options": [
+        {
+          "id": "a",
+          "text": "60 miliardi",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "250 miliardi",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "600 miliardi",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "2.000 miliardi",
+          "correct": false
+        }
+      ],
+      "explain": "600 miliardi di euro di attività finanziarie investite, 10 in più di un anno prima.",
+      "source": "Poste Italiane, comunicato stampa del 26 febbraio 2026 «Risultati preliminari dell’esercizio 2025» — https://www.posteitaliane.it/it/comunicati-stampa/risultati-preliminari-dellesercizio-2025-e-aggiornamento-del-piano-strategico-2026"
+    },
+    {
+      "id": "settore",
+      "text": "Quale settore porta più ricavi?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Servizi finanziari",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Corrispondenza e pacchi",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Assicurazioni",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Postepay",
+          "correct": false
+        }
+      ],
+      "explain": "I servizi finanziari: 5,7 miliardi. Poi corrispondenza e pacchi 3,9, assicurazioni 1,8, Postepay 1,7.",
+      "source": "Poste Italiane, comunicato stampa del 26 febbraio 2026 «Risultati preliminari dell’esercizio 2025» — https://www.posteitaliane.it/it/comunicati-stampa/risultati-preliminari-dellesercizio-2025-e-aggiornamento-del-piano-strategico-2026 · ricavi da terzi per settore."
+    }
+  ],
+  "successFeedback": "Li sai davvero. Alla prossima presentazione dei risultati parli tu.",
+  "failFeedback": "Ti mando il comunicato. Di nuovo.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 40
+    },
+    {
+      "type": "addXp",
+      "amount": 15
+    }
+  ],
+  "consolationEffects": [
+    {
+      "type": "addXp",
+      "amount": 5
+    }
+  ]
+}

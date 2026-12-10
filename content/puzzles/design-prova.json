@@ -1,6 +1,7 @@
 {
   "id": "design-prova",
   "title": "La prova del Design",
+  "topic": "lavoro",
   "kind": "order",
   "prompt": "Rimetti in ordine il lavoro, dal primo passo all’ultimo.",
   "items": [

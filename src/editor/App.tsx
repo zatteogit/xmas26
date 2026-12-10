@@ -4,14 +4,19 @@ import { DEMO, resetDemo, sure } from './backend';
 import { pathDurations } from '../content/validate';
 import { initialState } from '../engine/state';
 import { projectToFiles } from '../content/project';
+import type { Project } from '../../schemas';
 import { Player } from '../ui/Player';
-import { AssetBrowser, ContentBrowser, Inspector, SceneList } from './panels';
+import { AssetBrowser, ContentBrowser, Inspector, SceneList, TrialBrowser } from './panels';
 import { StageEditor, patchElement } from './StageEditor';
 import { patchClip } from './TimelinePanel';
 import { TimelinePanel } from './TimelinePanel';
 import { diffFiles, issuesOf, setDoc, useStudio } from './store';
 
-type Tab = 'scene' | 'asset' | 'contenuti';
+type Tab = 'scene' | 'prove' | 'asset' | 'contenuti';
+
+/** Progetto di una scena sola, per provare una prova senza cercarla nel gioco. */
+const TRY = 'prova-di-prova';
+const tryProject = (p: Project, trial: string): Project => ({ ...p, game: { ...p.game, sequence: [TRY] }, nodes: { ...p.nodes, [TRY]: { id: TRY, title: 'Prova', type: 'trial', content: trial, targetDurationSec: 30, skippable: true, fallback: 'failed', outcomes: {}, skipIf: [] } } });
 
 function SaveDialog({ onClose }: { onClose: () => void }) {
   const { project, disk, save } = useStudio();
@@ -86,21 +91,22 @@ export function App() {
         <span className="status" data-testid="status">{s.status}</span>
         <span className="spacer" />
         <label title="Stato di prova per l'anteprima">Crediti di prova <input type="number" value={fixtureCredits} placeholder="—" onChange={(e) => setFixtureCredits(e.target.value === '' ? '' : Number(e.target.value))} /></label>
-        <button className="primary" onClick={() => s.set({ preview: !s.preview, playing: false })} data-testid="preview">{s.preview ? '■ Torna a modificare' : '▶ Gioca da qui'}</button>
+        <button className="primary" onClick={() => s.set({ preview: !s.preview, tryTrial: undefined, playing: false })} data-testid="preview">{s.preview ? '■ Torna a modificare' : '▶ Gioca da qui'}</button>
       </header>
       {s.draft && <div className="banner">C'è una bozza non salvata di una sessione precedente. <button onClick={s.restoreDraft} data-testid="draft-restore">Ripristina</button><button onClick={s.discardDraft}>Scarta</button></div>}
       {showIssues && <div className="issues-panel">{issues.length ? issues.map((i, k) => <div key={k} className={i.level}><code>{i.file}</code> {i.message}</div>) : 'Nessun problema.'}</div>}
       <aside className="pane-left">
-        <nav className="tabs">{(['scene', 'asset', 'contenuti'] as Tab[]).map((t) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)} data-testid={`tab-${t}`}>{t[0].toUpperCase() + t.slice(1)}</button>)}
+        <nav className="tabs">{(['scene', 'prove', 'asset', 'contenuti'] as Tab[]).map((t) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)} data-testid={`tab-${t}`}>{t[0].toUpperCase() + t.slice(1)}</button>)}
           <button onClick={() => s.select({ ...s.sel, elementId: undefined, clipId: undefined, doc: { collection: 'themes', id: project.game.theme } })} data-testid="tab-tema">Tema</button>
           <button onClick={() => s.select({ nodeId: s.sel.nodeId, game: true })} data-testid="tab-gioco">Gioco</button></nav>
         {tab === 'scene' && <SceneList project={project} />}
+        {tab === 'prove' && <TrialBrowser project={project} />}
         {tab === 'asset' && <AssetBrowser project={project} />}
         {tab === 'contenuti' && <ContentBrowser project={project} />}
       </aside>
       <main className="pane-center">
         {s.preview
-          ? (errors ? <div className="empty">Correggi gli errori per provare il gioco.</div> : <Player key={nodeId} project={project} from={nodeId} state={fixture} mode="play" />)
+          ? (errors ? <div className="empty">Correggi gli errori per provare il gioco.</div> : s.tryTrial && project.trials[s.tryTrial] ? <Player key={`try-${s.tryTrial}`} project={tryProject(project, s.tryTrial)} mode="play" director={false} /> : <Player key={nodeId} project={project} from={nodeId} state={fixture} mode="play" />)
           : <StageEditor project={project} nodeId={nodeId} />}
       </main>
       <aside className="pane-right"><Inspector project={project} issues={issues} /></aside>

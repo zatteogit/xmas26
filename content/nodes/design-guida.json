@@ -4,5 +4,8 @@
   "type": "drive",
   "targetDurationSec": 20,
   "mission": "design",
-  "content": "eur-design"
+  "content": "eur-design",
+  "outcomes": {
+    "sfida": "design-sfida"
+  }
 }

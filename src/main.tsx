@@ -9,6 +9,7 @@ import { Player } from './ui/Player';
 import { Stage } from './render/Stage';
 import { setMusic } from './ui/audio';
 import { assetUrl } from './render/theme';
+import { startPad } from './ui/pad';
 import './ui/styles.css';
 
 // I contenuti entrano nel bundle: a runtime nessuna richiesta esterna.
@@ -16,6 +17,7 @@ const { project, issues } = buildProject(import.meta.glob('/content/**/*.json', 
 const errors = [...issues, ...(issues.length ? [] : validateProject(project))].filter((i) => i.level === 'error');
 const params = new URLSearchParams(location.search);
 time.scale = Math.max(0.1, Number(params.get('speed')) || 1);
+startPad(); // joypad attivo già dalla schermata iniziale
 
 function App() {
   const urlMode = params.get('mode') as Mode | null;
@@ -31,7 +33,7 @@ function App() {
       <div className="stage title-screen">
         <h1>{project.game.title}</h1>
         {project.game.subtitle && <p className="subtitle">{project.game.subtitle}</p>}
-        <div className="title-actions">
+        <div className="title-actions" data-pad="focus">
           <button className="btn" data-testid="start-play" onClick={() => setStart({ mode: 'play', resume: false })}>Gioca</button>
           <button className="btn ghost" data-testid="start-show" onClick={() => setStart({ mode: 'show', resume: false })}>Show</button>
           <button className="btn ghost" data-testid="start-autoplay" onClick={() => setStart({ mode: 'autoplay', resume: false })}>Autoplay</button>

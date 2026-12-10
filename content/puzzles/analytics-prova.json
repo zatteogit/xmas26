@@ -1,6 +1,7 @@
 {
   "id": "analytics-prova",
   "title": "La prova degli Analytics",
+  "topic": "lavoro",
   "kind": "match",
   "prompt": "Associa ogni numero a ciò che misura davvero.",
   "items": [

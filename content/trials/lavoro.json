@@ -1,0 +1,201 @@
+{
+  "id": "lavoro",
+  "title": "Ma tu lo sai cosa facciamo?",
+  "topic": "lavoro",
+  "kind": "domande",
+  "challenger": "matteo",
+  "player": "luigi",
+  "intro": "Adesso che fai tutti i ruoli: sai cosa facciamo, qui?",
+  "ask": 3,
+  "shuffle": false,
+  "secondsPerQuestion": 9,
+  "passAt": 2,
+  "questions": [
+    {
+      "id": "contrasto",
+      "text": "Contrasto minimo tra testo normale e sfondo per essere accessibili (WCAG, livello AA)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "2 a 1",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "4,5 a 1",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "10 a 1",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Basta che piaccia",
+          "correct": false
+        }
+      ],
+      "explain": "4,5 a 1. Il grigio chiaro su bianco non è elegante: è illeggibile.",
+      "source": "W3C, WCAG 2.2, criterio 1.4.3 Contrasto (minimo) — https://www.w3.org/TR/WCAG22/#contrast-minimum"
+    },
+    {
+      "id": "design-system",
+      "text": "Che cos’è un design system?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un file con i loghi",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Un programma per disegnare",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Componenti, regole e stili condivisi da tutti i prodotti",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Il gusto personale del capo",
+          "correct": false
+        }
+      ],
+      "explain": "Componenti, regole e stili condivisi: si disegna una volta, si usa ovunque, e si cambia in un posto solo.",
+      "source": "Definizione corrente (es. Nielsen Norman Group, «Design Systems 101»)."
+    },
+    {
+      "id": "alt",
+      "text": "A cosa serve il testo alternativo di un’immagine?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A descriverla a chi non può vederla",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "A farla caricare prima",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A proteggerla dalla copia",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A dare un nome al file",
+          "correct": false
+        }
+      ],
+      "explain": "A descriverla a chi usa un lettore di schermo, o quando l’immagine non si carica.",
+      "source": "W3C, WCAG 2.2, criterio 1.1.1 Contenuti non testuali."
+    },
+    {
+      "id": "cms",
+      "text": "A cosa serve un CMS?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A fare le fatture",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "A misurare le visite",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "A disegnare le icone",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "A pubblicare e aggiornare i contenuti senza toccare il codice",
+          "correct": true
+        }
+      ],
+      "explain": "A pubblicare e aggiornare i contenuti senza passare da uno sviluppatore. In teoria.",
+      "source": "Content Management System: definizione corrente."
+    },
+    {
+      "id": "mobile",
+      "text": "«Mobile first» significa…",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rispondere prima al telefono",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "Progettare partendo dallo schermo più piccolo",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Fare solo l’app",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Usare caratteri più piccoli",
+          "correct": false
+        }
+      ],
+      "explain": "Si parte dallo schermo piccolo, dove lo spazio obbliga a scegliere cosa conta davvero.",
+      "source": "L. Wroblewski, «Mobile First», 2011."
+    },
+    {
+      "id": "tocco",
+      "text": "Quanto deve essere grande, come minimo, un pulsante da toccare (WCAG 2.2, livello AA)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "24 × 24 pixel",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "8 × 8 pixel",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "100 × 100 pixel",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Quanto il logo",
+          "correct": false
+        }
+      ],
+      "explain": "Almeno 24 × 24 pixel CSS. Più grande è meglio: le dita non hanno il puntatore.",
+      "source": "W3C, WCAG 2.2, criterio 2.5.8 Dimensione dell’obiettivo (minima) — https://www.w3.org/TR/WCAG22/#target-size-minimum"
+    }
+  ],
+  "successFeedback": "Allora ci ascoltavi, in riunione.",
+  "failFeedback": "Tranquillo: te lo rispieghiamo. Con le slide.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 40
+    },
+    {
+      "type": "addXp",
+      "amount": 15
+    }
+  ],
+  "consolationEffects": [
+    {
+      "type": "addXp",
+      "amount": 5
+    }
+  ]
+}

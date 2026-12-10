@@ -1,0 +1,73 @@
+{
+  "id": "sfida-daniele",
+  "title": "La sfida di Daniele",
+  "topic": "sport",
+  "kind": "bici-pugilato",
+  "challenger": "daniele",
+  "challengerPose": "braccia-incrociate",
+  "player": "luigi",
+  "intro": "Basta scrivania. Prima in bici, poi sul ring.",
+  "bike": {
+    "distance": 260,
+    "durationSec": 13,
+    "rivalSpeed": 22,
+    "cadence": 4,
+    "surges": [
+      {
+        "at": 0.45,
+        "boost": 1.3,
+        "line": "Ci vediamo all’arrivo!"
+      },
+      {
+        "at": 0.8,
+        "boost": 1.25,
+        "line": "Volata!"
+      }
+    ],
+    "hills": [
+      {
+        "from": 0.25,
+        "to": 0.4
+      }
+    ]
+  },
+  "boxing": {
+    "durationSec": 14,
+    "rivalEnergy": 7,
+    "hearts": 3,
+    "windupMs": 800,
+    "openMs": 1100,
+    "restMs": 450,
+    "pattern": [
+      "sinistro",
+      "destro",
+      "sinistro",
+      "montante",
+      "destro",
+      "destro",
+      "montante"
+    ],
+    "taunts": [
+      "Dai, su. Era un buffetto.",
+      "Ti aspetto, fai con calma."
+    ]
+  },
+  "successFeedback": "Va bene, hai vinto. Domani però si corre.",
+  "failFeedback": "Non male, per uno che prende l’ascensore.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 50
+    },
+    {
+      "type": "addXp",
+      "amount": 20
+    }
+  ],
+  "consolationEffects": [
+    {
+      "type": "addXp",
+      "amount": 5
+    }
+  ]
+}

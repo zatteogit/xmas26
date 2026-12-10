@@ -151,5 +151,15 @@
       "offset": 0.6,
       "credits": 5
     }
+  ],
+  "quests": [
+    {
+      "id": "sfida",
+      "at": 0.5,
+      "offset": 1.3,
+      "character": "riccardo",
+      "label": "Riccardo ti sfida",
+      "outcome": "sfida"
+    }
   ]
 }

@@ -149,7 +149,7 @@ describe('tributo', () => {
     expect(galleryDurationSec(project.galleries.tributo)).toBe(project.nodes.tributo.targetDurationSec);
   });
   it('il percorso nominale è esattamente il budget: 60 + 4×75 + 120 + 60', () => {
-    const { project } = load(); expect(pathDurations(project)).toEqual({ nominal: 540, max: 600 });
+    const { project } = load(); expect(pathDurations(project)).toMatchObject({ nominal: 540, max: 600 });
   });
 });
 

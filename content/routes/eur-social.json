@@ -211,5 +211,15 @@
       "offset": 0.6,
       "credits": 5
     }
+  ],
+  "quests": [
+    {
+      "id": "sfida",
+      "at": 0.55,
+      "offset": 1.3,
+      "character": "gianluca",
+      "label": "Gianluca ti sfida",
+      "outcome": "sfida"
+    }
   ]
 }

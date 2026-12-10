@@ -4,5 +4,8 @@
   "type": "drive",
   "targetDurationSec": 20,
   "mission": "social",
-  "content": "eur-social"
+  "content": "eur-social",
+  "outcomes": {
+    "sfida": "social-sfida"
+  }
 }
