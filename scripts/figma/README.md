@@ -57,7 +57,7 @@ Il sorgente del plugin è in `tools/figma-plugin/` (`code.ts`, `ui.html`): si pu
 
 ## Caratteri
 
-Nella raccolta «Tema · default» ci sono tre variabili di testo: `fonts/display`, `fonts/heading`, `fonts/body`. Vi sono agganciati 695 livelli della pagina «3 · Schermate di gioco» e gli stili «Gioco/…»: cambiando il valore (per esempio «Pricedown», «Avenir Next Condensed») cambia tutto. Il connettore non ha quei caratteri, quindi i valori nascono su «Inter» e vanno impostati da un computer che li ha installati, con l'app desktop di Figma. Non rientrano nel gioco: i caratteri del gioco stanno in `content/themes/default.json`.
+Nella raccolta «Tema · default» ci sono tre variabili di testo: `fonts/display`, `fonts/heading`, `fonts/body`. Vi sono agganciati 695 livelli della pagina «3 · Schermate di gioco» e gli stili «Gioco/…»: cambiando il valore («Pricedown» per display, «GTAArtDeco» per titoli ed etichette: sono i file della cartella `font/`) cambia tutto. Il connettore non ha quei caratteri, quindi i valori nascono su «Inter» e vanno impostati da un computer che li ha installati, con l'app desktop di Figma. Non rientrano nel gioco: i caratteri del gioco stanno in `content/themes/default.json`.
 
 ## Limiti noti
 

@@ -1,4 +1,6 @@
 /* Font del tema: il nome si sceglie in content/themes, il file sta in font/. */
+@font-face { font-family: 'GTAArtDeco'; src: url('../../font/GTA Art Deco - Regular.ttf') format('truetype'); font-weight: 100 450; font-display: block; }
+@font-face { font-family: 'GTAArtDeco'; src: url('../../font/GTA Art Deco - Medium.ttf') format('truetype'); font-weight: 451 900; font-display: block; }
 @font-face { font-family: 'Pricedown'; src: url('../../font/Pricedown Bl.otf') format('opentype'); font-weight: 100 900; font-display: block; }
 /* Stili del gioco. Tutti i colori, font e misure arrivano dai token del tema (--c-*, --f-*, --s-*). */
 * { box-sizing: border-box; }
