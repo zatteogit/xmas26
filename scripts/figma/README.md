@@ -13,7 +13,7 @@ Qui ci sono gli strumenti che li portano su Figma e li riportano indietro. La pa
 | 4 · Prove interattive | Livelli di codice (il gioco dal repo, l'autoradio) | No |
 | Variabili «Tema · default», stili «Gioco/…» | Colori, misure e caratteri del tema | Colori e misure **sì**, con `figma:pull` |
 
-Aggiungere o togliere domande, oggetti, scene e battute si fa nello Studio; poi si rigenerano le tavole.
+Aggiungere o togliere domande, oggetti, scene e battute lo fa un agente nei JSON; poi si rigenerano le tavole.
 
 ## Comandi
 
@@ -39,11 +39,21 @@ Caricare in Figma passa dal connettore Figma di Claude o Codex: non serve nessun
 
 Di contorno: `capture.mjs` (fotografa le schermate del gioco con Playwright, serve `npm run dev` sulla porta 5199), `build.mjs` (le compone in documenti HTML per `html_to_figma`), `check.mjs` (anteprima locale), `data-svg.mjs` (impacchetta un JSON in un SVG, per dare dati grandi a uno script Figma senza incollarli), `lib.ts` (elenco dei campi esposti; le regole stanno in `src/figma/contentMap.ts`).
 
-## Giro completo dei contenuti
+## Giro completo: Figma → gioco
 
-1. In Figma si scrive sulle tavole (testo bianco = contenuto; «sì/no» per le caselle; ∅ per vuoto; la scaletta si riordina spostando le righe).
-2. `npm run figma:pull -- --dry`, si legge l'elenco, poi senza `--dry`; `npm run validate`.
-3. Se nello Studio sono cambiate struttura o testi: `npm run figma:push`, caricare i sette SVG, eseguire `layout-content.figma.js`.
+Decisione del 11/12: lo Studio non è più la via per modificare; si lavora in Figma e il rientro lo fa un agente.
+
+1. **Chi modifica** cambia in Figma testi e valori (pagina 1), colori e misure (variabili «Tema · default»), posizioni, misure, opacità e rotazione degli elementi nelle 17 scene, tempi dei fotogrammi chiave e sottotitoli nei frame «Motion · …» (pagina 2).
+2. Apre il plugin **«GigiGTA · Invia al gioco»** (libreria dell'organizzazione): «Controlla le modifiche» elenca che cosa è cambiato, «Lascia pronto» scrive il pacchetto nel livello nascosto `pacchetto per il gioco (non toccare)` della pagina «Inizia qui» e lo stato in chiaro (`Rientro · stato`: «⏳ In attesa dell'agente · N modifiche · …»).
+3. **L'agente** (connettore Figma, `use_figma`): `npm run figma:tools`, esegue `.studio/figma/scan.figma.js` (oppure legge il livello del pacchetto), salva il risultato in un file e lancia `npm run figma:pull -- --from <file> --dry`, poi senza `--dry`, poi `npm run validate` e i test. Commit e push.
+4. **Riallineamento** (sempre l'agente, altrimenti le stesse modifiche risultano ancora «cambiate»):
+   - contenuti: `npm run figma:push`, caricare i sette SVG, `layout-content.figma.js`;
+   - scene: `npm run figma:scenes`, caricare `scene-data.svg` nella pagina 2, `snapshot-scenes.figma.js`;
+   - filmati e stato: `.studio/figma/aligned.figma.js` (nuove impronte dei filmati, pacchetto svuotato, stato «✓ Allineato col gioco»).
+
+Che cosa **non** rientra da Figma: livelli aggiunti, cancellati o rinominati, fotogrammi chiave aggiunti o tolti, nuove domande/oggetti/scene. Il plugin e `figma:pull` lo segnalano come problema; lo fa l'agente nei JSON.
+
+Il sorgente del plugin è in `tools/figma-plugin/` (`code.ts`, `ui.html`): si pubblica con `update_generative_plugin` (id `a259b712-9ddb-48f9-9a0f-3e57c21e3b11`); Figma rifiuta `@ts-nocheck`, `any` esplicito e variabili inutilizzate. Niente chiavi nel plugin: il sorgente è leggibile da chi vi accede.
 
 ## Limiti noti
 

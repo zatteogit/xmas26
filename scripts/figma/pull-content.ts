@@ -31,7 +31,9 @@ async function fromApi(): Promise<Dump> {
   return { count: texts.length, texts, variables };
 }
 
-const dump: Dump = from ? JSON.parse(readFileSync(from, 'utf8')) : await fromApi();
+// --from accetta il pacchetto del plugin ({ at, by, dump }), il risultato di scan.figma.js ({ count, log, dump }) o il solo dump
+const raw = from ? JSON.parse(readFileSync(from, 'utf8')) : undefined;
+const dump: Dump = raw ? (raw.dump && typeof raw.dump === 'object' ? raw.dump : raw) : await fromApi();
 const bag = loadBag();
 const { changes, problems } = applyDump(bag, dump, (c, d) => schemaOf(c).parse(d));
 let written = 0;

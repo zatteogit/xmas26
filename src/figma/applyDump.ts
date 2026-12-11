@@ -104,7 +104,7 @@ export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc:
     for (const [name, fields] of Object.entries(base.tracks)) {
       const before = keyTimes(fields), after = m.nodes[name];
       if (!after) { problems.push(`Filmato «${m.title}»: il livello «${name}» non ha più fotogrammi chiave, non riportato`); continue; }
-      if (after.length !== before.length) { problems.push(`Filmato «${m.title}» · ${name}: i fotogrammi chiave erano ${before.length}, ora sono ${after.length}. Aggiunte e cancellazioni si fanno nello Studio`); continue; }
+      if (after.length !== before.length) { problems.push(`Filmato «${m.title}» · ${name}: i fotogrammi chiave erano ${before.length}, ora sono ${after.length}. Aggiunte e cancellazioni le fa l’agente`); continue; }
       if (before.every((t, i) => near(t, after[i]))) continue;
       const w = warp(before, after);
       for (const c of liveClips(tl)) {
@@ -115,7 +115,7 @@ export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc:
       }
     }
     const caps = liveClips(tl).filter((c) => c.type === 'caption');
-    if (caps.length !== m.captions.length) problems.push(`Filmato «${m.title}»: i sottotitoli erano ${caps.length}, ora sono ${m.captions.length}. Aggiunte e cancellazioni si fanno nello Studio`);
+    if (caps.length !== m.captions.length) problems.push(`Filmato «${m.title}»: i sottotitoli erano ${caps.length}, ora sono ${m.captions.length}. Aggiunte e cancellazioni le fa l’agente`);
     else caps.forEach((c, i) => {
       const [a, b, text] = m.captions[i], next: Record<string, number | string> = { startMs: ms(a), durationMs: Math.max(1, ms(b - a)), text };
       for (const [k, v] of Object.entries(next)) if (typeof v === 'string' ? (c[k] ?? '') !== v : Math.abs(c[k] - v) > 2) { note('timelines', tl.id, `sottotitolo ${i + 1} · ${k}: ${typeof v === 'string' ? '«' + short(String(c[k] ?? '')) + '» → «' + short(v) + '»' : c[k] + ' → ' + v}`); c[k] = v; }
