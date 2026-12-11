@@ -8,7 +8,7 @@ import { OUT, loadBag } from './lib';
 const out: Record<string, unknown> = {};
 for (const raw of Object.values(loadBag().layouts)) {
   const l = Layout.parse(raw);
-  out[l.title] = { id: l.id, els: Object.fromEntries(l.elements.map((e) => [e.name, { id: e.id, a: [e.anchorX, e.anchorY], el: [e.x, e.y, e.width, e.height, e.rotation, e.opacity], text: e.kind === 'text' ? e.text ?? '' : undefined }])) };
+  out[l.title] = { id: l.id, els: Object.fromEntries(l.elements.map((e) => [e.name, { id: e.id, a: [e.anchorX, e.anchorY], el: [e.x, e.y, e.width, e.height, e.rotation, e.opacity], text: e.kind === 'text' ? e.text ?? '' : undefined, asset: e.kind === 'image' ? e.assetId : undefined }])) };
 }
 mkdirSync(OUT, { recursive: true });
 writeFileSync(OUT + 'scene-data.json', JSON.stringify(out));

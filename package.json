@@ -12,6 +12,7 @@
     "figma:pull": "tsx scripts/figma/pull-content.ts",
     "figma:motion": "tsx scripts/figma/gen-motion.ts",
     "figma:scenes": "tsx scripts/figma/gen-scene-data.ts",
+    "figma:library": "tsx scripts/figma/gen-library.ts",
     "figma:tools": "node tools/figma-plugin/build.mjs",
     "teste": "node scripts/outfit/teste.mjs",
     "validate": "tsx scripts/validate.ts",

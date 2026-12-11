@@ -47,6 +47,17 @@ describe('Worker online: le modifiche di Figma entrano nel gioco', () => {
     expect(JSON.parse(hub.files()['content/trials/bilancio.json']).questions).toHaveLength(before);
   });
 
+  it('cambia una posa e l’immagine di un elemento; un’immagine che il gioco non ha viene rifiutata', async () => {
+    const res = await post({ id: ID, dump: { poses: [['@dialogues/analytics-incontro#lines.1.pose', 'rilassata', 'gianni']], scenes: [{ layout: 'colosseo-quadrato', element: 'riccardo', set: { assetId: 'char.riccardo.pose.saluto', width: 243 } }] } });
+    expect(res.status).toBe(200);
+    expect(JSON.parse(hub.files()['content/dialogues/analytics-incontro.json']).lines[1].pose).toBe('rilassata');
+    expect(JSON.parse(hub.files()['content/layouts/colosseo-quadrato.json']).elements.find((e: any) => e.id === 'riccardo').assetId).toBe('char.riccardo.pose.saluto');
+    const commits = hub.log().length;
+    const bad = await post({ id: ID + 'x', dump: { scenes: [{ layout: 'colosseo-quadrato', element: 'riccardo', set: { assetId: 'char.nessuno.pose.x' } }] } });
+    expect(bad.status).toBe(422);
+    expect(hub.log()).toHaveLength(commits);
+  });
+
   it('tutto o niente: una sola modifica inaccettabile e non si scrive nulla', async () => {
     const res = await post({ id: ID, dump: { scenes: [...move.scenes, { layout: 'viale-europa', element: 'nessuno', set: { x: 1 } }] } }), out = await res.json() as any;
     expect(res.status).toBe(422);

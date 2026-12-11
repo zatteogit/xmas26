@@ -7,13 +7,23 @@ Qui ci sono gli strumenti che li portano su Figma e li riportano indietro. La pa
 
 | Pagina Figma | Che cosa contiene | Torna nel gioco? |
 | --- | --- | --- |
-| 1 · Contenuti del gioco | 7 tavole con tutti i testi e i valori (1212 campi): messaggi, dialoghi, quiz e risposte, prezzi, scaletta, sottotitoli, tema | **Sì**, con `npm run figma:pull` |
-| 2 · Scene e filmati | Le 17 scene a 1920×1080 e i 10 filmati «Motion · …» con la timeline di Figma | Asset (`npm run sync:figma`), posizioni, misure, opacità, tempi dei fotogrammi chiave e sottotitoli **sì**, col plugin |
+| 1 · Contenuti del gioco | 7 tavole con tutti i testi e i valori (1212 campi): messaggi, dialoghi, quiz e risposte, prezzi, scaletta, sottotitoli, tema. Più 31 righe «posa»: un'istanza del personaggio per ogni battuta, risposta, sfidante e negoziante | **Sì**: testi con `npm run figma:pull` o col plugin, pose col plugin |
+| 2 · Scene e filmati | Le 17 scene a 1920×1080 e i 10 filmati «Motion · …» con la timeline di Figma | Asset (`npm run sync:figma`), posizioni, misure, opacità, **posa / fondale / oggetto** (variante dell'istanza), tempi dei fotogrammi chiave e sottotitoli **sì**, col plugin |
 | 3 · Schermate di gioco | 51 schermate vere del gioco come livelli modificabili, per tappa | No: servono per ridisegnare l'interfaccia, poi si porta nel codice |
 | 4 · Prove interattive | Livelli di codice (il gioco dal repo, l'autoradio) | No |
+| 6 · Libreria (component e variant) | Un component set per personaggio con la proprietà «Posa» (32 set, 110 pose), più «Fondale» (Luogo, 23) e «Oggetto di scena» (Oggetto, 6) | È da qui che scene e tavole prendono le immagini: non si modifica a mano |
 | Variabili «Tema · default», stili «Gioco/…» | Colori, misure e caratteri del tema | Colori e misure **sì**, con `figma:pull` |
 
 Aggiungere o togliere una voce di un elenco (domanda, risposta, battuta, oggetto in vendita…) si fa dal plugin: seleziona un testo della voce sulle tavole, poi «Duplica» o «Togli». La copia finisce in fondo all'elenco e si riscrive a mano; la voce tolta viene nascosta, non cancellata (⌘Z la riporta). Il rientro le applica ai JSON e rifiuta il pacchetto se l'elenco nel repo nel frattempo è cambiato. Dopo il rientro il riallineamento rinumera da solo le righe.
+
+### Pose, fondali, oggetti: component e variant
+
+Ogni immagine del gioco che si può scegliere è una **variante** di un component della pagina «6 · Libreria». Nelle scene gli elementi immagine sono istanze; sulle tavole ogni campo posa è una riga con l'istanza del personaggio. Per cambiare posa (o fondale, o oggetto) si seleziona l'istanza e si sceglie la variante nel pannello di destra di Figma: il plugin la riporta nel gioco come le altre modifiche.
+
+- La descrizione di ogni variante è l'ID dell'asset (`char.gianni.pose.saluto`); la descrizione del set è l'ID del personaggio. Sono le chiavi del rientro: non vanno cambiate.
+- Dentro un set tutte le varianti hanno lo stesso riquadro e l'immagine ci sta adattata: così cambiando variante Figma non sposta né ridimensiona nulla. Nel gioco l'elemento è l'immagine, non il riquadro: il plugin calcola larghezza e altezza dalle proporzioni vere dell'immagine scelta.
+- Sulle tavole si cambia solo la posa: mettere un altro personaggio viene rifiutato (chi parla si cambia nei JSON). Una posa che il personaggio non ha viene rifiutata.
+- Un personaggio o una posa nuovi: prima nel gioco (asset e `characters/*.json`), poi `npm run figma:library` e gli script qui sotto.
 
 Restano lavoro da agente nei JSON: nuovi documenti interi (una scena, un negozio, un quiz nuovo), nuovi elementi dentro una scena, nuovi fotogrammi chiave.
 
@@ -24,6 +34,7 @@ Restano lavoro da agente nei JSON: nuovi documenti interi (una scena, un negozio
 | `npm run figma:pull` | Figma → gioco. Legge le tavole con `FIGMA_TOKEN` (in `.env.local`, mai nel repo) e riporta nei JSON ciò che è cambiato. `-- --dry` mostra soltanto; `-- --from x.json` usa il risultato di `diff-content.figma.js`. Un file viene scritto solo se rispetta ancora lo schema. Poi `npm run validate`. |
 | `npm run figma:push` | Gioco → tavole: scrive `.studio/figma/contenuti-N.svg` (ogni testo ha per nome il puntatore al campo, es. `@quizzes/copy-prova#questions.0.options.1.text`). |
 | `npm run figma:motion` | Timeline → `.studio/figma/motion.json` (fotogrammi chiave campionati dal motore). |
+| `npm run figma:library` | Gioco → `.studio/figma/`: `library.json` (set e varianti), `library-files.json` (file di ogni variante), `scene-assets.json` (asset di ogni elemento di scena), `poses.json` (campi posa: `src/figma/poses.ts`). |
 
 Le variabili del tema via `FIGMA_TOKEN` si leggono solo se il piano Figma espone l'API delle variabili; altrimenti si passa dal connettore (`--from`).
 
@@ -37,6 +48,9 @@ Caricare in Figma passa dal connettore Figma di Claude o Codex: non serve nessun
 | `layout-content.figma.js` | Dopo aver caricato i `contenuti-N.svg` (upload_assets) nella pagina dei contenuti: li impagina in schede, lega colori e stili, salva le impronte di partenza. |
 | `diff-content.figma.js` | Restituisce solo i testi cambiati dall'ultima impaginazione e le variabili del tema: è l'ingresso di `figma:pull -- --from`. |
 | `apply-motion.figma.js` | Dopo aver caricato `motion-data.svg` nella pagina delle scene: crea i frame «Motion · …» con timeline e sottotitoli. |
+| `library.figma.js` | Con `library.json`: crea o aggiorna la pagina «6 · Libreria». Torna le varianti nuove ancora senza immagine: si caricano con `upload_assets` (`nodeIds`, `scaleMode: FIT`) dai file di `library-files.json`; gli SVG vanno prima convertiti in PNG, le immagini oltre 4096 px ridotte. |
+| `scene-instances.figma.js` | Con `scene-assets.json`: trasforma gli elementi immagine delle scene in istanze della libreria e ne annota l'asset nelle impronte. Non tocca i frame «Motion · …». |
+| `pose-rows.figma.js` | Con `poses.json`: aggiunge alle tavole le righe «posa» e le loro impronte. Da rilanciare dopo aver rigenerato le tavole. |
 | `arrange-screens.figma.js` | Dà nome e posto alle schermate importate con `html_to_figma`. |
 
 Di contorno: `capture.mjs` (fotografa le schermate del gioco con Playwright, serve `npm run dev` sulla porta 5199), `build.mjs` (le compone in documenti HTML per `html_to_figma`), `check.mjs` (anteprima locale), `data-svg.mjs` (impacchetta un JSON in un SVG, per dare dati grandi a uno script Figma senza incollarli), `lib.ts` (elenco dei campi esposti; le regole stanno in `src/figma/contentMap.ts`).
@@ -45,7 +59,7 @@ Di contorno: `capture.mjs` (fotografa le schermate del gioco con Playwright, ser
 
 Decisione del 11/12: lo Studio non è più la via per modificare; si lavora in Figma. Il rientro si fa in due modi: da soli, col pulsante «Invia al gioco», oppure lasciando il pacchetto a un agente.
 
-1. **Chi modifica** cambia in Figma testi e valori (pagina 1), voci degli elenchi (col plugin), colori e misure (variabili «Tema · default»), posizioni, misure, opacità e rotazione degli elementi nelle 17 scene, tempi dei fotogrammi chiave e sottotitoli nei frame «Motion · …» (pagina 2).
+1. **Chi modifica** cambia in Figma testi e valori (pagina 1), pose (variante dell'istanza, sulle tavole e nelle scene), fondali e oggetti di scena, voci degli elenchi (col plugin), colori e misure (variabili «Tema · default»), posizioni, misure, opacità e rotazione degli elementi nelle 17 scene, tempi dei fotogrammi chiave e sottotitoli nei frame «Motion · …» (pagina 2).
 2. Apre il plugin **«GigiGTA · Invia al gioco»** (libreria dell'organizzazione): «Controlla le modifiche» elenca che cosa è cambiato.
 
 ### Da soli: «Invia al gioco»
@@ -61,7 +75,7 @@ Nel plugin non ci sono credenziali e non fa chiamate autenticate: chi scrive nel
 
 3. «Lascia pronto per un agente» scrive il pacchetto nel livello nascosto `pacchetto per il gioco (non toccare)` della pagina «Inizia qui» e lo stato in chiaro (`Rientro · stato`: «⏳ In attesa dell'agente · N modifiche · …»).
 4. **L'agente** (connettore Figma, `use_figma`): `npm run figma:tools`, esegue `.studio/figma/scan.figma.js` (oppure legge il livello del pacchetto), salva il risultato in un file e lancia `npm run figma:pull -- --from <file> --dry`, poi senza `--dry`, poi `npm run validate` e i test. Commit e push.
-5. **Riallineamento**: esegue `.studio/figma/aligned.figma.js`, che fa per il pacchetto lasciato nel file ciò che il plugin fa dopo un invio riuscito (impronte, righe tolte, scene, filmati, stato «✓ Allineato col gioco»). Per rigenerare tutto da zero restano `npm run figma:push` (+ `layout-content.figma.js`) e `npm run figma:scenes` (+ `snapshot-scenes.figma.js`).
+5. **Riallineamento**: esegue `.studio/figma/aligned.figma.js`, che fa per il pacchetto lasciato nel file ciò che il plugin fa dopo un invio riuscito (impronte, righe tolte, scene, filmati, stato «✓ Allineato col gioco»). Per rigenerare tutto da zero restano `npm run figma:push` (+ `layout-content.figma.js`, poi `pose-rows.figma.js`) e `npm run figma:scenes` (+ `snapshot-scenes.figma.js`, poi `scene-instances.figma.js`).
 
 Che cosa **non** rientra da Figma: livelli aggiunti, cancellati o rinominati, fotogrammi chiave aggiunti o tolti, nuove domande/oggetti/scene. Il plugin e `figma:pull` lo segnalano come problema; lo fa l'agente nei JSON.
 
@@ -74,5 +88,7 @@ Nella raccolta «Tema · default» ci sono tre variabili di testo: `fonts/displa
 ## Limiti noti
 
 - Pricedown e Avenir Next Condensed non sono disponibili al connettore: gli stili «Gioco/…» sono nati con Inter. Su un computer che ha i font basta cambiarli nello stile, una volta.
+- I frame «Motion · …» usano ancora immagini proprie, non istanze: un cambio di posa in una scena non si vede nel suo filmato finché non lo si rigenera.
+- Le cinque tavole dei titoli di apertura sono frame, non istanze: la loro immagine non si cambia con le varianti.
 - La sfocatura del fondale nel prologo non è stata convertita in motion.
 - I sottotitoli dei frame «Motion · …» sono copie: quelli che tornano nel gioco sono sulla tavola 7.

@@ -11,6 +11,10 @@ const turn = (a: number) => Math.abs(((a % 180) + 180) % 180) < 0.5 || Math.abs(
 // —— Voci di un elenco (domande, risposte, battute, oggetti in vendita…) ——
 // Il nome di un livello è «@collezione/id#percorso»: i numeri nel percorso sono le posizioni negli elenchi.
 const plain = (name: string) => name.replace(/(\d+)<\d+/g, '$1');
+// Un campo è un testo oppure un'istanza della libreria (la posa di un personaggio: il valore è la variante scelta).
+const FIELD = ['TEXT', 'INSTANCE'];
+const fieldsOf = (page: L): L[] => page.findAllWithCriteria({ types: FIELD }).filter((t: L) => t.name.startsWith('@'));
+const valueOf = (t: L): string => { if (t.type === 'TEXT') return t.characters; const props = t.componentProperties || {}; for (const k of Object.keys(props)) if (props[k].type === 'VARIANT') return String(props[k].value); return ''; };
 const rowOf = (t: L): L => (t.parent && t.parent.name === 'riga' ? t.parent : t);
 const gone = (t: L): boolean => !t.visible || !rowOf(t).visible;
 function levelsOf(name: string): L[] {
@@ -22,7 +26,7 @@ const membersOf = (layers: L[], array: string, index: number): L[] => layers.fil
 const sizeOf = (layers: L[], array: string): number => layers.reduce((n: number, t: L) => { const p = plain(t.name); return p.startsWith(array + '.') ? Math.max(n, Number(p.slice(array.length + 1).split('.')[0]) + 1) : n; }, 0);
 async function contentLayers(): Promise<L[]> {
   const page = await pageNamed('Contenuti del gioco');
-  return page ? page.findAllWithCriteria({ types: ['TEXT'] }).filter((t: L) => t.name.startsWith('@')) : [];
+  return page ? fieldsOf(page) : [];
 }
 /** Copia tutte le righe di una voce in fondo al suo elenco; i testi si cambiano poi a mano. */
 async function duplicateItem(array: string, index: number) {
@@ -35,7 +39,7 @@ async function duplicateItem(array: string, index: number) {
   for (const t of src) {
     const row = rowOf(t), copy = row.clone();
     parent.insertChild(at++, copy);
-    const value = copy.type === 'TEXT' ? copy : copy.findOne((n: L) => n.type === 'TEXT' && n.name === t.name);
+    const value = copy.name === t.name ? copy : copy.findOne((n: L) => FIELD.includes(n.type) && n.name === t.name);
     const cut = t.name.indexOf('#'), segs = t.name.slice(cut + 1).split('.');
     segs[depth] = `${size}<${index}`;
     value.name = t.name.slice(0, cut + 1) + segs.join('.');
@@ -67,7 +71,7 @@ async function removeItem(array: string, index: number) {
 }
 /** Che cosa si può duplicare o togliere a partire dal livello selezionato. */
 async function itemsAt(node: L) {
-  const t = !node ? null : node.type === 'TEXT' && node.name.startsWith('@') ? node : 'findOne' in node ? node.findOne((n: L) => n.type === 'TEXT' && n.name.startsWith('@')) : null;
+  const t = !node ? null : FIELD.includes(node.type) && node.name.startsWith('@') ? node : 'findOne' in node ? node.findOne((n: L) => FIELD.includes(n.type) && n.name.startsWith('@')) : null;
   if (!t || gone(t)) return [];
   const live = (await contentLayers()).filter((x: L) => !gone(x));
   return levelsOf(t.name).map((l: L) => { const size = new Set(live.filter((x: L) => plain(x.name).startsWith(l.array + '.')).map((x: L) => plain(x.name).slice(l.array.length + 1).split('.')[0])).size; return { array: l.array, index: l.index, label: `${l.array.slice(l.array.lastIndexOf('#') + 1).split('.').pop()} · voce ${l.index + 1} (${size} in elenco)` }; });
@@ -79,9 +83,12 @@ async function scanContent(out: L, log: string[]) {
   const base = page.children.find((c: L) => c.name === 'impronte (non toccare)');
   if (!base || base.type !== 'TEXT') { log.push('✗ Contenuti: manca il livello «impronte (non toccare)»: le tavole vanno rigenerate'); return; }
   const known = new Set(base.characters.split(' '));
-  const every = page.findAllWithCriteria({ types: ['TEXT'] }).filter((t: L) => t.name.startsWith('@')), layers = every.filter((t: L) => !gone(t));
-  out.count = layers.length;
-  out.texts = layers.filter((t: L) => !known.has(fingerprint(t.name, t.characters))).map((t: L) => [plain(t.name), t.characters]);
+  const every = fieldsOf(page), layers = every.filter((t: L) => !gone(t)), changed = layers.filter((t: L) => !known.has(fingerprint(t.name, valueOf(t))));
+  out.count = layers.filter((t: L) => t.type === 'TEXT').length;
+  out.texts = changed.filter((t: L) => t.type === 'TEXT').map((t: L) => [plain(t.name), t.characters]);
+  // Pose: la variante scelta e il personaggio del component set (se è un altro personaggio il gioco lo rifiuta).
+  out.poses = [];
+  for (const t of changed.filter((x: L) => x.type === 'INSTANCE')) { const m = await t.getMainComponentAsync(), set = m && m.parent && m.parent.type === 'COMPONENT_SET' ? m.parent : null; out.poses.push([plain(t.name), valueOf(t), set ? set.description : '']); }
   // Voci aggiunte (il nome dice da quale sono copiate: «3<1») e voci tolte (righe nascoste): lo stato sta nei livelli, così Annulla funziona.
   const ops: L = {}, bad = new Set<string>();
   for (const t of layers) for (const l of levelsOf(t.name)) if (l.from !== undefined) ops[`add ${l.array} ${l.index}`] = { op: 'add', pointer: l.array, from: l.from, to: l.index };
@@ -97,7 +104,16 @@ async function scanContent(out: L, log: string[]) {
   log.push(out.texts.length ? `Contenuti: ${out.texts.length} ${out.texts.length === 1 ? 'testo cambiato' : 'testi cambiati'}` : 'Contenuti: nessun testo cambiato');
   for (const [name, text] of out.texts.slice(0, 12)) log.push('   ' + name.replace(/^@/, '') + ' → ' + text.replace(/\n/g, ' ↵ ').slice(0, 60));
   if (out.texts.length > 12) log.push(`   … e altri ${out.texts.length - 12}`);
+  if (out.poses.length) log.push(`Pose: ${out.poses.length} ${out.poses.length === 1 ? 'cambiata' : 'cambiate'}`);
+  for (const [name, pose] of out.poses) log.push('   ' + name.replace(/^@/, '') + ' → ' + pose);
   for (const o of out.ops) log.push(o.op === 'add' ? `   + ${o.pointer.replace(/^@/, '')}: nuova voce ${o.to + 1} (copia della ${o.from + 1})` : `   − ${o.pointer.replace(/^@/, '')}: tolta la voce ${o.at + 1}`);
+}
+
+/** Dove sta un'immagine di proporzioni `ratio` adattata dentro un riquadro (se `ratio` è 0 è il riquadro stesso). */
+const fitted = (x: number, y: number, w: number, h: number, ratio: number): number[] => { if (!ratio) return [x, y, w, h]; const fh = Math.min(h, w / ratio), fw = fh * ratio; return [x + (w - fw) / 2, y + (h - fh) / 2, fw, fh]; };
+/** Proporzioni vere dell'immagine di una variante (larghezza / altezza); 0 se non si riesce a leggerle. */
+async function aspectOf(component: L): Promise<number> {
+  try { const paint = component.fills.find((p: L) => p.type === 'IMAGE'), size = await figma.getImageByHash(paint.imageHash).getSizeAsync(); return size.width / size.height; } catch { return 0; }
 }
 
 async function scanScenes(out: L, log: string[]) {
@@ -112,20 +128,34 @@ async function scanScenes(out: L, log: string[]) {
     for (const [name, b] of Object.entries(scene.els) as [string, L][]) {
       const c = f.children.find((x: L) => x.name === name);
       if (!c) { log.push(`✗ ${title}: non trovo «${name}» (rinominato o cancellato: chiedilo all’agente)`); continue; }
-      const [x0, y0, w0, h0, rot0, op0] = b.fig, [x1, y1, w1, h1, rot1, op1] = geo(c, f), [ax, ay] = b.a, [ex, ey, ew, eh, erot] = b.el, set: L = {};
-      const moved = Math.abs(x1 - x0) > 0.5 || Math.abs(y1 - y0) > 0.5, sized = Math.abs(w1 - w0) > 0.5 || Math.abs(h1 - h0) > 0.5;
+      const [ax, ay] = b.a, [ex, ey, ew, eh, erot] = b.el, set: L = {};
+      const [x0, y0, w0, h0, rot0, op0] = b.fig, [x1, y1, w1, h1, rot1, op1] = geo(c, f);
+      // Istanze della libreria: l'immagine sta adattata dentro il riquadro (uguale per tutte le varianti di un set).
+      // Nel gioco l'elemento è l'immagine, non il riquadro: si confronta dov'era e dov'è l'immagine. `was`/`now` sono le sue proporzioni.
+      let was = 0, now = 0;
+      if (c.type === 'INSTANCE' && b.asset) {
+        was = now = ew / eh;
+        const m = await c.getMainComponentAsync(), asset = m ? m.description : '';
+        if (asset && asset !== b.asset) { set.assetId = asset; now = (await aspectOf(m)) || was; }
+      }
+      const moved = Math.abs(x1 - x0) > 0.5 || Math.abs(y1 - y0) > 0.5;
       if (c.type === 'TEXT') { // l'altezza del testo in Figma è automatica: conta il bordo alto
         if (moved || Math.abs(w1 - w0) > 0.5) { set.x = Math.round(ex + (x1 - x0) + ax * (w1 - w0)); set.y = Math.round(ey + (y1 - y0)); }
         if (Math.abs(w1 - w0) > 0.5) set.width = Math.round(ew + (w1 - w0));
         if (b.text !== undefined && c.characters !== b.text) set.text = c.characters;
       } else if (turn(rot0) && turn(rot1)) {
-        if (sized) { set.width = Math.round(ew * (w1 / w0)); set.height = Math.round(eh * (h1 / h0)); }
-        if (moved || sized) { set.x = Math.round(ex + (x1 + ax * w1) - (x0 + ax * w0)); set.y = Math.round(ey + (y1 + ay * h1) - (y0 + ay * h0)); }
-      } else if (moved || sized) { set.x = Math.round(ex + (x1 + w1 / 2) - (x0 + w0 / 2)); set.y = Math.round(ey + (y1 + h1 / 2) - (y0 + h0 / 2)); } // ruotato: conta il centro
+        const [fx0, fy0, fw0, fh0] = fitted(x0, y0, w0, h0, was), [fx1, fy1, fw1, fh1] = fitted(x1, y1, w1, h1, now);
+        const dx = fx1 + ax * fw1 - (fx0 + ax * fw0), dy = fy1 + ay * fh1 - (fy0 + ay * fh0);
+        if (Math.abs(fw1 - fw0) > 0.5 || Math.abs(fh1 - fh0) > 0.5) { set.width = Math.round(ew * (fw1 / fw0)); set.height = Math.round(eh * (fh1 / fh0)); }
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) { set.x = Math.round(ex + dx); set.y = Math.round(ey + dy); }
+      } else { // ruotato: conta il centro
+        if (moved || Math.abs(w1 - w0) > 0.5 || Math.abs(h1 - h0) > 0.5) { set.x = Math.round(ex + (x1 + w1 / 2) - (x0 + w0 / 2)); set.y = Math.round(ey + (y1 + h1 / 2) - (y0 + h0 / 2)); }
+        if (set.assetId && Math.abs(now / was - 1) > 0.005) set.width = Math.round(eh * now);
+      }
       const dr = ((rot1 - rot0 + 540) % 360) - 180;
       if (Math.abs(dr) > 0.5 && Math.abs(Math.abs(dr) - 180) > 0.5) set.rotation = r1(erot - dr);
       if (Math.abs(op1 - op0) > 0.005) set.opacity = op1;
-      if (Object.keys(set).length) { out.scenes.push({ layout: scene.id, element: b.id, set, fig: [x1, y1, w1, h1, rot1, op1] }); log.push(`   ${title} › ${name}: ${Object.keys(set).join(', ')}`); }
+      if (Object.keys(set).length) { out.scenes.push({ layout: scene.id, element: b.id, set, fig: [x1, y1, w1, h1, rot1, op1] }); log.push(`   ${title} › ${name}: ${Object.keys(set).map((k: string) => (k === 'assetId' ? 'immagine → ' + set.assetId : k)).join(', ')}`); }
     }
   }
   log.splice(log.length - out.scenes.length, 0, out.scenes.length ? `Scene: ${out.scenes.length} ${out.scenes.length === 1 ? 'elemento cambiato' : 'elementi cambiati'}` : 'Scene: nessun elemento spostato');
@@ -174,7 +204,7 @@ async function scanMotions(out: L, log: string[]) {
   else { log.push(out.motions.length ? `Filmati: ${out.motions.length} con tempi o sottotitoli cambiati` : 'Filmati: nessun tempo cambiato'); for (const m of out.motions) log.push('   ' + m.title); }
 }
 
-const countOf = (d: L): number => (d.texts || []).length + (d.ops || []).length + (d.scenes || []).length + (d.motions || []).length;
+const countOf = (d: L): number => (d.texts || []).length + (d.poses || []).length + (d.ops || []).length + (d.scenes || []).length + (d.motions || []).length;
 
 /** Lascia nel file il pacchetto per l'agente e scrive lo stato in chiaro nella pagina «Inizia qui». */
 async function leavePackage(dump: L, who: string, id?: string) {
@@ -199,10 +229,10 @@ async function readPackage(): Promise<L> {
  */
 async function realign(dump: L) {
   const page = await pageNamed('Contenuti del gioco'), base = page ? page.children.find((c: L) => c.name === CONTENT_BASE) : null;
-  const all = () => page.findAllWithCriteria({ types: ['TEXT'] }).filter((t: L) => t.name.startsWith('@'));
-  if (base && base.type === 'TEXT' && ((dump.texts || []).length || (dump.ops || []).length)) {
-    const known = new Set(base.characters.split(' ')), sent = new Map<string, string>(dump.texts || []), keep = new Map<string, string>();
-    for (const t of all()) { if (gone(t)) continue; const p = plain(t.name), v = sent.get(p); if (v !== undefined) keep.set(t.id, v); else if (known.has(fingerprint(t.name, t.characters))) keep.set(t.id, t.characters); }
+  const all = () => fieldsOf(page);
+  if (base && base.type === 'TEXT' && ((dump.texts || []).length || (dump.poses || []).length || (dump.ops || []).length)) {
+    const known = new Set(base.characters.split(' ')), sent = new Map<string, string>([...(dump.texts || []), ...(dump.poses || []).map((p: L) => [p[0], p[1]])]), keep = new Map<string, string>();
+    for (const t of all()) { if (gone(t)) continue; const p = plain(t.name), v = sent.get(p); if (v !== undefined) keep.set(t.id, v); else if (known.has(fingerprint(t.name, valueOf(t)))) keep.set(t.id, valueOf(t)); }
     const depth = (p: string) => p.slice(p.indexOf('#') + 1).split('.').length;
     for (const o of (dump.ops || []).filter((x: L) => x.op === 'remove').sort((a: L, b: L) => depth(b.pointer) - depth(a.pointer) || b.at - a.at)) {
       for (const r of Array.from(new Set(membersOf(all().filter(gone), o.pointer, o.at).map(rowOf))) as L[]) r.remove();
@@ -218,7 +248,7 @@ async function realign(dump: L) {
     if (sb && sb.type === 'TEXT') {
       const BASE = JSON.parse(sb.characters), AT: L = { x: 0, y: 1, width: 2, height: 3, rotation: 4, opacity: 5 };
       for (const s of dump.scenes) for (const scene of Object.values(BASE) as L[]) if (scene.id === s.layout) for (const b of Object.values(scene.els) as L[]) if (b.id === s.element) {
-        for (const [k, v] of Object.entries(s.set) as [string, L][]) { if (k === 'text') b.text = v; else if (k in AT) b.el[AT[k]] = v; }
+        for (const [k, v] of Object.entries(s.set) as [string, L][]) { if (k === 'text') b.text = v; else if (k === 'assetId') b.asset = v; else if (k in AT) b.el[AT[k]] = v; }
         if (s.fig) b.fig = s.fig;
       }
       await hiddenText(stage, SCENE_BASE, JSON.stringify(BASE));

@@ -15,7 +15,7 @@ for (const [title, scene] of Object.entries(SCENES)) {
   for (const [name, e] of Object.entries(scene.els)) {
     const c = f.children.find((x) => x.name === name);
     if (!c) { missing.push(title + ' › ' + name); continue; }
-    els[name] = { id: e.id, a: e.a, el: e.el, fig: geo(c, f), text: c.type === 'TEXT' ? c.characters : undefined };
+    els[name] = { id: e.id, a: e.a, el: e.el, fig: geo(c, f), text: c.type === 'TEXT' ? c.characters : undefined, asset: e.asset };
   }
   base[title] = { id: scene.id, els };
 }

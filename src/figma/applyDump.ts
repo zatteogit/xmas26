@@ -5,6 +5,7 @@
  */
 import { BREAK, apply, entries, get, figmaText, parsePointer, parseSequence, sequenceText, toHex, type Entry } from './contentMap';
 import { CAMERA, keyTimes, liveClips, motionOf, warp } from './motion';
+import { poseFields } from './poses';
 
 /** Il progetto come lo vede il rientro: `game` più una mappa id → documento per ogni collezione. */
 export type Bag = { game: any } & Record<string, Record<string, any>>;
@@ -12,6 +13,8 @@ export type Dump = {
   count?: number;
   texts?: [string, string][];
   variables?: Record<string, unknown>;
+  /** Pose scelte sulle tavole (variante dell'istanza): puntatore al campo, posa, personaggio del component set. */
+  poses?: [string, string, string?][];
   /** Voci aggiunte in fondo a un elenco (copiando la voce `from`) o tolte. `pointer` è l'elenco: «@quizzes/x#questions». */
   ops?: ({ op: 'add'; pointer: string; from: number; to: number } | { op: 'remove'; pointer: string; at: number })[];
   /** Valori già calcolati per un elemento di una scena (assoluti: riapplicarli non cambia nulla). */
@@ -84,6 +87,20 @@ export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc:
     const r = apply(d, p.path, text);
     if (r.error) problems.push(`${name}: ${r.error}`); else if (r.changed) note(p.collection, p.id, `${p.path}: «${short(current.get(name)!)}» → «${short(text)}»`);
   }
+  // pose scelte con le varianti: devono esistere per quel personaggio
+  if (dump.poses?.length) {
+    const fields = new Map(poseFields(bag).map((f) => [f.pointer, f]));
+    for (const [name, pose, character] of dump.poses) {
+      const f = fields.get(name), p = parsePointer(name);
+      if (!f || !p) { problems.push(`${name}: posa che il gioco non conosce (rinominata o rimasta da una versione vecchia)`); continue; }
+      const who = bag.characters[f.character];
+      if (character !== undefined && character !== f.character) { problems.push(`${name}: qui c'è ${who.name}; in Figma è stato messo un altro personaggio. Si cambia solo la posa (chi parla lo cambia l’agente)`); continue; }
+      if (!who.poses?.[pose]) { problems.push(`${name}: ${who.name} non ha la posa «${pose}»`); continue; }
+      if (f.pose === pose) continue;
+      const d = docOf(p.collection, p.id), parent = get(d, f.path.slice(0, -1));
+      parent[f.path[f.path.length - 1]] = pose; note(p.collection, p.id, `${p.path}: posa «${f.pose}» → «${pose}»`);
+    }
+  }
   // voci tolte: dal fondo, così le posizioni restano valide
   for (const o of ops.filter((x) => x.op === 'remove').sort((a: any, b: any) => depthOf(b.pointer) - depthOf(a.pointer) || b.at - a.at) as { pointer: string; at: number }[]) {
     const t = listOf(o.pointer);
@@ -103,13 +120,13 @@ export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc:
     theme[group][key] = next; note('themes', 'default', `${group}.${key}: ${old} → ${next} (variabile)`);
   }
 
-  // 3 · scene: posizione, misure, rotazione, opacità e testo di un elemento
-  const SCENE = new Set(['x', 'y', 'width', 'height', 'rotation', 'opacity', 'text']);
+  // 3 · scene: posizione, misure, rotazione, opacità, testo e immagine (posa, fondale, oggetto) di un elemento
+  const SCENE = new Set(['x', 'y', 'width', 'height', 'rotation', 'opacity', 'text', 'assetId']);
   for (const s of dump.scenes ?? []) {
     const el = bag.layouts?.[s.layout]?.elements?.find((e: any) => e.id === s.element);
     if (!el) { problems.push(`Scena ${s.layout}: l'elemento «${s.element}» non c'è più`); continue; }
     for (const [k, v] of Object.entries(s.set)) {
-      if (!SCENE.has(k) || (k === 'text' ? typeof v !== 'string' : typeof v !== 'number' || !Number.isFinite(v))) { problems.push(`Scena ${s.layout} · ${el.name}: «${k}» non si può riportare`); continue; }
+      if (!SCENE.has(k) || (k === 'assetId' && el.kind !== 'image') || (k === 'text' || k === 'assetId' ? typeof v !== 'string' || (k === 'assetId' && !v) : typeof v !== 'number' || !Number.isFinite(v))) { problems.push(`Scena ${s.layout} · ${el.name}: «${k}» non si può riportare`); continue; }
       const old = el[k] ?? (k === 'opacity' ? 1 : k === 'rotation' ? 0 : undefined);
       if (old === v || (typeof v === 'number' && typeof old === 'number' && near(old, v, 0.01))) continue;
       el[k] = v; note('layouts', s.layout, `${el.name} · ${k}: ${typeof old === 'string' ? '«' + short(old) + '»' : old} → ${typeof v === 'string' ? '«' + short(v) + '»' : v}`);

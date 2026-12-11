@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { COLLECTIONS, Game } from '../../schemas';
 import { applyDump } from '../../src/figma/applyDump';
 import { keyTimes, liveClips, motionOf, warp } from '../../src/figma/motion';
+import { poseFields } from '../../src/figma/poses';
 import { loadBag } from '../../scripts/figma/lib';
 
 const parse = (c: string, d: unknown) => (c === 'game' ? Game : (COLLECTIONS as Record<string, { schema: { parse: (d: unknown) => any } }>)[c].schema).parse(d);
@@ -83,5 +84,50 @@ describe('rientro da Figma: voci aggiunte e tolte', () => {
     expect(r.changes).toEqual([]);
     expect(r.problems).toHaveLength(2);
     expect(bag.trials.bilancio.questions).toHaveLength(n);
+  });
+});
+
+describe('rientro da Figma: pose e immagini scelte con le varianti', () => {
+  // gli stessi pacchetti che il plugin ha prodotto sul file Figma cambiando variante a un'istanza
+  const poses: [string, string, string?][] = [['@dialogues/analytics-incontro#lines.1.pose', 'rilassata', 'gianni']];
+  const scenes: { layout: string; element: string; set: Record<string, number | string> }[] = [
+    { layout: 'colosseo-quadrato-chiusura', element: 'timbro', set: { assetId: 'prop.guantoni', width: 260, height: 121 } },
+    { layout: 'colosseo-quadrato', element: 'fondale', set: { assetId: 'bg.fungo' } },
+    { layout: 'colosseo-quadrato', element: 'riccardo', set: { assetId: 'char.riccardo.pose.saluto', width: 243, height: 470 } },
+  ];
+
+  it('ogni campo posa esposto ha un personaggio e una posa che esiste', () => {
+    const bag = loadBag(), fields = poseFields(bag);
+    expect(fields.length).toBeGreaterThan(20);
+    for (const f of fields) expect(bag.characters[f.character].poses[f.pose], f.pointer).toBeTruthy();
+    expect(new Set(fields.map((f) => f.pointer)).size).toBe(fields.length);
+  });
+
+  it('cambia la posa di una battuta e l’immagine di tre elementi di scena, ed è idempotente', () => {
+    const bag = loadBag(), r = applyDump(bag, { poses, scenes }, parse);
+    expect(r.problems).toEqual([]);
+    expect(bag.dialogues['analytics-incontro'].lines[1].pose).toBe('rilassata');
+    const el = (l: string, id: string) => bag.layouts[l].elements.find((e: any) => e.id === id);
+    expect(el('colosseo-quadrato', 'riccardo')).toMatchObject({ assetId: 'char.riccardo.pose.saluto', width: 243, height: 470, x: 930 });
+    expect(el('colosseo-quadrato', 'fondale').assetId).toBe('bg.fungo');
+    expect(el('colosseo-quadrato-chiusura', 'timbro')).toMatchObject({ assetId: 'prop.guantoni', height: 121 });
+    for (const c of r.changes) expect(() => parse(c.collection, bag[c.collection][c.id])).not.toThrow();
+    expect(applyDump(bag, { poses, scenes }, parse).changes).toEqual([]);
+  });
+
+  it('una posa uguale a quella predefinita non scrive nulla; un campo vuoto si riempie', () => {
+    const bag = loadBag(), field = poseFields(bag).find((f) => f.pointer === '@shops/analytics-bottega#keeperPose')!;
+    expect(bag.shops['analytics-bottega'].keeperPose).toBeUndefined();
+    expect(applyDump(bag, { poses: [[field.pointer, field.pose, field.character]] }, parse).changes).toEqual([]);
+    const other = Object.keys(bag.characters[field.character].poses).find((p) => p !== field.pose)!;
+    expect(applyDump(bag, { poses: [[field.pointer, other, field.character]] }, parse).problems).toEqual([]);
+    expect(bag.shops['analytics-bottega'].keeperPose).toBe(other);
+  });
+
+  it('rifiuta un altro personaggio, una posa che non ha e un’immagine su un testo', () => {
+    const bag = loadBag(), text = bag.layouts['viale-europa'].elements.find((e: any) => e.kind === 'text');
+    const r = applyDump(bag, { poses: [[poses[0][0], 'saluto', 'david'], [poses[0][0], 'inesistente', 'gianni'], ['@dialogues/nessuno#lines.0.pose', 'saluto', 'gianni']], scenes: text ? [{ layout: 'viale-europa', element: text.id, set: { assetId: 'bg.fungo' } }] : [] }, parse);
+    expect(r.changes).toEqual([]);
+    expect(r.problems).toHaveLength(text ? 4 : 3);
   });
 });
