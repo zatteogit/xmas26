@@ -1,0 +1,52 @@
+{
+  "id": "analytics-incontro",
+  "title": "Gang Analisi · Gianni al Colosseo quadrato",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "gianni",
+      "pose": "braccia-incrociate",
+      "side": "right",
+      "text": "Gigi. Qui al Colosseo quadrato comanda la *Gang Analisi*. Si passa solo coi numeri in ordine.",
+      "durationMs": 5200,
+      "shot": "campo-lungo",
+      "enter": "scatto",
+      "options": [
+        {
+          "id": "conta",
+          "text": "«Mi serve il Gigi che conta.»",
+          "reply": "Contare lo sanno fare tutti. È far tornare i conti, il difficile.",
+          "replyPose": "saluto",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "id": "interim",
+          "text": "«Ad interim faccio anche l’analista.»",
+          "reply": "Ad interim. Come le stime: poi si rettificano.",
+          "replyPose": "saluto",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l3",
+      "speaker": "gianni",
+      "pose": "saluto",
+      "side": "right",
+      "text": "Allora scegli uno dei miei e rispondi. Chi sbaglia rifà il report. *Tutto.*",
+      "durationMs": 5500,
+      "shot": "primo-piano",
+      "fx": "linee"
+    }
+  ]
+}

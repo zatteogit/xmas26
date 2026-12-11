@@ -1,0 +1,12 @@
+{
+  "id": "edoardo",
+  "name": "Edoardo",
+  "role": "",
+  "avatar": "char.edoardo.avatar",
+  "poses": {
+    "frontale": "char.edoardo.pose.frontale",
+    "rilassata": "char.edoardo.pose.rilassata",
+    "polsino": "char.edoardo.pose.polsino"
+  },
+  "defaultPose": "rilassata"
+}

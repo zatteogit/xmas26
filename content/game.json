@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "id": "xmas26",
+  "title": "Xmas26",
+  "subtitle": "Una storia ad interim",
+  "titleLayout": "titolo",
+  "canvas": {
+    "width": 1920,
+    "height": 1080
+  },
+  "theme": "default",
+  "sequence": [
+    "sigla-intro",
+    "intro-varco",
+    "prologo",
+    "autoradio",
+    "analytics-guida",
+    "analytics-dialogo",
+    "analytics-sfida",
+    "analytics-premio",
+    "analytics-chiusura",
+    "copy-guida",
+    "copy-garage",
+    "copy-dialogo",
+    "copy-gp",
+    "copy-premio",
+    "copy-chiusura",
+    "design-guida",
+    "design-boutique",
+    "design-dialogo",
+    "design-pugilato",
+    "design-premio",
+    "design-chiusura",
+    "social-guida",
+    "social-dialogo",
+    "social-sfida",
+    "social-spray",
+    "social-premio",
+    "social-chiusura",
+    "finale-guida",
+    "finale-varco",
+    "tributo",
+    "finale-ingresso",
+    "finale"
+  ],
+  "start": {
+    "credits": 20,
+    "xp": 0
+  },
+  "budget": {
+    "nominalSec": 547,
+    "maxSec": 600
+  },
+  "missions": [
+    {
+      "id": "analytics",
+      "title": "Gang Analisi",
+      "subtitle": "In palio GG Analytics, il Gigi che conta",
+      "place": "Colosseo quadrato"
+    },
+    {
+      "id": "copy",
+      "title": "Gang Copy",
+      "subtitle": "In palio GG Copy, il Gigi che scrive",
+      "place": "Obelisco · Circuito Formula P"
+    },
+    {
+      "id": "design",
+      "title": "Gang Grafica e Markup",
+      "subtitle": "In palio GG Design, il Gigi che allinea",
+      "place": "Laghetto dell’EUR"
+    },
+    {
+      "id": "social",
+      "title": "Gang Social",
+      "subtitle": "In palio GG Social, il Gigi che risponde",
+      "place": "Fungo · Metro P"
+    }
+  ],
+  "audio": {
+    "musicVolume": 0.7,
+    "sfxVolume": 1,
+    "voices": true,
+    "title": "sigla",
+    "radio": [
+      {
+        "label": "Magical Sound Shower",
+        "frequency": "87.6",
+        "music": "outrun-magical-sound-shower"
+      },
+      {
+        "label": "Passing Breeze",
+        "frequency": "91.1",
+        "music": "outrun-passing-breeze"
+      },
+      {
+        "label": "Splash Wave",
+        "frequency": "95.4",
+        "music": "outrun-splash-wave"
+      },
+      {
+        "label": "Last Wave",
+        "frequency": "99.0",
+        "music": "outrun-last-wave"
+      },
+      {
+        "label": "Cruising Line",
+        "frequency": "103.2",
+        "music": "outrun-cruising-line"
+      },
+      {
+        "label": "Camino a Mi Amor",
+        "frequency": "106.5",
+        "music": "outrun-camino-a-mi-amor"
+      }
+    ],
+    "scenes": {
+      "cutscene": "alba",
+      "drive": "outrun-magical-sound-shower",
+      "dialogue": "chiacchiera",
+      "quiz": "chiacchiera",
+      "puzzle": "chiacchiera",
+      "choice": "chiacchiera",
+      "shop": "chiacchiera",
+      "reward": "chiacchiera",
+      "gallery": "tributo",
+      "end": "alba",
+      "trial": "sfida"
+    }
+  },
+  "player": "luigi"
+}

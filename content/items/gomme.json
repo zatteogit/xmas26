@@ -1,0 +1,13 @@
+{
+  "id": "gomme",
+  "name": "Gomme ribassate 135",
+  "description": "Spalla bassa, tenuta alta. I sampietrini si sentono tutti, uno per uno.",
+  "icon": "item.gomme",
+  "kind": "ricambio",
+  "slot": "Gomme",
+  "aisle": "Dal meccanico",
+  "mods": {
+    "grip": 18,
+    "steering": 6
+  }
+}

@@ -1,0 +1,420 @@
+{
+  "id": "finale-ingresso",
+  "title": "Finale · Accesso consentito",
+  "durationMs": 20000,
+  "tracks": [
+    {
+      "id": "personaggi",
+      "name": "Personaggi",
+      "kind": "personaggi",
+      "clips": [
+        {
+          "id": "copia-1-show",
+          "type": "show",
+          "target": "copia-1",
+          "startMs": 0,
+          "durationMs": 20000,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "copia-2-show",
+          "type": "show",
+          "target": "copia-2",
+          "startMs": 0,
+          "durationMs": 20000,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "copia-3-show",
+          "type": "show",
+          "target": "copia-3",
+          "startMs": 0,
+          "durationMs": 20000,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "copia-4-show",
+          "type": "show",
+          "target": "copia-4",
+          "startMs": 0,
+          "durationMs": 20000,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "luigi-show",
+          "type": "show",
+          "target": "luigi",
+          "startMs": 0,
+          "durationMs": 20000,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "paolo-show",
+          "type": "show",
+          "target": "paolo",
+          "startMs": 0,
+          "durationMs": 15800,
+          "fadeInMs": 0,
+          "fadeOutMs": 300
+        },
+        {
+          "id": "paolo-saluto",
+          "type": "show",
+          "target": "paolo-saluto",
+          "startMs": 15600,
+          "durationMs": 4400,
+          "fadeInMs": 300,
+          "fadeOutMs": 3000
+        },
+        {
+          "id": "paolo-sale",
+          "type": "tween",
+          "target": "paolo-saluto",
+          "startMs": 16400,
+          "durationMs": 3400,
+          "to": {
+            "y": 1290,
+            "scale": 1.06
+          }
+        }
+      ]
+    },
+    {
+      "id": "oggetti",
+      "name": "Petali",
+      "kind": "oggetti",
+      "clips": [
+        {
+          "id": "petalo-1-show",
+          "type": "show",
+          "target": "petalo-1",
+          "startMs": 14600,
+          "durationMs": 3600,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-1-vola",
+          "type": "tween",
+          "target": "petalo-1",
+          "startMs": 14600,
+          "durationMs": 3600,
+          "to": {
+            "x": 670,
+            "y": 170,
+            "rotation": 430
+          },
+          "from": {
+            "x": 700,
+            "y": 480,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "petalo-2-show",
+          "type": "show",
+          "target": "petalo-2",
+          "startMs": 14820,
+          "durationMs": 3600,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-2-vola",
+          "type": "tween",
+          "target": "petalo-2",
+          "startMs": 14820,
+          "durationMs": 3600,
+          "to": {
+            "x": 840,
+            "y": 280,
+            "rotation": 500
+          },
+          "from": {
+            "x": 740,
+            "y": 590,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "petalo-3-show",
+          "type": "show",
+          "target": "petalo-3",
+          "startMs": 15040,
+          "durationMs": 3600,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-3-vola",
+          "type": "tween",
+          "target": "petalo-3",
+          "startMs": 15040,
+          "durationMs": 3600,
+          "to": {
+            "x": 1010,
+            "y": 60,
+            "rotation": 570
+          },
+          "from": {
+            "x": 780,
+            "y": 700,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "petalo-4-show",
+          "type": "show",
+          "target": "petalo-4",
+          "startMs": 15260,
+          "durationMs": 3600,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-4-vola",
+          "type": "tween",
+          "target": "petalo-4",
+          "startMs": 15260,
+          "durationMs": 3600,
+          "to": {
+            "x": 1180,
+            "y": 170,
+            "rotation": 640
+          },
+          "from": {
+            "x": 820,
+            "y": 480,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "petalo-5-show",
+          "type": "show",
+          "target": "petalo-5",
+          "startMs": 15480,
+          "durationMs": 3600,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-5-vola",
+          "type": "tween",
+          "target": "petalo-5",
+          "startMs": 15480,
+          "durationMs": 3600,
+          "to": {
+            "x": 1350,
+            "y": 280,
+            "rotation": 710
+          },
+          "from": {
+            "x": 700,
+            "y": 590,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "petalo-6-show",
+          "type": "show",
+          "target": "petalo-6",
+          "startMs": 15700,
+          "durationMs": 3600,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-6-vola",
+          "type": "tween",
+          "target": "petalo-6",
+          "startMs": 15700,
+          "durationMs": 3600,
+          "to": {
+            "x": 1520,
+            "y": 60,
+            "rotation": 780
+          },
+          "from": {
+            "x": 740,
+            "y": 700,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "petalo-7-show",
+          "type": "show",
+          "target": "petalo-7",
+          "startMs": 15920,
+          "durationMs": 3600,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-7-vola",
+          "type": "tween",
+          "target": "petalo-7",
+          "startMs": 15920,
+          "durationMs": 3600,
+          "to": {
+            "x": 1690,
+            "y": 170,
+            "rotation": 850
+          },
+          "from": {
+            "x": 780,
+            "y": 480,
+            "rotation": 0
+          }
+        },
+        {
+          "id": "petalo-8-show",
+          "type": "show",
+          "target": "petalo-8",
+          "startMs": 16140,
+          "durationMs": 3600,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-8-vola",
+          "type": "tween",
+          "target": "petalo-8",
+          "startMs": 16140,
+          "durationMs": 3600,
+          "to": {
+            "x": 1860,
+            "y": 280,
+            "rotation": 920
+          },
+          "from": {
+            "x": 820,
+            "y": 590,
+            "rotation": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "effetti",
+      "name": "Varco",
+      "kind": "effetti",
+      "clips": [
+        {
+          "id": "pannello-show",
+          "type": "show",
+          "target": "varco-pannello",
+          "startMs": 0,
+          "durationMs": 20000,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "titolo-show",
+          "type": "show",
+          "target": "varco-titolo",
+          "startMs": 0,
+          "durationMs": 20000,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "negato-show",
+          "type": "show",
+          "target": "varco-negato",
+          "startMs": 0,
+          "durationMs": 8800,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "nota-show",
+          "type": "show",
+          "target": "varco-nota",
+          "startMs": 0,
+          "durationMs": 8800,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "ok-show",
+          "type": "show",
+          "target": "varco-ok",
+          "startMs": 8800,
+          "durationMs": 11200,
+          "fadeInMs": 120,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "ok-pop",
+          "type": "tween",
+          "target": "varco-ok",
+          "startMs": 8800,
+          "durationMs": 600,
+          "to": {
+            "scale": 1
+          },
+          "from": {
+            "scale": 0.5
+          },
+          "ease": "back"
+        }
+      ]
+    },
+    {
+      "id": "dialoghi",
+      "name": "Sottotitoli",
+      "kind": "dialoghi",
+      "clips": [
+        {
+          "id": "sub-1",
+          "type": "caption",
+          "startMs": 500,
+          "durationMs": 3800,
+          "text": "Ecco. Adesso sai tutto quello che so io. Il resto è tuo.",
+          "speaker": "paolo"
+        },
+        {
+          "id": "sub-2",
+          "type": "caption",
+          "startMs": 4700,
+          "durationMs": 3700,
+          "text": "Sull’A.I.: l’avevo segnalato. C’era uno scarto.",
+          "speaker": "gg-analytics"
+        },
+        {
+          "id": "sub-3",
+          "type": "caption",
+          "startMs": 8900,
+          "durationMs": 3000,
+          "text": "«Accesso consentito.»"
+        },
+        {
+          "id": "sub-4",
+          "type": "caption",
+          "startMs": 12300,
+          "durationMs": 3300,
+          "text": "La prossima volta, però, scrivilo per esteso.",
+          "speaker": "luigi"
+        },
+        {
+          "id": "sub-5",
+          "type": "caption",
+          "startMs": 16000,
+          "durationMs": 3600,
+          "text": "Paolo saluta. I petali fanno il resto."
+        }
+      ]
+    },
+    {
+      "id": "musica",
+      "name": "Musica",
+      "kind": "musica",
+      "clips": []
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "cappellino-blu",
+  "name": "Cappellino blu al contrario",
+  "description": "Visiera dietro, da abbinare a qualunque outfit.",
+  "kind": "vestito",
+  "slot": "Testa",
+  "icon": "prop.cappellino-blu",
+  "overlay": "prop.cappellino-blu",
+  "walkHat": "cap",
+  "fit": {
+    "scale": 1.23,
+    "lift": 0.3,
+    "shift": 0
+  }
+}

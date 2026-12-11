@@ -1,0 +1,36 @@
+{
+  "id": "social-incontro",
+  "title": "Gang Social · Sabrina sotto il Fungo",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "sabrina",
+      "pose": "braccia-incrociate",
+      "side": "right",
+      "text": "*Gang Social*, sotto il Fungo. Rispondiamo a tutti, sempre. Anche a te.",
+      "durationMs": 3500,
+      "shot": "campo-lungo",
+      "enter": "scatto"
+    },
+    {
+      "id": "l2",
+      "speaker": "luigi",
+      "pose": "posa-6",
+      "side": "left",
+      "text": "Mi manca l’ultimo Gigi. Quello che risponde.",
+      "durationMs": 2600,
+      "shot": "a-due"
+    },
+    {
+      "id": "l3",
+      "speaker": "sabrina",
+      "pose": "saluto",
+      "side": "right",
+      "text": "Scegli chi sfidare. Poi c’è un post da sistemare alla Metro P: è _già online_.",
+      "durationMs": 3900,
+      "shot": "primo-piano",
+      "fx": "brillio",
+      "emote": "sorpresa"
+    }
+  ]
+}

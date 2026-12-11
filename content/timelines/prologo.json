@@ -1,0 +1,467 @@
+{
+  "id": "prologo",
+  "title": "Prologo · Paolo alle cascatelle",
+  "durationMs": 36000,
+  "tracks": [
+    {
+      "id": "fondali",
+      "name": "Fondale e messa a fuoco",
+      "kind": "fondali",
+      "clips": [
+        {
+          "id": "fuoco-paolo",
+          "type": "tween",
+          "target": "fondale",
+          "startMs": 14400,
+          "durationMs": 1500,
+          "to": {
+            "scale": 1.14,
+            "blur": 7
+          }
+        },
+        {
+          "id": "fuoco-tutto",
+          "type": "tween",
+          "target": "fondale",
+          "startMs": 19800,
+          "durationMs": 1000,
+          "to": {
+            "scale": 1,
+            "blur": 0
+          }
+        },
+        {
+          "id": "fuoco-luigi",
+          "type": "tween",
+          "target": "fondale",
+          "startMs": 28600,
+          "durationMs": 1300,
+          "to": {
+            "scale": 1.14,
+            "blur": 7
+          }
+        }
+      ]
+    },
+    {
+      "id": "personaggi",
+      "name": "Personaggi",
+      "kind": "personaggi",
+      "clips": [
+        {
+          "id": "paolo-apertura",
+          "type": "show",
+          "target": "paolo",
+          "startMs": 0,
+          "durationMs": 5400,
+          "fadeInMs": 800,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "paolo-sfera",
+          "type": "show",
+          "target": "paolo-sfera",
+          "startMs": 5000,
+          "durationMs": 4900,
+          "fadeInMs": 500,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "paolo-nuvole",
+          "type": "show",
+          "target": "paolo-nuvole",
+          "startMs": 9600,
+          "durationMs": 4900,
+          "fadeInMs": 500,
+          "fadeOutMs": 300
+        },
+        {
+          "id": "paolo-show",
+          "type": "show",
+          "target": "paolo",
+          "startMs": 14200,
+          "durationMs": 9500,
+          "fadeInMs": 300,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "paolo-primo-piano",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 14400,
+          "durationMs": 1500,
+          "to": {
+            "x": 900,
+            "y": 1520,
+            "scale": 1.9
+          }
+        },
+        {
+          "id": "paolo-torna",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 19800,
+          "durationMs": 1000,
+          "to": {
+            "x": 760,
+            "y": 1010,
+            "scale": 1
+          }
+        },
+        {
+          "id": "paolo-saluto",
+          "type": "show",
+          "target": "paolo-saluto",
+          "startMs": 23400,
+          "durationMs": 4600,
+          "fadeInMs": 300,
+          "fadeOutMs": 3200
+        },
+        {
+          "id": "paolo-sale",
+          "type": "tween",
+          "target": "paolo-saluto",
+          "startMs": 24400,
+          "durationMs": 3600,
+          "to": {
+            "y": 960,
+            "scale": 1.08
+          }
+        },
+        {
+          "id": "luigi-show",
+          "type": "show",
+          "target": "luigi",
+          "startMs": 5000,
+          "durationMs": 31000,
+          "fadeInMs": 500,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "luigi-entra",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 5000,
+          "durationMs": 2000,
+          "to": {
+            "x": 1300
+          },
+          "from": {
+            "x": 2100
+          },
+          "ease": "out"
+        },
+        {
+          "id": "luigi-fuori-campo",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 14400,
+          "durationMs": 600,
+          "to": {
+            "opacity": 0
+          }
+        },
+        {
+          "id": "luigi-in-campo",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 20000,
+          "durationMs": 800,
+          "to": {
+            "opacity": 1
+          }
+        },
+        {
+          "id": "luigi-capisce",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 28600,
+          "durationMs": 1300,
+          "to": {
+            "x": 960,
+            "y": 1500,
+            "scale": 1.85
+          }
+        }
+      ]
+    },
+    {
+      "id": "oggetti",
+      "name": "Petali",
+      "kind": "oggetti",
+      "clips": [
+        {
+          "id": "petalo-1-show",
+          "type": "show",
+          "target": "petalo-1",
+          "startMs": 24300,
+          "durationMs": 6000,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-1-vola",
+          "type": "tween",
+          "target": "petalo-1",
+          "startMs": 24300,
+          "durationMs": 6000,
+          "to": {
+            "x": 670,
+            "y": 170,
+            "rotation": 430
+          }
+        },
+        {
+          "id": "petalo-2-show",
+          "type": "show",
+          "target": "petalo-2",
+          "startMs": 24520,
+          "durationMs": 6000,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-2-vola",
+          "type": "tween",
+          "target": "petalo-2",
+          "startMs": 24520,
+          "durationMs": 6000,
+          "to": {
+            "x": 840,
+            "y": 280,
+            "rotation": 500
+          }
+        },
+        {
+          "id": "petalo-3-show",
+          "type": "show",
+          "target": "petalo-3",
+          "startMs": 24740,
+          "durationMs": 6000,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-3-vola",
+          "type": "tween",
+          "target": "petalo-3",
+          "startMs": 24740,
+          "durationMs": 6000,
+          "to": {
+            "x": 1010,
+            "y": 60,
+            "rotation": 570
+          }
+        },
+        {
+          "id": "petalo-4-show",
+          "type": "show",
+          "target": "petalo-4",
+          "startMs": 24960,
+          "durationMs": 6000,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-4-vola",
+          "type": "tween",
+          "target": "petalo-4",
+          "startMs": 24960,
+          "durationMs": 6000,
+          "to": {
+            "x": 1180,
+            "y": 170,
+            "rotation": 640
+          }
+        },
+        {
+          "id": "petalo-5-show",
+          "type": "show",
+          "target": "petalo-5",
+          "startMs": 25180,
+          "durationMs": 6000,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-5-vola",
+          "type": "tween",
+          "target": "petalo-5",
+          "startMs": 25180,
+          "durationMs": 6000,
+          "to": {
+            "x": 1350,
+            "y": 280,
+            "rotation": 710
+          }
+        },
+        {
+          "id": "petalo-6-show",
+          "type": "show",
+          "target": "petalo-6",
+          "startMs": 25400,
+          "durationMs": 6000,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-6-vola",
+          "type": "tween",
+          "target": "petalo-6",
+          "startMs": 25400,
+          "durationMs": 6000,
+          "to": {
+            "x": 1520,
+            "y": 60,
+            "rotation": 780
+          }
+        },
+        {
+          "id": "petalo-7-show",
+          "type": "show",
+          "target": "petalo-7",
+          "startMs": 25620,
+          "durationMs": 6000,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-7-vola",
+          "type": "tween",
+          "target": "petalo-7",
+          "startMs": 25620,
+          "durationMs": 6000,
+          "to": {
+            "x": 1690,
+            "y": 170,
+            "rotation": 850
+          }
+        },
+        {
+          "id": "petalo-8-show",
+          "type": "show",
+          "target": "petalo-8",
+          "startMs": 25840,
+          "durationMs": 6000,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-8-vola",
+          "type": "tween",
+          "target": "petalo-8",
+          "startMs": 25840,
+          "durationMs": 6000,
+          "to": {
+            "x": 1860,
+            "y": 280,
+            "rotation": 920
+          }
+        }
+      ]
+    },
+    {
+      "id": "effetti",
+      "name": "Titolo",
+      "kind": "effetti",
+      "clips": [
+        {
+          "id": "titolo-show",
+          "type": "show",
+          "target": "titolo",
+          "startMs": 400,
+          "durationMs": 4600,
+          "fadeInMs": 800,
+          "fadeOutMs": 800
+        }
+      ]
+    },
+    {
+      "id": "camera",
+      "name": "Camera",
+      "kind": "camera",
+      "clips": [
+        {
+          "id": "zoom-apertura",
+          "type": "tween",
+          "target": "@camera",
+          "startMs": 0,
+          "durationMs": 5000,
+          "to": {
+            "scale": 1
+          },
+          "from": {
+            "scale": 1.18
+          }
+        }
+      ]
+    },
+    {
+      "id": "dialoghi",
+      "name": "Sottotitoli",
+      "kind": "dialoghi",
+      "clips": [
+        {
+          "id": "sub-1",
+          "type": "caption",
+          "startMs": 600,
+          "durationMs": 4200,
+          "text": "Laghetto dell’EUR, alle cascatelle. Qualcuno sposta l’aria. Piano. È Paolo: tai chi."
+        },
+        {
+          "id": "sub-2",
+          "type": "caption",
+          "startMs": 5600,
+          "durationMs": 3800,
+          "text": "Paolo! Al varco di Viale Europa non mi fanno entrare. Mi abiliti tu?",
+          "speaker": "luigi"
+        },
+        {
+          "id": "sub-3",
+          "type": "caption",
+          "startMs": 9800,
+          "durationMs": 4200,
+          "text": "Gigi, non posso più aiutarti. Da oggi sono in pensione.",
+          "speaker": "paolo"
+        },
+        {
+          "id": "sub-4",
+          "type": "caption",
+          "startMs": 14600,
+          "durationMs": 4800,
+          "text": "Per entrare, usa l’A.I.",
+          "speaker": "paolo"
+        },
+        {
+          "id": "sub-5",
+          "type": "caption",
+          "startMs": 20200,
+          "durationMs": 3000,
+          "text": "L’A.I.? In che senso, l’A.I.?",
+          "speaker": "luigi"
+        },
+        {
+          "id": "sub-6",
+          "type": "caption",
+          "startMs": 23800,
+          "durationMs": 4400,
+          "text": "Paolo saluta e si dissolve in petali di ciliegio. I dettagli, come sempre, a seguire."
+        },
+        {
+          "id": "sub-7",
+          "type": "caption",
+          "startMs": 29000,
+          "durationMs": 6600,
+          "text": "A.I.… Ad Interim! Copy, grafica e markup, analisi, social: li copro io. Mi servono quattro Gigi.",
+          "speaker": "luigi"
+        }
+      ]
+    },
+    {
+      "id": "musica",
+      "name": "Musica",
+      "kind": "musica",
+      "clips": []
+    }
+  ]
+}

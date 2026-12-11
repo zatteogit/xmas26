@@ -1,0 +1,10 @@
+{
+  "id": "social-spray",
+  "title": "4 Social · Bomboletta alla Metro P",
+  "type": "trial",
+  "targetDurationSec": 17,
+  "mission": "social",
+  "content": "spray-metro",
+  "timeoutSec": 21,
+  "fallback": "failed"
+}

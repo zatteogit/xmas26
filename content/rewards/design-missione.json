@@ -1,0 +1,16 @@
+{
+  "id": "design-missione",
+  "title": "GG Design acquisito",
+  "text": "Daniele al tappeto. Il Gigi che allinea è con te: tre su quattro.",
+  "image": "reward.badge",
+  "effects": [
+    {
+      "type": "completeMission",
+      "mission": "design"
+    },
+    {
+      "type": "addXp",
+      "amount": 25
+    }
+  ]
+}

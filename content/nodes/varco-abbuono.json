@@ -1,0 +1,9 @@
+{
+  "id": "varco-abbuono",
+  "title": "Varco chiuso · L’abbuono di Paolo",
+  "type": "reward",
+  "targetDurationSec": 5,
+  "layout": "viale-europa",
+  "content": "varco-abbuono",
+  "next": "finale-varco"
+}

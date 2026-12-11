@@ -1,0 +1,14 @@
+{
+  "id": "gg-copy",
+  "name": "GG Copy",
+  "role": "La copia che scrive",
+  "avatar": "char.gg-copy.avatar",
+  "poses": {
+    "rilassata": "char.gg-copy.pose.rilassata",
+    "decisa": "char.gg-copy.pose.decisa",
+    "pensierosa": "char.gg-copy.pose.pensierosa"
+  },
+  "defaultPose": "rilassata",
+  "color": "#ff3d81",
+  "voice": 210
+}

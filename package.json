@@ -1,0 +1,49 @@
+{
+  "name": "xmas26",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "editor": "vite --open /studio.html",
+    "sync:assets": "node scripts/sync-assets.mjs",
+    "sync:figma": "node scripts/sync-figma.mjs",
+    "figma:push": "tsx scripts/figma/gen-content-svg.ts",
+    "figma:pull": "tsx scripts/figma/pull-content.ts",
+    "figma:motion": "tsx scripts/figma/gen-motion.ts",
+    "teste": "node scripts/outfit/teste.mjs",
+    "validate": "tsx scripts/validate.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "build:studio-demo": "vite build --mode demo && mv dist-studio/studio.html dist-studio/index.html",
+    "presenta": "node scripts/presenta.mjs",
+    "record": "node scripts/record-fallback.mjs",
+    "build:cloud": "node scripts/build-cloud.mjs",
+    "deploy:cloud": "npm run build:cloud && wrangler deploy",
+    "test:cloud": "playwright test -c playwright.cloud.config.ts --trace off"
+  },
+  "dependencies": {
+    "p2-es": "1.2.3",
+    "phaser": "4.2.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "sharp": "0.35.6",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.173.1"
+  }
+}

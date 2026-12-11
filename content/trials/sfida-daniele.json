@@ -1,0 +1,87 @@
+{
+  "id": "sfida-daniele",
+  "title": "Il ring di Daniele",
+  "topic": "sport",
+  "kind": "pugilato",
+  "challenger": "daniele",
+  "challengerPose": "braccia-incrociate",
+  "player": "luigi",
+  "intro": "Basta scrivania. Guantoni.",
+  "bike": {
+    "distance": 260,
+    "durationSec": 13,
+    "rivalSpeed": 22,
+    "cadence": 4,
+    "surges": [
+      {
+        "at": 0.45,
+        "boost": 1.3,
+        "line": "Ci vediamo all’arrivo!"
+      },
+      {
+        "at": 0.8,
+        "boost": 1.25,
+        "line": "Volata!"
+      }
+    ],
+    "hills": [
+      {
+        "from": 0.25,
+        "to": 0.4
+      }
+    ],
+    "background": "bg.ciclabile",
+    "playerSprite": "char.luigi.bici",
+    "rivalSprite": "char.daniele.bici"
+  },
+  "boxing": {
+    "durationSec": 15,
+    "rivalEnergy": 7,
+    "hearts": 3,
+    "windupMs": 800,
+    "openMs": 1100,
+    "restMs": 450,
+    "pattern": [
+      "sinistro",
+      "destro",
+      "sinistro",
+      "montante",
+      "destro",
+      "destro",
+      "montante"
+    ],
+    "taunts": [
+      "Dai, su. Era un buffetto.",
+      "Ti aspetto, fai con calma."
+    ],
+    "background": "bg.ring",
+    "gloves": "prop.guantoni",
+    "sprites": {
+      "guardia": "char.daniele.box.guardia",
+      "sinistro": "char.daniele.box.sinistro",
+      "destro": "char.daniele.box.destro",
+      "montante": "char.daniele.box.montante",
+      "colpo": "char.daniele.box.colpo",
+      "scoperto": "char.daniele.box.scoperto",
+      "colpito": "char.daniele.box.colpito"
+    }
+  },
+  "successFeedback": "Va bene, hai vinto. Il Gigi che allinea è tuo.",
+  "failFeedback": "Non male, per uno che prende l’ascensore. Il Gigi te lo porto io.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 50
+    },
+    {
+      "type": "addXp",
+      "amount": 20
+    }
+  ],
+  "consolationEffects": [
+    {
+      "type": "addXp",
+      "amount": 5
+    }
+  ]
+}

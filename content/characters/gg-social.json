@@ -1,0 +1,14 @@
+{
+  "id": "gg-social",
+  "name": "GG Social",
+  "role": "La copia che risponde",
+  "avatar": "char.gg-social.avatar",
+  "poses": {
+    "rilassata": "char.gg-social.pose.rilassata",
+    "decisa": "char.gg-social.pose.decisa",
+    "pensierosa": "char.gg-social.pose.pensierosa"
+  },
+  "defaultPose": "rilassata",
+  "color": "#3ddcc6",
+  "voice": 250
+}

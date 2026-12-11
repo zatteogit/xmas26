@@ -1,0 +1,107 @@
+{
+  "id": "eur-analytics",
+  "title": "Dal Laghetto al Colosseo quadrato",
+  "city": "eur",
+  "vehicle": "vehicle.auto",
+  "pickupAsset": "prop.credito",
+  "durationSec": 19,
+  "points": [
+    {
+      "x": 571,
+      "y": 686
+    },
+    {
+      "x": 589,
+      "y": 694
+    },
+    {
+      "x": 597,
+      "y": 692
+    },
+    {
+      "x": 693,
+      "y": 446
+    },
+    {
+      "x": 693,
+      "y": 443
+    },
+    {
+      "x": 689,
+      "y": 437
+    },
+    {
+      "x": 548,
+      "y": 383
+    },
+    {
+      "x": 578,
+      "y": 307
+    }
+  ],
+  "destinationLabel": "Colosseo quadrato",
+  "walkIn": {
+    "label": "Scalinata del Colosseo quadrato",
+    "toward": {
+      "x": 583,
+      "y": 264
+    }
+  },
+  "pickups": [
+    {
+      "id": "c1",
+      "at": 0.1,
+      "offset": 0.6,
+      "credits": 5
+    },
+    {
+      "id": "c2",
+      "at": 0.198,
+      "offset": -0.6,
+      "credits": 5
+    },
+    {
+      "id": "c3",
+      "at": 0.295,
+      "offset": 0,
+      "credits": 5
+    },
+    {
+      "id": "c4",
+      "at": 0.392,
+      "offset": 0.6,
+      "credits": 5
+    },
+    {
+      "id": "c5",
+      "at": 0.49,
+      "offset": 0.6,
+      "credits": 5
+    },
+    {
+      "id": "c6",
+      "at": 0.588,
+      "offset": -0.6,
+      "credits": 5
+    },
+    {
+      "id": "c7",
+      "at": 0.685,
+      "offset": 0,
+      "credits": 5
+    },
+    {
+      "id": "c8",
+      "at": 0.782,
+      "offset": -0.6,
+      "credits": 5
+    },
+    {
+      "id": "c9",
+      "at": 0.88,
+      "offset": 0.6,
+      "credits": 5
+    }
+  ],
+  "quests": []
+}

@@ -1,0 +1,14 @@
+{
+  "id": "gg-analytics",
+  "name": "GG Analytics",
+  "role": "La copia che conta",
+  "avatar": "char.gg-analytics.avatar",
+  "poses": {
+    "rilassata": "char.gg-analytics.pose.rilassata",
+    "decisa": "char.gg-analytics.pose.decisa",
+    "pensierosa": "char.gg-analytics.pose.pensierosa"
+  },
+  "defaultPose": "rilassata",
+  "color": "#a78bfa",
+  "voice": 140
+}

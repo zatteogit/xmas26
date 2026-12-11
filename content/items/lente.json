@@ -1,0 +1,7 @@
+{
+  "id": "lente",
+  "name": "Lente d’ingrandimento",
+  "description": "Per leggere le note a piè di grafico.",
+  "icon": "item.lente",
+  "pickupBonus": 20
+}

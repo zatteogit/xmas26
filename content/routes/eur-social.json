@@ -1,0 +1,155 @@
+{
+  "id": "eur-social",
+  "title": "Dal Laghetto al Fungo",
+  "city": "eur",
+  "vehicle": "vehicle.auto",
+  "pickupAsset": "prop.credito",
+  "durationSec": 18,
+  "points": [
+    {
+      "x": 571,
+      "y": 686
+    },
+    {
+      "x": 728,
+      "y": 748
+    },
+    {
+      "x": 738,
+      "y": 750
+    },
+    {
+      "x": 738,
+      "y": 756
+    },
+    {
+      "x": 736,
+      "y": 758
+    },
+    {
+      "x": 731,
+      "y": 757
+    },
+    {
+      "x": 685,
+      "y": 770
+    },
+    {
+      "x": 669,
+      "y": 779
+    },
+    {
+      "x": 655,
+      "y": 793
+    },
+    {
+      "x": 646,
+      "y": 810
+    },
+    {
+      "x": 641,
+      "y": 826
+    },
+    {
+      "x": 609,
+      "y": 904
+    },
+    {
+      "x": 546,
+      "y": 1070
+    },
+    {
+      "x": 538,
+      "y": 1087
+    },
+    {
+      "x": 537,
+      "y": 1092
+    },
+    {
+      "x": 539,
+      "y": 1090
+    },
+    {
+      "x": 516,
+      "y": 1080
+    },
+    {
+      "x": 501,
+      "y": 1076
+    },
+    {
+      "x": 492,
+      "y": 1085
+    },
+    {
+      "x": 478,
+      "y": 1117
+    }
+  ],
+  "destinationLabel": "Fungo",
+  "walkIn": {
+    "label": "Piazzale del Fungo",
+    "toward": {
+      "x": 463,
+      "y": 1113
+    }
+  },
+  "pickups": [
+    {
+      "id": "c1",
+      "at": 0.1,
+      "offset": 0.6,
+      "credits": 5
+    },
+    {
+      "id": "c2",
+      "at": 0.198,
+      "offset": -0.6,
+      "credits": 5
+    },
+    {
+      "id": "c3",
+      "at": 0.295,
+      "offset": 0,
+      "credits": 5
+    },
+    {
+      "id": "c4",
+      "at": 0.392,
+      "offset": 0.6,
+      "credits": 5
+    },
+    {
+      "id": "c5",
+      "at": 0.49,
+      "offset": 0.6,
+      "credits": 5
+    },
+    {
+      "id": "c6",
+      "at": 0.588,
+      "offset": -0.6,
+      "credits": 5
+    },
+    {
+      "id": "c7",
+      "at": 0.685,
+      "offset": 0,
+      "credits": 5
+    },
+    {
+      "id": "c8",
+      "at": 0.782,
+      "offset": -0.6,
+      "credits": 5
+    },
+    {
+      "id": "c9",
+      "at": 0.88,
+      "offset": 0.6,
+      "credits": 5
+    }
+  ],
+  "quests": []
+}

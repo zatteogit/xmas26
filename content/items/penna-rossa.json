@@ -1,0 +1,7 @@
+{
+  "id": "penna-rossa",
+  "name": "Penna rossa",
+  "description": "Taglia gli aggettivi inutili.",
+  "icon": "item.penna-rossa",
+  "discount": 10
+}

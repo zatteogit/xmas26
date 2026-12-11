@@ -1,0 +1,13 @@
+{
+  "id": "vernice",
+  "name": "Vernice rosa shocking",
+  "description": "Addio azzurro polvere. Si torna indietro solo dal carrozziere.",
+  "icon": "item.vernice",
+  "kind": "ricambio",
+  "slot": "Carrozzeria",
+  "aisle": "Reparto speciale",
+  "mods": {
+    "style": 12
+  },
+  "paint": "#ff9ec4"
+}

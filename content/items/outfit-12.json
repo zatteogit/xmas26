@@ -1,0 +1,21 @@
+{
+  "id": "outfit-12",
+  "name": "Bomber bandana blu",
+  "description": "Stampa bandana, portamento da boss.",
+  "icon": "outfit.luigi.pose.12.senza-cappello",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.12.senza-cappello",
+  "head": {
+    "x": 0.498,
+    "y": 0,
+    "w": 0.324
+  },
+  "walkLook": {
+    "top": "#264981",
+    "trousers": "#303840",
+    "trim": "#a39058",
+    "pattern": "baroque",
+    "glasses": true
+  }
+}

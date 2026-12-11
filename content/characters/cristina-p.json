@@ -1,0 +1,14 @@
+{
+  "id": "cristina-p",
+  "name": "Cristina P",
+  "role": "",
+  "group": "design",
+  "avatar": "char.cristina-p.avatar",
+  "poses": {
+    "posa-1": "char.cristina-p.pose.posa-1",
+    "posa-2": "char.cristina-p.pose.posa-2",
+    "posa-3": "char.cristina-p.pose.posa-3",
+    "variante-01": "char.cristina-p.pose.variante-01"
+  },
+  "defaultPose": "posa-1"
+}

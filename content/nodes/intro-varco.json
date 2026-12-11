@@ -1,0 +1,9 @@
+{
+  "id": "intro-varco",
+  "title": "Intro · Viale Europa, accesso negato",
+  "type": "cutscene",
+  "targetDurationSec": 14,
+  "layout": "viale-europa",
+  "timeline": "intro-varco",
+  "music": "ggansta-dance"
+}

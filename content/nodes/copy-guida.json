@@ -1,0 +1,11 @@
+{
+  "id": "copy-guida",
+  "title": "2 Copy · Verso l’Obelisco",
+  "type": "drive",
+  "targetDurationSec": 17,
+  "mission": "copy",
+  "content": "eur-copy",
+  "outcomes": {
+    "sfida": "strada-lavoro"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "outrun-splash-wave",
+  "name": "Splash Wave",
+  "asset": "music.outrun.splash-wave",
+  "volume": 0.54,
+  "localOnly": true,
+  "fallback": "radio-raccordo"
+}

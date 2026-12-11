@@ -1,0 +1,179 @@
+{
+  "id": "intro-varco",
+  "title": "Viale Europa · Accesso negato",
+  "durationMs": 14000,
+  "tracks": [
+    {
+      "id": "personaggi",
+      "name": "Personaggi",
+      "kind": "personaggi",
+      "clips": [
+        {
+          "id": "luigi-show",
+          "type": "show",
+          "target": "luigi",
+          "startMs": 1200,
+          "durationMs": 12800,
+          "fadeInMs": 400,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "luigi-entra",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 1200,
+          "durationMs": 2200,
+          "to": {
+            "x": 560
+          },
+          "from": {
+            "x": -260
+          },
+          "ease": "out"
+        },
+        {
+          "id": "luigi-sobbalza",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 5300,
+          "durationMs": 500,
+          "to": {
+            "y": 1370
+          },
+          "ease": "back"
+        },
+        {
+          "id": "luigi-torna",
+          "type": "tween",
+          "target": "luigi",
+          "startMs": 5800,
+          "durationMs": 400,
+          "to": {
+            "y": 1400
+          }
+        }
+      ]
+    },
+    {
+      "id": "effetti",
+      "name": "Varco",
+      "kind": "effetti",
+      "clips": [
+        {
+          "id": "pannello-show",
+          "type": "show",
+          "target": "varco-pannello",
+          "startMs": 0,
+          "durationMs": 14000,
+          "fadeInMs": 600,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "titolo-show",
+          "type": "show",
+          "target": "varco-titolo",
+          "startMs": 0,
+          "durationMs": 14000,
+          "fadeInMs": 600,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "negato-show",
+          "type": "show",
+          "target": "varco-negato",
+          "startMs": 5200,
+          "durationMs": 8800,
+          "fadeInMs": 120,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "negato-pop",
+          "type": "tween",
+          "target": "varco-negato",
+          "startMs": 5200,
+          "durationMs": 600,
+          "to": {
+            "scale": 1
+          },
+          "from": {
+            "scale": 0.5
+          },
+          "ease": "back"
+        },
+        {
+          "id": "nota-show",
+          "type": "show",
+          "target": "varco-nota",
+          "startMs": 6200,
+          "durationMs": 7800,
+          "fadeInMs": 300,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "ok-mai",
+          "type": "show",
+          "target": "varco-ok",
+          "startMs": 0,
+          "durationMs": 1,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        }
+      ]
+    },
+    {
+      "id": "camera",
+      "name": "Camera",
+      "kind": "camera",
+      "clips": [
+        {
+          "id": "zoom-apertura",
+          "type": "tween",
+          "target": "@camera",
+          "startMs": 0,
+          "durationMs": 5000,
+          "to": {
+            "scale": 1
+          },
+          "from": {
+            "scale": 1.14
+          }
+        }
+      ]
+    },
+    {
+      "id": "dialoghi",
+      "name": "Sottotitoli",
+      "kind": "dialoghi",
+      "clips": [
+        {
+          "id": "sub-1",
+          "type": "caption",
+          "startMs": 600,
+          "durationMs": 4000,
+          "text": "EUR, sette del mattino. Gigi arriva al varco di Viale Europa. Come tutti i giorni."
+        },
+        {
+          "id": "sub-2",
+          "type": "caption",
+          "startMs": 5200,
+          "durationMs": 3400,
+          "text": "«Accesso negato. Profilo non abilitato.»"
+        },
+        {
+          "id": "sub-3",
+          "type": "caption",
+          "startMs": 9000,
+          "durationMs": 4600,
+          "text": "Non abilitato? Ieri entravo. Qui ci vuole Paolo: a quest’ora è al Laghetto.",
+          "speaker": "luigi"
+        }
+      ]
+    },
+    {
+      "id": "musica",
+      "name": "Musica",
+      "kind": "musica",
+      "clips": []
+    }
+  ]
+}

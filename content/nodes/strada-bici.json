@@ -1,0 +1,10 @@
+{
+  "id": "strada-bici",
+  "title": "Per strada · Daniele in bici",
+  "type": "trial",
+  "targetDurationSec": 16,
+  "mission": "design",
+  "content": "bici-daniele",
+  "fallback": "failed",
+  "next": "design-boutique"
+}

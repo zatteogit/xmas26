@@ -1,0 +1,12 @@
+{
+  "id": "francesco",
+  "name": "Francesco",
+  "role": "",
+  "avatar": "char.francesco.avatar",
+  "poses": {
+    "frontale": "char.francesco.pose.frontale",
+    "rilassata": "char.francesco.pose.rilassata",
+    "con-taccuino": "char.francesco.pose.con-taccuino"
+  },
+  "defaultPose": "rilassata"
+}

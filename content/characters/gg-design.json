@@ -1,0 +1,14 @@
+{
+  "id": "gg-design",
+  "name": "GG Design",
+  "role": "La copia che allinea",
+  "avatar": "char.gg-design.avatar",
+  "poses": {
+    "rilassata": "char.gg-design.pose.rilassata",
+    "decisa": "char.gg-design.pose.decisa",
+    "pensierosa": "char.gg-design.pose.pensierosa"
+  },
+  "defaultPose": "rilassata",
+  "color": "#ffd23f",
+  "voice": 170
+}

@@ -1,0 +1,16 @@
+{
+  "id": "copy-missione",
+  "title": "GG Copy acquisito",
+  "text": "Gran Premio Lundquist vinto. Il Gigi che scrive è con te: due su quattro.",
+  "image": "reward.badge",
+  "effects": [
+    {
+      "type": "completeMission",
+      "mission": "copy"
+    },
+    {
+      "type": "addXp",
+      "amount": 25
+    }
+  ]
+}

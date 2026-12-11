@@ -1,0 +1,48 @@
+{
+  "id": "analytics-bottega",
+  "title": "Bottega degli Analytics",
+  "keeper": "gg-analytics",
+  "greeting": "Qui si paga in crediti. I dati restano tuoi.",
+  "entries": [
+    {
+      "item": "lente",
+      "price": 25,
+      "stock": 1
+    },
+    {
+      "item": "grafico",
+      "price": 40,
+      "stock": 1
+    },
+    {
+      "item": "caffe",
+      "price": 10,
+      "stock": 3
+    },
+    {
+      "item": "casa-fungo",
+      "price": 60,
+      "stock": 1,
+      "requires": [
+        {
+          "type": "carScoreGte",
+          "amount": 40
+        }
+      ],
+      "lockedText": "«Con quella 500? Il condominio ha un decoro.» Servono 40 punti auto: passa dall’officina."
+    }
+  ],
+  "buyback": 50,
+  "lines": {
+    "buy": [
+      "Registrato. Conversione: una."
+    ],
+    "poor": [
+      "Saldo insufficiente. Ho controllato due volte."
+    ],
+    "sell": [
+      "Reso contabilizzato."
+    ],
+    "install": []
+  }
+}

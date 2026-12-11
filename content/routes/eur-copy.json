@@ -1,0 +1,192 @@
+{
+  "id": "eur-copy",
+  "title": "Dal Colosseo quadrato all’Obelisco",
+  "city": "eur",
+  "vehicle": "vehicle.auto",
+  "pickupAsset": "prop.credito",
+  "durationSec": 17,
+  "points": [
+    {
+      "x": 581,
+      "y": 305
+    },
+    {
+      "x": 610,
+      "y": 316
+    },
+    {
+      "x": 617,
+      "y": 316
+    },
+    {
+      "x": 623,
+      "y": 311
+    },
+    {
+      "x": 631,
+      "y": 290
+    },
+    {
+      "x": 636,
+      "y": 288
+    },
+    {
+      "x": 640,
+      "y": 292
+    },
+    {
+      "x": 722,
+      "y": 323
+    },
+    {
+      "x": 754,
+      "y": 338
+    },
+    {
+      "x": 760,
+      "y": 340
+    },
+    {
+      "x": 775,
+      "y": 338
+    },
+    {
+      "x": 780,
+      "y": 339
+    },
+    {
+      "x": 892,
+      "y": 383
+    },
+    {
+      "x": 894,
+      "y": 383
+    },
+    {
+      "x": 893,
+      "y": 382
+    },
+    {
+      "x": 863,
+      "y": 461
+    },
+    {
+      "x": 859,
+      "y": 463
+    },
+    {
+      "x": 854,
+      "y": 472
+    },
+    {
+      "x": 850,
+      "y": 490
+    },
+    {
+      "x": 850,
+      "y": 497
+    },
+    {
+      "x": 855,
+      "y": 509
+    },
+    {
+      "x": 859,
+      "y": 513
+    },
+    {
+      "x": 867,
+      "y": 514
+    },
+    {
+      "x": 871,
+      "y": 513
+    },
+    {
+      "x": 882,
+      "y": 504
+    },
+    {
+      "x": 888,
+      "y": 496
+    },
+    {
+      "x": 891,
+      "y": 488
+    }
+  ],
+  "destinationLabel": "Obelisco",
+  "walkIn": {
+    "label": "Circuito Formula P",
+    "toward": {
+      "x": 873,
+      "y": 481
+    }
+  },
+  "pickups": [
+    {
+      "id": "c1",
+      "at": 0.1,
+      "offset": 0.6,
+      "credits": 5
+    },
+    {
+      "id": "c2",
+      "at": 0.198,
+      "offset": -0.6,
+      "credits": 5
+    },
+    {
+      "id": "c3",
+      "at": 0.295,
+      "offset": 0,
+      "credits": 5
+    },
+    {
+      "id": "c4",
+      "at": 0.392,
+      "offset": 0.6,
+      "credits": 5
+    },
+    {
+      "id": "c5",
+      "at": 0.49,
+      "offset": 0.6,
+      "credits": 5
+    },
+    {
+      "id": "c6",
+      "at": 0.588,
+      "offset": -0.6,
+      "credits": 5
+    },
+    {
+      "id": "c7",
+      "at": 0.685,
+      "offset": 0,
+      "credits": 5
+    },
+    {
+      "id": "c8",
+      "at": 0.782,
+      "offset": -0.6,
+      "credits": 5
+    },
+    {
+      "id": "c9",
+      "at": 0.88,
+      "offset": 0.6,
+      "credits": 5
+    }
+  ],
+  "quests": [
+    {
+      "id": "sfida",
+      "at": 0.5,
+      "offset": 1.3,
+      "character": "matteo",
+      "label": "Matteo ti sfida",
+      "outcome": "sfida"
+    }
+  ]
+}

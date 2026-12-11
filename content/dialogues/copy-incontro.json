@@ -1,0 +1,35 @@
+{
+  "id": "copy-incontro",
+  "title": "Gang Copy · David all’Obelisco",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "david",
+      "pose": "braccia-incrociate",
+      "side": "right",
+      "text": "Benvenuto al *Circuito Formula P*. La Gang Copy non scrive: sorpassa.",
+      "durationMs": 3800,
+      "shot": "campo-lungo",
+      "enter": "scatto"
+    },
+    {
+      "id": "l2",
+      "speaker": "luigi",
+      "pose": "posa-4",
+      "side": "left",
+      "text": "La 500 è appena uscita dal garage di Marta.",
+      "durationMs": 2700,
+      "shot": "a-due"
+    },
+    {
+      "id": "l3",
+      "speaker": "david",
+      "pose": "saluto",
+      "side": "right",
+      "text": "Gran Premio Lundquist. Chi vince si prende il Gigi che scrive.",
+      "durationMs": 3500,
+      "shot": "primo-piano",
+      "fx": "velocita"
+    }
+  ]
+}

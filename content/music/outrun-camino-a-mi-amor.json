@@ -1,0 +1,8 @@
+{
+  "id": "outrun-camino-a-mi-amor",
+  "name": "Camino a Mi Amor",
+  "asset": "music.outrun.camino-a-mi-amor",
+  "volume": 0.54,
+  "localOnly": true,
+  "fallback": "alba"
+}

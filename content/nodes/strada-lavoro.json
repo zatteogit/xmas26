@@ -1,0 +1,10 @@
+{
+  "id": "strada-lavoro",
+  "title": "Per strada · Matteo e il nostro lavoro",
+  "type": "trial",
+  "targetDurationSec": 16,
+  "mission": "copy",
+  "content": "lavoro",
+  "fallback": "failed",
+  "next": "copy-garage"
+}

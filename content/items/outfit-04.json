@@ -1,0 +1,20 @@
+{
+  "id": "outfit-04",
+  "name": "Bomber a fiori, petto in fuori",
+  "description": "Si porta aperto. Sempre. Anche a gennaio.",
+  "icon": "outfit.luigi.pose.04",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.04",
+  "head": {
+    "x": 0.438,
+    "y": 0,
+    "w": 0.31
+  },
+  "walkLook": {
+    "top": "#272a2e",
+    "trousers": "#424a55",
+    "trim": "#ee7151",
+    "pattern": "floral"
+  }
+}

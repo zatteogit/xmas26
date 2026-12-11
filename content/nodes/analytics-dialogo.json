@@ -1,0 +1,10 @@
+{
+  "id": "analytics-dialogo",
+  "title": "1 Analisi · Gianni e la gang",
+  "type": "dialogue",
+  "targetDurationSec": 15,
+  "mission": "analytics",
+  "layout": "colosseo-quadrato",
+  "content": "analytics-incontro",
+  "timeoutSec": 20
+}

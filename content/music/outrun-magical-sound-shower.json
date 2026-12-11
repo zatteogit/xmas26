@@ -1,0 +1,8 @@
+{
+  "id": "outrun-magical-sound-shower",
+  "name": "Magical Sound Shower",
+  "asset": "music.outrun.magical-sound-shower",
+  "volume": 0.54,
+  "localOnly": true,
+  "fallback": "guida"
+}

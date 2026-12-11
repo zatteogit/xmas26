@@ -1,0 +1,28 @@
+{
+  "id": "chiacchiera",
+  "name": "Due chiacchiere · Bassline",
+  "bpm": 104,
+  "volume": 0.36,
+  "swing": 0.06,
+  "root": 38,
+  "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+  ],
+  "kick": "o.........o.....",
+  "snare": "....o.......o...",
+  "hat": "..o.......o....o",
+  "bass": "0---..0.....4-..|5---..5.....6-..",
+  "lead": "................",
+  "leadWave": "triangle",
+  "chords": [
+    "0 2",
+    "5 7"
+  ],
+  "chordRhythm": "..x-..........x."
+}

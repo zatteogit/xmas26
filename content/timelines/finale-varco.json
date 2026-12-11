@@ -1,0 +1,396 @@
+{
+  "id": "finale-varco",
+  "title": "Finale · Al varco coi quattro Gigi",
+  "durationMs": 22000,
+  "tracks": [
+    {
+      "id": "personaggi",
+      "name": "Personaggi",
+      "kind": "personaggi",
+      "clips": [
+        {
+          "id": "copia-1-show",
+          "type": "show",
+          "target": "copia-1",
+          "startMs": 600,
+          "durationMs": 21400,
+          "fadeInMs": 500,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "copia-2-show",
+          "type": "show",
+          "target": "copia-2",
+          "startMs": 950,
+          "durationMs": 21050,
+          "fadeInMs": 500,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "copia-3-show",
+          "type": "show",
+          "target": "copia-3",
+          "startMs": 1300,
+          "durationMs": 20700,
+          "fadeInMs": 500,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "copia-4-show",
+          "type": "show",
+          "target": "copia-4",
+          "startMs": 1650,
+          "durationMs": 20350,
+          "fadeInMs": 500,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "luigi-show",
+          "type": "show",
+          "target": "luigi",
+          "startMs": 0,
+          "durationMs": 22000,
+          "fadeInMs": 400,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "paolo-show",
+          "type": "show",
+          "target": "paolo",
+          "startMs": 8600,
+          "durationMs": 13400,
+          "fadeInMs": 2400,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "paolo-arriva",
+          "type": "tween",
+          "target": "paolo",
+          "startMs": 8600,
+          "durationMs": 2400,
+          "to": {
+            "y": 1340
+          },
+          "from": {
+            "y": 1300
+          }
+        },
+        {
+          "id": "saluto-mai",
+          "type": "show",
+          "target": "paolo-saluto",
+          "startMs": 0,
+          "durationMs": 1,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        }
+      ]
+    },
+    {
+      "id": "oggetti",
+      "name": "Petali",
+      "kind": "oggetti",
+      "clips": [
+        {
+          "id": "petalo-1-show",
+          "type": "show",
+          "target": "petalo-1",
+          "startMs": 8200,
+          "durationMs": 5200,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-1-vola",
+          "type": "tween",
+          "target": "petalo-1",
+          "startMs": 8200,
+          "durationMs": 5200,
+          "to": {
+            "x": 260,
+            "y": 900,
+            "rotation": 300
+          }
+        },
+        {
+          "id": "petalo-2-show",
+          "type": "show",
+          "target": "petalo-2",
+          "startMs": 8420,
+          "durationMs": 5200,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-2-vola",
+          "type": "tween",
+          "target": "petalo-2",
+          "startMs": 8420,
+          "durationMs": 5200,
+          "to": {
+            "x": 560,
+            "y": 1000,
+            "rotation": 380
+          }
+        },
+        {
+          "id": "petalo-3-show",
+          "type": "show",
+          "target": "petalo-3",
+          "startMs": 8640,
+          "durationMs": 5200,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-3-vola",
+          "type": "tween",
+          "target": "petalo-3",
+          "startMs": 8640,
+          "durationMs": 5200,
+          "to": {
+            "x": 820,
+            "y": 940,
+            "rotation": 460
+          }
+        },
+        {
+          "id": "petalo-4-show",
+          "type": "show",
+          "target": "petalo-4",
+          "startMs": 8860,
+          "durationMs": 5200,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-4-vola",
+          "type": "tween",
+          "target": "petalo-4",
+          "startMs": 8860,
+          "durationMs": 5200,
+          "to": {
+            "x": 1180,
+            "y": 1020,
+            "rotation": 540
+          }
+        },
+        {
+          "id": "petalo-5-show",
+          "type": "show",
+          "target": "petalo-5",
+          "startMs": 9080,
+          "durationMs": 5200,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-5-vola",
+          "type": "tween",
+          "target": "petalo-5",
+          "startMs": 9080,
+          "durationMs": 5200,
+          "to": {
+            "x": 1500,
+            "y": 960,
+            "rotation": 620
+          }
+        },
+        {
+          "id": "petalo-6-show",
+          "type": "show",
+          "target": "petalo-6",
+          "startMs": 9300,
+          "durationMs": 5200,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-6-vola",
+          "type": "tween",
+          "target": "petalo-6",
+          "startMs": 9300,
+          "durationMs": 5200,
+          "to": {
+            "x": 1740,
+            "y": 1010,
+            "rotation": 700
+          }
+        },
+        {
+          "id": "petalo-7-show",
+          "type": "show",
+          "target": "petalo-7",
+          "startMs": 9520,
+          "durationMs": 5200,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-7-vola",
+          "type": "tween",
+          "target": "petalo-7",
+          "startMs": 9520,
+          "durationMs": 5200,
+          "to": {
+            "x": 200,
+            "y": 1040,
+            "rotation": 780
+          }
+        },
+        {
+          "id": "petalo-8-show",
+          "type": "show",
+          "target": "petalo-8",
+          "startMs": 9740,
+          "durationMs": 5200,
+          "fadeInMs": 300,
+          "fadeOutMs": 1500
+        },
+        {
+          "id": "petalo-8-vola",
+          "type": "tween",
+          "target": "petalo-8",
+          "startMs": 9740,
+          "durationMs": 5200,
+          "to": {
+            "x": 1020,
+            "y": 980,
+            "rotation": 860
+          }
+        }
+      ]
+    },
+    {
+      "id": "effetti",
+      "name": "Varco",
+      "kind": "effetti",
+      "clips": [
+        {
+          "id": "pannello-show",
+          "type": "show",
+          "target": "varco-pannello",
+          "startMs": 0,
+          "durationMs": 22000,
+          "fadeInMs": 500,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "titolo-show",
+          "type": "show",
+          "target": "varco-titolo",
+          "startMs": 0,
+          "durationMs": 22000,
+          "fadeInMs": 500,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "negato-show",
+          "type": "show",
+          "target": "varco-negato",
+          "startMs": 0,
+          "durationMs": 22000,
+          "fadeInMs": 500,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "nota-show",
+          "type": "show",
+          "target": "varco-nota",
+          "startMs": 0,
+          "durationMs": 22000,
+          "fadeInMs": 500,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "ok-mai",
+          "type": "show",
+          "target": "varco-ok",
+          "startMs": 0,
+          "durationMs": 1,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        }
+      ]
+    },
+    {
+      "id": "camera",
+      "name": "Camera",
+      "kind": "camera",
+      "clips": [
+        {
+          "id": "zoom-apertura",
+          "type": "tween",
+          "target": "@camera",
+          "startMs": 0,
+          "durationMs": 4500,
+          "to": {
+            "scale": 1
+          },
+          "from": {
+            "scale": 1.1
+          }
+        }
+      ]
+    },
+    {
+      "id": "dialoghi",
+      "name": "Sottotitoli",
+      "kind": "dialoghi",
+      "clips": [
+        {
+          "id": "sub-1",
+          "type": "caption",
+          "startMs": 600,
+          "durationMs": 3600,
+          "text": "Sera. Gigi torna al varco di Viale Europa. Sono in cinque, e sono tutti lui."
+        },
+        {
+          "id": "sub-2",
+          "type": "caption",
+          "startMs": 4400,
+          "durationMs": 3800,
+          "text": "Copy, grafica e markup, analisi, social: quattro Gigi. Tutto ad interim.",
+          "speaker": "luigi"
+        },
+        {
+          "id": "sub-3",
+          "type": "caption",
+          "startMs": 8400,
+          "durationMs": 3000,
+          "text": "I petali tornano indietro. Con calma, come chi li ha lasciati."
+        },
+        {
+          "id": "sub-4",
+          "type": "caption",
+          "startMs": 11600,
+          "durationMs": 4200,
+          "text": "Gigi. Avevo detto A.I. Intelligenza artificiale.",
+          "speaker": "paolo"
+        },
+        {
+          "id": "sub-5",
+          "type": "caption",
+          "startMs": 16000,
+          "durationMs": 1500,
+          "text": "…Ah.",
+          "speaker": "luigi"
+        },
+        {
+          "id": "sub-6",
+          "type": "caption",
+          "startMs": 17700,
+          "durationMs": 4100,
+          "text": "Però niente male, per uno che ha fatto tutto a mano. Prima di entrare: il passaggio di consegne.",
+          "speaker": "paolo"
+        }
+      ]
+    },
+    {
+      "id": "musica",
+      "name": "Musica",
+      "kind": "musica",
+      "clips": []
+    }
+  ]
+}

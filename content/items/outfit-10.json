@@ -1,0 +1,21 @@
+{
+  "id": "outfit-10",
+  "name": "Camicia barocca, lino bianco",
+  "description": "Oro quanto basta. Cioè troppo.",
+  "icon": "outfit.luigi.pose.10",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.10",
+  "head": {
+    "x": 0.425,
+    "y": 0.001,
+    "w": 0.341
+  },
+  "walkLook": {
+    "top": "#443628",
+    "trousers": "#dfd4b8",
+    "trim": "#d6ac68",
+    "pattern": "baroque",
+    "glasses": true
+  }
+}

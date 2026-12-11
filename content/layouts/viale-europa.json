@@ -1,0 +1,99 @@
+{
+  "id": "viale-europa",
+  "title": "Viale Europa · Il varco",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "fondale",
+      "name": "Fondale",
+      "kind": "image",
+      "assetId": "bg.eur.viale-europa",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080,
+      "locked": true
+    },
+    {
+      "id": "luigi",
+      "name": "Luigi",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-2",
+      "x": 560,
+      "y": 1400,
+      "width": 422,
+      "height": 1180,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false
+    },
+    {
+      "id": "varco-pannello",
+      "name": "Varco · pannello",
+      "kind": "rect",
+      "x": 1400,
+      "y": 300,
+      "width": 760,
+      "height": 360,
+      "color": "token:bg",
+      "radius": 28,
+      "opacity": 0.92
+    },
+    {
+      "id": "varco-titolo",
+      "name": "Varco · intestazione",
+      "kind": "text",
+      "text": "Viale Europa · Varco 1",
+      "x": 1400,
+      "y": 180,
+      "width": 700,
+      "height": 60,
+      "color": "token:muted",
+      "fontSize": 40,
+      "fontToken": "heading",
+      "align": "center"
+    },
+    {
+      "id": "varco-negato",
+      "name": "Varco · accesso negato",
+      "kind": "text",
+      "text": "ACCESSO NEGATO",
+      "x": 1400,
+      "y": 290,
+      "width": 720,
+      "height": 120,
+      "color": "token:ko",
+      "fontSize": 92,
+      "fontToken": "display",
+      "align": "center"
+    },
+    {
+      "id": "varco-ok",
+      "name": "Varco · accesso consentito",
+      "kind": "text",
+      "text": "ACCESSO CONSENTITO",
+      "x": 1400,
+      "y": 290,
+      "width": 720,
+      "height": 120,
+      "color": "token:ok",
+      "fontSize": 78,
+      "fontToken": "display",
+      "align": "center"
+    },
+    {
+      "id": "varco-nota",
+      "name": "Varco · riga piccola",
+      "kind": "text",
+      "text": "Profilo non abilitato",
+      "x": 1400,
+      "y": 400,
+      "width": 700,
+      "height": 60,
+      "color": "token:text",
+      "fontSize": 38,
+      "fontToken": "body",
+      "align": "center"
+    }
+  ]
+}

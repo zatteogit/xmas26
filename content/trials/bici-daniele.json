@@ -1,0 +1,55 @@
+{
+  "id": "bici-daniele",
+  "title": "Riscaldamento sulla ciclabile",
+  "topic": "sport",
+  "kind": "bici",
+  "challenger": "daniele",
+  "challengerPose": "braccia-incrociate",
+  "player": "luigi",
+  "intro": "Prima del ring ci si scalda. In bici.",
+  "bike": {
+    "distance": 260,
+    "durationSec": 13,
+    "rivalSpeed": 22,
+    "cadence": 4,
+    "surges": [
+      {
+        "at": 0.45,
+        "boost": 1.3,
+        "line": "Ci vediamo all’arrivo!"
+      },
+      {
+        "at": 0.8,
+        "boost": 1.25,
+        "line": "Volata!"
+      }
+    ],
+    "hills": [
+      {
+        "from": 0.25,
+        "to": 0.4
+      }
+    ],
+    "background": "bg.ciclabile",
+    "playerSprite": "char.luigi.bici",
+    "rivalSprite": "char.daniele.bici"
+  },
+  "successFeedback": "Buona gamba. Ci vediamo al Laghetto: lì si fa sul serio.",
+  "failFeedback": "Ti aspetto al Laghetto. Con calma.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 30
+    },
+    {
+      "type": "addXp",
+      "amount": 10
+    }
+  ],
+  "consolationEffects": [
+    {
+      "type": "addXp",
+      "amount": 5
+    }
+  ]
+}

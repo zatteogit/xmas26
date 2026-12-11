@@ -1,0 +1,6 @@
+map.osm
+osm.pkl
+*.png
+*.webp
+named.json
+paths.json

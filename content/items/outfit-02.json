@@ -1,0 +1,22 @@
+{
+  "id": "outfit-02",
+  "name": "Hawaiana a palme e bermuda",
+  "description": "Da ufficio no. Da venerdì sì.",
+  "icon": "outfit.luigi.pose.02",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.02",
+  "head": {
+    "x": 0.506,
+    "y": 0,
+    "w": 0.324
+  },
+  "walkLook": {
+    "top": "#284f64",
+    "trousers": "#57768a",
+    "trim": "#f26b8c",
+    "pattern": "floral",
+    "shorts": true,
+    "glasses": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "outfit-22",
+  "name": "Flanella a quadri",
+  "description": "Sopra una maglietta, sopra un’altra idea.",
+  "icon": "outfit.luigi.pose.22",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.22",
+  "head": {
+    "x": 0.438,
+    "y": 0,
+    "w": 0.325
+  },
+  "walkLook": {
+    "top": "#574651",
+    "trousers": "#b4a083",
+    "trim": "#cba778",
+    "pattern": "check",
+    "glasses": true
+  }
+}

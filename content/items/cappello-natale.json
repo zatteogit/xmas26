@@ -1,0 +1,15 @@
+{
+  "id": "cappello-natale",
+  "name": "Cappello di Babbo Natale",
+  "description": "Ogni dicembre lo fai mettere sulla P di Poste.it. Quest’anno la P sei tu.",
+  "icon": "prop.cappello-natale",
+  "kind": "vestito",
+  "slot": "Testa",
+  "walkHat": "santa",
+  "overlay": "prop.cappello-natale",
+  "fit": {
+    "scale": 1.4,
+    "lift": 0.42,
+    "shift": 0.06
+  }
+}

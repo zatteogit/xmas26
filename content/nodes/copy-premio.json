@@ -1,0 +1,9 @@
+{
+  "id": "copy-premio",
+  "title": "2 Copy · Gigi acquisito",
+  "type": "reward",
+  "targetDurationSec": 5,
+  "mission": "copy",
+  "layout": "obelisco",
+  "content": "copy-missione"
+}

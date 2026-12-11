@@ -1,0 +1,14 @@
+{
+  "id": "gianluca",
+  "name": "Gianluca",
+  "role": "",
+  "group": "social",
+  "avatar": "char.gianluca.avatar",
+  "poses": {
+    "rilassata": "char.gianluca.pose.rilassata",
+    "braccia-incrociate": "char.gianluca.pose.braccia-incrociate",
+    "saluto": "char.gianluca.pose.saluto",
+    "variante-01": "char.gianluca.pose.variante-01"
+  },
+  "defaultPose": "rilassata"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "design-premio",
+  "title": "3 Grafica · Gigi acquisito",
+  "type": "reward",
+  "targetDurationSec": 5,
+  "mission": "design",
+  "layout": "laghetto",
+  "content": "design-missione"
+}

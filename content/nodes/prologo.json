@@ -1,0 +1,9 @@
+{
+  "id": "prologo",
+  "title": "Intro · Paolo alle cascatelle",
+  "type": "cutscene",
+  "targetDurationSec": 36,
+  "layout": "cascatelle",
+  "timeline": "prologo",
+  "music": "ggansta-dance"
+}

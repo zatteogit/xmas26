@@ -1,0 +1,16 @@
+{
+  "id": "analytics-missione",
+  "title": "GG Analytics acquisito",
+  "text": "Gang Analisi battuta. Il Gigi che conta è con te: uno su quattro.",
+  "image": "reward.badge",
+  "effects": [
+    {
+      "type": "completeMission",
+      "mission": "analytics"
+    },
+    {
+      "type": "addXp",
+      "amount": 25
+    }
+  ]
+}

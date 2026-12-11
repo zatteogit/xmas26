@@ -1,0 +1,36 @@
+{
+  "id": "design-incontro",
+  "title": "Gang Grafica e Markup · Daniele al Laghetto",
+  "lines": [
+    {
+      "id": "l1",
+      "speaker": "daniele",
+      "pose": "braccia-incrociate",
+      "side": "right",
+      "text": "*Gang Grafica e Markup.* Qui i pixel si allineano a pugni.",
+      "durationMs": 3600,
+      "shot": "campo-lungo",
+      "enter": "scatto"
+    },
+    {
+      "id": "l2",
+      "speaker": "luigi",
+      "pose": "posa-5",
+      "side": "left",
+      "text": "Ho il cappello di Babbo Natale e l’outfit da ring. Sono pronto.",
+      "durationMs": 3400,
+      "shot": "a-due",
+      "emote": "sudore"
+    },
+    {
+      "id": "l3",
+      "speaker": "daniele",
+      "pose": "saluto",
+      "side": "right",
+      "text": "Una ripresa sola. Se vai giù, il markup lo validi tu. ~A mano.~",
+      "durationMs": 4000,
+      "shot": "primo-piano",
+      "fx": "shock"
+    }
+  ]
+}

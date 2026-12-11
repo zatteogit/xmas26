@@ -1,0 +1,162 @@
+{
+  "id": "gran-premio-lundquist",
+  "title": "Gran Premio Lundquist",
+  "topic": "sport",
+  "kind": "gran-premio",
+  "challenger": "david",
+  "player": "luigi",
+  "intro": "Regolamento breve: il secondo è il primo degli ultimi.",
+  "live": true,
+  "race": {
+    "title": "Gran Premio Lundquist",
+    "laps": 1,
+    "durationSec": 21,
+    "topSpeed": 520,
+    "night": true,
+    "track": [
+      {
+        "x": 330,
+        "y": 300
+      },
+      {
+        "x": 800,
+        "y": 200
+      },
+      {
+        "x": 1250,
+        "y": 330
+      },
+      {
+        "x": 1640,
+        "y": 230
+      },
+      {
+        "x": 1730,
+        "y": 560
+      },
+      {
+        "x": 1450,
+        "y": 860
+      },
+      {
+        "x": 1040,
+        "y": 690
+      },
+      {
+        "x": 640,
+        "y": 880
+      },
+      {
+        "x": 250,
+        "y": 700
+      }
+    ],
+    "rivals": [
+      {
+        "id": "r1",
+        "character": "david",
+        "color": "#ffd23f",
+        "pace": 0.93,
+        "sprite": "vehicle.gp-david"
+      },
+      {
+        "id": "r2",
+        "character": "paola",
+        "color": "#3ddc97",
+        "pace": 0.9,
+        "sprite": "vehicle.gp-manolo"
+      },
+      {
+        "id": "r3",
+        "character": "antonella",
+        "color": "#ff3d81",
+        "pace": 0.87,
+        "sprite": "vehicle.gp-gianni"
+      }
+    ],
+    "challenges": [
+      {
+        "id": "chicane-1",
+        "lap": 1,
+        "at": 0.3,
+        "kind": "chicane",
+        "label": "Chicane",
+        "steps": 4
+      },
+      {
+        "id": "fisica",
+        "lap": 1,
+        "at": 0.64,
+        "kind": "domanda",
+        "label": "Domanda al volo",
+        "question": {
+          "id": "attrito",
+          "text": "In curva, che cosa tiene l’auto in strada?",
+          "options": [
+            {
+              "id": "attrito",
+              "text": "L’attrito delle gomme",
+              "correct": true
+            },
+            {
+              "id": "centrifuga",
+              "text": "La forza centrifuga",
+              "correct": false
+            },
+            {
+              "id": "clacson",
+              "text": "Il clacson",
+              "correct": false
+            },
+            {
+              "id": "fede",
+              "text": "La fiducia",
+              "correct": false
+            }
+          ],
+          "explain": "L’attrito fa da forza centripeta: senza, l’auto va dritta.",
+          "source": "Meccanica di base: moto circolare"
+        }
+      }
+    ],
+    "lines": {
+      "start": "Semafori spenti: si parte!",
+      "falseStart": "Falsa partenza! Motore spento per punizione.",
+      "rocket": "Partenza a razzo!",
+      "wide": [
+        "Lungo! Il fisico ha sbagliato la traiettoria.",
+        "Troppo forte: la curva non perdona."
+      ],
+      "overtake": [
+        "Sorpasso!",
+        "Passa! E saluta pure."
+      ],
+      "overtaken": [
+        "Sorpassato. Si può ancora rimediare."
+      ],
+      "lastLap": "Ultimo giro!"
+    },
+    "vehicle": "vehicle.auto",
+    "background": "bg.gran-premio"
+  },
+  "successFeedback": "Bandiera a scacchi. La giuria conferma: primo Gigi, a prescindere.",
+  "failFeedback": "La giuria conferma: primo Gigi, a prescindere.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 60
+    },
+    {
+      "type": "addXp",
+      "amount": 25
+    }
+  ],
+  "consolationEffects": [
+    {
+      "type": "addXp",
+      "amount": 5
+    }
+  ],
+  "challengerPose": "braccia-incrociate",
+  "guaranteed": true
+}

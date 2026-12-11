@@ -1,0 +1,21 @@
+// Xmas26 online: gioco (/) e Studio (/studio/) su Cloudflare. Vedi README, «Online su Cloudflare».
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "xmas26",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // Gli indirizzi di anteprima non sono coperti da Access: restano spenti.
+  "preview_urls": false,
+  "assets": { "directory": "./dist", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "vars": {
+    // Dove lo Studio online legge e salva. Dopo il merge su main basta cambiare il ramo qui.
+    "GITHUB_REPO": "zatteogit/xmas26",
+    "GITHUB_BRANCH": "claude/friendly-fermat-1u5iy8",
+    // Cloudflare Access (non sono segreti): chi scrive deve avere una sessione valida per questa applicazione.
+    "ACCESS_TEAM": "zatteo.cloudflareaccess.com",
+    "ACCESS_AUD": "7420b3cbfcdd53145ac2d66b82f6caa51b85e71c494351c0dbe4ddabe19236c1"
+  }
+  // Segreto da inserire a mano nel pannello Cloudflare (mai qui): GITHUB_TOKEN
+}

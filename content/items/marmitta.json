@@ -1,0 +1,14 @@
+{
+  "id": "marmitta",
+  "name": "Marmitta quantica",
+  "description": "Finché non la guardi è in due posti insieme. Uno dei due è già al traguardo.",
+  "icon": "item.marmitta",
+  "kind": "ricambio",
+  "slot": "Scarico",
+  "aisle": "Reparto speciale",
+  "mods": {
+    "topSpeed": 14,
+    "acceleration": 10,
+    "style": 4
+  }
+}

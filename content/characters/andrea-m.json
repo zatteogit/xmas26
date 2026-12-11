@@ -1,0 +1,12 @@
+{
+  "id": "andrea-m",
+  "name": "Andrea M",
+  "role": "",
+  "avatar": "char.andrea-m.avatar",
+  "poses": {
+    "frontale": "char.andrea-m.pose.frontale",
+    "rilassata": "char.andrea-m.pose.variante-02",
+    "tre-quarti": "char.andrea-m.pose.tre-quarti"
+  },
+  "defaultPose": "rilassata"
+}

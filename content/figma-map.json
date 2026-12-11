@@ -1,0 +1,1204 @@
+{
+  "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+  "note": "Mappa nodo Figma → ID logico. «local» è l’export di riserva usato se manca il download da Figma.",
+  "entries": [
+    {
+      "id": "bg.autoradio-500",
+      "role": "background",
+      "nodeId": "622:2",
+      "local": "assets/figma-attuale/gioco/fondali/autoradio-500-malibu.jpg",
+      "status": "da-sistemare",
+      "name": "Autoradio · Fiat 500 Malibu"
+    },
+    {
+      "id": "char.luigi.avatar",
+      "role": "avatar",
+      "nodeId": "202:2",
+      "local": "assets/figma-attuale/ok/Luigi/avatar/avatar.png",
+      "status": "approvato",
+      "character": "luigi",
+      "name": "Luigi"
+    },
+    {
+      "id": "char.luigi.pose.posa-1",
+      "role": "pose",
+      "nodeId": "105:6080",
+      "local": "assets/figma-attuale/ok/Luigi/pose/01-bambola-con-smartwatch-garmin-10-24-9-1.png",
+      "status": "approvato",
+      "character": "luigi",
+      "name": "Luigi",
+      "pose": "posa-1"
+    },
+    {
+      "id": "char.luigi.pose.posa-2",
+      "role": "pose",
+      "nodeId": "105:6075",
+      "local": "assets/figma-attuale/ok/Luigi/pose/02-bambolotto-ken-con-maglione-e-smartwatch-1-1.png",
+      "status": "approvato",
+      "character": "luigi",
+      "name": "Luigi",
+      "pose": "posa-2"
+    },
+    {
+      "id": "char.luigi.pose.posa-3",
+      "role": "pose",
+      "nodeId": "105:6077",
+      "local": "assets/figma-attuale/ok/Luigi/pose/03-action-figure-con-smartwatch-garmin-12-1.png",
+      "status": "approvato",
+      "character": "luigi",
+      "name": "Luigi",
+      "pose": "posa-3"
+    },
+    {
+      "id": "char.luigi.pose.posa-4",
+      "role": "pose",
+      "nodeId": "105:6082",
+      "local": "assets/figma-attuale/ok/Luigi/pose/04-action-figure-con-smartwatch-garmin-7-1.png",
+      "status": "approvato",
+      "character": "luigi",
+      "name": "Luigi",
+      "pose": "posa-4"
+    },
+    {
+      "id": "char.luigi.pose.posa-5",
+      "role": "pose",
+      "nodeId": "105:6073",
+      "local": "assets/figma-attuale/ok/Luigi/pose/05-action-figure-con-smartwatch-garmin-3-1.png",
+      "status": "approvato",
+      "character": "luigi",
+      "name": "Luigi",
+      "pose": "posa-5"
+    },
+    {
+      "id": "char.luigi.pose.posa-6",
+      "role": "pose",
+      "nodeId": "105:6076",
+      "local": "assets/figma-attuale/ok/Luigi/pose/06-bambola-fashion-con-smartwatch-garmin-in-posa-pensierosa-13-1.png",
+      "status": "approvato",
+      "character": "luigi",
+      "name": "Luigi",
+      "pose": "posa-6"
+    },
+    {
+      "id": "char.matteo.avatar",
+      "role": "avatar",
+      "nodeId": "202:4",
+      "local": "assets/figma-attuale/ok/Matteo/avatar/avatar.png",
+      "status": "approvato",
+      "character": "matteo",
+      "name": "Matteo"
+    },
+    {
+      "id": "char.matteo.pose.posa-1",
+      "role": "pose",
+      "nodeId": "97:6067",
+      "local": "assets/figma-attuale/ok/Matteo/pose/01-action-figure-con-camicia-hawaiana-gialla-1-1.png",
+      "status": "approvato",
+      "character": "matteo",
+      "name": "Matteo",
+      "pose": "posa-1"
+    },
+    {
+      "id": "char.matteo.pose.posa-2",
+      "role": "pose",
+      "nodeId": "97:6066",
+      "local": "assets/figma-attuale/ok/Matteo/pose/02-action-figure-in-stile-tropicale-2-1.png",
+      "status": "approvato",
+      "character": "matteo",
+      "name": "Matteo",
+      "pose": "posa-2"
+    },
+    {
+      "id": "char.matteo.pose.posa-3",
+      "role": "pose",
+      "nodeId": "97:6069",
+      "local": "assets/figma-attuale/ok/Matteo/pose/03-action-figure-in-posa-sicura-e-colorata-1-1.png",
+      "status": "approvato",
+      "character": "matteo",
+      "name": "Matteo",
+      "pose": "posa-3"
+    },
+    {
+      "id": "char.matteo.pose.posa-4",
+      "role": "pose",
+      "nodeId": "97:6065",
+      "local": "assets/figma-attuale/ok/Matteo/pose/04-action-figure-con-pollice-in-su-3-1.png",
+      "status": "approvato",
+      "character": "matteo",
+      "name": "Matteo",
+      "pose": "posa-4"
+    },
+    {
+      "id": "char.matteo.pose.posa-5",
+      "role": "pose",
+      "nodeId": "8:26",
+      "local": "assets/figma-attuale/ok/Matteo/pose/05-matteo.png",
+      "status": "approvato",
+      "character": "matteo",
+      "name": "Matteo",
+      "pose": "posa-5"
+    },
+    {
+      "id": "char.matteo.pose.posa-6",
+      "role": "pose",
+      "nodeId": "97:6064",
+      "local": "assets/figma-attuale/ok/Matteo/pose/06-action-figure-in-hawaiian-shirt-al-tramonto-4-1.png",
+      "status": "approvato",
+      "character": "matteo",
+      "name": "Matteo",
+      "pose": "posa-6"
+    },
+    {
+      "id": "char.matteo.pose.posa-7",
+      "role": "pose",
+      "nodeId": "97:6063",
+      "local": "assets/figma-attuale/ok/Matteo/pose/07-action-figure-in-open-welcome-pose-5-1.png",
+      "status": "approvato",
+      "character": "matteo",
+      "name": "Matteo",
+      "pose": "posa-7"
+    },
+    {
+      "id": "char.gianluca.avatar",
+      "role": "avatar",
+      "nodeId": "202:6",
+      "local": "assets/figma-attuale/ok/Gianluca/avatar/avatar.png",
+      "status": "approvato",
+      "character": "gianluca",
+      "name": "Gianluca"
+    },
+    {
+      "id": "char.gianluca.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:360",
+      "local": "assets/figma-attuale/ok/Gianluca/pose/01-posa-rilassata.png",
+      "status": "approvato",
+      "character": "gianluca",
+      "name": "Gianluca",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.gianluca.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:361",
+      "local": "assets/figma-attuale/ok/Gianluca/pose/02-braccia-incrociate.png",
+      "status": "approvato",
+      "character": "gianluca",
+      "name": "Gianluca",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.gianluca.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:362",
+      "local": "assets/figma-attuale/ok/Gianluca/pose/03-saluto.png",
+      "status": "approvato",
+      "character": "gianluca",
+      "name": "Gianluca",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.daniele.avatar",
+      "role": "avatar",
+      "nodeId": "202:12",
+      "local": "assets/figma-attuale/ok/Daniele/avatar/avatar.png",
+      "status": "approvato",
+      "character": "daniele",
+      "name": "Daniele"
+    },
+    {
+      "id": "char.daniele.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:244",
+      "local": "assets/figma-attuale/ok/Daniele/pose/01-posa-rilassata.png",
+      "status": "approvato",
+      "character": "daniele",
+      "name": "Daniele",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.daniele.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:245",
+      "local": "assets/figma-attuale/ok/Daniele/pose/02-braccia-incrociate.png",
+      "status": "approvato",
+      "character": "daniele",
+      "name": "Daniele",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.daniele.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:246",
+      "local": "assets/figma-attuale/ok/Daniele/pose/03-saluto.png",
+      "status": "approvato",
+      "character": "daniele",
+      "name": "Daniele",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.gaetano.avatar",
+      "role": "avatar",
+      "nodeId": "202:14",
+      "local": "assets/figma-attuale/ok/Gaetano/avatar/avatar.png",
+      "status": "approvato",
+      "character": "gaetano",
+      "name": "Gaetano"
+    },
+    {
+      "id": "char.gaetano.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:254",
+      "local": "assets/figma-attuale/ok/Gaetano/pose/01-posa-rilassata.png",
+      "status": "approvato",
+      "character": "gaetano",
+      "name": "Gaetano",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.gaetano.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:255",
+      "local": "assets/figma-attuale/ok/Gaetano/pose/02-braccia-incrociate.png",
+      "status": "approvato",
+      "character": "gaetano",
+      "name": "Gaetano",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.gaetano.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:256",
+      "local": "assets/figma-attuale/ok/Gaetano/pose/03-saluto.png",
+      "status": "approvato",
+      "character": "gaetano",
+      "name": "Gaetano",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.paolo.avatar",
+      "role": "avatar",
+      "nodeId": "202:18",
+      "local": "assets/figma-attuale/ok/Paolo/avatar/avatar.png",
+      "status": "approvato",
+      "character": "paolo",
+      "name": "Paolo"
+    },
+    {
+      "id": "char.paolo.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:264",
+      "local": "assets/figma-attuale/ok/Paolo/pose/01-posa-rilassata.png",
+      "status": "approvato",
+      "character": "paolo",
+      "name": "Paolo",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.paolo.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:265",
+      "local": "assets/figma-attuale/ok/Paolo/pose/02-braccia-incrociate.png",
+      "status": "approvato",
+      "character": "paolo",
+      "name": "Paolo",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.paolo.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:266",
+      "local": "assets/figma-attuale/ok/Paolo/pose/03-saluto.png",
+      "status": "approvato",
+      "character": "paolo",
+      "name": "Paolo",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.manolo.avatar",
+      "role": "avatar",
+      "nodeId": "202:20",
+      "local": "assets/figma-attuale/ok/Manolo/avatar/avatar.png",
+      "status": "approvato",
+      "character": "manolo",
+      "name": "Manolo"
+    },
+    {
+      "id": "char.manolo.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:279",
+      "local": "assets/figma-attuale/ok/Manolo/pose/01-posa-rilassata.png",
+      "status": "approvato",
+      "character": "manolo",
+      "name": "Manolo",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.manolo.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:280",
+      "local": "assets/figma-attuale/ok/Manolo/pose/02-braccia-incrociate.png",
+      "status": "approvato",
+      "character": "manolo",
+      "name": "Manolo",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.manolo.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:281",
+      "local": "assets/figma-attuale/ok/Manolo/pose/03-saluto.png",
+      "status": "approvato",
+      "character": "manolo",
+      "name": "Manolo",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.riccardo.avatar",
+      "role": "avatar",
+      "nodeId": "202:22",
+      "local": "assets/figma-attuale/ok/Riccardo/avatar/avatar.png",
+      "status": "approvato",
+      "character": "riccardo",
+      "name": "Riccardo"
+    },
+    {
+      "id": "char.riccardo.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:284",
+      "local": "assets/figma-attuale/ok/Riccardo/pose/01-posa-rilassata.png",
+      "status": "approvato",
+      "character": "riccardo",
+      "name": "Riccardo",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.riccardo.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:285",
+      "local": "assets/figma-attuale/ok/Riccardo/pose/02-braccia-incrociate.png",
+      "status": "approvato",
+      "character": "riccardo",
+      "name": "Riccardo",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.riccardo.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:286",
+      "local": "assets/figma-attuale/ok/Riccardo/pose/03-saluto.png",
+      "status": "approvato",
+      "character": "riccardo",
+      "name": "Riccardo",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.gianni.avatar",
+      "role": "avatar",
+      "nodeId": "202:26",
+      "local": "assets/figma-attuale/ok/Gianni/avatar/avatar.png",
+      "status": "approvato",
+      "character": "gianni",
+      "name": "Gianni"
+    },
+    {
+      "id": "char.gianni.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:294",
+      "local": "assets/figma-attuale/ok/Gianni/pose/01-posa-rilassata.png",
+      "status": "approvato",
+      "character": "gianni",
+      "name": "Gianni",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.gianni.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:295",
+      "local": "assets/figma-attuale/ok/Gianni/pose/02-braccia-incrociate.png",
+      "status": "approvato",
+      "character": "gianni",
+      "name": "Gianni",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.gianni.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:296",
+      "local": "assets/figma-attuale/ok/Gianni/pose/03-saluto.png",
+      "status": "approvato",
+      "character": "gianni",
+      "name": "Gianni",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.david.avatar",
+      "role": "avatar",
+      "nodeId": "202:30",
+      "local": "assets/figma-attuale/ok/David/avatar/avatar.png",
+      "status": "approvato",
+      "character": "david",
+      "name": "David"
+    },
+    {
+      "id": "char.david.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:304",
+      "local": "assets/figma-attuale/ok/David/pose/01-posa-rilassata.png",
+      "status": "approvato",
+      "character": "david",
+      "name": "David",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.david.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:305",
+      "local": "assets/figma-attuale/ok/David/pose/02-braccia-incrociate.png",
+      "status": "approvato",
+      "character": "david",
+      "name": "David",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.david.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:306",
+      "local": "assets/figma-attuale/ok/David/pose/03-saluto.png",
+      "status": "approvato",
+      "character": "david",
+      "name": "David",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.andrea-s.avatar",
+      "role": "avatar",
+      "nodeId": "202:32",
+      "local": "assets/figma-attuale/ok/Andrea-S/avatar/avatar.png",
+      "status": "approvato",
+      "character": "andrea-s",
+      "name": "Andrea S"
+    },
+    {
+      "id": "char.andrea-s.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:309",
+      "local": "assets/figma-attuale/ok/Andrea-S/pose/01-posa-rilassata.png",
+      "status": "approvato",
+      "character": "andrea-s",
+      "name": "Andrea S",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.andrea-s.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:310",
+      "local": "assets/figma-attuale/ok/Andrea-S/pose/02-braccia-incrociate.png",
+      "status": "approvato",
+      "character": "andrea-s",
+      "name": "Andrea S",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.andrea-s.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:311",
+      "local": "assets/figma-attuale/ok/Andrea-S/pose/03-saluto.png",
+      "status": "approvato",
+      "character": "andrea-s",
+      "name": "Andrea S",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.paola.avatar",
+      "role": "avatar",
+      "nodeId": "241:30",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/avatar/avatar.png",
+      "status": "da-sistemare",
+      "character": "paola",
+      "name": "Paola"
+    },
+    {
+      "id": "char.paola.pose.rilassata",
+      "role": "pose",
+      "nodeId": "241:33",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/pose/01-posa-rilassata.png",
+      "status": "da-sistemare",
+      "character": "paola",
+      "name": "Paola",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.paola.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "241:34",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/pose/02-braccia-incrociate.png",
+      "status": "da-sistemare",
+      "character": "paola",
+      "name": "Paola",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.paola.pose.saluto",
+      "role": "pose",
+      "nodeId": "241:35",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Paola/pose/03-saluto.png",
+      "status": "da-sistemare",
+      "character": "paola",
+      "name": "Paola",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.antonella.avatar",
+      "role": "avatar",
+      "nodeId": "241:23",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/avatar/avatar.png",
+      "status": "da-sistemare",
+      "character": "antonella",
+      "name": "Antonella"
+    },
+    {
+      "id": "char.antonella.pose.rilassata",
+      "role": "pose",
+      "nodeId": "241:26",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/pose/01-posa-rilassata.png",
+      "status": "da-sistemare",
+      "character": "antonella",
+      "name": "Antonella",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.antonella.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "241:27",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/pose/02-braccia-incrociate.png",
+      "status": "da-sistemare",
+      "character": "antonella",
+      "name": "Antonella",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.antonella.pose.saluto",
+      "role": "pose",
+      "nodeId": "241:28",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Antonella/pose/03-saluto.png",
+      "status": "da-sistemare",
+      "character": "antonella",
+      "name": "Antonella",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.marina-l.avatar",
+      "role": "avatar",
+      "nodeId": "241:16",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/avatar/avatar.png",
+      "status": "da-sistemare",
+      "character": "marina-l",
+      "name": "Marina L"
+    },
+    {
+      "id": "char.marina-l.pose.rilassata",
+      "role": "pose",
+      "nodeId": "241:19",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/pose/01-posa-rilassata.png",
+      "status": "da-sistemare",
+      "character": "marina-l",
+      "name": "Marina L",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.marina-l.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "241:20",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/pose/02-braccia-incrociate.png",
+      "status": "da-sistemare",
+      "character": "marina-l",
+      "name": "Marina L",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.marina-l.pose.saluto",
+      "role": "pose",
+      "nodeId": "241:21",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Marina-L/pose/03-saluto.png",
+      "status": "da-sistemare",
+      "character": "marina-l",
+      "name": "Marina L",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.cristina-p.avatar",
+      "role": "avatar",
+      "nodeId": "241:9",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/avatar/neutra.png",
+      "status": "da-sistemare",
+      "character": "cristina-p",
+      "name": "Cristina P"
+    },
+    {
+      "id": "char.cristina-p.avatar",
+      "role": "avatar",
+      "nodeId": "254:2",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/avatar/sorridente.png",
+      "status": "da-sistemare",
+      "character": "cristina-p",
+      "name": "Cristina P"
+    },
+    {
+      "id": "char.cristina-p.avatar",
+      "role": "avatar",
+      "nodeId": "254:5",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/avatar/baddie.png",
+      "status": "da-sistemare",
+      "character": "cristina-p",
+      "name": "Cristina P"
+    },
+    {
+      "id": "char.cristina-p.pose.posa-1",
+      "role": "pose",
+      "nodeId": "241:12",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/pose/01-posa-rilassata.png",
+      "status": "da-sistemare",
+      "character": "cristina-p",
+      "name": "Cristina P",
+      "pose": "posa-1"
+    },
+    {
+      "id": "char.cristina-p.pose.posa-2",
+      "role": "pose",
+      "nodeId": "241:13",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/pose/02-posa-braccia-incrociate.png",
+      "status": "da-sistemare",
+      "character": "cristina-p",
+      "name": "Cristina P",
+      "pose": "posa-2"
+    },
+    {
+      "id": "char.cristina-p.pose.posa-3",
+      "role": "pose",
+      "nodeId": "241:14",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Cristina-P/pose/03-posa-tre-quarti.png",
+      "status": "da-sistemare",
+      "character": "cristina-p",
+      "name": "Cristina P",
+      "pose": "posa-3"
+    },
+    {
+      "id": "char.maria-antonietta.avatar",
+      "role": "avatar",
+      "nodeId": "202:34",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/avatar/avatar.png",
+      "status": "da-sistemare",
+      "character": "maria-antonietta",
+      "name": "Maria Antonietta"
+    },
+    {
+      "id": "char.maria-antonietta.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:348",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/pose/01-posa-rilassata.png",
+      "status": "da-sistemare",
+      "character": "maria-antonietta",
+      "name": "Maria Antonietta",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.maria-antonietta.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:349",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/pose/02-braccia-incrociate.png",
+      "status": "da-sistemare",
+      "character": "maria-antonietta",
+      "name": "Maria Antonietta",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.maria-antonietta.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:350",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Maria-Antonietta/pose/03-saluto.png",
+      "status": "da-sistemare",
+      "character": "maria-antonietta",
+      "name": "Maria Antonietta",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.sabrina.avatar",
+      "role": "avatar",
+      "nodeId": "202:10",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/avatar/avatar.png",
+      "status": "da-sistemare",
+      "character": "sabrina",
+      "name": "Sabrina"
+    },
+    {
+      "id": "char.sabrina.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:239",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/pose/01-posa-rilassata.png",
+      "status": "da-sistemare",
+      "character": "sabrina",
+      "name": "Sabrina",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.sabrina.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:240",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/pose/02-braccia-incrociate.png",
+      "status": "da-sistemare",
+      "character": "sabrina",
+      "name": "Sabrina",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.sabrina.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:241",
+      "local": "assets/figma-attuale/da-sistemare/artefatti-e-risoluzione/Sabrina/pose/03-saluto.png",
+      "status": "da-sistemare",
+      "character": "sabrina",
+      "name": "Sabrina",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.marta.avatar",
+      "role": "avatar",
+      "nodeId": "202:8",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/avatar/avatar.png",
+      "status": "da-sistemare",
+      "character": "marta",
+      "name": "Marta"
+    },
+    {
+      "id": "char.marta.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:338",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/pose/01-posa-rilassata.png",
+      "status": "da-sistemare",
+      "character": "marta",
+      "name": "Marta",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.marta.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:339",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/pose/02-braccia-incrociate.png",
+      "status": "da-sistemare",
+      "character": "marta",
+      "name": "Marta",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.marta.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:340",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Marta/pose/03-saluto.png",
+      "status": "da-sistemare",
+      "character": "marta",
+      "name": "Marta",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.cristina-m.avatar",
+      "role": "avatar",
+      "nodeId": "202:16",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/avatar/avatar.png",
+      "status": "da-sistemare",
+      "character": "cristina-m",
+      "name": "Cristina M"
+    },
+    {
+      "id": "char.cristina-m.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:259",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/pose/01-posa-rilassata.png",
+      "status": "da-sistemare",
+      "character": "cristina-m",
+      "name": "Cristina M",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.cristina-m.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:260",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/pose/02-braccia-incrociate.png",
+      "status": "da-sistemare",
+      "character": "cristina-m",
+      "name": "Cristina M",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.cristina-m.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:261",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-M/pose/03-saluto.png",
+      "status": "da-sistemare",
+      "character": "cristina-m",
+      "name": "Cristina M",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.serena.avatar",
+      "role": "avatar",
+      "nodeId": "202:24",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/avatar/avatar.png",
+      "status": "da-sistemare",
+      "character": "serena",
+      "name": "Serena"
+    },
+    {
+      "id": "char.serena.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:289",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/pose/01-posa-rilassata.png",
+      "status": "da-sistemare",
+      "character": "serena",
+      "name": "Serena",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.serena.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:290",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/pose/02-braccia-incrociate.png",
+      "status": "da-sistemare",
+      "character": "serena",
+      "name": "Serena",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.serena.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:291",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Serena/pose/03-saluto.png",
+      "status": "da-sistemare",
+      "character": "serena",
+      "name": "Serena",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.cristina-t.avatar",
+      "role": "avatar",
+      "nodeId": "202:28",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/avatar/avatar.png",
+      "status": "da-sistemare",
+      "character": "cristina-t",
+      "name": "Cristina T"
+    },
+    {
+      "id": "char.cristina-t.pose.rilassata",
+      "role": "pose",
+      "nodeId": "188:299",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/pose/01-posa-rilassata.png",
+      "status": "da-sistemare",
+      "character": "cristina-t",
+      "name": "Cristina T",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.cristina-t.pose.braccia-incrociate",
+      "role": "pose",
+      "nodeId": "188:300",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/pose/02-braccia-incrociate.png",
+      "status": "da-sistemare",
+      "character": "cristina-t",
+      "name": "Cristina T",
+      "pose": "braccia-incrociate"
+    },
+    {
+      "id": "char.cristina-t.pose.saluto",
+      "role": "pose",
+      "nodeId": "188:301",
+      "local": "assets/figma-attuale/da-sistemare/capelli-sintetici/Cristina-T/pose/03-saluto.png",
+      "status": "da-sistemare",
+      "character": "cristina-t",
+      "name": "Cristina T",
+      "pose": "saluto"
+    },
+    {
+      "id": "char.gg-analytics.avatar",
+      "role": "avatar",
+      "nodeId": "467:5",
+      "local": "assets/figma-attuale/gioco/gg-analytics/avatar.png",
+      "status": "da-sistemare",
+      "character": "gg-analytics",
+      "name": "GG Analytics"
+    },
+    {
+      "id": "char.gg-analytics.pose.rilassata",
+      "role": "pose",
+      "nodeId": "467:6",
+      "local": "assets/figma-attuale/gioco/gg-analytics/rilassata.png",
+      "status": "da-sistemare",
+      "character": "gg-analytics",
+      "name": "GG Analytics",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.gg-analytics.pose.decisa",
+      "role": "pose",
+      "nodeId": "467:7",
+      "local": "assets/figma-attuale/gioco/gg-analytics/decisa.png",
+      "status": "da-sistemare",
+      "character": "gg-analytics",
+      "name": "GG Analytics",
+      "pose": "decisa"
+    },
+    {
+      "id": "char.gg-analytics.pose.pensierosa",
+      "role": "pose",
+      "nodeId": "467:8",
+      "local": "assets/figma-attuale/gioco/gg-analytics/pensierosa.png",
+      "status": "da-sistemare",
+      "character": "gg-analytics",
+      "name": "GG Analytics",
+      "pose": "pensierosa"
+    },
+    {
+      "id": "char.gg-design.avatar",
+      "role": "avatar",
+      "nodeId": "467:11",
+      "local": "assets/figma-attuale/gioco/gg-design/avatar.png",
+      "status": "da-sistemare",
+      "character": "gg-design",
+      "name": "GG Design"
+    },
+    {
+      "id": "char.gg-design.pose.rilassata",
+      "role": "pose",
+      "nodeId": "467:12",
+      "local": "assets/figma-attuale/gioco/gg-design/rilassata.png",
+      "status": "da-sistemare",
+      "character": "gg-design",
+      "name": "GG Design",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.gg-design.pose.decisa",
+      "role": "pose",
+      "nodeId": "467:13",
+      "local": "assets/figma-attuale/gioco/gg-design/decisa.png",
+      "status": "da-sistemare",
+      "character": "gg-design",
+      "name": "GG Design",
+      "pose": "decisa"
+    },
+    {
+      "id": "char.gg-design.pose.pensierosa",
+      "role": "pose",
+      "nodeId": "467:14",
+      "local": "assets/figma-attuale/gioco/gg-design/pensierosa.png",
+      "status": "da-sistemare",
+      "character": "gg-design",
+      "name": "GG Design",
+      "pose": "pensierosa"
+    },
+    {
+      "id": "char.gg-copy.avatar",
+      "role": "avatar",
+      "nodeId": "467:17",
+      "local": "assets/figma-attuale/gioco/gg-copy/avatar.png",
+      "status": "da-sistemare",
+      "character": "gg-copy",
+      "name": "GG Copy"
+    },
+    {
+      "id": "char.gg-copy.pose.pensierosa",
+      "role": "pose",
+      "nodeId": "467:18",
+      "local": "assets/figma-attuale/gioco/gg-copy/pensierosa.png",
+      "status": "da-sistemare",
+      "character": "gg-copy",
+      "name": "GG Copy",
+      "pose": "pensierosa"
+    },
+    {
+      "id": "char.gg-copy.pose.decisa",
+      "role": "pose",
+      "nodeId": "467:19",
+      "local": "assets/figma-attuale/gioco/gg-copy/decisa.png",
+      "status": "da-sistemare",
+      "character": "gg-copy",
+      "name": "GG Copy",
+      "pose": "decisa"
+    },
+    {
+      "id": "char.gg-copy.pose.rilassata",
+      "role": "pose",
+      "nodeId": "467:20",
+      "local": "assets/figma-attuale/gioco/gg-copy/rilassata.png",
+      "status": "da-sistemare",
+      "character": "gg-copy",
+      "name": "GG Copy",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.gg-social.avatar",
+      "role": "avatar",
+      "nodeId": "467:23",
+      "local": "assets/figma-attuale/gioco/gg-social/avatar.png",
+      "status": "da-sistemare",
+      "character": "gg-social",
+      "name": "GG Social"
+    },
+    {
+      "id": "char.gg-social.pose.rilassata",
+      "role": "pose",
+      "nodeId": "467:24",
+      "local": "assets/figma-attuale/gioco/gg-social/rilassata.png",
+      "status": "da-sistemare",
+      "character": "gg-social",
+      "name": "GG Social",
+      "pose": "rilassata"
+    },
+    {
+      "id": "char.gg-social.pose.decisa",
+      "role": "pose",
+      "nodeId": "467:25",
+      "local": "assets/figma-attuale/gioco/gg-social/decisa.png",
+      "status": "da-sistemare",
+      "character": "gg-social",
+      "name": "GG Social",
+      "pose": "decisa"
+    },
+    {
+      "id": "char.gg-social.pose.pensierosa",
+      "role": "pose",
+      "nodeId": "467:26",
+      "local": "assets/figma-attuale/gioco/gg-social/pensierosa.png",
+      "status": "da-sistemare",
+      "character": "gg-social",
+      "name": "GG Social",
+      "pose": "pensierosa"
+    },
+    {
+      "id": "char.paolo.avatar-taichi",
+      "role": "avatar",
+      "nodeId": "483:9",
+      "local": "assets/figma-attuale/gioco/paolo-taichi/avatar.png",
+      "status": "da-sistemare",
+      "character": "paolo",
+      "name": "Paolo · Tai chi"
+    },
+    {
+      "id": "char.paolo.pose.taichi-apertura",
+      "role": "pose",
+      "nodeId": "483:11",
+      "local": "assets/figma-attuale/gioco/paolo-taichi/apertura.png",
+      "status": "da-sistemare",
+      "character": "paolo",
+      "name": "Paolo · Tai chi",
+      "pose": "taichi-apertura"
+    },
+    {
+      "id": "char.paolo.pose.taichi-sfera",
+      "role": "pose",
+      "nodeId": "483:13",
+      "local": "assets/figma-attuale/gioco/paolo-taichi/sfera.png",
+      "status": "da-sistemare",
+      "character": "paolo",
+      "name": "Paolo · Tai chi",
+      "pose": "taichi-sfera"
+    },
+    {
+      "id": "char.paolo.pose.taichi-nuvole",
+      "role": "pose",
+      "nodeId": "483:15",
+      "local": "assets/figma-attuale/gioco/paolo-taichi/nuvole.png",
+      "status": "da-sistemare",
+      "character": "paolo",
+      "name": "Paolo · Tai chi",
+      "pose": "taichi-nuvole"
+    },
+    {
+      "id": "bg.fungo",
+      "role": "background",
+      "nodeId": "487:3",
+      "local": "assets/figma-attuale/gioco/fondali/cascatelle-e-fungo.jpg",
+      "status": "da-sistemare",
+      "name": "Cascatelle e Fungo"
+    },
+    {
+      "id": "bg.fungo.strada",
+      "role": "background",
+      "nodeId": "389:8",
+      "local": "assets/figma-attuale/gioco/fondali/fungo-strada.jpg",
+      "status": "da-sistemare",
+      "name": "Fungo dalla strada"
+    },
+    {
+      "id": "bg.poi.copy",
+      "role": "background",
+      "nodeId": "565:2",
+      "local": "assets/figma-attuale/gioco/fondali/palazzo-della-civilta.jpg",
+      "status": "da-sistemare",
+      "name": "Palazzo della Civiltà"
+    },
+    {
+      "id": "bg.poi.social",
+      "role": "background",
+      "nodeId": "565:8",
+      "local": "assets/figma-attuale/gioco/fondali/laghetto.jpg",
+      "status": "da-sistemare",
+      "name": "Laghetto"
+    },
+    {
+      "id": "bg.poi.analytics",
+      "role": "background",
+      "nodeId": "396:11",
+      "local": "assets/figma-attuale/gioco/fondali/palazzo-dello-sport.jpg",
+      "status": "da-sistemare",
+      "name": "Palazzo dello Sport"
+    },
+    {
+      "id": "bg.poi.design",
+      "role": "background",
+      "nodeId": "543:2",
+      "local": "assets/figma-attuale/gioco/fondali/viale-e-vasche.jpg",
+      "status": "da-sistemare",
+      "name": "Viale e vasche (manca il Palazzo dei Congressi)"
+    },
+    {
+      "id": "bg.titoli-apertura.art-direction",
+      "role": "background",
+      "nodeId": "85:5910",
+      "local": "assets/figma-attuale/gioco/titoli-apertura/art-direction.png",
+      "status": "approvato",
+      "name": "Luigi Midolo · Art Direction"
+    },
+    {
+      "id": "bg.titoli-apertura.copywriting-luigi",
+      "role": "background",
+      "nodeId": "369:1440",
+      "local": "assets/figma-attuale/gioco/titoli-apertura/copywriting-luigi.png",
+      "status": "approvato",
+      "name": "Luigi Midolo · Copywriting"
+    },
+    {
+      "id": "bg.titoli-apertura.analytics",
+      "role": "background",
+      "nodeId": "369:1446",
+      "local": "assets/figma-attuale/gioco/titoli-apertura/analytics.png",
+      "status": "approvato",
+      "name": "Luigi Midolo · Analytics"
+    },
+    {
+      "id": "bg.titoli-apertura.social",
+      "role": "background",
+      "nodeId": "369:1452",
+      "local": "assets/figma-attuale/gioco/titoli-apertura/social.png",
+      "status": "approvato",
+      "name": "Luigi Midolo · Social"
+    },
+    {
+      "id": "bg.titoli-apertura.copywriting-antonella",
+      "role": "background",
+      "nodeId": "369:1434",
+      "local": "assets/figma-attuale/gioco/titoli-apertura/copywriting-antonella.png",
+      "status": "approvato",
+      "name": "Antonella Cappucci · Copywriting"
+    }
+  ]
+}

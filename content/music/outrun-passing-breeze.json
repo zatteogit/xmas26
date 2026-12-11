@@ -1,0 +1,8 @@
+{
+  "id": "outrun-passing-breeze",
+  "name": "Passing Breeze",
+  "asset": "music.outrun.passing-breeze",
+  "volume": 0.54,
+  "localOnly": true,
+  "fallback": "radio-malibu"
+}

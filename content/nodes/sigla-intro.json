@@ -1,0 +1,10 @@
+{
+  "id": "sigla-intro",
+  "title": "Intro · Titoli di apertura",
+  "type": "cutscene",
+  "targetDurationSec": 7,
+  "layout": "sigla-intro",
+  "timeline": "sigla-intro",
+  "music": "ggansta-dance",
+  "hideHud": true
+}

@@ -1,0 +1,10 @@
+{
+  "id": "analytics-sfida",
+  "title": "1 Analisi · Quiz contro uno della gang",
+  "type": "trial",
+  "targetDurationSec": 27,
+  "mission": "analytics",
+  "content": "bilancio",
+  "timeoutSec": 33,
+  "fallback": "failed"
+}

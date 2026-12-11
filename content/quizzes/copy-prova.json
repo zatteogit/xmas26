@@ -1,0 +1,36 @@
+{
+  "id": "copy-prova",
+  "title": "La prova del Copy",
+  "topic": "lavoro",
+  "question": "Quale titolo NON richiede una seconda lettura?",
+  "options": [
+    {
+      "id": "a",
+      "text": "Implementazione sinergica di soluzioni omnicanale",
+      "correct": false,
+      "feedback": "GG Copy sviene con eleganza. Riprova la prossima vita."
+    },
+    {
+      "id": "b",
+      "text": "Spedisci un pacco in tre passi",
+      "correct": true,
+      "feedback": "Chiaro, breve, vero. GG Copy annuisce."
+    },
+    {
+      "id": "c",
+      "text": "Scopri di più",
+      "correct": false,
+      "feedback": "Di più di cosa? GG Copy alza un sopracciglio."
+    }
+  ],
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 30
+    },
+    {
+      "type": "addXp",
+      "amount": 10
+    }
+  ]
+}

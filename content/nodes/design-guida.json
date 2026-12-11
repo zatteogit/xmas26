@@ -1,0 +1,11 @@
+{
+  "id": "design-guida",
+  "title": "3 Grafica · Verso il Laghetto",
+  "type": "drive",
+  "targetDurationSec": 17,
+  "mission": "design",
+  "content": "eur-design",
+  "outcomes": {
+    "sfida": "strada-bici"
+  }
+}

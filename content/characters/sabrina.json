@@ -1,0 +1,13 @@
+{
+  "id": "sabrina",
+  "name": "Sabrina",
+  "role": "",
+  "group": "social",
+  "avatar": "char.sabrina.avatar",
+  "poses": {
+    "rilassata": "char.sabrina.pose.rilassata",
+    "braccia-incrociate": "char.sabrina.pose.braccia-incrociate",
+    "saluto": "char.sabrina.pose.saluto"
+  },
+  "defaultPose": "rilassata"
+}

@@ -1,0 +1,21 @@
+{
+  "id": "outfit-23",
+  "name": "Camicia rosa confetto",
+  "description": "Delicata. L’unica cosa delicata dell’insieme.",
+  "icon": "outfit.luigi.pose.23",
+  "kind": "vestito",
+  "slot": "Outfit",
+  "look": "outfit.luigi.pose.23",
+  "head": {
+    "x": 0.399,
+    "y": 0,
+    "w": 0.312
+  },
+  "walkLook": {
+    "top": "#e2a5ad",
+    "trousers": "#545459",
+    "trim": "#f7e2da",
+    "pattern": "check",
+    "glasses": true
+  }
+}

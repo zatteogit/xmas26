@@ -1,0 +1,209 @@
+{
+  "id": "boutique",
+  "title": "Boutique di Pierpaolo",
+  "keeper": "pierpaolo",
+  "keeperPose": "accoglienza",
+  "sign": "Outfit del giorno",
+  "greeting": "Ogni dicembre a quasi poveri ragazzi fai mettere il cappellino di Babbo Natale su Poste.it. Quest’anno tocca a te. E ricorda... per il ring di Daniele ti serve una canotta.",
+  "kind": "boutique",
+  "model": "luigi",
+  "required": [
+    "cappello-natale"
+  ],
+  "requiredText": "Prima di uscire prendi il cappello. È gratis. Poi decidi tu quando metterlo.",
+  "entries": [
+    {
+      "item": "cappello-natale",
+      "price": 0,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "cappellino-blu",
+      "price": 0,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-03",
+      "price": 0,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-16",
+      "price": 0,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-01",
+      "price": 0,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-02",
+      "price": 20,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-04",
+      "price": 35,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-05",
+      "price": 20,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-06",
+      "price": 20,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-07",
+      "price": 25,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-08",
+      "price": 30,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-09",
+      "price": 20,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-10",
+      "price": 35,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-11",
+      "price": 15,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-12",
+      "price": 30,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-13",
+      "price": 20,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-14",
+      "price": 35,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-15",
+      "price": 20,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-17",
+      "price": 35,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-18",
+      "price": 30,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-19",
+      "price": 20,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-20",
+      "price": 30,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-21",
+      "price": 35,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-22",
+      "price": 20,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    },
+    {
+      "item": "outfit-23",
+      "price": 15,
+      "stock": 1,
+      "requires": [],
+      "lockedText": ""
+    }
+  ],
+  "offers": [],
+  "buyback": 0,
+  "lines": {
+    "buy": [
+      "Ti sta. Più o meno.",
+      "Questo spacca. Lo posto?",
+      "Scelta coraggiosa."
+    ],
+    "poor": [
+      "Mancano crediti. Il cappello però è gratis."
+    ],
+    "sell": [],
+    "install": [
+      "Ecco. Adesso sei brand compliant.",
+      "Indossato. Ferma così, faccio la story.",
+      "Outfit approvato."
+    ]
+  }
+}

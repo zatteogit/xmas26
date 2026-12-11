@@ -1,0 +1,13 @@
+{
+  "id": "manolo",
+  "name": "Manolo",
+  "role": "",
+  "group": "analytics",
+  "avatar": "char.manolo.avatar",
+  "poses": {
+    "rilassata": "char.manolo.pose.rilassata",
+    "braccia-incrociate": "char.manolo.pose.braccia-incrociate",
+    "saluto": "char.manolo.pose.saluto"
+  },
+  "defaultPose": "rilassata"
+}

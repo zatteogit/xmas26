@@ -1,0 +1,12 @@
+{
+  "id": "ammortizzatori",
+  "name": "Balestra rinforzata e ammortizzatori",
+  "description": "La 500 ha una balestra sola, davanti. Questa regge anche le buche con il nome.",
+  "icon": "item.ammortizzatori",
+  "kind": "ricambio",
+  "slot": "Sospensioni",
+  "aisle": "Dal meccanico",
+  "mods": {
+    "suspension": 35
+  }
+}

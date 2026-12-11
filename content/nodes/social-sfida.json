@@ -1,0 +1,10 @@
+{
+  "id": "social-sfida",
+  "title": "4 Social · Quiz contro uno della gang",
+  "type": "trial",
+  "targetDurationSec": 20,
+  "mission": "social",
+  "content": "sfida-social",
+  "timeoutSec": 25,
+  "fallback": "failed"
+}

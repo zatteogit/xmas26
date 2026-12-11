@@ -1,0 +1,41 @@
+{
+  "id": "analytics-prova",
+  "title": "La prova degli Analytics",
+  "topic": "lavoro",
+  "kind": "match",
+  "prompt": "Associa ogni numero a ciò che misura davvero.",
+  "items": [
+    {
+      "id": "visite",
+      "text": "Visite",
+      "match": "Quante volte è stata aperta la pagina"
+    },
+    {
+      "id": "tempo",
+      "text": "Tempo sulla pagina",
+      "match": "Quanto ci sono rimasti"
+    },
+    {
+      "id": "rimbalzo",
+      "text": "Rimbalzo",
+      "match": "Chi è entrato ed è uscito subito"
+    },
+    {
+      "id": "conversione",
+      "text": "Conversione",
+      "match": "Chi ha fatto ciò che speravamo"
+    }
+  ],
+  "successFeedback": "I numeri tornano. GG Analytics sorride, con un margine d’errore.",
+  "failFeedback": "Hai confuso le visite con gli applausi. Succede ai migliori.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 30
+    },
+    {
+      "type": "addXp",
+      "amount": 10
+    }
+  ]
+}

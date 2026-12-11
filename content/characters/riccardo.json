@@ -1,0 +1,13 @@
+{
+  "id": "riccardo",
+  "name": "Riccardo",
+  "role": "",
+  "group": "analytics",
+  "avatar": "char.riccardo.avatar",
+  "poses": {
+    "rilassata": "char.riccardo.pose.rilassata",
+    "braccia-incrociate": "char.riccardo.pose.braccia-incrociate",
+    "saluto": "char.riccardo.pose.saluto"
+  },
+  "defaultPose": "rilassata"
+}
