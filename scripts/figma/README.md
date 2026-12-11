@@ -13,7 +13,7 @@ Qui ci sono gli strumenti che li portano su Figma e li riportano indietro. La pa
 | 4 · Prove interattive | Livelli di codice (il gioco dal repo, l'autoradio) | No |
 | Variabili «Tema · default», stili «Gioco/…» | Colori, misure e caratteri del tema | Colori e misure **sì**, con `figma:pull` |
 
-Aggiungere o togliere una voce di un elenco (domanda, risposta, battuta, oggetto in vendita…) si fa dal plugin: seleziona un testo della voce sulle tavole, poi «Duplica» o «Togli». La copia finisce in fondo all'elenco e si riscrive a mano; la voce tolta viene nascosta, non cancellata (⌘Z la riporta). Il rientro le applica ai JSON e rifiuta il pacchetto se l'elenco nel repo nel frattempo è cambiato. Dopo un rientro con voci aggiunte o tolte le tavole vanno rigenerate (`npm run figma:push` e reimportazione), perché i numeri delle righe cambiano.
+Aggiungere o togliere una voce di un elenco (domanda, risposta, battuta, oggetto in vendita…) si fa dal plugin: seleziona un testo della voce sulle tavole, poi «Duplica» o «Togli». La copia finisce in fondo all'elenco e si riscrive a mano; la voce tolta viene nascosta, non cancellata (⌘Z la riporta). Il rientro le applica ai JSON e rifiuta il pacchetto se l'elenco nel repo nel frattempo è cambiato. Dopo il rientro il riallineamento rinumera da solo le righe.
 
 Restano lavoro da agente nei JSON: nuovi documenti interi (una scena, un negozio, un quiz nuovo), nuovi elementi dentro una scena, nuovi fotogrammi chiave.
 
@@ -43,15 +43,25 @@ Di contorno: `capture.mjs` (fotografa le schermate del gioco con Playwright, ser
 
 ## Giro completo: Figma → gioco
 
-Decisione del 11/12: lo Studio non è più la via per modificare; si lavora in Figma e il rientro lo fa un agente.
+Decisione del 11/12: lo Studio non è più la via per modificare; si lavora in Figma. Il rientro si fa in due modi: da soli, col pulsante «Invia al gioco», oppure lasciando il pacchetto a un agente.
 
-1. **Chi modifica** cambia in Figma testi e valori (pagina 1), colori e misure (variabili «Tema · default»), posizioni, misure, opacità e rotazione degli elementi nelle 17 scene, tempi dei fotogrammi chiave e sottotitoli nei frame «Motion · …» (pagina 2).
-2. Apre il plugin **«GigiGTA · Invia al gioco»** (libreria dell'organizzazione): «Controlla le modifiche» elenca che cosa è cambiato, «Lascia pronto» scrive il pacchetto nel livello nascosto `pacchetto per il gioco (non toccare)` della pagina «Inizia qui» e lo stato in chiaro (`Rientro · stato`: «⏳ In attesa dell'agente · N modifiche · …»).
-3. **L'agente** (connettore Figma, `use_figma`): `npm run figma:tools`, esegue `.studio/figma/scan.figma.js` (oppure legge il livello del pacchetto), salva il risultato in un file e lancia `npm run figma:pull -- --from <file> --dry`, poi senza `--dry`, poi `npm run validate` e i test. Commit e push.
-4. **Riallineamento** (sempre l'agente, altrimenti le stesse modifiche risultano ancora «cambiate»):
-   - contenuti: `npm run figma:push`, caricare i sette SVG, `layout-content.figma.js`;
-   - scene: `npm run figma:scenes`, caricare `scene-data.svg` nella pagina 2, `snapshot-scenes.figma.js`;
-   - filmati e stato: `.studio/figma/aligned.figma.js` (nuove impronte dei filmati, pacchetto svuotato, stato «✓ Allineato col gioco»).
+1. **Chi modifica** cambia in Figma testi e valori (pagina 1), voci degli elenchi (col plugin), colori e misure (variabili «Tema · default»), posizioni, misure, opacità e rotazione degli elementi nelle 17 scene, tempi dei fotogrammi chiave e sottotitoli nei frame «Motion · …» (pagina 2).
+2. Apre il plugin **«GigiGTA · Invia al gioco»** (libreria dell'organizzazione): «Controlla le modifiche» elenca che cosa è cambiato.
+
+### Da soli: «Invia al gioco»
+
+3. «Invia al gioco» apre nel browser `https://xmas26.zatteo.workers.dev/invia` con il pacchetto nell'indirizzo, dopo `#` (compresso; quella parte non viaggia in rete finché la pagina non la manda). Se è troppo grande il plugin lo copia e la pagina chiede di incollarlo.
+4. La pagina lo manda a `/api/figma` con la sessione Access di chi la apre. Il Worker (`worker/figma.ts`) applica il pacchetto ai contenuti del ramo con la stessa logica di `figma:pull` e fa **un commit**, tutto o niente: se una modifica non è applicabile, uno schema la rifiuta o la validazione del progetto trova errori nuovi, non scrive nulla e la pagina elenca i problemi. Workers Builds ripubblica il sito in un paio di minuti.
+5. Il plugin chiede a `/api/figma/esito?id=…` (domanda senza credenziali: «questo pacchetto è arrivato?») e, quando la risposta è sì, **riallinea Figma da solo**: nuove impronte per ciò che è stato inviato, righe tolte cancellate e rinumerate, stato «✓ Nel gioco». Finché quell'indirizzo è coperto da Access il plugin non può interrogarlo: in quel caso si scrive nel plugin il codice che la pagina mostra dopo «Fatto».
+6. Ogni pacchetto ha un identificativo, scritto nell'ultima riga del commit (`Figma-Package: …`): rimandarlo non lo applica due volte. Se il pannello viene chiuso durante l'invio, alla riapertura riprende ad aspettare l'esito.
+
+Nel plugin non ci sono credenziali e non fa chiamate autenticate: chi scrive nel gioco è sempre una persona con accesso al sito. Quello che entra così **non passa da una revisione**: resta la validazione automatica, e ogni invio è un commit che si può annullare.
+
+### Con un agente: «Lascia pronto per un agente»
+
+3. «Lascia pronto per un agente» scrive il pacchetto nel livello nascosto `pacchetto per il gioco (non toccare)` della pagina «Inizia qui» e lo stato in chiaro (`Rientro · stato`: «⏳ In attesa dell'agente · N modifiche · …»).
+4. **L'agente** (connettore Figma, `use_figma`): `npm run figma:tools`, esegue `.studio/figma/scan.figma.js` (oppure legge il livello del pacchetto), salva il risultato in un file e lancia `npm run figma:pull -- --from <file> --dry`, poi senza `--dry`, poi `npm run validate` e i test. Commit e push.
+5. **Riallineamento**: esegue `.studio/figma/aligned.figma.js`, che fa per il pacchetto lasciato nel file ciò che il plugin fa dopo un invio riuscito (impronte, righe tolte, scene, filmati, stato «✓ Allineato col gioco»). Per rigenerare tutto da zero restano `npm run figma:push` (+ `layout-content.figma.js`) e `npm run figma:scenes` (+ `snapshot-scenes.figma.js`).
 
 Che cosa **non** rientra da Figma: livelli aggiunti, cancellati o rinominati, fotogrammi chiave aggiunti o tolti, nuove domande/oggetti/scene. Il plugin e `figma:pull` lo segnalano come problema; lo fa l'agente nei JSON.
 

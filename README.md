@@ -161,6 +161,7 @@ Come è fatto:
 | Pezzo | Dove | Note |
 | --- | --- | --- |
 | Worker | `worker/index.ts`, `wrangler.jsonc` | Serve i file statici e offre allo Studio la stessa API di quello locale (`/api/content`, `/api/save`, `/api/import`), ma dietro c'è GitHub |
+| Da Figma | `worker/figma.ts`, `worker/invia.ts` | Il plugin «GigiGTA · Invia al gioco» apre `/invia`, che manda le modifiche a `/api/figma`: un commit, tutto o niente. Vedi `scripts/figma/README.md` |
 | Build | `npm run build:cloud` | Gioco in `dist/`, Studio in `dist/studio/`; esclude `music/outrun/` |
 | Deploy | Workers Builds | A ogni push sul ramo Cloudflare ricostruisce e pubblica da solo. A mano: `npm run deploy:cloud` (serve `wrangler login`) |
 | Accesso | Cloudflare Zero Trust → Access → applicazione «Xmas26 · gioco e Studio», policy «Xmas26 · squadra» | Per far entrare una persona si aggiunge la sua mail alla policy. Un agente che deve aprire il sito usa un *service token* aggiunto alla stessa applicazione; per lavorare sui contenuti gli basta il repository |
