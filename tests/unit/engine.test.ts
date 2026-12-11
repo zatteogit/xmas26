@@ -131,7 +131,7 @@ describe('StoryRunner', () => {
   });
   it('non salta le scene protette', () => {
     const { project } = load(); project.nodes.prologo.skippable = false;
-    const r = new StoryRunner(project);
+    const r = new StoryRunner(project, { from: 'prologo' });
     expect(r.skip()).toBe(false); expect(r.node.id).toBe('prologo');
   });
   it('salta una scena quando le condizioni skipIf sono vere', () => {
@@ -179,7 +179,7 @@ describe('tributo', () => {
     expect(galleryDurationSec(project.galleries.tributo)).toBe(project.nodes.tributo.targetDurationSec);
   });
   it('il percorso nominale e il massimo rientrano nel budget con la scena dell’autoradio', () => {
-    const { project } = load(); const d = pathDurations(project); expect(d.nominal).toBe(540); expect(d.max).toBeLessThanOrEqual(600);
+    const { project } = load(); const d = pathDurations(project); expect(d.nominal).toBe(547); expect(d.max).toBeLessThanOrEqual(600);
   });
 });
 

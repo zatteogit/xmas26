@@ -4,5 +4,6 @@
   "type": "cutscene",
   "targetDurationSec": 14,
   "layout": "viale-europa",
-  "timeline": "intro-varco"
+  "timeline": "intro-varco",
+  "music": "ggansta-dance"
 }

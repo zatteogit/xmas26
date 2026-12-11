@@ -2,7 +2,7 @@ import { useStore } from 'zustand';
 import { Stage } from '../render/Stage';
 import { Glyph, usePad } from '../ui/pad';
 import { sfx } from '../ui/audio';
-import { radioMusic, musicOf } from '../engine/radio';
+import { radioMusic, musicOf, stationTitle } from '../engine/radio';
 import { useAfter, useClock } from './useClock';
 import { useKey } from './useKey';
 import type { ModuleProps } from './types';
@@ -13,6 +13,8 @@ export function Radio({ project, node, runner, complete, auto, paused }: ModuleP
   const music = radioMusic(project, node, selected);
   const index = Math.max(0, stations.findIndex(station => station.music === music));
   const station = stations[index];
+  const title = stationTitle(project, station);
+  const track = musicOf(project, music)?.name;
   const elapsed = useClock(paused, node.id);
   const timeout = runner.state.mode === 'show' ? node.timeoutSec : undefined;
   const tune = (index: number) => {
@@ -64,15 +66,15 @@ export function Radio({ project, node, runner, complete, auto, paused }: ModuleP
             aria-label={tuner.prev} onClick={() => tune(index - 1)}><span aria-hidden="true">{tuner.prevIcon}</span></button>
           <div className="radio-display" aria-live="polite" data-testid="radio-display">
             <div className="radio-frequency">{station?.frequency ? <>{station.frequency} <small>{tuner.unit}</small></> : tuner.band}</div>
-            <strong>{station?.label ?? tuner.off}</strong>
-            <small>{musicOf(project, music)?.name ?? ''}</small>
+            <strong>{title ?? tuner.off}</strong>
+            {track && track !== title && <small>{track}</small>}
           </div>
           <button className="radio-knob next" type="button" disabled={paused || stations.length < 2}
             aria-label={tuner.next} onClick={() => tune(index + 1)}><span aria-hidden="true">{tuner.nextIcon}</span></button>
         </div>
         {!!stations.length && <div className="radio-presets" aria-label={tuner.presets}>
           {stations.map((preset, i) => <button key={preset.music} type="button" disabled={paused}
-            aria-label={preset.label} aria-pressed={i === index} onClick={() => tune(i)}>{i + 1}</button>)}
+            aria-label={stationTitle(project, preset)} aria-pressed={i === index} onClick={() => tune(i)}>{i + 1}</button>)}
         </div>}
         <footer className="radio-console-footer">
           <span className="radio-key-hint"><Glyph pad="left" kbd={tuner.prevKey} /><Glyph pad="right" kbd={tuner.nextKey} /> {tuner.tune}</span>

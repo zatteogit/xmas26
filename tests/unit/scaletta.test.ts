@@ -14,7 +14,7 @@ describe('scaletta', () => {
   it('apertura, quattro tappe da 75 secondi nell’ordine delle missioni, finale col tributo', () => {
     const blocks = blocksOf(project);
     expect(blocks.map((b) => b.mission ?? b.key)).toEqual(['@apertura', ...project.game.missions.map((m) => m.id), '@finale']);
-    expect(blocks.map((b) => b.sec)).toEqual([60, 75, 75, 75, 75, 180]);
+    expect(blocks.map((b) => b.sec)).toEqual([67, 75, 75, 75, 75, 180]);
     expect(project.game.missions.map((m) => m.id)).toEqual(['analytics', 'copy', 'design', 'social']);
   });
   it('spostare una tappa sposta tutte le sue scene e l’ordine delle missioni, senza rompere nulla', () => {

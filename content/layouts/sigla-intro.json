@@ -1,0 +1,57 @@
+{
+  "id": "sigla-intro",
+  "title": "Titoli di apertura · Figma",
+  "background": "#222631",
+  "elements": [
+    {
+      "id": "art-direction",
+      "name": "Luigi Midolo · Art Direction",
+      "kind": "image",
+      "assetId": "bg.titoli-apertura.art-direction",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "copywriting-luigi",
+      "name": "Luigi Midolo · Copywriting",
+      "kind": "image",
+      "assetId": "bg.titoli-apertura.copywriting-luigi",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "analytics",
+      "name": "Luigi Midolo · Analytics",
+      "kind": "image",
+      "assetId": "bg.titoli-apertura.analytics",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "social",
+      "name": "Luigi Midolo · Social",
+      "kind": "image",
+      "assetId": "bg.titoli-apertura.social",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080
+    },
+    {
+      "id": "copywriting-antonella",
+      "name": "Antonella Cappucci · Copywriting",
+      "kind": "image",
+      "assetId": "bg.titoli-apertura.copywriting-antonella",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080
+    }
+  ]
+}

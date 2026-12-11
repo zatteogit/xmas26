@@ -40,7 +40,11 @@ test('Show: intro, prima tappa a mano con lo sfidante scelto, regia e checkpoint
   const problems = watch(page);
   await page.goto('/');
   await page.getByTestId('start-show').click();
-  expect(await node(page)).toBe('intro-varco');
+  expect(await node(page)).toBe('sigla-intro');
+  await expect(page.locator('[data-el=art-direction]')).toBeVisible();
+  await expect(page.getByTestId('hud')).toHaveCount(0);
+  await expect(page.locator('[data-el=copywriting-antonella]')).toBeVisible({ timeout: 9_000 });
+  await expect.poll(() => node(page), { timeout: 12_000 }).toBe('intro-varco');
   await expect(page.locator('[data-el=varco-negato]')).toBeVisible({ timeout: 10_000 });
 
   // Regia: pausa ferma il tempo, salta passa oltre.
@@ -53,12 +57,12 @@ test('Show: intro, prima tappa a mano con lo sfidante scelto, regia e checkpoint
   expect(await node(page)).toBe('prologo');
   await page.getByTestId('dir-skip').click();
   expect(await node(page)).toBe('autoradio');
-  await expect(page.getByTestId('radio-display')).toContainText('Radio Aò!');
+  await expect(page.getByTestId('radio-display')).toContainText('Magical Sound Shower');
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('radio-display')).toContainText('Raccordo e Rallento');
+  await expect(page.getByTestId('radio-display')).toContainText('Passing Breeze');
   await page.getByTestId('radio-start').click();
   expect(await node(page)).toBe('analytics-guida');
-  await expect(page.getByTestId('drive-station')).toContainText('Raccordo e Rallento');
+  await expect(page.getByTestId('drive-station')).toContainText('Passing Breeze');
   await expect(page.getByTestId('mission-banner')).toContainText('Gang Analisi');
 
   // Guida: l'arrivo è garantito; acceleriamo.
@@ -99,7 +103,9 @@ test('Show: intro, prima tappa a mano con lo sfidante scelto, regia e checkpoint
   expect(await node(page)).toBe('analytics-chiusura');
 
   // Checkpoint: si torna al dialogo con lo stato di allora.
-  await page.getByTestId('dir-checkpoint').selectOption({ label: '5. 1 Analisi · Gianni e la gang' });
+  const checkpoint = page.getByTestId('dir-checkpoint');
+  const gianniCheckpoint = await checkpoint.locator('option').filter({ hasText: '1 Analisi · Gianni e la gang' }).getAttribute('value');
+  await checkpoint.selectOption(gianniCheckpoint!);
   expect(await node(page)).toBe('analytics-dialogo');
   expect((await game(page)).completedMissions).toEqual([]);
 

@@ -10,6 +10,7 @@
   },
   "theme": "default",
   "sequence": [
+    "sigla-intro",
     "intro-varco",
     "prologo",
     "autoradio",
@@ -47,7 +48,7 @@
     "xp": 0
   },
   "budget": {
-    "nominalSec": 540,
+    "nominalSec": 547,
     "maxSec": 600
   },
   "missions": [
@@ -83,32 +84,32 @@
     "title": "sigla",
     "radio": [
       {
-        "label": "Radio Aò!",
+        "label": "Magical Sound Shower",
         "frequency": "87.6",
         "music": "outrun-magical-sound-shower"
       },
       {
-        "label": "Raccordo e Rallento",
+        "label": "Passing Breeze",
         "frequency": "91.1",
         "music": "outrun-passing-breeze"
       },
       {
-        "label": "Coatto Stereo",
+        "label": "Splash Wave",
         "frequency": "95.4",
         "music": "outrun-splash-wave"
       },
       {
-        "label": "Ultimo Clacson",
+        "label": "Last Wave",
         "frequency": "99.0",
         "music": "outrun-last-wave"
       },
       {
-        "label": "Doppia Fila FM",
+        "label": "Cruising Line",
         "frequency": "103.2",
         "music": "outrun-cruising-line"
       },
       {
-        "label": "Me So’ Perso",
+        "label": "Camino a Mi Amor",
         "frequency": "106.5",
         "music": "outrun-camino-a-mi-amor"
       }

@@ -315,6 +315,106 @@
       },
       "sha256": "6b0428d7428ef7df53b13618609508d4e4bfba0903e9c5c1fd7c7618ab753b7b"
     },
+    "bg.titoli-apertura.analytics": {
+      "id": "bg.titoli-apertura.analytics",
+      "path": "bg/titoli-apertura/analytics.webp",
+      "kind": "image",
+      "width": 1280,
+      "height": 720,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "369:1446",
+        "origin": "assets/figma-attuale/gioco/titoli-apertura/analytics.png",
+        "hash": "background@1080:209684ccb71e2389b3441a8a743d6ca30441f6064ff4be49d7d7e4cded9c8cc6"
+      },
+      "sha256": "d8724ea4169a3e6c308f4939f71f74f36e99c1b4777b0287350e7416d3e9b4e0"
+    },
+    "bg.titoli-apertura.art-direction": {
+      "id": "bg.titoli-apertura.art-direction",
+      "path": "bg/titoli-apertura/art-direction.webp",
+      "kind": "image",
+      "width": 1280,
+      "height": 720,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "85:5910",
+        "origin": "assets/figma-attuale/gioco/titoli-apertura/art-direction.png",
+        "hash": "background@1080:b0c21046e1b5bc8424684a837fcf2b9cdf1da839b27af3233907d4a6c1bbf2ef"
+      },
+      "sha256": "1df414b170fe9c43d4bd3ef57edc1e9999c6e005dd5b0449c36891ce2d14c6fa"
+    },
+    "bg.titoli-apertura.copywriting-antonella": {
+      "id": "bg.titoli-apertura.copywriting-antonella",
+      "path": "bg/titoli-apertura/copywriting-antonella.webp",
+      "kind": "image",
+      "width": 1280,
+      "height": 720,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "369:1434",
+        "origin": "assets/figma-attuale/gioco/titoli-apertura/copywriting-antonella.png",
+        "hash": "background@1080:db0b95ecc42d05e5e74aa83d71ab325f1537d02ca06ba60b59ad687b3b33115e"
+      },
+      "sha256": "5996efaab7168b0365cc89aaf6f1a6b958d23585c7fbc3e987c123608588eb67"
+    },
+    "bg.titoli-apertura.copywriting-luigi": {
+      "id": "bg.titoli-apertura.copywriting-luigi",
+      "path": "bg/titoli-apertura/copywriting-luigi.webp",
+      "kind": "image",
+      "width": 1280,
+      "height": 720,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "369:1440",
+        "origin": "assets/figma-attuale/gioco/titoli-apertura/copywriting-luigi.png",
+        "hash": "background@1080:3f601a6d1ea41d31625d8eb88fdbb6110a0f7d63cb827f963b1eb6c9dd157f00"
+      },
+      "sha256": "9786282456b6f2810b209d67332b92978a168652a2a3e2259c6f23c1670d6b2e"
+    },
+    "bg.titoli-apertura.social": {
+      "id": "bg.titoli-apertura.social",
+      "path": "bg/titoli-apertura/social.webp",
+      "kind": "image",
+      "width": 1280,
+      "height": 720,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "369:1452",
+        "origin": "assets/figma-attuale/gioco/titoli-apertura/social.png",
+        "hash": "background@1080:e21b65e878ef4cb5e656fea4c1cc50f6e55a5843f21af8d4e6a26dca897188c8"
+      },
+      "sha256": "64656bac8ef0aed3e78fd9c808bec6d4a064b79c3b712fe4d8c24e2cca85a0f7"
+    },
     "bg.tributo": {
       "id": "bg.tributo",
       "path": "bg/tributo.svg",
@@ -3754,6 +3854,24 @@
         "hash": "prop@512:278a28c9d5fe3e15e6eb1680fb8fc00735e9ff181695be8ecbeb1c115c800eb8"
       },
       "sha256": "278a28c9d5fe3e15e6eb1680fb8fc00735e9ff181695be8ecbeb1c115c800eb8"
+    },
+    "music.ggansta-dance": {
+      "id": "music.ggansta-dance",
+      "path": "music/ggansta-dance.mp3",
+      "kind": "audio",
+      "width": 0,
+      "height": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.ggansta-dance.mp3",
+        "hash": "prop@512:0b8f1191a68b41d010e21eafbf11f1775d1a305592a75870d78f2a52d38b453e"
+      },
+      "sha256": "0b8f1191a68b41d010e21eafbf11f1775d1a305592a75870d78f2a52d38b453e"
     },
     "music.outrun.camino-a-mi-amor": {
       "id": "music.outrun.camino-a-mi-amor",

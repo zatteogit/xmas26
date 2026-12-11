@@ -73,6 +73,7 @@ export const Node = z.object({
   requires: z.array(Condition).default([]).meta(title('Varco: si entra solo se (tutte vere)')),
   orElse: ref('nodes', 'Varco: altrimenti vai a (scena di recupero: deve poi riportare qui o proseguire)').optional(),
   music: ref('music', 'Musica (vuoto = quella prevista per il tipo di scena)').optional(),
+  hideHud: z.boolean().optional().meta(title('Riproduci senza indicatori di gioco')),
 });
 export type Node = z.infer<typeof Node>;
 

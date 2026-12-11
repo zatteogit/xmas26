@@ -58,7 +58,7 @@ function Timeout({ ms, paused, fire }: { ms: number; paused: boolean; fire: () =
 
 function Hud({ runner }: { runner: StoryRunner }) {
   const g = useStore(runner.store, (s) => s.game);
-  if (runner.node?.type === 'radio') return null;
+  if (runner.node?.type === 'radio' || runner.node?.hideHud) return null;
   const mission = runner.project.game.missions.find((m) => m.id === runner.node?.mission);
   const items = Object.values(g.inventory).reduce((a, b) => a + b, 0);
   const p = runner.project, T = p.game.ui.player, score = carScore(p, g), homes = Object.keys(g.inventory).filter((id) => p.items[id]?.kind === 'casa');

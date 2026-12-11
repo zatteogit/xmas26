@@ -1151,6 +1151,46 @@
       "local": "assets/figma-attuale/gioco/fondali/viale-e-vasche.jpg",
       "status": "da-sistemare",
       "name": "Viale e vasche (manca il Palazzo dei Congressi)"
+    },
+    {
+      "id": "bg.titoli-apertura.art-direction",
+      "role": "background",
+      "nodeId": "85:5910",
+      "local": "assets/figma-attuale/gioco/titoli-apertura/art-direction.png",
+      "status": "approvato",
+      "name": "Luigi Midolo · Art Direction"
+    },
+    {
+      "id": "bg.titoli-apertura.copywriting-luigi",
+      "role": "background",
+      "nodeId": "369:1440",
+      "local": "assets/figma-attuale/gioco/titoli-apertura/copywriting-luigi.png",
+      "status": "approvato",
+      "name": "Luigi Midolo · Copywriting"
+    },
+    {
+      "id": "bg.titoli-apertura.analytics",
+      "role": "background",
+      "nodeId": "369:1446",
+      "local": "assets/figma-attuale/gioco/titoli-apertura/analytics.png",
+      "status": "approvato",
+      "name": "Luigi Midolo · Analytics"
+    },
+    {
+      "id": "bg.titoli-apertura.social",
+      "role": "background",
+      "nodeId": "369:1452",
+      "local": "assets/figma-attuale/gioco/titoli-apertura/social.png",
+      "status": "approvato",
+      "name": "Luigi Midolo · Social"
+    },
+    {
+      "id": "bg.titoli-apertura.copywriting-antonella",
+      "role": "background",
+      "nodeId": "369:1434",
+      "local": "assets/figma-attuale/gioco/titoli-apertura/copywriting-antonella.png",
+      "status": "approvato",
+      "name": "Antonella Cappucci · Copywriting"
     }
   ]
 }

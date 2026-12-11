@@ -55,7 +55,7 @@ Scopo del gioco: Gigi acquisisce i quattro «tipi di Gigi» sfidando le gang del
 
 | Blocco | Luogo | Scene | Durata |
 |---|---|---|---|
-| Apertura | Viale Europa, cascatelle del laghetto | accesso negato al varco → Paolo fa tai chi, «Usa l'A.I.», petali → autoradio | 60 s |
+| Apertura | Viale Europa, cascatelle del laghetto | titoli Figma con GGanstaDance → accesso negato al varco → Paolo fa tai chi, «Usa l'A.I.», petali → autoradio | 67 s |
 | 1 · Gang Analisi | Colosseo quadrato | guida → Gianni → quiz contro uno della gang a scelta (bilancio) → Gigi acquisito | 75 s |
 | 2 · Gang Copy | Obelisco, Circuito Formula P | guida → garage di Marta → David → Gran Premio Lundquist (vittoria garantita) → Gigi acquisito | 75 s |
 | 3 · Gang Grafica e Markup | Laghetto | guida → boutique (cappello di Babbo Natale, outfit da ring) → Daniele → pugilato → Gigi acquisito | 75 s |

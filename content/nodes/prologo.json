@@ -4,5 +4,6 @@
   "type": "cutscene",
   "targetDurationSec": 36,
   "layout": "cascatelle",
-  "timeline": "prologo"
+  "timeline": "prologo",
+  "music": "ggansta-dance"
 }

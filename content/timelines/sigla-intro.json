@@ -1,0 +1,59 @@
+{
+  "id": "sigla-intro",
+  "title": "Titoli di apertura",
+  "durationMs": 7000,
+  "tracks": [
+    {
+      "id": "card",
+      "name": "Titoli",
+      "kind": "fondali",
+      "clips": [
+        {
+          "id": "art-direction-in",
+          "type": "show",
+          "target": "art-direction",
+          "startMs": 0,
+          "durationMs": 1300,
+          "fadeInMs": 100,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "copywriting-luigi-in",
+          "type": "show",
+          "target": "copywriting-luigi",
+          "startMs": 1300,
+          "durationMs": 1300,
+          "fadeInMs": 100,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "analytics-in",
+          "type": "show",
+          "target": "analytics",
+          "startMs": 2600,
+          "durationMs": 1300,
+          "fadeInMs": 100,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "social-in",
+          "type": "show",
+          "target": "social",
+          "startMs": 3900,
+          "durationMs": 1300,
+          "fadeInMs": 100,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "copywriting-antonella-in",
+          "type": "show",
+          "target": "copywriting-antonella",
+          "startMs": 5200,
+          "durationMs": 1800,
+          "fadeInMs": 100,
+          "fadeOutMs": 140
+        }
+      ]
+    }
+  ]
+}

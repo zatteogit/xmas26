@@ -22,3 +22,9 @@ export function radioMusic(project: Project, node: Node, selected: string | null
   if (selected === null || radio.some(station => station.music === selected)) return selected;
   return node.music ?? scenes.drive;
 }
+
+export function stationTitle(project: Project, station: Project['game']['audio']['radio'][number] | undefined) {
+  if (!station) return undefined;
+  const resolved = musicOf(project, station.music);
+  return resolved && resolved.id !== station.music ? resolved.name : station.label;
+}

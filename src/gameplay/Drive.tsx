@@ -24,7 +24,7 @@ import { Glyph, usePad } from '../ui/pad';
 import { useStore } from 'zustand';
 import { DriveCoach, drivePractice, type DriveDevice } from './DriveCoach';
 import { detourFits } from '../engine/graph';
-import { radioMusic } from '../engine/radio';
+import { radioMusic, stationTitle } from '../engine/radio';
 import { poseOnRoute, routeTurns, type Pt } from './route';
 import type { ModuleProps } from './types';
 
@@ -1436,7 +1436,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   const [coachOpen, setCoachOpen] = useState(!sandbox && !runner.state.driveCoachSeen && runner.state.mode !== 'autoplay');
   const stations = project.game.audio.radio;
   const stationMusic = radioMusic(project, node, radioChoice);
-  const stationLabel = stations.find(station => station.music === stationMusic)?.label
+  const stationLabel = stationTitle(project, stations.find(station => station.music === stationMusic))
     ?? (stationMusic === null ? city.def.ui.radio.off : city.def.ui.radio.name);
   const cycleRadio = (direction: 1 | -1) => {
     const choices = [...stations.map(station => station.music), null];
