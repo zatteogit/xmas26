@@ -1,0 +1,12 @@
+{
+  "id": "pierpaolo",
+  "name": "Pierpaolo",
+  "role": "Boutique",
+  "avatar": "char.pierpaolo.avatar",
+  "poses": {
+    "frontale": "char.pierpaolo.pose.frontale",
+    "accoglienza": "char.pierpaolo.pose.accoglienza",
+    "consiglio": "char.pierpaolo.pose.consiglio"
+  },
+  "defaultPose": "frontale"
+}

@@ -1,8 +1,8 @@
 {
   "id": "boutique",
-  "title": "Boutique di Andrea",
+  "title": "Boutique di Pierpaolo",
   "sign": "Outfit del giorno",
-  "keeper": "andrea-s",
+  "keeper": "pierpaolo",
   "kind": "boutique",
   "model": "luigi",
   "greeting": "Ogni dicembre ci fai mettere il cappello di Babbo Natale sulla P di Poste.it. Quest’anno tocca a te. E per il ring di Daniele ti serve una canotta.",
@@ -154,5 +154,5 @@
       "Outfit approvato."
     ]
   },
-  "keeperPose": "saluto"
+  "keeperPose": "accoglienza"
 }

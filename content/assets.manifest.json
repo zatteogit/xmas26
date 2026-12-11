@@ -2993,6 +2993,78 @@
       },
       "sha256": "12431b40e74261e6c48ed87037f89de88a2ff3267868eb537849e9e040977ba9"
     },
+    "char.pierpaolo.avatar": {
+      "id": "char.pierpaolo.avatar",
+      "path": "char/pierpaolo/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.pierpaolo.avatar.png",
+        "hash": "avatar@512:f4f6578e09a18aa1dc153ce49155db80d07b5a527b9cd6a54d45d7118403bda0"
+      },
+      "sha256": "f4c02e9ac2ce366755d47f3171ad0093b775ab2d38f0ff8f2fbc5eea292456e0"
+    },
+    "char.pierpaolo.pose.accoglienza": {
+      "id": "char.pierpaolo.pose.accoglienza",
+      "path": "char/pierpaolo/pose/accoglienza.webp",
+      "kind": "image",
+      "width": 513,
+      "height": 1280,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.pierpaolo.pose.accoglienza.png",
+        "hash": "pose@1440:f054f5016f439ec7ea3de91c26fc59d080665fabced3d4c08af156adc692fcf4"
+      },
+      "sha256": "630dd8a0c9abd31367a111e0a6450f62b91b3b399bd090812cff2e8eb936269c"
+    },
+    "char.pierpaolo.pose.consiglio": {
+      "id": "char.pierpaolo.pose.consiglio",
+      "path": "char/pierpaolo/pose/consiglio.webp",
+      "kind": "image",
+      "width": 414,
+      "height": 1265,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.pierpaolo.pose.consiglio.png",
+        "hash": "pose@1440:6223802f0693fcf784d57fb64578581c82fd5274fe2957b200caac7496b192c4"
+      },
+      "sha256": "fb251677aedbd332c2d9266577abeac17e917bcb0f2c0cb67329b6d6afd46ded"
+    },
+    "char.pierpaolo.pose.frontale": {
+      "id": "char.pierpaolo.pose.frontale",
+      "path": "char/pierpaolo/pose/frontale.webp",
+      "kind": "image",
+      "width": 452,
+      "height": 1280,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.pierpaolo.pose.frontale.png",
+        "hash": "pose@1440:2948aa32a625fa27ff6abad0c2030e1fcf309617aa1081ce9e1cf5a318ce34bd"
+      },
+      "sha256": "e8926ed2577064bb09b8ab598eb654a020f167f0d286d12f5bf6d9f6f1c569f6"
+    },
     "char.riccardo.avatar": {
       "id": "char.riccardo.avatar",
       "path": "char/riccardo/avatar.webp",
