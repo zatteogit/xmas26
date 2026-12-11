@@ -3,7 +3,7 @@ import { Fragment, useEffect, useMemo, useState, type ComponentType } from 'reac
 import { fill, startPad } from './pad';
 import { useStore } from 'zustand';
 import type { NodeType, Project } from '../../schemas';
-import { musicOf, radioMusic } from '../engine/radio';
+import { musicOf, PUBLIC_COPY, radioMusic } from '../engine/radio';
 import { StoryRunner, type Mode } from '../engine/runner';
 import { time } from '../engine/time';
 import { carScore, type GameState } from '../engine/state';
@@ -24,6 +24,7 @@ import { FitBox, Stage } from '../render/Stage';
 import { Director } from './Director';
 import { duckMusic, setLevels, setMusic, setMuted, sfx } from './audio';
 import { assetUrl } from '../render/theme';
+import { restoreLocalRadio, useLocalRadio } from './localRadio';
 
 /** Registro dei moduli: un tipo di scena = un componente. */
 export const MODULES: Record<Exclude<NodeType, 'end'>, ComponentType<ModuleProps>> = {
@@ -97,7 +98,18 @@ function Soundtrack({ runner }: { runner: StoryRunner }) {
   useEffect(() => setLevels(a.musicVolume, a.sfxVolume), [a.musicVolume, a.sfxVolume]);
   useEffect(() => setMuted(s.muted), [s.muted]);
   useEffect(() => duckMusic(s.paused), [s.paused]);
-  useEffect(() => { const m = musicOf(project, id); setMusic(m, assetUrl(project, m?.asset)); }, [id, project]);
+  const localUrl = useLocalRadio(state => id ? state.sources[id] : undefined);
+  const isRadio = node?.type === 'drive' || node?.type === 'radio';
+  useEffect(() => { void restoreLocalRadio(); }, []);
+  useEffect(() => {
+    const requested = id ? project.music[id] : undefined;
+    if (PUBLIC_COPY && isRadio && requested?.localOnly) {
+      setMusic(localUrl ? requested : undefined, localUrl);
+      return;
+    }
+    const music = musicOf(project, id);
+    setMusic(music, assetUrl(project, music?.asset));
+  }, [id, project, isRadio, localUrl]);
   useEffect(() => () => setMusic(undefined), []);
   return null;
 }

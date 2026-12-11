@@ -1,8 +1,10 @@
+import { useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { Stage } from '../render/Stage';
 import { Glyph, usePad } from '../ui/pad';
 import { sfx } from '../ui/audio';
-import { radioMusic, musicOf, stationTitle } from '../engine/radio';
+import { radioMusic, musicOf, PUBLIC_COPY, stationTitle } from '../engine/radio';
+import { importLocalRadio, localRadioTracks, useLocalRadio } from '../ui/localRadio';
 import { useAfter, useClock } from './useClock';
 import { useKey } from './useKey';
 import type { ModuleProps } from './types';
@@ -14,7 +16,20 @@ export function Radio({ project, node, runner, complete, auto, paused }: ModuleP
   const index = Math.max(0, stations.findIndex(station => station.music === music));
   const station = stations[index];
   const title = stationTitle(project, station);
-  const track = musicOf(project, music)?.name;
+  const requested = music ? project.music[music] : undefined;
+  const track = (PUBLIC_COPY && requested?.localOnly ? requested : musicOf(project, music))?.name;
+  const localFiles = useLocalRadio(state => state.sources);
+  const importable = PUBLIC_COPY && localRadioTracks(project).length > 0;
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [importMessage, setImportMessage] = useState('');
+  const [importing, setImporting] = useState(false);
+  const loadFiles = async (files: File[]) => {
+    setImporting(true);
+    try {
+      const { missing, persistent } = await importLocalRadio(project, files);
+      setImportMessage(missing.length ? `Mancano: ${missing.join(', ')}` : persistent ? 'Tracce salvate su questo browser' : 'Tracce disponibili fino alla chiusura della pagina');
+    } finally { setImporting(false); }
+  };
   const elapsed = useClock(paused, node.id);
   const timeout = runner.state.mode === 'show' ? node.timeoutSec : undefined;
   const tune = (index: number) => {
@@ -33,6 +48,7 @@ export function Radio({ project, node, runner, complete, auto, paused }: ModuleP
   const autoStart = auto ? Math.min(4, node.targetDurationSec) : timeout;
   useAfter(elapsed, autoStart === undefined ? undefined : autoStart * 1000, autoStart !== undefined, start);
   useKey(event => {
+    if (event.key === 'Enter' && event.target instanceof HTMLButtonElement) return;
     if (paused || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     if (event.key === 'ArrowLeft' || (event.key.toLowerCase() === 'v' && event.shiftKey)) {
       event.preventDefault();
@@ -57,10 +73,7 @@ export function Radio({ project, node, runner, complete, auto, paused }: ModuleP
   return (
     <Stage project={project} layoutId={node.layout} className="radio-cabin">
       <section className="radio-console" aria-labelledby="radio-title" data-testid="radio-scene">
-        <header className="radio-console-header">
-          <h1 id="radio-title">{tuner.title}</h1>
-          <span aria-hidden="true">{tuner.band}</span>
-        </header>
+        <h1 id="radio-title" className="radio-title">{tuner.title}</h1>
         <div className="radio-face">
           <button className="radio-knob previous" type="button" disabled={paused || stations.length < 2}
             aria-label={tuner.prev} onClick={() => tune(index - 1)}><span aria-hidden="true">{tuner.prevIcon}</span></button>
@@ -76,16 +89,26 @@ export function Radio({ project, node, runner, complete, auto, paused }: ModuleP
           {stations.map((preset, i) => <button key={preset.music} type="button" disabled={paused}
             aria-label={stationTitle(project, preset)} aria-pressed={i === index} onClick={() => tune(i)}>{i + 1}</button>)}
         </div>}
-        <footer className="radio-console-footer">
-          <span className="radio-key-hint"><Glyph pad="left" kbd={tuner.prevKey} /><Glyph pad="right" kbd={tuner.nextKey} /> {tuner.tune}</span>
-          <button className="radio-start" type="button" disabled={paused} onClick={start} data-testid="radio-start">
-            <Glyph pad="a" kbd={project.game.ui.pad.enter} />{tuner.start}
-          </button>
-        </footer>
-        {timeout && <div className="radio-time" aria-hidden="true">
-          <i style={{ transform: `scaleX(${Math.max(0, 1 - elapsed / (timeout * 1000))})` }} />
-        </div>}
       </section>
+      <footer className="radio-console-footer">
+        <span className="radio-key-hint"><Glyph pad="left" kbd={tuner.prevKey} /><Glyph pad="right" kbd={tuner.nextKey} /> {tuner.tune}</span>
+        <button className="radio-start" type="button" disabled={paused} onClick={start} data-testid="radio-start">
+          <Glyph pad="a" kbd={project.game.ui.pad.enter} />{tuner.start}
+        </button>
+      </footer>
+      {importable && <div className="radio-library">
+        <input ref={fileInput} type="file" accept=".m4a,.mp3,.ogg,.wav" multiple hidden
+          onChange={event => {
+            const files = Array.from(event.currentTarget.files ?? []);
+            event.currentTarget.value = '';
+            if (files.length) void loadFiles(files);
+          }} />
+        <button type="button" onClick={() => fileInput.current?.click()} disabled={paused || importing}>Carica OutRun</button>
+        <span role="status">{importMessage || (Object.keys(localFiles).length ? 'OutRun pronto' : 'Seleziona le sei tracce audio')}</span>
+      </div>}
+      {timeout && <div className="radio-time" aria-hidden="true">
+        <i style={{ transform: `scaleX(${Math.max(0, 1 - elapsed / (timeout * 1000))})` }} />
+      </div>}
     </Stage>
   );
 }

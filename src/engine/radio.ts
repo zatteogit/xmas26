@@ -25,6 +25,7 @@ export function radioMusic(project: Project, node: Node, selected: string | null
 
 export function stationTitle(project: Project, station: Project['game']['audio']['radio'][number] | undefined) {
   if (!station) return undefined;
+  if (PUBLIC_COPY && project.music[station.music]?.localOnly) return station.label;
   const resolved = musicOf(project, station.music);
   return resolved && resolved.id !== station.music ? resolved.name : station.label;
 }

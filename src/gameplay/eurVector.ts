@@ -190,6 +190,9 @@ export function drawEurVector(scene: Phaser.Scene, scale: number, shadow: { leng
     layer(land.filter(v => v.kind === kind), -18 + kind, footprint, (g, v) => {
       if (kind === 2) for (const ring of v.rings) g.lineStyle(2.4 * scale, tone(tint(M.waterEdge))).strokePoints(vec(ring), true);
       path(g, v.rings, ground[kind]);
+      if (kind === 2) for (const ring of v.rings) {
+        g.lineStyle(.38 * scale, tone(tint(M.waterEdge)), day ? .76 : .48).strokePoints(vec(ring), true);
+      }
     });
   }
   layer(geometry.paths, -14, v => v, (g, v) => g.lineStyle(.85 * scale, tone(tint(M.footpath)), .52).strokePoints(vec(v)));
@@ -199,7 +202,11 @@ export function drawEurVector(scene: Phaser.Scene, scale: number, shadow: { leng
     g.fillStyle(color);
     for (const p of line) g.fillCircle(p.x, p.y, width * scale / 2);
   };
-  layer(roads, -13, v => v[1], (g, [w, v]) => paintRoad(g, v, w + curbWidth, tint(day ? M.curbDay : M.curbNight)));
+  const curb = tint(day ? M.curbDay : M.curbNight);
+  // Due gradini entro il profilo dei cordoli: il bordo esterno è in ombra, quello interno prende luce.
+  layer(roads, -13.1, v => v[1], (g, [w, v]) =>
+    paintRoad(g, v, w + curbWidth, Phaser.Display.Color.IntegerToColor(curb).darken(day ? 19 : 23).color));
+  layer(roads, -13, v => v[1], (g, [w, v]) => paintRoad(g, v, w + curbWidth * .66, curb));
   layer(roads, -12, v => v[1], (g, [w, v]) => paintRoad(g, v, w, tint(day ? M.asphaltDay : M.asphaltNight)));
   layer(laneMarks, -11, v => v, (g, [ax, ay, bx, by]) => {
     g.lineStyle(.14 * scale, tint(day ? M.paintDay : M.laneNight), day ? .8 : .65)
@@ -236,8 +243,10 @@ export function drawEurVector(scene: Phaser.Scene, scale: number, shadow: { leng
       const shift = r * shadow.length / 12;
       g.fillStyle(tint(M.treeShadow), .58 * shadow.opacity).fillEllipse((x + shift * .8) * scale, (y + shift * 1.1) * scale, r * 2.8 * scale, r * 1.9 * scale);
     }
-    g.fillStyle(tone(tint(M.tree))).fillCircle(x * scale, y * scale, r * scale);
-    g.fillStyle(tone(tint(M.treeLight))).fillCircle((x - r * .19) * scale, (y - r * .29) * scale, r * .71 * scale);
+    const shade = tone(tint(M.tree)), light = tone(tint(M.treeLight));
+    g.fillStyle(shade).fillEllipse(x * scale, y * scale, r * 2 * scale, r * 1.77 * scale);
+    g.fillStyle(light, .48).fillEllipse((x - r * .13) * scale, (y - r * .16) * scale, r * 1.66 * scale, r * 1.34 * scale);
+    g.fillStyle(light, .72).fillEllipse((x - r * .23) * scale, (y - r * .26) * scale, r * 1.20 * scale, r * .82 * scale);
   });
   layer(roofs, -8, footprint, (g, v) => paintEurBuilding(g, v.rings, v.height!, scale, day, path, style.palette.buildings));
 

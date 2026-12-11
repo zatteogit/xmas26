@@ -18,6 +18,83 @@
       "#ffd23f"
     ]
   },
+  "palette": {
+    "map": {
+      "base": "#514c5f",
+      "park": "#3e6659",
+      "wood": "#345549",
+      "water": "#286e7b",
+      "waterEdge": "#75a79a",
+      "plaza": "#92717b",
+      "footpath": "#a1858b",
+      "asphaltDay": "#635f70",
+      "asphaltNight": "#383548",
+      "curbDay": "#c5adb0",
+      "curbNight": "#67617c",
+      "paintDay": "#fff3dc",
+      "tree": "#315f50",
+      "treeLight": "#548d6d",
+      "treeShadow": "#35253f",
+      "roofShadowNear": "#322440",
+      "roofShadowFar": "#4a3957",
+      "edgeFade": "#211b32"
+    },
+    "buildings": {
+      "roofs": [
+        "#c88781",
+        "#a896bb",
+        "#c1a8b7",
+        "#97b4ab",
+        "#d1ac9c",
+        "#889cac"
+      ],
+      "walls": [
+        "#e6bca7",
+        "#e7c7c1",
+        "#dac5d0",
+        "#bdd3c0",
+        "#f0d7b6",
+        "#b0c5d1"
+      ],
+      "windowDay": "#454760",
+      "windowNight": "#262441",
+      "windowLit": "#ffc587",
+      "edgeLight": "#fff0d6",
+      "edgeDark": "#725a79",
+      "slopeTile": "#daad9b",
+      "slopeSlate": "#cac0d4",
+      "materialTile": "#aa666b",
+      "materialGravel": "#a188a1",
+      "materialMetal": "#718da5"
+    },
+    "monuments": {
+      "stoneDay": "#ffe6c9",
+      "stoneNight": "#a991ab",
+      "concreteDay": "#e5bfbb",
+      "concreteNight": "#856e94",
+      "glassDay": "#70a5aa",
+      "glassNight": "#464d78",
+      "recessDay": "#594858",
+      "recessNight": "#302743",
+      "floorLine": "#745765",
+      "cornice": "#fff2dc",
+      "archLight": "#fff0dc",
+      "shadowDay": "#59405b"
+    },
+    "vehicles": {
+      "bodies": [
+        "#d68478",
+        "#76b4aa",
+        "#d9b670",
+        "#a28aca"
+      ]
+    }
+  },
+  "textures": {
+    "asphaltOpacity": 0.23,
+    "grassOpacity": 0.19,
+    "stoneOpacity": 0.21
+  },
   "vehicleScale": 0.24,
   "speedScale": 2.5,
   "streets": [
