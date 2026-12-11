@@ -47,6 +47,7 @@ test('un designer modifica grafica, timeline e contenuti senza codice', async ({
 
   // 3. Cambiare un colore globale.
   await page.getByTestId('tab-tema').click();
+  await page.getByTestId('inspector-search').fill('accent'); // il tema si apre come indice: la ricerca porta al colore
   const accent = page.locator('.record-row').filter({ has: page.locator('input.key[value="accent"]') }).locator('.color-field input').nth(1);
   await accent.fill('#00c2a8');
   await expect(page.locator('.pane-center .canvas')).toHaveCSS('--c-accent', '#00c2a8');
@@ -74,6 +75,7 @@ test('un designer modifica grafica, timeline e contenuti senza codice', async ({
   await page.getByTestId('scene-social-spray').click();
   await page.locator('[data-testid=content-form] [data-field=text] :is(input, textarea)').first().fill('Buone [fesste|feste] dallo Studio!');
   await page.getByTestId('tab-gioco').click();
+  await page.getByTestId('inspector-search').fill('Gioca'); // si cerca il testo che si vuole cambiare
   await page.locator('[data-testid=inspector-game] [data-field=play] input[value="Gioca"]').first().fill('Si parte');
   await page.getByTestId('tab-scene').click();
 

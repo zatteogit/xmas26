@@ -1,7 +1,8 @@
 /** Timeline multitraccia: scrub, drag, trim. Lo scrub non tocca lo stato di gioco: valuta solo evalStage. */
 import { sure } from './backend';
 import { useEffect, useState } from 'react';
-import { TRACK_KINDS, type Clip, type Project, type Timeline, type Track } from '../../schemas';
+import { valueLabel } from './labels';
+import { CAMERA_TARGET, TRACK_KINDS, type Clip, type Project, type Timeline, type Track } from '../../schemas';
 import { snap, startDrag } from './drag';
 import { newId, setDoc, useStudio } from './store';
 
@@ -35,7 +36,7 @@ export function TimelinePanel({ project, nodeId }: { project: Project; nodeId: s
 
   if (!tl) return (
     <div className="timeline empty">
-      Nessuna timeline per questa scena.
+      Questa scena non ha animazioni. Una timeline serve per far entrare, muovere e far parlare gli elementi nel tempo.
       <button onClick={() => { const id = newId(nodeId, Object.keys(project.timelines)); let p = setDoc(project, 'timelines', { id, title: node.title, durationMs: Math.max(1000, node.targetDurationSec * 1000), tracks: [{ id: 'personaggi', name: 'Personaggi', kind: 'personaggi', volume: 1, muted: false, clips: [] }, { id: 'dialoghi', name: 'Sottotitoli', kind: 'dialoghi', volume: 1, muted: false, clips: [] }] }); p = setDoc(p, 'nodes', { ...node, timeline: id }); commit(p); }}>+ Crea timeline</button>
     </div>
   );
@@ -67,6 +68,7 @@ export function TimelinePanel({ project, nodeId }: { project: Project; nodeId: s
   };
   const patchTrack = (id: string, patch: Partial<Track> | null) => save({ ...tl, tracks: patch === null ? tl.tracks.filter((tr) => tr.id !== id) : tl.tracks.map((tr) => (tr.id === id ? { ...tr, ...patch } : tr)) });
   const width = tl.durationMs * zoom;
+  const names: Record<string, string> = { [CAMERA_TARGET]: 'Camera', ...Object.fromEntries((node.layout ? project.layouts[node.layout]?.elements ?? [] : []).map((e) => [e.id, e.name])) };
 
   return (
     <div className="timeline" data-testid="timeline">
@@ -77,19 +79,19 @@ export function TimelinePanel({ project, nodeId }: { project: Project; nodeId: s
         <label>Durata (s) <input type="number" step="0.5" min="0.5" value={tl.durationMs / 1000} onChange={(e) => save({ ...tl, durationMs: Math.max(500, Number(e.target.value) * 1000) })} /></label>
         <label>Zoom <input type="range" min="0.01" max="0.3" step="0.01" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} /></label>
         <select value="" onChange={(e) => { const kind = e.target.value as Track['kind']; if (kind) save({ ...tl, tracks: [...tl.tracks, { id: newId(kind, tl.tracks.map((x) => x.id)), name: kind[0].toUpperCase() + kind.slice(1), kind, volume: 1, muted: false, clips: [] }] }); }}>
-          <option value="">+ Traccia…</option>{TRACK_KINDS.map((k) => <option key={k}>{k}</option>)}
+          <option value="">+ Traccia…</option>{TRACK_KINDS.map((k) => <option key={k} value={k}>{k[0].toUpperCase() + k.slice(1)}</option>)}
         </select>
-        <span className="hint">Alt = senza snap</span>
+        <span className="hint">Trascina i clip, allungali dai bordi · Alt = senza calamita · Canc elimina</span>
       </div>
       <div className="tl-body">
         <div className="tl-heads">
           <div className="tl-head ruler-head" />
           {tl.tracks.map((tr) => (
             <div className="tl-head" key={tr.id}>
-              <input value={tr.name} onChange={(e) => patchTrack(tr.id, { name: e.target.value })} />
-              <button title={tr.muted ? 'Riattiva' : 'Disattiva'} className={tr.muted ? 'off' : ''} onClick={() => patchTrack(tr.id, { muted: !tr.muted })}>{tr.muted ? '◌' : '●'}</button>
-              <select value="" title="Aggiungi clip al playhead" onChange={(e) => e.target.value && addClip(tr, e.target.value as Clip['type'])} data-testid={`add-clip-${tr.id}`}>
-                <option value="">+</option>{CLIP_TYPES.map((k) => <option key={k}>{k}</option>)}
+              <input value={tr.name} title={`Traccia «${tr.name}»: clic per rinominarla`} onChange={(e) => patchTrack(tr.id, { name: e.target.value })} />
+              <button title={tr.muted ? 'Traccia spenta: clic per riaccenderla' : 'Traccia accesa: clic per spegnerla (i suoi clip non agiscono)'} className={tr.muted ? 'off' : ''} onClick={() => patchTrack(tr.id, { muted: !tr.muted })}>{tr.muted ? '◌' : '●'}</button>
+              <select value="" title="Aggiungi un clip nel punto della testina" onChange={(e) => e.target.value && addClip(tr, e.target.value as Clip['type'])} data-testid={`add-clip-${tr.id}`}>
+                <option value="">＋</option>{CLIP_TYPES.map((k) => <option key={k} value={k}>{valueLabel('type', k)}</option>)}
               </select>
               <button title="Elimina traccia" onClick={() => (tr.clips.length === 0 || sure(`Eliminare la traccia «${tr.name}» con ${tr.clips.length} clip?`)) && patchTrack(tr.id, null)}>✕</button>
             </div>
@@ -105,7 +107,7 @@ export function TimelinePanel({ project, nodeId }: { project: Project; nodeId: s
                 {tr.clips.map((c) => (
                   <div key={c.id} data-testid={`clip-${c.id}`} className={`clip ${c.type} ${sel.clipId === c.id ? 'selected' : ''}`} style={{ left: c.startMs * zoom, width: Math.max(8, c.durationMs * zoom) }} onPointerDown={(e) => dragClip(e, c, 'body')}>
                     <i className="trim start" onPointerDown={(e) => dragClip(e, c, 'start')} />
-                    <span>{c.type === 'caption' ? c.text : `${c.type} · ${c.target ?? c.assetId ?? ''}`}</span>
+                    <span>{c.type === 'caption' ? c.text : `${valueLabel('type', c.type)} · ${names[c.target ?? ''] ?? c.target ?? c.assetId ?? ''}`}</span>
                     <i className="trim end" data-testid={`clip-${c.id}-end`} onPointerDown={(e) => dragClip(e, c, 'end')} />
                   </div>
                 ))}

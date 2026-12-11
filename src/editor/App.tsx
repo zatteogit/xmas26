@@ -4,7 +4,8 @@ import { DEMO, resetDemo, sure } from './backend';
 import { pathDurations } from '../content/validate';
 import { initialState } from '../engine/state';
 import { projectToFiles } from '../content/project';
-import type { Project } from '../../schemas';
+import { COLLECTIONS, COLLECTION_NAMES, type CollectionName, type Project } from '../../schemas';
+import type { Issue } from '../content/project';
 import { Player } from '../ui/Player';
 import { AssetBrowser, ContentBrowser, Inspector, SceneList, TrialBrowser } from './panels';
 import { StageEditor, patchElement } from './StageEditor';
@@ -38,11 +39,64 @@ function SaveDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+const TAB_LABEL: Record<Tab, string> = { scene: 'Scene', prove: 'Prove', asset: 'Asset', contenuti: 'Contenuti' };
+const TAB_HINT: Record<Tab, string> = { scene: 'La scaletta: scene in ordine, raggruppate per tappa', prove: 'Quiz, sfide e puzzle, per argomento', asset: 'Immagini e audio: aggiungerli e metterli in scena', contenuti: 'Tutto il resto: dialoghi, personaggi, negozi, oggetti, città, musiche…' };
+
+/** Problemi raggruppati: prima ciò che va corretto, poi ciò che è solo da rifinire (asset provvisori). Un clic porta al punto. */
+function IssuesPanel({ issues, project, onClose }: { issues: Issue[]; project: Project; onClose: () => void }) {
+  const select = useStudio((s) => s.select);
+  const go = (file: string) => {
+    const [dir, name] = file.replace(/\.json$/, '').split('/'); const nodeId = useStudio.getState().sel.nodeId;
+    if (file === 'game.json') select({ nodeId, game: true });
+    else if (dir === 'nodes' && project.nodes[name]) select({ nodeId: name });
+    else if (dir === 'layouts' || dir === 'timelines') { const n = Object.values(project.nodes).find((x) => (dir === 'layouts' ? x.layout : x.timeline) === name); if (n) select({ nodeId: n.id }); else select({ nodeId, doc: { collection: dir as CollectionName, id: name } }); }
+    else if ((COLLECTION_NAMES as readonly string[]).includes(dir)) select({ nodeId, doc: { collection: dir as CollectionName, id: name } });
+    else return;
+    onClose();
+  };
+  const rough = (i: Issue) => i.level === 'warning' && /da sistemare|segnaposto|placeholder/i.test(i.message);
+  const errors = issues.filter((i) => i.level === 'error'), warnings = issues.filter((i) => i.level === 'warning' && !rough(i)), todo = issues.filter(rough);
+  const where = (file: string) => { const [dir, name] = file.replace(/\.json$/, '').split('/'); return name ? `${COLLECTIONS[dir as CollectionName]?.label ?? dir} · ${(project[dir as CollectionName] as Record<string, any> | undefined)?.[name]?.title ?? (project[dir as CollectionName] as Record<string, any> | undefined)?.[name]?.name ?? name}` : 'Gioco'; };
+  const list = (items: Issue[]) => items.map((i, k) => <button key={k} className={`issue ${i.level}`} onClick={() => go(i.file)} title={`content/${i.file} · clic per andarci`}><b>{where(i.file)}</b><span>{i.message}</span></button>);
+  return (
+    <div className="issues-panel" data-testid="issues-panel">
+      {!issues.length && <p>Nessun problema: i contenuti sono validi.</p>}
+      {errors.length > 0 && <><h4 className="error">Da correggere prima di salvare · {errors.length}</h4>{list(errors)}</>}
+      {warnings.length > 0 && <><h4 className="warning">Da controllare · {warnings.length}</h4>{list(warnings)}</>}
+      {todo.length > 0 && <details open={!errors.length && !warnings.length}><summary>Grafica ancora provvisoria · {todo.length}</summary>{list(todo)}</details>}
+    </div>
+  );
+}
+
+function Help({ onClose }: { onClose: () => void }) {
+  const K = ({ children }: { children: string }) => <kbd>{children}</kbd>;
+  return (
+    <div className="modal" onClick={onClose}>
+      <div className="dialog help" onClick={(e) => e.stopPropagation()} data-testid="help">
+        <h2>Come si usa lo Studio</h2>
+        <div className="help-grid">
+          <section><h4>1 · Scegli</h4><p>A sinistra la <b>scaletta</b>: clic su una scena per aprirla. Le altre schede portano a prove, asset e a tutti gli altri contenuti. In alto, <b>⚙ Gioco</b> e <b>🎨 Tema</b> aprono le impostazioni generali.</p></section>
+          <section><h4>2 · Modifica</h4><p>Al centro la scena: gli elementi si <b>trascinano</b>, si ridimensionano dagli angoli e si ruotano dal pallino in alto. A destra l’<b>ispettore</b> con tutti i campi: la ricerca in cima trova un campo per nome o per testo.</p></section>
+          <section><h4>3 · Anima</h4><p>In basso la <b>timeline</b>: i clip si spostano trascinandoli e si allungano dai bordi. «+» su una traccia aggiunge un clip nel punto della testina.</p></section>
+          <section><h4>4 · Prova e salva</h4><p><b>▶ Gioca da qui</b> fa partire il gioco dalla scena scelta. <b>Salva</b> mostra prima che cosa cambia, file per file. Finché non salvi, una bozza resta nel browser.</p></section>
+        </div>
+        <h4>Tasti</h4>
+        <div className="keys">
+          <span><K>Ctrl</K>+<K>Z</K> annulla</span><span><K>Ctrl</K>+<K>Shift</K>+<K>Z</K> ripeti</span><span><K>Ctrl</K>+<K>S</K> salva</span><span><K>Spazio</K> avvia o ferma la timeline</span>
+          <span><K>←↑↓→</K> sposta l’elemento di 1 px (<K>Shift</K> = 10)</span><span><K>Canc</K> elimina il clip scelto</span><span><K>Alt</K> mentre trascini = senza calamita</span><span><K>Esc</K> toglie la selezione</span><span><K>?</K> questa guida</span>
+        </div>
+        <div className="row end"><button className="primary" onClick={onClose}>Ho capito</button></div>
+      </div>
+    </div>
+  );
+}
+
 export function App() {
   const s = useStudio();
   const [tab, setTab] = useState<Tab>('scene');
   const [saving, setSaving] = useState(false);
   const [showIssues, setShowIssues] = useState(false);
+  const [help, setHelp] = useState(false);
   const [fixtureCredits, setFixtureCredits] = useState<number | ''>('');
   useEffect(() => { s.load(); }, []);
   const project = s.project;
@@ -56,7 +110,9 @@ export function App() {
       if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? st.redo() : st.undo(); return; }
       if (mod && k === 'y') { e.preventDefault(); st.redo(); return; }
       if (mod && k === 's') { e.preventDefault(); setSaving(true); return; }
+      if (e.key === 'Escape') { setHelp(false); setShowIssues(false); if (!typing && !st.preview && (st.sel.elementId || st.sel.clipId)) st.select({ nodeId: st.sel.nodeId }); return; }
       if (typing || st.preview || !st.project) return;
+      if (e.key === '?') { setHelp(true); return; }
       const p = st.project; const node = st.sel.nodeId ? p.nodes[st.sel.nodeId] : undefined;
       const layout = node?.layout ? p.layouts[node.layout] : undefined; const tl = node?.timeline ? p.timelines[node.timeline] : undefined;
       if (e.key === ' ') { e.preventDefault(); st.set({ playing: !st.playing }); return; }
@@ -79,26 +135,32 @@ export function App() {
   return (
     <div className="studio">
       <header className="topbar">
-        <b>Xmas26 Studio</b>
+        <b>{project.game.title} · Studio</b>
+        <span className="group">
         <button onClick={s.undo} disabled={!s.past.length} title="Annulla (Ctrl+Z)" data-testid="undo">↶ Annulla</button>
         <button onClick={s.redo} disabled={!s.future.length} title="Ripeti (Ctrl+Shift+Z)" data-testid="redo">↷ Ripeti</button>
         <button className={dirty ? 'primary' : ''} disabled={!dirty || errors > 0} onClick={() => setSaving(true)} title={errors ? 'Correggi gli errori prima di salvare' : 'Salva (Ctrl+S)'} data-testid="save">{dirty ? `Salva (${dirty})` : 'Salvato'}</button>
-        <button onClick={() => (!dirty || sure('Scartare le modifiche non salvate e rileggere dal disco?')) && s.load()} title="Rilegge i file dal disco">⟲ Ricarica</button>
-        <span className={`budget ${d.nominal > project.game.budget.nominalSec ? 'late' : ''}`} title="Percorso nominale / budget · massimo / limite" data-testid="budget">⏱ {d.nominal}s / {project.game.budget.nominalSec}s · max {d.max}s / {project.game.budget.maxSec}s</span>
-        <button className={`issues-btn ${errors ? 'ko' : issues.length ? 'warn' : 'ok'}`} onClick={() => setShowIssues(!showIssues)} data-testid="issues">{errors ? `✖ ${errors} errori` : issues.length ? `⚠ ${issues.length} avvisi` : '✔ Valido'}</button>
+        <button onClick={() => (!dirty || sure('Scartare le modifiche non salvate e rileggere dal disco?')) && s.load()} title="Butta le modifiche non salvate e rilegge i contenuti salvati">⟲ Ricarica</button>
+        </span>
+        <span className={`budget ${d.nominal > project.game.budget.nominalSec ? 'late' : ''}`} title={`Durata del gioco. Percorso normale: ${d.nominal}s su ${project.game.budget.nominalSec}s previsti. Percorso più lungo possibile: ${d.max}s su ${project.game.budget.maxSec}s al massimo.`} data-testid="budget">⏱ {d.nominal}s / {project.game.budget.nominalSec}s · max {d.max}s / {project.game.budget.maxSec}s</span>
+        <button className={`issues-btn ${errors ? 'ko' : issues.length ? 'warn' : 'ok'}`} onClick={() => setShowIssues(!showIssues)} title="Problemi trovati nei contenuti: clic per l’elenco, poi clic su una voce per andarci" data-testid="issues">{errors ? `✖ ${errors} errori` : issues.length ? `⚠ ${issues.length} avvisi` : '✔ Valido'}</button>
         <span className={`where ${s.where}`} data-testid="where" title={s.where === 'github' ? 'Ogni salvataggio è un commit su GitHub: lo vedono tutti, persone e agenti' : s.where === 'shared' ? 'Ciò che salvi e carichi lo vedono tutti quelli che aprono lo Studio' : s.where === 'disk' ? 'Si scrive nei file del repository' : 'Archivio condiviso non raggiungibile: le modifiche restano in questo browser'}>{s.where === 'github' ? '● GitHub' : s.where === 'shared' ? '● Condiviso' : s.where === 'disk' ? '● File locali' : '○ Solo questo browser'}</span>
         {DEMO && s.where === 'browser' && <button title="Butta le modifiche e torna ai contenuti originali" onClick={() => { resetDemo(); s.discardDraft(); void s.load(); }}>Versione di prova · ripristina</button>}
         <span className="status" data-testid="status">{s.status}</span>
         <span className="spacer" />
-        <label title="Stato di prova per l'anteprima">Crediti di prova <input type="number" value={fixtureCredits} placeholder="—" onChange={(e) => setFixtureCredits(e.target.value === '' ? '' : Number(e.target.value))} /></label>
+        <span className="group">
+          <button className={s.sel.game ? 'on' : ''} title="Impostazioni generali: titolo, tappe, testi dell’interfaccia, regia dei dialoghi, durata" onClick={() => s.select({ nodeId: s.sel.nodeId, game: true })} data-testid="tab-gioco">⚙ Gioco</button>
+          <button className={!s.sel.game && s.sel.doc?.collection === 'themes' ? 'on' : ''} title="Colori, caratteri e forme del gioco" onClick={() => s.select({ ...s.sel, game: undefined, elementId: undefined, clipId: undefined, doc: { collection: 'themes', id: project.game.theme } })} data-testid="tab-tema">🎨 Tema</button>
+          <button title="Come si usa lo Studio e tasti rapidi (?)" onClick={() => setHelp(true)} data-testid="help-open">?</button>
+        </span>
+        <label className="fixture" title="Solo per la prova: con quanti crediti parte «Gioca da qui». Vuoto = quelli che si avrebbero arrivando a questa scena dall’inizio.">Crediti per la prova <input type="number" value={fixtureCredits} placeholder="auto" onChange={(e) => setFixtureCredits(e.target.value === '' ? '' : Number(e.target.value))} /></label>
         <button className="primary" onClick={() => s.set({ preview: !s.preview, tryTrial: undefined, playing: false })} data-testid="preview">{s.preview ? '■ Torna a modificare' : '▶ Gioca da qui'}</button>
       </header>
       {s.draft && <div className="banner">C'è una bozza non salvata di una sessione precedente. <button onClick={s.restoreDraft} data-testid="draft-restore">Ripristina</button><button onClick={s.discardDraft}>Scarta</button></div>}
-      {showIssues && <div className="issues-panel">{issues.length ? issues.map((i, k) => <div key={k} className={i.level}><code>{i.file}</code> {i.message}</div>) : 'Nessun problema.'}</div>}
+      {showIssues && <IssuesPanel issues={issues} project={project} onClose={() => setShowIssues(false)} />}
+      {help && <Help onClose={() => setHelp(false)} />}
       <aside className="pane-left">
-        <nav className="tabs">{(['scene', 'prove', 'asset', 'contenuti'] as Tab[]).map((t) => <button key={t} className={tab === t ? 'on' : ''} onClick={() => setTab(t)} data-testid={`tab-${t}`}>{t[0].toUpperCase() + t.slice(1)}</button>)}
-          <button onClick={() => s.select({ ...s.sel, elementId: undefined, clipId: undefined, doc: { collection: 'themes', id: project.game.theme } })} data-testid="tab-tema">Tema</button>
-          <button onClick={() => s.select({ nodeId: s.sel.nodeId, game: true })} data-testid="tab-gioco">Gioco</button></nav>
+        <nav className="tabs">{(['scene', 'prove', 'asset', 'contenuti'] as Tab[]).map((t) => <button key={t} className={tab === t ? 'on' : ''} title={TAB_HINT[t]} onClick={() => setTab(t)} data-testid={`tab-${t}`}>{TAB_LABEL[t]}</button>)}</nav>
         {tab === 'scene' && <SceneList project={project} />}
         {tab === 'prove' && <TrialBrowser project={project} />}
         {tab === 'asset' && <AssetBrowser project={project} />}

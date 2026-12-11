@@ -64,6 +64,14 @@ Scopo del gioco: Gigi acquisisce i quattro «tipi di Gigi» sfidando le gang del
 
 Fuori scaletta, raggiunte solo per diramazione: le sfide di strada (Matteo sul nostro lavoro, Daniele in bici) e il varco chiuso con l'abbuono di Paolo, che scatta se si arriva a Viale Europa senza i quattro Gigi. Le appartenenze alle gang e il testo del finale sono **proposte da confermare**.
 
+### Come è fatto lo Studio
+
+- **A sinistra** quattro schede: *Scene* (la scaletta, con ricerca), *Prove*, *Asset*, *Contenuti* (tutte le altre raccolte, con ricerca). **⚙ Gioco** e **🎨 Tema**, in alto a destra, aprono le impostazioni generali; **?** apre la guida rapida con i tasti.
+- **Al centro** la scena: gli elementi si trascinano, si ridimensionano, si ruotano. **In basso** la timeline.
+- **A destra** l'ispettore. La casella in cima cerca un campo per nome *o per testo contenuto* (scrivi «Gioca» e trovi il pulsante che dice «Gioca»). Ogni gruppo e ogni voce di elenco si apre e si chiude; ⊟ e ⊞ chiudono o aprono tutto. I documenti grandi (gioco, città, tema) si aprono come indice di sezioni. Di una scena si vedono prima i campi di tutti i giorni; diramazioni, varco e regole stanno sotto «Percorso e regole».
+- **⚠ avvisi**: l'elenco separa ciò che va corretto dalle grafiche ancora provvisorie; un clic su una voce porta al punto.
+- I nomi dei campi e dei valori sono in italiano anche dove nei file sono tecnici: le parole stanno in `src/editor/labels.ts` (campi senza etichetta nello schema e valori degli elenchi). Un'etichetta dello schema scritta «Nome (spiegazione)» mostra il nome accanto al campo e la spiegazione sotto, in piccolo.
+
 ### Cosa si modifica dove (Studio)
 
 | Voglio cambiare… | Dove |

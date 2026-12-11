@@ -1,10 +1,11 @@
 /** Pannelli dello Studio: scene, asset, contenuti, ispettore. */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { DEMO, uploadShared, sure } from './backend';
 import { COLLECTIONS, COLLECTION_NAMES, Game as GameSchema, Clip as ClipSchema, Element as ElementSchema, Layout as LayoutSchema, NODE_CONTENT, NODE_TYPES, TOPICS, Node as NodeSchema, type Topic, type CollectionName, type Element, type Node, type NodeType, type Project } from '../../schemas';
 import { fileOf, type Issue } from '../content/project';
 import { activeTheme, assetUrl } from '../render/theme';
-import { SchemaForm, defaultsOf, jsonSchemaOf } from './SchemaForm';
+import { FormUiContext, SchemaForm, defaultsOf, jsonSchemaOf } from './SchemaForm';
+import { valueLabel } from './labels';
 import { patchElement } from './StageEditor';
 import { patchClip } from './TimelinePanel';
 import { newId, removeDoc, setDoc, usagesOf, useStudio } from './store';
@@ -43,7 +44,9 @@ export function SceneList({ project }: { project: Project }) {
   const { sel, commit, select, set } = useStudio();
   const [drag, setDrag] = useState<number | null>(null);
   const [closed, setClosed] = useState<Record<string, boolean>>({});
+  const [q, setQ] = useState('');
   const seq = project.game.sequence;
+  const found = (id: string) => { const n = project.nodes[id]; const k = q.trim().toLowerCase(); return !k || !n || `${n.title} ${n.id} ${valueLabel('type', n.type)}`.toLowerCase().includes(k); };
   const reorder = (from: number, to: number) => { if (to < 0 || to >= seq.length || from === to) return; const s = [...seq]; const [x] = s.splice(from, 1); s.splice(to, 0, x); commit({ ...project, game: { ...project.game, sequence: s } }); };
   const add = (type: NodeType) => {
     const template = Object.values(project.nodes).find((n) => n.type === type);
@@ -62,12 +65,12 @@ export function SceneList({ project }: { project: Project }) {
     ...(n.next === id ? [`dopo ${n.title}`] : []), ...(n.orElse === id ? [`${n.title} · varco chiuso`] : []),
   ]);
   const row = (id: string, i: number | null) => {
-    const n = project.nodes[id]; if (!n) return null; const inSeq = i !== null;
+    const n = project.nodes[id]; if (!n || !found(id)) return null; const inSeq = i !== null;
     return (
       <div key={id} data-testid={`scene-${id}`} className={`scene ${sel.nodeId === id ? 'selected' : ''} ${inSeq && drag === i ? 'dragging' : ''}`} draggable={inSeq}
         onClick={() => pick(id)} onDragStart={() => inSeq && setDrag(i)} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag !== null && inSeq) reorder(drag, i); setDrag(null); }} onDragEnd={() => setDrag(null)}>
-        <span className="n" title={n.type}>{TYPE_ICON[n.type]}</span>
-        <span className="scene-title"><b>{n.title}</b><small>{n.type} · {n.targetDurationSec}s{inSeq ? ` · da ${clockOf(starts[i])}` : ''}{!n.skippable ? ' · 🔒' : ''}{n.requires.length ? ' · 🚧 varco' : ''}{Object.keys(n.outcomes).length ? ' · 🔀' : ''}{!inSeq ? ` · ${reachedFrom(id).join('; ') || 'non raggiunta'}` : ''}</small></span>
+        <span className="n" title={valueLabel('type', n.type)}>{TYPE_ICON[n.type]}</span>
+        <span className="scene-title"><b>{n.title}</b><small>{valueLabel('type', n.type)} · {n.targetDurationSec}s{inSeq ? ` · da ${clockOf(starts[i])}` : ''}{!n.skippable ? ' · 🔒' : ''}{n.requires.length ? ' · 🚧 varco' : ''}{Object.keys(n.outcomes).length ? ' · 🔀' : ''}{!inSeq ? ` · ${reachedFrom(id).join('; ') || 'non raggiunta'}` : ''}</small></span>
         <span className="scene-tools" onClick={(e) => e.stopPropagation()}>
           {inSeq ? <>
             <button title="Sposta su" disabled={i === 0} onClick={() => reorder(i, i - 1)} data-testid={`scene-up-${id}`}>↑</button>
@@ -82,7 +85,8 @@ export function SceneList({ project }: { project: Project }) {
   };
   return (
     <div className="scene-list" data-testid="scaletta">
-      {blocks.map((b, k) => { const shut = closed[b.key]; const m = b.mission ? project.game.missions.findIndex((x) => x.id === b.mission) : -1; return (
+      <div className="search"><input type="search" placeholder="Cerca una scena…" value={q} onChange={(e) => setQ(e.target.value)} data-testid="scene-search" /></div>
+      {blocks.map((b, k) => { const shut = closed[b.key] && !q; if (q && !seq.slice(b.from, b.to + 1).some(found)) return null; const m = b.mission ? project.game.missions.findIndex((x) => x.id === b.mission) : -1; return (
         <section key={b.key} className={`block ${b.mission ? 'tappa' : 'cornice'}`} data-testid={`block-${b.key.replace('@', '')}`}>
           <header onClick={() => setClosed({ ...closed, [b.key]: !shut })}>
             <span className="caret">{shut ? '▸' : '▾'}</span>
@@ -103,7 +107,7 @@ export function SceneList({ project }: { project: Project }) {
         </section>
       )}
       <select className="add" value="" onChange={(e) => e.target.value && add(e.target.value as NodeType)} data-testid="scene-add">
-        <option value="">+ Aggiungi scena…</option>{NODE_TYPES.map((t) => <option key={t}>{t}</option>)}
+        <option value="">+ Aggiungi scena…</option>{NODE_TYPES.map((t) => <option key={t} value={t}>{TYPE_ICON[t]} {valueLabel('type', t)}</option>)}
       </select>
     </div>
   );
@@ -206,13 +210,15 @@ export function ContentBrowser({ project }: { project: Project }) {
   const { sel, commit, select, set } = useStudio();
   const [coll, setColl] = useState<CollectionName>('dialogues');
   const [find, setFind] = useState(''); const [repl, setRepl] = useState('');
-  const docs = Object.values(project[coll] as Record<string, any>);
+  const [q, setQ] = useState('');
+  const docs = Object.values(project[coll] as Record<string, any>).filter((d) => !q.trim() || `${d.title ?? ''} ${d.name ?? ''} ${d.id}`.toLowerCase().includes(q.trim().toLowerCase()));
   const count = { n: 0 }; if (find) for (const c of COLLECTION_NAMES) replaceText(project[c], find, repl, count);
   return (
     <div className="content-browser">
       <select value={coll} onChange={(e) => setColl(e.target.value as CollectionName)} data-testid="content-collection">
         {COLLECTION_NAMES.map((c) => <option key={c} value={c}>{COLLECTIONS[c].label} ({Object.keys(project[c]).length})</option>)}
       </select>
+      <input type="search" className="doc-search" placeholder={`Cerca in ${COLLECTIONS[coll].label.toLowerCase()}…`} value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="doc-list">
         {docs.map((d) => (
           <div key={d.id} className={`doc ${sel.doc?.collection === coll && sel.doc.id === d.id ? 'selected' : ''}`} onClick={() => select({ ...sel, elementId: undefined, clipId: undefined, doc: { collection: coll, id: d.id } })} data-testid={`doc-${coll}-${d.id}`}>
@@ -273,12 +279,44 @@ export function TrialBrowser({ project }: { project: Project }) {
 const TRIAL_PARTS: Record<string, string[]> = { domande: ['questions', 'questionsFrom', 'ask', 'shuffle', 'secondsPerQuestion', 'passAt'], bici: ['bike'], pugilato: ['boxing'], 'bici-pugilato': ['bike', 'boxing'], 'gran-premio': ['race'], spray: ['spray'] };
 const trialHide = (kind: string) => [...new Set(Object.values(TRIAL_PARTS).flat())].filter((k) => !(TRIAL_PARTS[kind] ?? []).includes(k));
 
-function Issues({ issues, files }: { issues: Issue[]; files: string[] }) {
-  const mine = issues.filter((i) => files.includes(i.file));
-  return mine.length ? <ul className="inline-issues">{mine.map((i, k) => <li key={k} className={i.level}>{i.message}</li>)}</ul> : null;
+/** Problemi del documento aperto. `about` restringe a ciò che riguarda un elemento; le grafiche provvisorie stanno in una riga sola. */
+function Issues({ issues, files, about }: { issues: Issue[]; files: string[]; about?: string }) {
+  const mine = issues.filter((i) => files.includes(i.file) && (!about || i.message.includes(`«${about}»`)));
+  const rough = mine.filter((i) => i.level === 'warning' && /da sistemare|segnaposto|placeholder/i.test(i.message)), real = mine.filter((i) => !rough.includes(i));
+  if (!mine.length) return null;
+  return (<>
+    {real.length > 0 && <ul className="inline-issues">{real.map((i, k) => <li key={k} className={i.level}>{i.message}</li>)}</ul>}
+    {rough.length > 0 && <details className="rough"><summary>{rough.length === 1 ? '1 grafica ancora provvisoria' : `${rough.length} grafiche ancora provvisorie`}</summary><ul className="inline-issues">{rough.map((i, k) => <li key={k}>{i.message}</li>)}</ul></details>}
+  </>);
 }
 
-export function Inspector({ project, issues }: { project: Project; issues: Issue[] }) {
+/** Campi di una scena che servono sempre; gli altri stanno sotto «Percorso e regole». */
+const NODE_BASE = ['title', 'type', 'mission', 'layout', 'timeline', 'content', 'targetDurationSec', 'music'];
+const NODE_ALL = Object.keys(jsonSchemaOf(NodeSchema).properties);
+
+/** Ispettore: in alto la ricerca (per nome del campo o per testo contenuto) e «chiudi/apri tutto», sotto i form. */
+export function Inspector(props: { project: Project; issues: Issue[] }) {
+  const { sel } = useStudio();
+  const [filter, setFilter] = useState(''); const [fold, setFold] = useState({ n: 0, open: true });
+  // I documenti molto grandi (gioco, città, tema) si aprono come un indice di sezioni chiuse.
+  const folded = !!sel.game || (!!sel.doc && ['cities', 'themes'].includes(sel.doc.collection));
+  // La ricerca vale per ciò che si sta guardando: cambiando scena o documento si riparte da tutto visibile.
+  const where = `${sel.game ? 'game' : ''}/${sel.doc?.collection ?? ''}/${sel.doc?.id ?? ''}/${sel.nodeId ?? ''}/${sel.elementId ?? ''}/${sel.clipId ?? ''}`;
+  useEffect(() => setFilter(''), [where]);
+  const ui = useMemo(() => ({ filter: filter.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), fold, folded }), [filter, fold, folded]);
+  return (
+    <FormUiContext.Provider value={ui}>
+      <div className="inspector-bar">
+        <input type="search" placeholder="Cerca un campo o un testo…" value={filter} onChange={(e) => setFilter(e.target.value)} data-testid="inspector-search" />
+        <button title="Chiudi tutte le sezioni" onClick={() => setFold({ n: fold.n + 1, open: false })}>⊟</button>
+        <button title="Apri tutte le sezioni" onClick={() => setFold({ n: fold.n + 1, open: true })}>⊞</button>
+      </div>
+      <InspectorBody key={where} {...props} />
+    </FormUiContext.Provider>
+  );
+}
+
+function InspectorBody({ project, issues }: { project: Project; issues: Issue[] }) {
   const { sel, commit, select } = useStudio();
   const node = sel.nodeId ? project.nodes[sel.nodeId] : undefined;
   const layout = node?.layout ? project.layouts[node.layout] : undefined;
@@ -288,7 +326,7 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
   const clip = sel.game ? undefined : tl?.tracks.flatMap((t) => t.clips).find((c) => c.id === sel.clipId);
   if (tl && clip) return (
     <div className="inspector" data-testid="inspector-clip">
-      <h3>Clip <small>{clip.id}</small></h3>
+      <h3>{valueLabel('type', clip.type)} <small>clip · {clip.id}</small></h3>
       <div className="row">
         <button onClick={() => { const id = newId(clip.type, tl.tracks.flatMap((t) => t.clips.map((c) => c.id))); commit(setDoc(project, 'timelines', { ...tl, tracks: tl.tracks.map((t) => (t.clips.includes(clip) ? { ...t, clips: [...t.clips, { ...clone(clip), id, startMs: clip.startMs + clip.durationMs }] } : t)) })); select({ ...sel, clipId: id }); }}>⧉ Duplica</button>
         <button onClick={() => { commit(setDoc(project, 'timelines', patchClip(tl, clip.id, null))); select({ nodeId: sel.nodeId }); }}>✕ Elimina</button>
@@ -304,7 +342,8 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
     const order = (to: number) => { const list = layout.elements.filter((e) => e !== el); list.splice(Math.max(0, Math.min(list.length, to)), 0, el); commit(setDoc(project, 'layouts', { ...layout, elements: list })); };
     return (
       <div className="inspector" data-testid="inspector-element">
-        <h3>Elemento <small>{el.id}</small></h3>
+        <div className="row"><button onClick={() => select({ nodeId: sel.nodeId })}>← Scena</button></div>
+        <h3>{el.name} <small>{valueLabel('kind', el.kind)} · {el.id}</small></h3>
         <div className="row">
           <button title="Porta in primo piano" onClick={() => order(layout.elements.length)}>⤒</button>
           <button title="Avanti di un livello" onClick={() => order(i + 1)}>↑</button>
@@ -319,7 +358,7 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
             commit(p); select({ nodeId: sel.nodeId });
           }}>✕</button>
         </div>
-        <Issues issues={issues} files={[fileOf('layouts', layout.id)]} />
+        <Issues issues={issues} files={[fileOf('layouts', layout.id)]} about={el.name} />
         <SchemaForm schema={ElementSchema} value={el} ctx={{ ...ctx, overrides: { fontToken: { enum: Object.keys(activeTheme(project).fonts) } }, hide: el.kind === 'image' ? ['text', 'fontSize', 'fontToken', 'align', 'radius', 'color'] : el.kind === 'text' ? ['assetId', 'radius', 'flipX'] : ['assetId', 'text', 'fontSize', 'fontToken', 'align', 'flipX'] }}
           onChange={(v) => commit(patchElement(project, layout, el.id, v), `form:el:${el.id}`)} />
       </div>
@@ -356,26 +395,32 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
   };
   return (
     <div className="inspector" data-testid="inspector-node">
-      <h3>Scena <small>{node.id}</small></h3>
+      <h3>{TYPE_ICON[node.type]} Scena <small>{valueLabel('type', node.type)} · {node.id}</small></h3>
       <Issues issues={issues} files={[fileOf('nodes', node.id)]} />
-      <SchemaForm schema={NodeSchema} value={node} ctx={{ ...ctx, hide: ['skipIf'], overrides: { content: coll ? { ref: coll } : { readOnly: true } } }}
+      <SchemaForm schema={NodeSchema} value={node} ctx={{ ...ctx, hide: [...NODE_ALL.filter((k) => !NODE_BASE.includes(k)), ...(coll ? [] : ['content'])], overrides: { content: coll ? { ref: coll, title: `Contenuto: ${COLLECTIONS[coll].label.toLowerCase()}` } : {} } }}
         onChange={(v) => commit(setDoc(project, 'nodes', v), `form:node:${node.id}`)} />
+      <details className="advanced" data-testid="node-advanced" open={Object.keys(node.outcomes).length + node.requires.length > 0 || !!node.next || !!node.orElse || undefined}>
+        <summary>Percorso e regole <small>{[Object.keys(node.outcomes).length ? 'diramazioni' : '', node.requires.length ? 'varco' : '', node.next ? 'poi vai a' : '', !node.skippable ? 'non si salta' : ''].filter(Boolean).join(' · ') || 'saltare, diramazioni, varco'}</small></summary>
+        <SchemaForm schema={NodeSchema} value={node} ctx={{ ...ctx, hide: [...NODE_BASE, 'skipIf'], overrides: { id: { title: 'ID (nome interno: non si cambia)', readOnly: true } } }}
+          onChange={(v) => commit(setDoc(project, 'nodes', v), `form:node:${node.id}`)} />
+      </details>
       {content && coll && <>
         <h3>{COLLECTIONS[coll].label} <small>{content.id}</small></h3>
         <Issues issues={issues} files={[fileOf(coll, content.id)]} />
         <div data-testid="content-form"><SchemaForm schema={COLLECTIONS[coll].schema} value={content} ctx={ctx} onChange={(v) => commit(setDoc(project, coll, v), `form:${coll}:${content.id}`)} /></div>
       </>}
       {layout ? <>
-        <h3>Layout <small>{layout.id}</small></h3>
+        <h3>Scenografia <small>layout · {layout.id}</small></h3>
         <Issues issues={issues} files={[fileOf('layouts', layout.id)]} />
         <div className="row"><button onClick={() => addEl('text')}>+ Testo</button><button onClick={() => addEl('rect')}>+ Forma</button></div>
         <SchemaForm schema={LayoutSchema} value={layout} ctx={{ ...ctx, hide: ['id', 'elements'] }} onChange={(v) => commit(setDoc(project, 'layouts', v), `form:layout:${layout.id}`)} />
+        <p className="hint">Livelli, dal più vicino al più lontano. Clic per selezionare; sul canvas si trascinano e si ridimensionano.</p>
         <div className="layers">
           {[...layout.elements].reverse().map((e) => (
             <div key={e.id} className="layer" onClick={() => select({ nodeId: node.id, elementId: e.id })} data-testid={`layer-${e.id}`}>
               <button title="Visibilità" onClick={(ev) => { ev.stopPropagation(); commit(patchElement(project, layout, e.id, { visible: !e.visible })); }}>{e.visible ? '👁' : '–'}</button>
               <button title="Blocco" onClick={(ev) => { ev.stopPropagation(); commit(patchElement(project, layout, e.id, { locked: !e.locked })); }}>{e.locked ? '🔒' : '·'}</button>
-              <span>{e.name}</span><small>{e.kind}</small>
+              <span>{e.name}</span><small>{valueLabel('kind', e.kind)}</small>
             </div>
           ))}
         </div>
