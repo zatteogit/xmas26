@@ -595,10 +595,10 @@ body.pad .fitbox [data-pad="focus"] button:focus, .fitbox [data-pad="focus"] but
 .boxing .cue i { animation: none; }
 .boxing .cue.defended { background: var(--c-ok); }
 .boxing .cue-open { animation: pop .18s both; }
-.boxing .my-gloves[style] { transform: none; }
+.boxing .my-gloves[data-art] { transform: none; }
 .boxing .my-gloves span {
   position: absolute; inset: 0;
-  background: var(--glove-art) center bottom / contain no-repeat;
+  background: center bottom / contain no-repeat; /* l'immagine la mette l'elemento: in una variabile CSS l'indirizzo relativo si romperebbe nella build */
   transition: transform .12s cubic-bezier(.15,.72,.3,1);
 }
 .boxing .my-gloves span:first-child { clip-path: inset(0 50% 0 0); }
@@ -607,8 +607,8 @@ body.pad .fitbox [data-pad="focus"] button:focus, .fitbox [data-pad="focus"] but
 .boxing .my-gloves.jab-r span:last-child { transform: translate(-230px, -175px) scale(.86); }
 .boxing .my-gloves.guard span:first-child { transform: translate(155px, -128px); }
 .boxing .my-gloves.guard span:last-child { transform: translate(-155px, -128px); }
-.boxing.dodge-left .my-gloves[style] { transform: translateX(-145px) rotate(-5deg); }
-.boxing.dodge-right .my-gloves[style] { transform: translateX(145px) rotate(5deg); }
+.boxing.dodge-left .my-gloves[data-art] { transform: translateX(-145px) rotate(-5deg); }
+.boxing.dodge-right .my-gloves[data-art] { transform: translateX(145px) rotate(5deg); }
 @media (prefers-reduced-motion: reduce) {
   .boxing .rival, .boxing.flash-ouch .box-world, .boxing.flash-ouch::after { animation: none; }
   .boxing.flash-ouch::after { display: none; }

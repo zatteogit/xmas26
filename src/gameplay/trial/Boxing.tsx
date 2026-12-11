@@ -1,6 +1,6 @@
 /** Pugilato a letture: l'avversario annuncia ogni colpo, si schiva dal lato giusto e si contrattacca nella finestra che si apre.
  *  Picchiare a caso non serve (il colpo viene parato e si resta scoperti). Andare al tappeto fa ridere ma non ferma l'incontro. */
-import { useRef, type CSSProperties } from 'react';
+import { useRef } from 'react';
 import type { BoxMove } from '../../../schemas';
 import { assetUrl } from '../../render/theme';
 import { Glyph, Prompts, fill, usePad } from '../../ui/pad';
@@ -116,7 +116,7 @@ export function Boxing({ project, trial, auto, paused, finish }: StageProps) {
       {s.phase === 'floor' && <div className="floor-card"><b>{T.down}</b>{taunt && <span>{taunt}</span>}</div>}
       {recent(500) && s.flash === 'perfect' && <div className="pop star" key={s.flashAt}>{T.star}</div>}
       {recent(350) && s.flash === 'hit' && <div className="pop" key={s.flashAt}>{s.combo > 1 ? fill(T.combo, { n: s.combo }) : T.hit}</div>}
-      <div className={`my-gloves ${s.t - s.lastPunch < 140 ? `jab-${s.punchHand}` : ''} ${dodging === 'block' ? 'guard' : ''}`} style={gloves ? { '--glove-art': `url("${gloves}")` } as CSSProperties : undefined}>{gloves ? <><span /><span /></> : <><b /><b /></>}</div>
+      <div className={`my-gloves ${s.t - s.lastPunch < 140 ? `jab-${s.punchHand}` : ''} ${dodging === 'block' ? 'guard' : ''}`} data-art={gloves ? '' : undefined}>{gloves ? <><span style={{ backgroundImage: `url("${gloves}")` }} /><span style={{ backgroundImage: `url("${gloves}")` }} /></> : <><b /><b /></>}</div>
       <div className="box-hud">
         <div className="side me"><span className="hearts">{Array.from({ length: cfg.hearts }, (_, i) => <i key={i} className={i < s.hearts ? 'on' : ''}>{T.heart}</i>)}</span><span className="stars">{[0, 1, 2].map((i) => <i key={i} className={i < s.stars ? 'on' : ''}>{T.star}</i>)}</span></div>
         <div className="clock"><small>{T.round}</small><b>{Math.ceil(left)}</b></div>
