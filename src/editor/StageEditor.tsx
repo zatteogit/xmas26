@@ -20,6 +20,7 @@ export function StageEditor({ project, nodeId }: { project: Project; nodeId: str
   const { sel, t, commit, select } = useStudio();
   const scale = useRef(1);
   const [guides, setGuides] = useState(true);
+  const [baseLayout, setBaseLayout] = useState(false);
   const node = project.nodes[nodeId];
   const layout = node.layout ? project.layouts[node.layout] : undefined;
   // Anteprima fedele dei moduli interattivi: lo stesso componente del gioco, fermo e non cliccabile.
@@ -55,7 +56,7 @@ export function StageEditor({ project, nodeId }: { project: Project; nodeId: str
   return (
     <div className="stage-editor" onPointerDown={() => select({ nodeId })}>
       <FitBox project={project} onScale={(s) => (scale.current = s)}>
-        <Stage project={project} layoutId={layout.id} timelineId={node.timeline} t={t} onElementDown={move}
+        <Stage project={project} layoutId={layout.id} timelineId={baseLayout ? undefined : node.timeline} t={baseLayout ? 0 : t} onElementDown={move}
           overlay={(frame) => {
             const el = frame.elements.find((x) => x.id === sel.elementId); if (!el) return null;
             const w = el.width * el.scale, h = el.height * el.scale;
@@ -71,7 +72,12 @@ export function StageEditor({ project, nodeId }: { project: Project; nodeId: str
         </Stage>
         {Ghost && (node.content || node.type === 'radio') && <div className="module-ghost" data-testid="module-ghost"><Ghost project={project} node={node} runner={ghostRunner} complete={() => {}} auto={false} paused autopilot={false} muted /></div>}
       </FitBox>
-      <label className="guides-toggle"><input type="checkbox" checked={guides} onChange={(e) => setGuides(e.target.checked)} /> Guide e area sicura</label>
+      <div className="guides-toggle stage-view-options">
+        <label><input type="checkbox" checked={guides} onChange={(e) => setGuides(e.target.checked)} /> Guide e area sicura</label>
+        {node.timeline && <label title="Mostra le posizioni originali e i livelli visibili anche fuori dai clip. Vale solo mentre modifichi.">
+          <input type="checkbox" checked={baseLayout} onChange={(e) => setBaseLayout(e.target.checked)} /> Layout base
+        </label>}
+      </div>
     </div>
   );
 }

@@ -301,23 +301,62 @@ export function Inspector(props: { project: Project; issues: Issue[] }) {
   // I documenti molto grandi (gioco, città, tema) si aprono come un indice di sezioni chiuse.
   const folded = !!sel.game || (!!sel.doc && ['cities', 'themes'].includes(sel.doc.collection));
   // La ricerca vale per ciò che si sta guardando: cambiando scena o documento si riparte da tutto visibile.
-  const where = `${sel.game ? 'game' : ''}/${sel.doc?.collection ?? ''}/${sel.doc?.id ?? ''}/${sel.nodeId ?? ''}/${sel.elementId ?? ''}/${sel.clipId ?? ''}`;
+  const where = `${sel.game ? 'game' : ''}/${sel.doc?.collection ?? ''}/${sel.doc?.id ?? ''}/${sel.nodeId ?? ''}/${sel.elementId ?? ''}/${sel.clipId ?? ''}/${sel.assetId ?? ''}`;
   useEffect(() => setFilter(''), [where]);
   const ui = useMemo(() => ({ filter: filter.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), fold, folded }), [filter, fold, folded]);
   return (
     <FormUiContext.Provider value={ui}>
-      <div className="inspector-bar">
+      {!sel.assetId && <div className="inspector-bar">
         <input type="search" placeholder="Cerca un campo o un testo…" value={filter} onChange={(e) => setFilter(e.target.value)} data-testid="inspector-search" />
         <button title="Chiudi tutte le sezioni" onClick={() => setFold({ n: fold.n + 1, open: false })}>⊟</button>
         <button title="Apri tutte le sezioni" onClick={() => setFold({ n: fold.n + 1, open: true })}>⊞</button>
-      </div>
+      </div>}
       <InspectorBody key={where} {...props} />
     </FormUiContext.Provider>
   );
 }
 
+function AssetInspector({ project, id }: { project: Project; id: string }) {
+  const { sel, select } = useStudio();
+  const uses = useMemo(() => usagesOf(project, id), [project, id]);
+  const asset = project.manifest.assets[id];
+  if (!asset) return <div className="inspector">Risorsa non disponibile.</div>;
+  const url = assetUrl(project, id);
+  return (
+    <div className="inspector asset-inspector" data-testid="inspector-asset">
+      <button onClick={() => select({ nodeId: sel.nodeId })}>← Torna alla scena</button>
+      <h3>{asset.kind === 'audio' ? 'Risorsa audio' : 'Risorsa grafica'}</h3>
+      <p className="asset-title">{id}</p>
+      {asset.kind === 'audio' ? <audio controls preload="metadata" src={url} aria-label={id} /> : <img src={url} alt={id} />}
+      <dl>
+        <dt>Stato</dt><dd>{valueLabel('status', asset.status)}</dd>
+        {asset.kind === 'image' && <><dt>Dimensioni</dt><dd>{asset.width} × {asset.height} px</dd></>}
+        <dt>File</dt><dd>{asset.path}</dd>
+      </dl>
+      <h3>Dove si usa</h3>
+      {uses.length ? <ul>{uses.map((file) => {
+        const [collection, docId] = file.split('/') as [CollectionName, string];
+        const doc = project[collection]?.[docId];
+        const label = doc && (('title' in doc && doc.title) || ('name' in doc && doc.name));
+        return <li key={file}><button onClick={() => select(
+          file === 'game.json' ? { nodeId: sel.nodeId, game: true }
+            : collection === 'nodes' ? { nodeId: docId }
+              : { nodeId: sel.nodeId, doc: { collection, id: docId } }
+        )}>{label || docId || 'Impostazioni del gioco'}</button></li>;
+      })}</ul> : <p className="hint">Nessun riferimento nei contenuti dello Studio.</p>}
+    </div>
+  );
+}
+
+function focusSection(id: string) {
+  const heading = document.getElementById(id);
+  heading?.focus({ preventScroll: true });
+  heading?.scrollIntoView({ block: 'nearest' });
+}
+
 function InspectorBody({ project, issues }: { project: Project; issues: Issue[] }) {
   const { sel, commit, select } = useStudio();
+  if (sel.assetId) return <AssetInspector project={project} id={sel.assetId} />;
   const node = sel.nodeId ? project.nodes[sel.nodeId] : undefined;
   const layout = node?.layout ? project.layouts[node.layout] : undefined;
   const tl = node?.timeline ? project.timelines[node.timeline] : undefined;
@@ -396,21 +435,31 @@ function InspectorBody({ project, issues }: { project: Project; issues: Issue[] 
   return (
     <div className="inspector" data-testid="inspector-node">
       <h3>{TYPE_ICON[node.type]} Scena <small>{valueLabel('type', node.type)} · {node.id}</small></h3>
+      <nav className="scene-quick-links" aria-label="Vai alla sezione della scena">
+        {content && coll && <button onClick={() => focusSection('scene-content-heading')}>{COLLECTIONS[coll].label}</button>}
+        {layout && <button onClick={() => focusSection('scene-layout-heading')}>Livelli <small>{layout.elements.length}</small></button>}
+        <button onClick={() => {
+          const rules = document.getElementById('scene-rules');
+          if (rules instanceof HTMLDetailsElement) rules.open = true;
+          focusSection('scene-rules-heading');
+        }}>Percorso e regole</button>
+        {tl && <button onClick={() => focusSection('scene-timeline')}>Timeline <small>{tl.tracks.length}</small></button>}
+      </nav>
       <Issues issues={issues} files={[fileOf('nodes', node.id)]} />
       <SchemaForm schema={NodeSchema} value={node} ctx={{ ...ctx, hide: [...NODE_ALL.filter((k) => !NODE_BASE.includes(k)), ...(coll ? [] : ['content'])], overrides: { content: coll ? { ref: coll, title: `Contenuto: ${COLLECTIONS[coll].label.toLowerCase()}` } : {} } }}
         onChange={(v) => commit(setDoc(project, 'nodes', v), `form:node:${node.id}`)} />
-      <details className="advanced" data-testid="node-advanced" open={Object.keys(node.outcomes).length + node.requires.length > 0 || !!node.next || !!node.orElse || undefined}>
-        <summary>Percorso e regole <small>{[Object.keys(node.outcomes).length ? 'diramazioni' : '', node.requires.length ? 'varco' : '', node.next ? 'poi vai a' : '', !node.skippable ? 'non si salta' : ''].filter(Boolean).join(' · ') || 'saltare, diramazioni, varco'}</small></summary>
+      <details className="advanced" id="scene-rules" data-testid="node-advanced" open={Object.keys(node.outcomes).length + node.requires.length > 0 || !!node.next || !!node.orElse || undefined}>
+        <summary id="scene-rules-heading">Percorso e regole <small>{[Object.keys(node.outcomes).length ? 'diramazioni' : '', node.requires.length ? 'varco' : '', node.next ? 'poi vai a' : '', !node.skippable ? 'non si salta' : ''].filter(Boolean).join(' · ') || 'saltare, diramazioni, varco'}</small></summary>
         <SchemaForm schema={NodeSchema} value={node} ctx={{ ...ctx, hide: [...NODE_BASE, 'skipIf'], overrides: { id: { title: 'ID (nome interno: non si cambia)', readOnly: true } } }}
           onChange={(v) => commit(setDoc(project, 'nodes', v), `form:node:${node.id}`)} />
       </details>
       {content && coll && <>
-        <h3>{COLLECTIONS[coll].label} <small>{content.id}</small></h3>
+        <h3 id="scene-content-heading" tabIndex={-1}>{COLLECTIONS[coll].label} <small>{content.id}</small></h3>
         <Issues issues={issues} files={[fileOf(coll, content.id)]} />
         <div data-testid="content-form"><SchemaForm schema={COLLECTIONS[coll].schema} value={content} ctx={ctx} onChange={(v) => commit(setDoc(project, coll, v), `form:${coll}:${content.id}`)} /></div>
       </>}
       {layout ? <>
-        <h3>Scenografia <small>layout · {layout.id}</small></h3>
+        <h3 id="scene-layout-heading" tabIndex={-1}>Scenografia <small>layout · {layout.id}</small></h3>
         <Issues issues={issues} files={[fileOf('layouts', layout.id)]} />
         <div className="row"><button onClick={() => addEl('text')}>+ Testo</button><button onClick={() => addEl('rect')}>+ Forma</button></div>
         <SchemaForm schema={LayoutSchema} value={layout} ctx={{ ...ctx, hide: ['id', 'elements'] }} onChange={(v) => commit(setDoc(project, 'layouts', v), `form:layout:${layout.id}`)} />

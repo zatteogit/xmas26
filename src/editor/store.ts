@@ -5,7 +5,7 @@ import { COLLECTION_NAMES, type CollectionName, type Project } from '../../schem
 import { buildProject, projectToFiles, type Issue } from '../content/project';
 import { validateProject } from '../content/validate';
 
-export type Selection = { nodeId?: string; elementId?: string; clipId?: string; game?: boolean; doc?: { collection: CollectionName; id: string } };
+export type Selection = { nodeId?: string; elementId?: string; clipId?: string; assetId?: string; game?: boolean; doc?: { collection: CollectionName; id: string } };
 type Studio = {
   project: Project | null;
   disk: Record<string, string>; // testo dei file come sono su disco

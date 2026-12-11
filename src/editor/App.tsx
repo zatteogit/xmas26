@@ -11,7 +11,8 @@ import { AssetBrowser, ContentBrowser, Inspector, SceneList, TrialBrowser } from
 import { StageEditor, patchElement } from './StageEditor';
 import { patchClip } from './TimelinePanel';
 import { TimelinePanel } from './TimelinePanel';
-import { diffFiles, issuesOf, setDoc, useStudio } from './store';
+import { ProjectSearch } from './ProjectSearch';
+import { diffFiles, issuesOf, setDoc, useStudio, type Selection } from './store';
 
 type Tab = 'scene' | 'prove' | 'asset' | 'contenuti';
 
@@ -83,7 +84,7 @@ function Help({ onClose }: { onClose: () => void }) {
         <h4>Tasti</h4>
         <div className="keys">
           <span><K>Ctrl</K>+<K>Z</K> annulla</span><span><K>Ctrl</K>+<K>Shift</K>+<K>Z</K> ripeti</span><span><K>Ctrl</K>+<K>S</K> salva</span><span><K>Spazio</K> avvia o ferma la timeline</span>
-          <span><K>←↑↓→</K> sposta l’elemento di 1 px (<K>Shift</K> = 10)</span><span><K>Canc</K> elimina il clip scelto</span><span><K>Alt</K> mentre trascini = senza calamita</span><span><K>Esc</K> toglie la selezione</span><span><K>?</K> questa guida</span>
+          <span><K>←↑↓→</K> sposta l’elemento di 1 px (<K>Shift</K> = 10)</span><span><K>Canc</K> elimina il clip scelto</span><span><K>Alt</K> mentre trascini = senza calamita</span><span><K>Esc</K> toglie la selezione</span><span><K>?</K> questa guida</span><span><K>Ctrl / ⌘</K>+<K>K</K> cerca nel progetto</span>
         </div>
         <div className="row end"><button className="primary" onClick={onClose}>Ho capito</button></div>
       </div>
@@ -97,6 +98,7 @@ export function App() {
   const [saving, setSaving] = useState(false);
   const [showIssues, setShowIssues] = useState(false);
   const [help, setHelp] = useState(false);
+  const [search, setSearch] = useState(false);
   const [fixtureCredits, setFixtureCredits] = useState<number | ''>('');
   useEffect(() => { s.load(); }, []);
   const project = s.project;
@@ -107,6 +109,8 @@ export function App() {
     const key = (e: KeyboardEvent) => {
       const st = useStudio.getState(); const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement;
       const mod = e.ctrlKey || e.metaKey; const k = e.key.toLowerCase();
+      if (mod && k === 'k' && st.project) { e.preventDefault(); setSearch((open) => !open); return; }
+      if (e.target instanceof Element && e.target.closest('dialog[open]')) return;
       if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? st.redo() : st.undo(); return; }
       if (mod && k === 'y') { e.preventDefault(); st.redo(); return; }
       if (mod && k === 's') { e.preventDefault(); setSaving(true); return; }
@@ -115,7 +119,7 @@ export function App() {
       if (e.key === '?') { setHelp(true); return; }
       const p = st.project; const node = st.sel.nodeId ? p.nodes[st.sel.nodeId] : undefined;
       const layout = node?.layout ? p.layouts[node.layout] : undefined; const tl = node?.timeline ? p.timelines[node.timeline] : undefined;
-      if (e.key === ' ') { e.preventDefault(); st.set({ playing: !st.playing }); return; }
+      if (e.key === ' ' && !(e.target instanceof Element && e.target.closest('button, summary'))) { e.preventDefault(); st.set({ playing: !st.playing }); return; }
       const el = layout?.elements.find((x) => x.id === st.sel.elementId);
       if ((e.key === 'Delete' || e.key === 'Backspace') && st.sel.clipId && tl) { st.commit(setDoc(p, 'timelines', patchClip(tl, st.sel.clipId, null))); st.select({ nodeId: st.sel.nodeId }); return; }
       if (el && layout && !el.locked && e.key.startsWith('Arrow')) {
@@ -132,20 +136,28 @@ export function App() {
   const errors = issues.filter((i) => i.level === 'error').length;
   const d = pathDurations(project);
   const fixture = fixtureCredits === '' ? undefined : { ...initialState(project, nodeId), credits: fixtureCredits };
+  const goTo = (target: Selection) => {
+    if (target.nodeId) {
+      setTab('scene');
+      s.set({ t: 0 });
+    }
+    s.set({ preview: false, tryTrial: undefined, playing: false });
+    s.select({ nodeId, ...target });
+    setSearch(false);
+  };
   return (
     <div className="studio">
       <header className="topbar">
         <b>{project.game.title} · Studio</b>
+        <button className="project-search-open" data-testid="project-search-open" onClick={() => setSearch(true)} title="Cerca nel progetto (Ctrl/⌘+K)">Vai a… <kbd>{/Mac/i.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
         <span className="group">
         <button onClick={s.undo} disabled={!s.past.length} title="Annulla (Ctrl+Z)" data-testid="undo">↶ Annulla</button>
         <button onClick={s.redo} disabled={!s.future.length} title="Ripeti (Ctrl+Shift+Z)" data-testid="redo">↷ Ripeti</button>
         <button className={dirty ? 'primary' : ''} disabled={!dirty || errors > 0} onClick={() => setSaving(true)} title={errors ? 'Correggi gli errori prima di salvare' : 'Salva (Ctrl+S)'} data-testid="save">{dirty ? `Salva (${dirty})` : 'Salvato'}</button>
-        <button onClick={() => (!dirty || sure('Scartare le modifiche non salvate e rileggere dal disco?')) && s.load()} title="Butta le modifiche non salvate e rilegge i contenuti salvati">⟲ Ricarica</button>
         </span>
         <span className={`budget ${d.nominal > project.game.budget.nominalSec ? 'late' : ''}`} title={`Durata del gioco. Percorso normale: ${d.nominal}s su ${project.game.budget.nominalSec}s previsti. Percorso più lungo possibile: ${d.max}s su ${project.game.budget.maxSec}s al massimo.`} data-testid="budget">⏱ {d.nominal}s / {project.game.budget.nominalSec}s · max {d.max}s / {project.game.budget.maxSec}s</span>
         <button className={`issues-btn ${errors ? 'ko' : issues.length ? 'warn' : 'ok'}`} onClick={() => setShowIssues(!showIssues)} title="Problemi trovati nei contenuti: clic per l’elenco, poi clic su una voce per andarci" data-testid="issues">{errors ? `✖ ${errors} errori` : issues.length ? `⚠ ${issues.length} avvisi` : '✔ Valido'}</button>
         <span className={`where ${s.where}`} data-testid="where" title={s.where === 'github' ? 'Ogni salvataggio è un commit su GitHub: lo vedono tutti, persone e agenti' : s.where === 'shared' ? 'Ciò che salvi e carichi lo vedono tutti quelli che aprono lo Studio' : s.where === 'disk' ? 'Si scrive nei file del repository' : 'Archivio condiviso non raggiungibile: le modifiche restano in questo browser'}>{s.where === 'github' ? '● GitHub' : s.where === 'shared' ? '● Condiviso' : s.where === 'disk' ? '● File locali' : '○ Solo questo browser'}</span>
-        {DEMO && s.where === 'browser' && <button title="Butta le modifiche e torna ai contenuti originali" onClick={() => { resetDemo(); s.discardDraft(); void s.load(); }}>Versione di prova · ripristina</button>}
         <span className="status" data-testid="status">{s.status}</span>
         <span className="spacer" />
         <span className="group">
@@ -153,12 +165,29 @@ export function App() {
           <button className={!s.sel.game && s.sel.doc?.collection === 'themes' ? 'on' : ''} title="Colori, caratteri e forme del gioco" onClick={() => s.select({ ...s.sel, game: undefined, elementId: undefined, clipId: undefined, doc: { collection: 'themes', id: project.game.theme } })} data-testid="tab-tema">🎨 Tema</button>
           <button title="Come si usa lo Studio e tasti rapidi (?)" onClick={() => setHelp(true)} data-testid="help-open">?</button>
         </span>
-        <label className="fixture" title="Solo per la prova: con quanti crediti parte «Gioca da qui». Vuoto = quelli che si avrebbero arrivando a questa scena dall’inizio.">Crediti per la prova <input type="number" value={fixtureCredits} placeholder="auto" onChange={(e) => setFixtureCredits(e.target.value === '' ? '' : Number(e.target.value))} /></label>
+        <details className="studio-options">
+          <summary>Altre opzioni</summary>
+          <div className="studio-options-body">
+            <label className="fixture" title="Con quanti crediti parte «Gioca da qui». Vuoto conserva i crediti stimati per la scena.">Crediti per la prova <input type="number" value={fixtureCredits} placeholder="auto" onChange={(e) => setFixtureCredits(e.target.value === '' ? '' : Number(e.target.value))} /></label>
+            <button onClick={(event) => {
+              if (!dirty || sure('Scartare le modifiche non salvate e rileggere i contenuti salvati?')) {
+                event.currentTarget.closest('details')?.removeAttribute('open');
+                void s.load();
+              }
+            }}>⟲ Ricarica contenuti</button>
+            {DEMO && s.where === 'browser' && <button onClick={(event) => {
+              if (!sure('Ripristinare la versione di prova e scartare le modifiche in questo browser?')) return;
+              event.currentTarget.closest('details')?.removeAttribute('open');
+              resetDemo(); s.discardDraft(); void s.load();
+            }}>Ripristina versione di prova</button>}
+          </div>
+        </details>
         <button className="primary" onClick={() => s.set({ preview: !s.preview, tryTrial: undefined, playing: false })} data-testid="preview">{s.preview ? '■ Torna a modificare' : '▶ Gioca da qui'}</button>
       </header>
       {s.draft && <div className="banner">C'è una bozza non salvata di una sessione precedente. <button onClick={s.restoreDraft} data-testid="draft-restore">Ripristina</button><button onClick={s.discardDraft}>Scarta</button></div>}
       {showIssues && <IssuesPanel issues={issues} project={project} onClose={() => setShowIssues(false)} />}
       {help && <Help onClose={() => setHelp(false)} />}
+      {search && <ProjectSearch project={project} onClose={() => setSearch(false)} onSelect={goTo} />}
       <aside className="pane-left">
         <nav className="tabs">{(['scene', 'prove', 'asset', 'contenuti'] as Tab[]).map((t) => <button key={t} className={tab === t ? 'on' : ''} title={TAB_HINT[t]} onClick={() => setTab(t)} data-testid={`tab-${t}`}>{TAB_LABEL[t]}</button>)}</nav>
         {tab === 'scene' && <SceneList project={project} />}
@@ -172,7 +201,7 @@ export function App() {
           : <StageEditor project={project} nodeId={nodeId} />}
       </main>
       <aside className="pane-right"><Inspector project={project} issues={issues} /></aside>
-      <footer className="pane-bottom"><TimelinePanel project={project} nodeId={nodeId} /></footer>
+      <footer className="pane-bottom" id="scene-timeline" tabIndex={-1} aria-label="Timeline della scena"><TimelinePanel project={project} nodeId={nodeId} /></footer>
       {saving && dirty > 0 && <SaveDialog onClose={() => setSaving(false)} />}
     </div>
   );
