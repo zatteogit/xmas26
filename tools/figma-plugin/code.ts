@@ -7,21 +7,81 @@ const geo = (c: L, f: L) => { const b = c.absoluteBoundingBox, o = f.absoluteBou
 const pageNamed = async (part: string): Promise<L> => { const p = figma.root.children.find((x: L) => x.name.includes(part)); if (p) await p.loadAsync(); return p; };
 const turn = (a: number) => Math.abs(((a % 180) + 180) % 180) < 0.5 || Math.abs(((a % 180) + 180) % 180 - 180) < 0.5; // 0° o 180°: il riquadro coincide con l'elemento
 
+
+// —— Voci di un elenco (domande, risposte, battute, oggetti in vendita…) ——
+// Il nome di un livello è «@collezione/id#percorso»: i numeri nel percorso sono le posizioni negli elenchi.
+const plain = (name: string) => name.replace(/(\d+)<\d+/g, '$1');
+const rowOf = (t: L): L => (t.parent && t.parent.name === 'riga' ? t.parent : t);
+const gone = (t: L): boolean => !t.visible || !rowOf(t).visible;
+function levelsOf(name: string): L[] {
+  const cut = name.indexOf('#'), head = name.slice(0, cut + 1), segs = name.slice(cut + 1).split('.'), out: L[] = [];
+  segs.forEach((seg: string, i: number) => { const m = /^(\d+)(?:<(\d+))?$/.exec(seg); if (m && i > 0) out.push({ array: plain(head + segs.slice(0, i).join('.')), index: Number(m[1]), from: m[2] === undefined ? undefined : Number(m[2]), depth: i }); });
+  return out;
+}
+const membersOf = (layers: L[], array: string, index: number): L[] => layers.filter((t: L) => { const n = plain(t.name); return n === `${array}.${index}` || n.startsWith(`${array}.${index}.`); });
+const sizeOf = (layers: L[], array: string): number => layers.reduce((n: number, t: L) => { const p = plain(t.name); return p.startsWith(array + '.') ? Math.max(n, Number(p.slice(array.length + 1).split('.')[0]) + 1) : n; }, 0);
+async function contentLayers(): Promise<L[]> {
+  const page = await pageNamed('Contenuti del gioco');
+  return page ? page.findAllWithCriteria({ types: ['TEXT'] }).filter((t: L) => t.name.startsWith('@')) : [];
+}
+/** Copia tutte le righe di una voce in fondo al suo elenco; i testi si cambiano poi a mano. */
+async function duplicateItem(array: string, index: number) {
+  const layers = (await contentLayers()).filter((t: L) => !gone(t)), size = sizeOf(await contentLayers(), array), src = membersOf(layers, array, index);
+  if (!src.length) throw new Error('Non trovo le righe di questa voce');
+  const depth = array.slice(array.indexOf('#') + 1).split('.').length, tail = membersOf(await contentLayers(), array, size - 1);
+  const anchor = rowOf(tail[tail.length - 1]), parent = anchor.parent;
+  let at = parent.children.indexOf(anchor) + 1;
+  const made: L[] = [];
+  for (const t of src) {
+    const row = rowOf(t), copy = row.clone();
+    parent.insertChild(at++, copy);
+    const value = copy.type === 'TEXT' ? copy : copy.findOne((n: L) => n.type === 'TEXT' && n.name === t.name);
+    const cut = t.name.indexOf('#'), segs = t.name.slice(cut + 1).split('.');
+    segs[depth] = `${size}<${index}`;
+    value.name = t.name.slice(0, cut + 1) + segs.join('.');
+    made.push(copy);
+  }
+  return { made, index: size };
+}
+/** Toglie una voce: le sue righe vengono nascoste (non cancellate), così il gioco sa che cosa è stato tolto. */
+async function removeItem(array: string, index: number) {
+  const rows = membersOf((await contentLayers()).filter((t: L) => !gone(t)), array, index).map(rowOf);
+  for (const r of rows) r.visible = false;
+  return rows.length;
+}
+/** Che cosa si può duplicare o togliere a partire dal livello selezionato. */
+async function itemsAt(node: L) {
+  const t = !node ? null : node.type === 'TEXT' && node.name.startsWith('@') ? node : 'findOne' in node ? node.findOne((n: L) => n.type === 'TEXT' && n.name.startsWith('@')) : null;
+  if (!t || gone(t)) return [];
+  const live = (await contentLayers()).filter((x: L) => !gone(x));
+  return levelsOf(t.name).map((l: L) => { const size = new Set(live.filter((x: L) => plain(x.name).startsWith(l.array + '.')).map((x: L) => plain(x.name).slice(l.array.length + 1).split('.')[0])).size; return { array: l.array, index: l.index, label: `${l.array.slice(l.array.lastIndexOf('#') + 1).split('.').pop()} · voce ${l.index + 1} (${size} in elenco)` }; });
+}
+
 async function scanContent(out: L, log: string[]) {
   const page = await pageNamed('Contenuti del gioco');
   if (!page) { log.push('✗ Non trovo la pagina «Contenuti del gioco»'); return; }
   const base = page.children.find((c: L) => c.name === 'impronte (non toccare)');
   if (!base || base.type !== 'TEXT') { log.push('✗ Contenuti: manca il livello «impronte (non toccare)»: le tavole vanno rigenerate'); return; }
   const known = new Set(base.characters.split(' '));
-  const layers = page.findAllWithCriteria({ types: ['TEXT'] }).filter((t: L) => t.name.startsWith('@'));
+  const every = page.findAllWithCriteria({ types: ['TEXT'] }).filter((t: L) => t.name.startsWith('@')), layers = every.filter((t: L) => !gone(t));
   out.count = layers.length;
-  out.texts = layers.filter((t: L) => !known.has(fingerprint(t.name, t.characters))).map((t: L) => [t.name, t.characters]);
+  out.texts = layers.filter((t: L) => !known.has(fingerprint(t.name, t.characters))).map((t: L) => [plain(t.name), t.characters]);
+  // Voci aggiunte (il nome dice da quale sono copiate: «3<1») e voci tolte (righe nascoste): lo stato sta nei livelli, così Annulla funziona.
+  const ops: L = {}, bad = new Set<string>();
+  for (const t of layers) for (const l of levelsOf(t.name)) if (l.from !== undefined) ops[`add ${l.array} ${l.index}`] = { op: 'add', pointer: l.array, from: l.from, to: l.index };
+  for (const t of every.filter(gone)) {
+    const l = levelsOf(t.name).find((x: L) => membersOf(every, x.array, x.index).every(gone));
+    if (l) ops[`remove ${l.array} ${l.index}`] = { op: 'remove', pointer: l.array, at: l.index }; else bad.add(plain(t.name));
+  }
+  out.ops = Object.values(ops);
+  for (const n of bad) log.push(`✗ ${n.replace(/^@/, '')}: riga nascosta a mano. Per togliere una voce usa il plugin, altrimenti rendila di nuovo visibile`);
   const col = (await figma.variables.getLocalVariableCollectionsAsync()).find((c: L) => c.name === 'Tema · default');
   out.variables = {};
   if (col) for (const v of await figma.variables.getLocalVariablesAsync()) if (v.variableCollectionId === col.id) out.variables[v.name] = v.valuesByMode[col.modes[0].modeId];
   log.push(out.texts.length ? `Contenuti: ${out.texts.length} ${out.texts.length === 1 ? 'testo cambiato' : 'testi cambiati'}` : 'Contenuti: nessun testo cambiato');
   for (const [name, text] of out.texts.slice(0, 12)) log.push('   ' + name.replace(/^@/, '') + ' → ' + text.replace(/\n/g, ' ↵ ').slice(0, 60));
   if (out.texts.length > 12) log.push(`   … e altri ${out.texts.length - 12}`);
+  for (const o of out.ops) log.push(o.op === 'add' ? `   + ${o.pointer.replace(/^@/, '')}: nuova voce ${o.to + 1} (copia della ${o.from + 1})` : `   − ${o.pointer.replace(/^@/, '')}: tolta la voce ${o.at + 1}`);
 }
 
 async function scanScenes(out: L, log: string[]) {
@@ -96,7 +156,7 @@ async function scanMotions(out: L, log: string[]) {
   else { log.push(out.motions.length ? `Filmati: ${out.motions.length} con tempi o sottotitoli cambiati` : 'Filmati: nessun tempo cambiato'); for (const m of out.motions) log.push('   ' + m.title); }
 }
 
-const countOf = (d: L): number => (d.texts || []).length + (d.scenes || []).length + (d.motions || []).length;
+const countOf = (d: L): number => (d.texts || []).length + (d.ops || []).length + (d.scenes || []).length + (d.motions || []).length;
 
 /** Lascia nel file il pacchetto per l'agente e scrive lo stato in chiaro nella pagina «Inizia qui». */
 async function leavePackage(dump: L, who: string) {
@@ -134,6 +194,14 @@ let last: L = null;
 figma.showUI(__html__, { width: PANEL_WIDTH, height: 260 });
 try { figma.root.setRelaunchData({ 'a259b712-9ddb-48f9-9a0f-3e57c21e3b11': 'Controlla che cosa è cambiato e lascialo pronto per il gioco' }); } catch { /* file in sola lettura */ }
 
+async function tellSelection() {
+  let items: L[] = [];
+  try { items = await itemsAt(figma.currentPage.selection[0]); } catch { items = []; }
+  figma.ui.postMessage({ type: 'items', items });
+}
+figma.on('selectionchange', () => { tellSelection(); });
+tellSelection();
+
 figma.ui.onmessage = async (message: L) => {
   try {
     if (message.type === 'resize') { figma.ui.resize(PANEL_WIDTH, Math.max(160, Math.min(720, Math.round(message.height)))); return; }
@@ -142,6 +210,13 @@ figma.ui.onmessage = async (message: L) => {
       const { dump, log } = await scan({ content: true, scenes: true, motions: true });
       last = dump;
       figma.ui.postMessage({ type: 'scanned', log, count: countOf(dump), blocked: log.some((l: string) => l.startsWith('✗')), json: JSON.stringify(dump) });
+      return;
+    }
+    if (message.type === 'dup' || message.type === 'del') {
+      if (message.type === 'dup') { const r = await duplicateItem(message.array, message.index); figma.currentPage.selection = r.made; figma.viewport.scrollAndZoomIntoView(r.made); figma.ui.postMessage({ type: 'note', text: `Aggiunta la voce ${r.index + 1}: ora cambia i testi` }); }
+      else { const n = await removeItem(message.array, message.index); figma.ui.postMessage({ type: 'note', text: n ? `Voce tolta (${n} righe nascoste). Annulla con ⌘Z` : 'Niente da togliere' }); }
+      last = null;
+      await tellSelection();
       return;
     }
     if (message.type === 'leave') {

@@ -9,6 +9,8 @@
     p { margin: 0; font-size: 11px; line-height: 16px; color: var(--figma-color-text-secondary); }
     #log { margin: 8px 0 0; padding: 8px; max-height: 300px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 11px/16px var(--font-family, Inter, sans-serif); color: var(--figma-color-text); background: var(--figma-color-bg-secondary); border-radius: 6px; }
     #log:empty { display: none; }
+    #items { margin-top: 10px; display: grid; gap: 6px; } #items:empty { display: none; }
+    #items .item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--figma-color-text); } #items .item span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #box { padding: 12px 16px; }
     #copy { margin-top: 8px; }
     #json { position: absolute; left: -9999px; top: 0; width: 10px; height: 10px; opacity: 0; }
@@ -19,6 +21,8 @@
     <fig-content>
       <div id="box">
         <p>Controlla che cosa è cambiato in questo file rispetto al gioco: testi delle tavole, colori del tema, posizioni nelle scene, tempi dei filmati. Poi lascialo pronto: un agente lo riporta nel gioco.</p>
+        <p style="margin-top:6px">Per aggiungere o togliere una domanda, una risposta, una battuta o una voce di negozio: seleziona un suo testo sulle tavole.</p>
+        <div id="items"></div>
         <div id="log"></div>
         <fig-button id="copy" variant="secondary" hidden>Copia il pacchetto</fig-button>
         <textarea id="json" readonly tabindex="-1" aria-hidden="true"></textarea>
@@ -52,6 +56,16 @@
         $('copy').hidden = m.count === 0;
         able('leave', m.count > 0 && !m.blocked);
         $('status').textContent = m.blocked ? 'Ci sono problemi da risolvere' : m.count ? m.count + (m.count === 1 ? ' modifica' : ' modifiche') : 'Niente è cambiato';
+      }
+      if (m.type === 'note') { $('status').textContent = m.text; able('leave', false); }
+      if (m.type === 'items') {
+        const box = $('items'); box.textContent = '';
+        for (const it of m.items) {
+          const row = document.createElement('div'); row.className = 'item';
+          const name = document.createElement('span'); name.textContent = it.label; row.appendChild(name);
+          for (const [type, text] of [['dup', 'Duplica'], ['del', 'Togli']]) { const b = document.createElement('fig-button'); b.setAttribute('variant', 'secondary'); b.textContent = text; b.addEventListener('click', () => post({ type: type, array: it.array, index: it.index })); row.appendChild(b); }
+          box.appendChild(row);
+        }
       }
       if (m.type === 'left') { able('leave', false); $('status').textContent = 'Lasciato nella pagina «Inizia qui»'; }
       if (m.type === 'error') $('status').textContent = 'Errore: ' + m.text;

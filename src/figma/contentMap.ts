@@ -37,7 +37,7 @@ export function entries(collection: string, id: string, doc: unknown): Entry[] {
 export const sequenceText = (sequence: string[], titles: Record<string, string>) => sequence.map((id) => id + SEQ_SEP + (titles[id] ?? '')).join('\n');
 export const parseSequence = (text: string) => text.split(/\n|↵/).map((l) => l.split('—')[0].trim()).filter(Boolean);
 
-const get = (doc: any, path: (string | number)[]) => path.reduce((o, k) => (o == null ? undefined : o[k]), doc);
+export const get = (doc: any, path: (string | number)[]) => path.reduce((o, k) => (o == null ? undefined : o[k]), doc);
 
 /** Riporta un testo di Figma nel documento. Torna `null` se non cambia nulla, un messaggio se non si può applicare. */
 export function apply(doc: any, dotted: string, text: string): { changed: boolean; error?: string } {

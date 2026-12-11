@@ -63,3 +63,25 @@ describe('rientro da Figma: scene e filmati', () => {
     expect(w(3)).toBeCloseTo(3.5);
   });
 });
+
+describe('rientro da Figma: voci aggiunte e tolte', () => {
+  it('aggiunge una domanda copiandone una, ne cambia il testo, ne toglie un’altra', () => {
+    const bag = loadBag(), list = bag.trials.bilancio.questions, n = list.length, second = list[1].text, third = list[2].text;
+    const r = applyDump(bag, { ops: [{ op: 'add', pointer: '@trials/bilancio#questions', from: 0, to: n }, { op: 'remove', pointer: '@trials/bilancio#questions', at: 1 }], texts: [[`@trials/bilancio#questions.${n}.text`, 'Domanda nuova?']] }, parse);
+    expect(r.problems).toEqual([]);
+    expect(list).toHaveLength(n);
+    expect(list.some((q: any) => q.text === second)).toBe(false);
+    expect(list[1].text).toBe(third);
+    expect(list[n - 1].text).toBe('Domanda nuova?');
+    expect(new Set(list.map((q: any) => q.id ?? q.text)).size).toBe(n);
+    expect(() => parse('trials', bag.trials.bilancio)).not.toThrow();
+  });
+
+  it('rifiuta un’aggiunta che non è in fondo all’elenco e un elenco che non esiste', () => {
+    const bag = loadBag(), n = bag.trials.bilancio.questions.length;
+    const r = applyDump(bag, { ops: [{ op: 'add', pointer: '@trials/bilancio#questions', from: 0, to: n + 3 }, { op: 'remove', pointer: '@trials/bilancio#niente', at: 0 }] }, parse);
+    expect(r.changes).toEqual([]);
+    expect(r.problems).toHaveLength(2);
+    expect(bag.trials.bilancio.questions).toHaveLength(n);
+  });
+});

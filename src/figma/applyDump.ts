@@ -3,7 +3,7 @@
  * o da scripts/figma/diff-content.figma.js): testi e valori delle tavole, variabili del tema, spostamenti nelle scene,
  * tempi dei filmati. Funzione pura sul progetto che riceve: la usano il comando figma:pull, lo Studio e i test.
  */
-import { BREAK, apply, entries, figmaText, parsePointer, parseSequence, sequenceText, toHex, type Entry } from './contentMap';
+import { BREAK, apply, entries, get, figmaText, parsePointer, parseSequence, sequenceText, toHex, type Entry } from './contentMap';
 import { CAMERA, keyTimes, liveClips, motionOf, warp } from './motion';
 
 /** Il progetto come lo vede il rientro: `game` più una mappa id → documento per ogni collezione. */
@@ -12,6 +12,8 @@ export type Dump = {
   count?: number;
   texts?: [string, string][];
   variables?: Record<string, unknown>;
+  /** Voci aggiunte in fondo a un elenco (copiando la voce `from`) o tolte. `pointer` è l'elenco: «@quizzes/x#questions». */
+  ops?: ({ op: 'add'; pointer: string; from: number; to: number } | { op: 'remove'; pointer: string; at: number })[];
   /** Valori già calcolati per un elemento di una scena (assoluti: riapplicarli non cambia nulla). */
   scenes?: { layout: string; element: string; set: Record<string, number | string> }[];
   /** Per ogni frame «Motion · …»: durata, istanti dei fotogrammi chiave per livello, sottotitoli. */
@@ -53,6 +55,19 @@ export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc:
   const note = (collection: string, id: string, text: string) => { const k = collection + '/' + id; if (!changes.has(k)) changes.set(k, { collection, id, notes: [] }); changes.get(k)!.notes.push(text); };
   const docOf = (collection: string, id: string) => (collection === 'game' ? bag.game : bag[collection]?.[id]);
 
+  // 0 · voci aggiunte: prima gli elenchi esterni, poi quelli dentro le voci nuove
+  const depthOf = (p: string) => p.split('#')[1]?.split('.').length ?? 0;
+  const listOf = (pointer: string) => { const p = parsePointer(pointer), d = p && docOf(p.collection, p.id), list = d && get(d, p!.path.split('.').map((k) => (/^\d+$/.test(k) ? Number(k) : k))); return Array.isArray(list) ? { p: p!, list } : undefined; };
+  const ops = dump.ops ?? [];
+  for (const o of ops.filter((x) => x.op === 'add').sort((a: any, b: any) => depthOf(a.pointer) - depthOf(b.pointer) || a.to - b.to) as { pointer: string; from: number; to: number }[]) {
+    const t = listOf(o.pointer);
+    if (!t) { problems.push(`${o.pointer}: non è un elenco del gioco`); continue; }
+    if (t.list[o.from] === undefined || o.to !== t.list.length) { problems.push(`${o.pointer}: voce ${o.to + 1} non aggiunta (l'elenco ha ${t.list.length} voci: il file Figma va riallineato)`); continue; }
+    const copy = structuredClone(t.list[o.from]);
+    if (copy && typeof copy === 'object' && typeof copy.id === 'string') { let k = 2; while (t.list.some((x: any) => x?.id === `${copy.id}-${k}`)) k++; copy.id = `${copy.id}-${k}`; }
+    t.list.push(copy); note(t.p.collection, t.p.id, `${t.p.path}: aggiunta la voce ${o.to + 1} (copia della ${o.from + 1})`);
+  }
+
   // 1 · testi e valori delle tavole
   const expected = allEntries(bag).flatMap((x) => x.entries), current = new Map(expected.map((e) => [e.pointer, figmaText(e.value)])), seen = new Map<string, string>();
   for (const [name, text] of dump.texts ?? []) {
@@ -69,7 +84,14 @@ export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc:
     const r = apply(d, p.path, text);
     if (r.error) problems.push(`${name}: ${r.error}`); else if (r.changed) note(p.collection, p.id, `${p.path}: «${short(current.get(name)!)}» → «${short(text)}»`);
   }
-  if (dump.count !== undefined && dump.count !== expected.length) problems.push(`In Figma ci sono ${dump.count} campi, il gioco ne ha ${expected.length}: le tavole vanno rigenerate (figma:push) dopo il rientro.`);
+  // voci tolte: dal fondo, così le posizioni restano valide
+  for (const o of ops.filter((x) => x.op === 'remove').sort((a: any, b: any) => depthOf(b.pointer) - depthOf(a.pointer) || b.at - a.at) as { pointer: string; at: number }[]) {
+    const t = listOf(o.pointer);
+    if (!t || t.list[o.at] === undefined) { problems.push(`${o.pointer}: la voce ${o.at + 1} da togliere non c'è`); continue; }
+    t.list.splice(o.at, 1); note(t.p.collection, t.p.id, `${t.p.path}: tolta la voce ${o.at + 1}`);
+  }
+  const after = allEntries(bag).reduce((n, x) => n + x.entries.length, 0);
+  if (dump.count !== undefined && dump.count !== after) problems.push(`In Figma ci sono ${dump.count} campi, il gioco ne ha ${after}: le tavole vanno rigenerate (figma:push) dopo il rientro.`);
 
   // 2 · variabili del tema: «colors/accent», «sizes/radius». Se anche il testo sulla tavola è cambiato, vince la variabile.
   const theme = bag.themes?.default;

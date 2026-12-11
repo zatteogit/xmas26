@@ -8,12 +8,14 @@ Qui ci sono gli strumenti che li portano su Figma e li riportano indietro. La pa
 | Pagina Figma | Che cosa contiene | Torna nel gioco? |
 | --- | --- | --- |
 | 1 · Contenuti del gioco | 7 tavole con tutti i testi e i valori (1212 campi): messaggi, dialoghi, quiz e risposte, prezzi, scaletta, sottotitoli, tema | **Sì**, con `npm run figma:pull` |
-| 2 · Scene e filmati | Le 17 scene a 1920×1080 e i 10 filmati «Motion · …» con la timeline di Figma | Gli asset sì (`npm run sync:figma`); posizioni e fotogrammi chiave no: si regolano nello Studio |
+| 2 · Scene e filmati | Le 17 scene a 1920×1080 e i 10 filmati «Motion · …» con la timeline di Figma | Asset (`npm run sync:figma`), posizioni, misure, opacità, tempi dei fotogrammi chiave e sottotitoli **sì**, col plugin |
 | 3 · Schermate di gioco | 51 schermate vere del gioco come livelli modificabili, per tappa | No: servono per ridisegnare l'interfaccia, poi si porta nel codice |
 | 4 · Prove interattive | Livelli di codice (il gioco dal repo, l'autoradio) | No |
 | Variabili «Tema · default», stili «Gioco/…» | Colori, misure e caratteri del tema | Colori e misure **sì**, con `figma:pull` |
 
-Aggiungere o togliere domande, oggetti, scene e battute lo fa un agente nei JSON; poi si rigenerano le tavole.
+Aggiungere o togliere una voce di un elenco (domanda, risposta, battuta, oggetto in vendita…) si fa dal plugin: seleziona un testo della voce sulle tavole, poi «Duplica» o «Togli». La copia finisce in fondo all'elenco e si riscrive a mano; la voce tolta viene nascosta, non cancellata (⌘Z la riporta). Il rientro le applica ai JSON e rifiuta il pacchetto se l'elenco nel repo nel frattempo è cambiato. Dopo un rientro con voci aggiunte o tolte le tavole vanno rigenerate (`npm run figma:push` e reimportazione), perché i numeri delle righe cambiano.
+
+Restano lavoro da agente nei JSON: nuovi documenti interi (una scena, un negozio, un quiz nuovo), nuovi elementi dentro una scena, nuovi fotogrammi chiave.
 
 ## Comandi
 
