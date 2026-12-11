@@ -55,6 +55,10 @@ Che cosa **non** rientra da Figma: livelli aggiunti, cancellati o rinominati, fo
 
 Il sorgente del plugin è in `tools/figma-plugin/` (`code.ts`, `ui.html`): si pubblica con `update_generative_plugin` (id `a259b712-9ddb-48f9-9a0f-3e57c21e3b11`); Figma rifiuta `@ts-nocheck`, `any` esplicito e variabili inutilizzate. Niente chiavi nel plugin: il sorgente è leggibile da chi vi accede.
 
+## Caratteri
+
+Nella raccolta «Tema · default» ci sono tre variabili di testo: `fonts/display`, `fonts/heading`, `fonts/body`. Vi sono agganciati 695 livelli della pagina «3 · Schermate di gioco» e gli stili «Gioco/…»: cambiando il valore (per esempio «Pricedown», «Avenir Next Condensed») cambia tutto. Il connettore non ha quei caratteri, quindi i valori nascono su «Inter» e vanno impostati da un computer che li ha installati, con l'app desktop di Figma. Non rientrano nel gioco: i caratteri del gioco stanno in `content/themes/default.json`.
+
 ## Limiti noti
 
 - Pricedown e Avenir Next Condensed non sono disponibili al connettore: gli stili «Gioco/…» sono nati con Inter. Su un computer che ha i font basta cambiarli nello stile, una volta.
