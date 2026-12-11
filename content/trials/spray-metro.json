@@ -1,0 +1,52 @@
+{
+  "id": "spray-metro",
+  "title": "Il post alla Metro P",
+  "topic": "lavoro",
+  "kind": "spray",
+  "live": false,
+  "challenger": "gg-social",
+  "challengerPose": "pensierosa",
+  "player": "luigi",
+  "intro": "È già online. E qualcuno l’ha pure stampato sul muro della metro.",
+  "spray": {
+    "durationSec": 12,
+    "ask": 1,
+    "holdMs": 520,
+    "paint": 6,
+    "posts": [
+      {
+        "id": "auguri",
+        "author": "@gang.social",
+        "text": "Buon [Nattale|Natale] a tutti i nostri [folouer|follower]! [Qual’è|Qual è] il vostro regalo preferito?"
+      },
+      {
+        "id": "sito",
+        "author": "@gang.social",
+        "text": "Il nuovo sito è [onlain|online]! [Clikka|Clicca] qui e dicci cosa ne [pensi?!?1|pensi]."
+      },
+      {
+        "id": "grazie",
+        "author": "@gang.social",
+        "text": "Grazie ai [colleggi|colleghi] per un anno [incredibbile|incredibile]. Ci vediamo [l’hanno|l’anno] prossimo!"
+      }
+    ]
+  },
+  "successFeedback": "Corretto prima che arrivassero gli screenshot. Quasi.",
+  "failFeedback": "Lo sistemiamo noi. Tu intanto non ricondividere.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 30
+    },
+    {
+      "type": "addXp",
+      "amount": 15
+    }
+  ],
+  "consolationEffects": [
+    {
+      "type": "addXp",
+      "amount": 5
+    }
+  ]
+}

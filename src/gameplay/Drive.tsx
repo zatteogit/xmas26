@@ -4,11 +4,12 @@ import type { Crossing } from './eurPaint';
 import { roadContact } from './roadContact';
 import { createEurVehicleSprites } from './eurVehicles';
 import { TyreMarks } from './tyreMarks';
-import { eurDirections, eurTrafficTrip, eurWrongWay, type TrafficTrip } from './eurRoads';
+import { eurDirections, eurTrafficTrip, eurWrongWay, setEurRoadWidths, type TrafficTrip } from './eurRoads';
 import { approachTrafficSpeed, crossingYield, roadProjection, trafficSpeed } from './traffic';
 import { carMotion, createCarDynamics } from './carPhysics';
 import { lightCity } from './cityLight';
-import { drawEurMaterials, drawEurVector, eurMaterials, eurPaintAt, eurRadarRoads, eurTerrain } from './eurVector';
+import { drawEurMaterials, drawEurVector, eurPaintAt, eurRadarRoads, eurTerrain, type EurMapStyle } from './eurVector';
+import { channels, fillText, resolvePalette, tint } from './drivePalette';
 /** Guida libera in città, vista dall'alto (Phaser). Il GPS indica la strada; se serve prende il volante: l'arrivo è garantito. */
 import Phaser from 'phaser';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -45,8 +46,8 @@ type Pedestrian = {
 
 // Passo massimo per forze e collisioni anche a bassa frequenza di rendering.
 const PHYSICS_STEP = 1 / 120;
-/** Oltre questa frazione della durata prevista il GPS porta a destinazione comunque. */
-const DEADLINE = 1.2;
+/** Base bianca delle sagome che Phaser colora con una tinta: non è un colore di scena. */
+const TINT_BASE = 0xffffff;
 
 function footprint(img: Phaser.GameObjects.Image, x: number, y: number, heading: number, rotated = false) {
   const length = rotated ? img.displayHeight : img.displayWidth;
@@ -59,7 +60,10 @@ type Tune = { mods: Record<CarStat, number>; paint?: string; bonus: number };
 
 function createScene(project: Project, route: Route, city: World, controls: Controls, hooks: Hooks, tune: Tune) {
   const theme = activeTheme(project);
-  const col = (name: string, fallback: string) => hexToNumber(tokenColor(theme, name, fallback));
+  // Scritte, colori e regia arrivano dai contenuti della città; i token del tema sono già risolti in #hex.
+  const P = resolvePalette(city.def.palette, theme);
+  const { ui: UI, camera: CAM, trafficTuning: TT, sizes: SZ, police: PO, guidance: GD, textures: TX, monuments: MONUMENTS } = city.def;
+  const mapStyle: EurMapStyle = { palette: P, monuments: MONUMENTS, curb: city.def.roads.curb, textures: TX };
   const { main, roadWidth } = city; const last = main.length - 1; const end = main[last];
   const K = city.def.vehicleScale, V = K * city.def.speedScale, ground = city.def.ground, S = city.def.worldScale;
   const up = (k: CarStat) => 1 + tune.mods[k] / 100, H0 = city.def.handling;
@@ -74,8 +78,8 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
   const toKmh = (speed: number) => vector ? speed * 3.6 / worldPerMetre : speed * .16 / V;
   const TOP = (vector ? 94 / .85 * worldPerMetre / 3.6 : 780 * V) * H.topSpeed;
   const RADIUS = vector ? .77 * worldPerMetre : 44 * K;
-  const boundaryBand = 44 * S;
-  const arriveRadius = vector ? roadWidth * 1.28 : roadWidth * .6 + RADIUS;
+  const boundaryBand = GD.boundary * S;
+  const arriveRadius = vector ? roadWidth * GD.arriveRadius : roadWidth * .6 + RADIUS;
   const toMeters = (distance: number) => Math.round(distance / (vector ? worldPerMetre : 12 * K));
   const turns = vector ? routeTurns(main) : [];
   const routeStep = city.mainLength / last;
@@ -84,7 +88,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
     return [0, .25, .5, .75, 1].every(t => !eurPaintAt((prev.x + (p.x - prev.x) * t) / S, (prev.y + (p.y - prev.y) * t) / S));
   }) : [];
   const setup = { ...H, classic: vector, offroad: vector ? Math.min(.38, H.offroad) : H.offroad, speedScale: V, topSpeed: TOP / V };
-  const dynamics = (length = 2.97 * worldPerMetre, width = 1.32 * worldPerMetre) => createCarDynamics(vector ? {
+  const dynamics = (length = SZ.player.length * worldPerMetre, width = SZ.player.width * worldPerMetre) => createCarDynamics(vector ? {
     length: length / (100 * V),
     width: width / (100 * V),
     wheelbase: length * .62 / (100 * V),
@@ -93,8 +97,8 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
     fontFamily: theme.fonts.heading ?? theme.fonts.body,
     fontSize: `${Math.round(size * K * (vector ? .5 : 1))}px`,
     fontStyle: 'bold',
-    color: tokenColor(theme, 'text'),
-    stroke: tokenColor(theme, 'bg'),
+    color: P.hud.text,
+    stroke: P.hud.textOutline,
     strokeThickness: Math.round(stroke * K * (vector ? .5 : 1)),
     resolution: vector ? 6 : 1,
   });
@@ -102,7 +106,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
     showMapTiles?: (cam: Phaser.Cameras.Scene2D.Camera) => void;
     nightLights: (Phaser.GameObjects.Image | Phaser.GameObjects.Arc)[] = [];
     dayApplied?: boolean;
-    tyreMarks = new TyreMarks();
+    tyreMarks = new TyreMarks({ ...city.def.tyreMarks, color: tint(P.effects.tyreMarks) });
     skidAmount = 0; nextSmoke = 0;
     police?: Npc;
     policeTarget?: number; policeScanAt = 0; policeDispatchAt = 0; sirenAt = 0;
@@ -139,10 +143,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
     holes: { x: number; y: number; hit: number }[] = []; wardens: { x: number; y: number; last: number }[] = [];
 
     preload() {
-      if (vector) for (const material of eurMaterials) {
-        this.load.image(`eur-${material}`, `${import.meta.env.BASE_URL}eur/${material}.webp`);
-      }
-      for (const id of ['char.luigi.walk-head', route.vehicle, route.pickupAsset, ...route.quests.flatMap((q) => { const c = project.characters[q.character]; return c ? [c.avatar] : []; }), ...(ground ? [city.def.background] : []), ...city.landmarks.flatMap((l) => (l.image ? [l.image] : []))]) {
+      for (const id of new Set([...(vector ? [TX.asphalt, TX.grass, TX.stone] : []), TX.walkHead, route.vehicle, route.pickupAsset, ...route.quests.flatMap((q) => { const c = project.characters[q.character]; return c ? [c.avatar] : []; }), ...(ground ? [city.def.background] : []), ...city.landmarks.flatMap((l) => (l.image ? [l.image] : []))])) {
         const url = assetUrl(project, id); if (!url) continue;
         const a = project.manifest.assets[id];
         if (a.path.endsWith('.svg')) this.load.svg(id, url, { width: a.width, height: a.height }); else this.load.image(id, url);
@@ -152,7 +153,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
     create() {
       if (import.meta.env.DEV) (window as unknown as { __drive?: unknown }).__drive = this; // solo in sviluppo: i test guardano dentro la scena
       const g = this.add.graphics().setDepth(vector ? -20 : 0);
-      g.fillStyle(col('grass', '#2f6f5e'), 1).fillRect(-3000, -3000, city.width + 6000, city.height + 6000); // prato oltre i confini: la camera non si blocca ai bordi
+      g.fillStyle(tint(P.classic.grass), 1).fillRect(-3000, -3000, city.width + 6000, city.height + 6000); // prato oltre i confini: la camera non si blocca ai bordi
       const lamps: { x: number; y: number; roadX: number; roadY: number; angle: number }[] = [];
       if (L.lamps > 0) {
         const spacing = L.lamps * S;
@@ -173,28 +174,28 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         }
       }
       if (vector) {
-        const { width, height, surface, trees } = eurTerrain();
+        const { width, height, surface, trees } = eurTerrain(mapStyle.curb);
         this.mw = width; this.mh = height; this.mask = surface;
         if (walkIn) this.footGoal = eurWalkIn(end,{x:walkIn.toward.x*S,y:walkIn.toward.y*S},S,(x,y)=>this.under(x,y));
-        const night = drawEurVector(this, S, { length: L.shadow, opacity: L.shadowOpacity }, trees);
-        const day = drawEurVector(this, S, { length: L.shadow * 1.5, opacity: .43 }, trees, true);
+        const night = drawEurVector(this, S, { length: L.shadow, opacity: L.shadowOpacity }, trees, false, mapStyle);
+        const day = drawEurVector(this, S, { length: L.shadow * L.dayShadowScale, opacity: L.dayShadowOpacity }, trees, true, mapStyle);
         let lastDay: boolean | undefined;
         this.showMapTiles = (cam) => {
           if (lastDay !== controls.day) (controls.day ? night : day)(cam, false);
           (controls.day ? day : night)(cam);
           lastDay = controls.day;
         };
-        createEurVehicleSprites(this);
-        createEurPeopleSprites(this);
-        createLuigiWalkSprites(this,controls.outfit,controls.hat);
-        drawEurMaterials(this, S, surface);
+        createEurVehicleSprites(this, P.vehicles);
+        createEurPeopleSprites(this, P.people);
+        createLuigiWalkSprites(this,P.people.luigi,TX.walkHead,controls.outfit,controls.hat);
+        drawEurMaterials(this, S, surface, mapStyle);
         const fade = document.createElement('canvas');
         fade.width = 96; fade.height = 1;
         const edge = fade.getContext('2d')!;
         const gradient = edge.createLinearGradient(0, 0, 96, 0);
-        gradient.addColorStop(0, '#131b24f0');
-        gradient.addColorStop(.4, '#131b24a0');
-        gradient.addColorStop(1, '#131b2400');
+        gradient.addColorStop(0, P.map.edgeFade + 'f0');
+        gradient.addColorStop(.4, P.map.edgeFade + 'a0');
+        gradient.addColorStop(1, P.map.edgeFade + '00');
         edge.fillStyle = gradient; edge.fillRect(0, 0, 96, 1);
         this.textures.addCanvas('eur-edge-fade', fade);
         for (const [x, y, angle, length] of [
@@ -227,10 +228,10 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         this.add.image(0, 0, L.relief > 0 ? key : city.def.background)
           .setOrigin(0).setDisplaySize(city.width, city.height).setTint(hexToNumber(L.tint));
         if (L.relief === 0 && L.shadow > 0) {
-          const m = this.mask, w = this.mw, h = this.mh, sh = cx.createImageData(w, h), n = Math.round(L.shadow);
+          const m = this.mask, w = this.mw, h = this.mh, sh = cx.createImageData(w, h), n = Math.round(L.shadow), shade = channels(P.classic.mapShadow);
           for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
             const i = y * w + x; if (m[i] === SOLID) continue;
-            for (let k = 1; k <= n; k++) { const sx = x - k, sy = y - k; if (sx < 0 || sy < 0) break; if (m[sy * w + sx] === SOLID) { sh.data[i * 4 + 3] = 255 * (1 - (k - 1) / (n * 1.6)); sh.data[i * 4] = 30; sh.data[i * 4 + 2] = 60; break; } }
+            for (let k = 1; k <= n; k++) { const sx = x - k, sy = y - k; if (sx < 0 || sy < 0) break; if (m[sy * w + sx] === SOLID) { sh.data[i * 4 + 3] = 255 * (1 - (k - 1) / (n * 1.6)); sh.data.set(shade, i * 4); break; } }
           }
           const raw = document.createElement('canvas'); raw.width = w; raw.height = h; raw.getContext('2d')!.putImageData(sh, 0, 0);
           cx.clearRect(0, 0, w, h); cx.filter = 'blur(1.1px)'; cx.drawImage(raw, 0, 0); cx.filter = 'none'; // bordo morbido: niente scalini
@@ -239,13 +240,13 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
           this.add.image(0, 0, 'city-shade').setOrigin(0).setDisplaySize(city.width, city.height).setAlpha(L.shadowOpacity);
         }
       } else {
-        const fills = { water: col('water', '#6fb7d9'), park: col('park', '#6aa86f'), plaza: col('sidewalk', '#cfc8b8') };
+        const fills = { water: tint(P.classic.water), park: tint(P.classic.park), plaza: tint(P.classic.plaza) };
         for (const a of city.areas) g.fillStyle(fills[a.kind], 1).fillPoints(a.points.map((p) => new Phaser.Math.Vector2(p.x, p.y)), true);
         const stroke = (width: number, color: number, alpha = 1) => { g.lineStyle(width, color, alpha); for (const r of city.roads) g.strokePoints(r.map((p) => new Phaser.Math.Vector2(p.x, p.y)), false, false); };
-        stroke(roadWidth + 68, col('sidewalk', '#b9b3c9')); stroke(roadWidth, col('road', '#3b3350'));
+        stroke(roadWidth + 68, tint(P.classic.sidewalk)); stroke(roadWidth, tint(P.classic.road));
         // Giunzioni tonde: senza, gli incroci e le curve mostrano spigoli vuoti.
-        g.fillStyle(col('road', '#3b3350'), 1); for (const r of city.roads) for (const p of [r[0], r.at(-1)!]) g.fillCircle(p.x, p.y, roadWidth / 2);
-        g.lineStyle(7, col('roadLine', '#ffd23f'), 0.75);
+        g.fillStyle(tint(P.classic.road), 1); for (const r of city.roads) for (const p of [r[0], r.at(-1)!]) g.fillCircle(p.x, p.y, roadWidth / 2);
+        g.lineStyle(7, tint(P.classic.roadLine), 0.75);
         for (const r of city.roads) for (let i = 0; i < r.length - 1; i++) {
           const a = r[i], b = r[i + 1], len = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / (len || 1), uy = (b.y - a.y) / (len || 1);
           if (len < 60) { if (i % 6 < 3) g.lineBetween(a.x, a.y, b.x, b.y); continue; }
@@ -254,12 +255,12 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       }
       this.skid = this.add.graphics(); this.gps = this.add.graphics();
       // Destinazione: piazzola, faro pulsante e nome.
-      this.add.circle(end.x, end.y, (vector ? arriveRadius : roadWidth * .75), col('accent2', '#ffd23f'), vector ? .14 : .3);
-      this.beacon = this.add.circle(end.x, end.y, (vector ? arriveRadius : roadWidth * .5)).setStrokeStyle(vector ? 4 : 12, col('accent2', '#ffd23f'), 1);
+      this.add.circle(end.x, end.y, (vector ? arriveRadius : roadWidth * .75), tint(P.hud.destination), vector ? .14 : .3);
+      this.beacon = this.add.circle(end.x, end.y, (vector ? arriveRadius : roadWidth * .5)).setStrokeStyle(vector ? 4 : 12, tint(P.hud.destination), 1);
       if (this.footGoal) {
         const {x,y}=this.footGoal;
-        const ring=this.add.circle(0,0,1.42*worldPerMetre,0x78dedf,.23).setStrokeStyle(.16*worldPerMetre,0x9be8ec);
-        const dot=this.add.circle(0,0,.33*worldPerMetre,0xb5faf2,.94);
+        const ring=this.add.circle(0,0,1.42*worldPerMetre,tint(P.hud.footGoal),.23).setStrokeStyle(.16*worldPerMetre,tint(P.hud.footPath));
+        const dot=this.add.circle(0,0,.33*worldPerMetre,tint(P.hud.footDot),.94);
         this.footMarker=this.add.container(x,y,[ring,dot]).setDepth(5).setVisible(false);
         this.tweens.add({targets:ring,scale:1.35,alpha:.45,duration:670,yoyo:true,repeat:-1});
       }
@@ -272,30 +273,30 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       }
       for (const i of this.items) this.tweens.add({ targets: i.img, scale: i.img.scale * 1.15, duration: 500, yoyo: true, repeat: -1 });
 
-      const shadow = this.add.graphics(); shadow.fillStyle(0x000000, 0.28);
+      const shadow = this.add.graphics(); shadow.fillStyle(tint(P.classic.shade), 0.28);
       for (const b of city.buildings) shadow.fillRect(b.x + 16, b.y + 20, b.w, b.h);
 
       // Sagoma delle auto del traffico: bianca, colorata poi con una tinta diversa per ciascuna.
-      const shape = this.make.graphics({}, false); shape.fillStyle(0xffffff, 1).fillRoundedRect(0, 0, 128, 70, 20); shape.fillStyle(0x222233, 1).fillRoundedRect(26, 9, 26, 52, 7).fillRoundedRect(84, 11, 20, 48, 7);
+      const shape = this.make.graphics({}, false); shape.fillStyle(TINT_BASE, 1).fillRoundedRect(0, 0, 128, 70, 20); shape.fillStyle(tint(P.classic.vehicleGlass), 1).fillRoundedRect(26, 9, 26, 52, 7).fillRoundedRect(84, 11, 20, 48, 7);
       shape.generateTexture('npc', 128, 70); shape.destroy();
       // Traffico: auto che vanno avanti e indietro sulle altre strade, tenendo la destra.
-      const rand = rng(city.def.seed * 7919 + 13); const paint = [col('ok', '#3ddc97'), col('muted', '#c9bfe0'), col('ko', '#ff6b6b'), col('text', '#ffffff')];
+      const rand = rng(city.def.seed * 7919 + 13); const paint = P.classic.carPaints.map(tint);
       const tex = (key: string, w: number, h: number, draw: (s: Phaser.GameObjects.Graphics) => void) => { const s = this.make.graphics({}, false); draw(s); s.generateTexture(key, w, h); s.destroy(); };
-      tex('scooter', 76, 34, (s) => { s.fillStyle(0xffffff, 1).fillRoundedRect(0, 10, 76, 14, 7); s.fillStyle(0x222233, 1).fillEllipse(34, 17, 22, 30); s.fillStyle(0xf2f2f2, 1).fillCircle(38, 17, 9); });
-      tex('bus', 250, 78, (s) => { s.fillStyle(0xffffff, 1).fillRoundedRect(0, 0, 250, 78, 14); s.fillStyle(0x222233, 1).fillRoundedRect(216, 8, 22, 62, 6); for (let x = 22; x < 200; x += 44) s.fillRoundedRect(x, 5, 30, 8, 3).fillRoundedRect(x, 65, 30, 8, 3); });
-      tex('walker', 44, 44, (s) => { s.fillStyle(0xffffff, 1).fillEllipse(20, 22, 20, 38); s.fillStyle(0x3a2a20, 1).fillCircle(23, 22, 10); });
-      tex('vigile', 52, 52, (s) => { s.fillStyle(0x24345c, 1).fillEllipse(24, 26, 22, 40); s.fillStyle(0xffffff, 1).fillCircle(27, 26, 12); s.fillStyle(0xd22b2b, 1).fillCircle(40, 6, 6); });
+      tex('scooter', 76, 34, (s) => { s.fillStyle(TINT_BASE, 1).fillRoundedRect(0, 10, 76, 14, 7); s.fillStyle(tint(P.classic.vehicleGlass), 1).fillEllipse(34, 17, 22, 30); s.fillStyle(tint(P.classic.helmet), 1).fillCircle(38, 17, 9); });
+      tex('bus', 250, 78, (s) => { s.fillStyle(TINT_BASE, 1).fillRoundedRect(0, 0, 250, 78, 14); s.fillStyle(tint(P.classic.vehicleGlass), 1).fillRoundedRect(216, 8, 22, 62, 6); for (let x = 22; x < 200; x += 44) s.fillRoundedRect(x, 5, 30, 8, 3).fillRoundedRect(x, 65, 30, 8, 3); });
+      tex('walker', 44, 44, (s) => { s.fillStyle(tint(P.classic.walker), 1).fillEllipse(20, 22, 20, 38); s.fillStyle(tint(P.classic.walkerHair), 1).fillCircle(23, 22, 10); });
+      tex('vigile', 52, 52, (s) => { s.fillStyle(tint(P.classic.warden), 1).fillEllipse(24, 26, 22, 40); s.fillStyle(tint(P.classic.wardenCap), 1).fillCircle(27, 26, 12); s.fillStyle(tint(P.classic.wardenPaddle), 1).fillCircle(40, 6, 6); });
       // I veicoli dell'EUR viaggiano nella rete stradale direzionale.
       const spawn = (kind: Npc['kind'], count: number, key: string, speed: number, r: number, tint: (i: number) => number) => {
         for (let i = 0; i < count && city.roads.length > 1; i++) {
           const road = 1 + Math.floor(rand() * (city.roads.length - 1)); const line = city.roads[road];
           let len = 0; for (let k = 1; k < line.length; k++) len += Math.hypot(line[k].x - line[k - 1].x, line[k].y - line[k - 1].y);
-          const d = rand() * len, dir = rand() < .5 ? 1 : -1, cruise = (vector ? (31 + rand() * 19) * worldPerMetre / 3.6 : (200 + rand() * 160) * V) * speed;
-          const sprite = !vector ? key : kind === 'auto' ? `eur-auto-${i % 4}` : `eur-${kind}`;
+          const d = rand() * len, dir = rand() < .5 ? 1 : -1, cruise = (vector ? (TT.speedKmh + rand() * TT.speedSpreadKmh) * worldPerMetre / 3.6 : (200 + rand() * 160) * V) * speed;
+          const sprite = !vector ? key : kind === 'auto' ? `eur-auto-${i % P.vehicles.bodies.length}` : `eur-${kind}`;
           const img = this.add.image(0, 0, sprite);
           if (vector) {
-            const size = kind === 'bus' ? [10.8, 2.55] : kind === 'scooter' ? [1.95, .82] : [4.25, 1.78];
-            img.setDisplaySize(size[0] * worldPerMetre, size[1] * worldPerMetre);
+            const size = kind === 'bus' ? SZ.bus : kind === 'scooter' ? SZ.scooter : SZ.car;
+            img.setDisplaySize(size.length * worldPerMetre, size.width * worldPerMetre);
           } else img.setScale(K).setTint(tint(i));
           const npc: Npc = { kind, road, len, d, dir, speed: cruise, cruise, r, phase: rand() * 6, scared: 0, x: -9999, y: -9999, img };
           if (vector) {
@@ -309,8 +310,8 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         }
       };
       spawn('auto', city.def.traffic, 'npc', 1, 52 * K, (i) => paint[i % paint.length]);
-      spawn('scooter', ST.scooters, 'scooter', vector ? .86 : 1.5, 26 * K, (i) => paint[(i + 1) % paint.length]);
-      spawn('bus', ST.buses, 'bus', 0.55, 96 * K, () => col('ko', '#c8402f'));
+      spawn('scooter', ST.scooters, 'scooter', vector ? TT.scooterPace : 1.5, 26 * K, (i) => paint[(i + 1) % paint.length]);
+      spawn('bus', ST.buses, 'bus', TT.busPace, 96 * K, () => tint(P.classic.bus));
 
       // Vita di strada lungo il percorso: buche, auto in doppia fila con le quattro frecce, vigili sul marciapiede.
       const along = (count: number, lateral: (side: number) => number, place: (pose: { x: number; y: number; angle: number }, i: number) => void) => {
@@ -323,15 +324,15 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       const holes = this.add.graphics();
       along(ST.potholes, (sd) => sd * rand() * roadWidth * 0.2, (q) => {
         if (this.under(q.x, q.y) !== ROAD) return;
-        holes.fillStyle(0x000000, 0.2).fillEllipse(q.x, q.y, 58 * K, 40 * K); holes.fillStyle(0x1c1626, 0.6).fillEllipse(q.x + 2 * K, q.y + 2 * K, 44 * K, 28 * K);
+        holes.fillStyle(tint(P.map.potholeRim), 0.2).fillEllipse(q.x, q.y, 58 * K, 40 * K); holes.fillStyle(tint(P.map.pothole), 0.6).fillEllipse(q.x + 2 * K, q.y + 2 * K, 44 * K, 28 * K);
         this.holes.push({ x: q.x, y: q.y, hit: -9 });
       });
       along(ST.doubleParked, (sd) => sd * roadWidth * 0.34, (q, i) => {
         if (this.under(q.x, q.y) !== ROAD) return;
-        const img = this.add.image(q.x, q.y, vector ? `eur-auto-${(i + 2) % 4}` : 'npc').setScale(K).setRotation(q.angle);
-        if (vector) img.setDisplaySize(4.25 * worldPerMetre, 1.78 * worldPerMetre);
+        const img = this.add.image(q.x, q.y, vector ? `eur-auto-${(i + 2) % P.vehicles.bodies.length}` : 'npc').setScale(K).setRotation(q.angle);
+        if (vector) img.setDisplaySize(SZ.car.length * worldPerMetre, SZ.car.width * worldPerMetre);
         else img.setTint(paint[(i + 2) % paint.length]);
-        const hazard = this.add.graphics().setPosition(q.x, q.y).setRotation(q.angle); hazard.fillStyle(0xffa320, 1);
+        const hazard = this.add.graphics().setPosition(q.x, q.y).setRotation(q.angle); hazard.fillStyle(tint(P.lights.hazard), 1);
         for (const [hx, hy] of [[-58, -30], [-58, 30], [58, -30], [58, 30]]) hazard.fillCircle(hx * K, hy * K, 9 * K);
         this.tweens.add({ targets: hazard, alpha: 0.05, duration: 380, yoyo: true, repeat: -1 });
         this.parked.push({ img, x: q.x, y: q.y, heading: q.angle, rot: 0, hazard });
@@ -352,7 +353,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
           const style=(['rose','sand','mint'] as const)[i%3];
           const img=this.person(style,p.x,p.y).setRotation(p.angle);
           this.pedestrians.push({img,style,path,d:path.length*progress,dir:zebra||rand()>.5 ? 1 : -1,
-            pace:(1.1+rand()*.35)*worldPerMetre,crossing:!!zebra,holdUntil:0,chatUntil:0,nextChat:0});
+            pace:(TT.pedestrianPace+rand()*TT.pedestrianPaceSpread)*worldPerMetre,crossing:!!zebra,holdUntil:0,chatUntil:0,nextChat:0});
         }
         // Un passante alla sosta dà indicazioni anche quando il traffico è lontano.
         if (this.footGoal) {
@@ -371,15 +372,15 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       // Sfide di strada: qualcuno aspetta sul marciapiede. Fermarsi è una scelta: il GPS tira dritto.
       for (const q of route.quests) {
         const pos = poseOnRoute(main, q.at, q.offset * roadWidth * 0.5), who = project.characters[q.character], size = 150 * K;
-        const ring = this.add.circle(pos.x, pos.y, size * 0.62).setStrokeStyle(10 * K, col('accent', '#ff3d81'), 1);
+        const ring = this.add.circle(pos.x, pos.y, size * 0.62).setStrokeStyle(10 * K, tint(P.hud.quest), 1);
         this.tweens.add({ targets: ring, scale: 1.5, alpha: 0, duration: 900, repeat: -1 });
-        this.add.circle(pos.x, pos.y, size * 0.56, col('accent', '#ff3d81'), 1);
+        this.add.circle(pos.x, pos.y, size * 0.56, tint(P.hud.quest), 1);
         if (who && this.textures.exists(who.avatar)) { // ritratto tondo: ritagliato su una tela, così vale con qualsiasi motore grafico
           const key = `quest.${q.id}`, src = this.textures.get(who.avatar).getSourceImage() as HTMLImageElement, side = Math.min(src.width, src.height);
           if (!this.textures.exists(key)) { const c = this.textures.createCanvas(key, 256, 256)!; const x = c.getContext(); x.beginPath(); x.arc(128, 128, 128, 0, Math.PI * 2); x.clip(); x.drawImage(src, (src.width - side) / 2, 0, side, side, 0, 0, 256, 256); c.refresh(); }
           this.add.image(pos.x, pos.y, key).setDisplaySize(size, size);
         }
-        const tag = this.add.text(pos.x, pos.y - size * 0.95, q.label || (who?.name ?? ''), { ...label(76, 14), color: tokenColor(theme, 'accent2') }).setOrigin(0.5).setDepth(50);
+        const tag = this.add.text(pos.x, pos.y - size * 0.95, q.label || (who?.name ?? ''), { ...label(76, 14), color: P.hud.textHighlight }).setOrigin(0.5).setDepth(50);
         this.tweens.add({ targets: tag, y: tag.y - 14 * K, duration: 600, yoyo: true, repeat: -1 });
         this.quests.push({ x: pos.x, y: pos.y, outcome: q.outcome, label: q.label || (who?.name ?? '') });
       }
@@ -400,19 +401,19 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         const haloSize = roadWidth * (3 - L.relief);
         this.nightLights.push(this.add.image(x, y, 'light').setDisplaySize(haloSize, haloSize).setTint(lampTint)
           .setAlpha(.3 * L.glow).setDepth(vector ? -10.6 : 0).setBlendMode(Phaser.BlendModes.ADD));
-        this.nightLights.push(this.add.circle(x, y, roadWidth * .047, 0xfff4d6, .95));
+        this.nightLights.push(this.add.circle(x, y, roadWidth * .047, tint(P.lights.lampBulb), .95));
       }
       if (L.glow > 0) {
-        for (const n of this.npcs) n.light = this.add.image(-9999, -9999, 'light').setDisplaySize(230 * K, 230 * K).setTint(0xfff0c0).setAlpha(0.55 * L.glow).setDepth(vector ? -10.6 : 0).setBlendMode(Phaser.BlendModes.ADD);
-        this.halo = this.add.image(this.x, this.y, 'light').setDisplaySize(520 * K, 520 * K).setTint(0xfff0c0).setAlpha(0.5 * L.glow).setDepth(vector ? -10.6 : 0).setBlendMode(Phaser.BlendModes.ADD);
+        for (const n of this.npcs) n.light = this.add.image(-9999, -9999, 'light').setDisplaySize(230 * K, 230 * K).setTint(tint(P.lights.headlightGlow)).setAlpha(0.55 * L.glow).setDepth(vector ? -10.6 : 0).setBlendMode(Phaser.BlendModes.ADD);
+        this.halo = this.add.image(this.x, this.y, 'light').setDisplaySize(520 * K, 520 * K).setTint(tint(P.lights.headlightGlow)).setAlpha(0.5 * L.glow).setDepth(vector ? -10.6 : 0).setBlendMode(Phaser.BlendModes.ADD);
       }
       if (vector) {
         const pos = poseOnRoute(main, .3);
-        const img = this.add.image(pos.x, pos.y, 'eur-police').setDisplaySize(4.45 * worldPerMetre, 1.82 * worldPerMetre).setRotation(pos.angle);
+        const img = this.add.image(pos.x, pos.y, 'eur-police').setDisplaySize(SZ.police.length * worldPerMetre, SZ.police.width * worldPerMetre).setRotation(pos.angle);
         const beacon = this.textures.exists('light') ? this.add.image(pos.x, pos.y, 'light').setDisplaySize(45 * S, 45 * S)
-          .setTint(0x398cff).setDepth(-10.6).setBlendMode(Phaser.BlendModes.ADD).setVisible(false) : undefined;
+          .setTint(tint(P.lights.policeBeacon)).setDepth(-10.6).setBlendMode(Phaser.BlendModes.ADD).setVisible(false) : undefined;
         this.police = { kind: 'police', road: 0, len: city.mainLength, d: city.mainLength * .3, dir: 1,
-          speed: 38 * worldPerMetre / 3.6, cruise: 52 * worldPerMetre / 3.6, r: 52 * K, x: pos.x, y: pos.y, phase: 0, scared: 0, img, beacon };
+          speed: PO.patrolKmh * worldPerMetre / 3.6, cruise: PO.pursuitKmh * worldPerMetre / 3.6, r: 52 * K, x: pos.x, y: pos.y, phase: 0, scared: 0, img, beacon };
         const trip = eurTrafficTrip(pos, S, this.trafficRandom);
         if (trip?.length) {
           this.installTrip(this.police, trip, .09);
@@ -421,13 +422,13 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
           img.destroy(); beacon?.destroy(); this.police = undefined;
         }
       }
-      const puff = this.make.graphics({}, false); puff.fillStyle(0xffffff, 1).fillCircle(16, 16, 16); puff.generateTexture('puff', 32, 32); puff.destroy();
+      const puff = this.make.graphics({}, false); puff.fillStyle(TINT_BASE, 1).fillCircle(16, 16, 16); puff.generateTexture('puff', 32, 32); puff.destroy();
       this.puffs = this.add.particles(0, 0, 'puff', { lifespan: 520, speed: { min: 10 * K, max: 60 * K }, scale: { start: 0.5 * K, end: 2 * K }, alpha: { start: 0.42, end: 0 }, emitting: false });
       const vehicle = classic ? 'eur-cinquecento' : route.vehicle;
       const a = project.manifest.assets[route.vehicle];
-      const cw = classic ? 2.97 * worldPerMetre : vector ? 1.78 * worldPerMetre : (a ? (136 * a.width) / a.height : 80) * K;
-      const chh = classic ? 1.32 * worldPerMetre : vector ? 4.25 * worldPerMetre : 136 * K;
-      this.carShadow = this.add.image(this.x, this.y, vehicle).setDisplaySize(cw, chh).setTint(0x1a0f30).setAlpha(0.38); this.carShadow.tintMode = Phaser.TintModes.FILL;
+      const cw = classic ? SZ.player.length * worldPerMetre : vector ? SZ.car.width * worldPerMetre : (a ? (136 * a.width) / a.height : 80) * K;
+      const chh = classic ? SZ.player.width * worldPerMetre : vector ? SZ.car.length * worldPerMetre : 136 * K;
+      this.carShadow = this.add.image(this.x, this.y, vehicle).setDisplaySize(cw, chh).setTint(tint(P.effects.carShadow)).setAlpha(0.38); this.carShadow.tintMode = Phaser.TintModes.FILL;
       if (L.headlights) {
         const key = 'headlight-pair';
         if (this.textures.exists(key)) this.textures.remove(key);
@@ -439,9 +440,9 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
           ctx.translate(x, 131);
           ctx.scale(.37, 1);
           const light = ctx.createRadialGradient(0, 0, 2, 0, 0, 118);
-          light.addColorStop(0, '#fff3ce96');
-          light.addColorStop(.4, '#ffdba84d');
-          light.addColorStop(1, '#ffdba800');
+          light.addColorStop(0, P.lights.beamCore + '96');
+          light.addColorStop(.4, P.lights.beam + '4d');
+          light.addColorStop(1, P.lights.beam + '00');
           ctx.fillStyle = light;
           ctx.fillRect(-120, -120, 240, 240);
           ctx.restore();
@@ -449,7 +450,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         this.textures.addCanvas(key, canvas);
         if (vector && this.textures.exists('light')) {
           this.rearGlow = this.add.image(this.x, this.y, 'light').setDisplaySize(78 * K, 68 * K)
-            .setTint(0xff3654).setAlpha(.16).setDepth(-10.6).setBlendMode(Phaser.BlendModes.ADD);
+            .setTint(tint(P.lights.brake)).setAlpha(.16).setDepth(-10.6).setBlendMode(Phaser.BlendModes.ADD);
         }
         this.beamsReach = 355 * K;
         this.beams = this.add.image(this.x, this.y, key).setOrigin(.5, 1.02).setDepth(vector ? -10.6 : 0)
@@ -459,38 +460,38 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       if (tune.paint) this.car.setTint(hexToNumber(tune.paint));
       this.ride = { img: this.car, x: this.x, y: this.y, heading: 0, rot: classic ? 0 : Math.PI / 2 };
       this.walker = vector ? this.add.image(this.x,this.y,luigiWalkTexture(controls.outfit,controls.hat))
-        .setDisplaySize(1.31*worldPerMetre,1.04*worldPerMetre).setDepth(4).setVisible(false)
+        .setDisplaySize(SZ.walker.length*worldPerMetre,SZ.walker.width*worldPerMetre).setDepth(4).setVisible(false)
         : this.person('driver',this.x,this.y).setVisible(false);
       this.heading = poseOnRoute(main, 0).angle; this.rail = controls.autopilot;
 
-      const top = this.add.graphics(); const tones = [col('building', '#e9dfc8'), col('buildingAlt', '#d7c7ea'), col('buildingShade', '#f6f1e6'), col('buildingWarm', '#d8ccb6')];
+      const top = this.add.graphics(); const tones = P.classic.buildings.map(tint), shade = tint(P.classic.shade), gloss = tint(P.classic.highlight);
       for (const b of city.buildings) {
         if (b.tone < 0) continue; // i luoghi riconoscibili si disegnano a parte
         top.fillStyle(tones[b.tone % tones.length], 1).fillRect(b.x, b.y, b.w, b.h);
-        top.fillStyle(0xffffff, 0.16).fillRect(b.x + 14, b.y + 14, b.w - 28, b.h - 28);
-        top.fillStyle(0x000000, 0.18).fillRect(b.x + b.w * 0.6, b.y + b.h * 0.2, b.w * 0.2, b.h * 0.16);
+        top.fillStyle(gloss, 0.16).fillRect(b.x + 14, b.y + 14, b.w - 28, b.h - 28);
+        top.fillStyle(shade, 0.18).fillRect(b.x + b.w * 0.6, b.y + b.h * 0.2, b.w * 0.2, b.h * 0.16);
       }
-      for (const t of city.trees) { top.fillStyle(0x000000, 0.22).fillCircle(t.x + 10, t.y + 12, t.r); top.fillStyle(col('tree', '#1f8f63'), 1).fillCircle(t.x, t.y, t.r); top.fillStyle(0xffffff, 0.12).fillCircle(t.x - t.r * 0.25, t.y - t.r * 0.25, t.r * 0.45); }
-      const paintOf = (c: string) => hexToNumber(c.startsWith('token:') ? tokenColor(theme, c.slice(6), '#f4efe2') : c);
+      for (const t of city.trees) { top.fillStyle(shade, 0.22).fillCircle(t.x + 10, t.y + 12, t.r); top.fillStyle(tint(P.classic.tree), 1).fillCircle(t.x, t.y, t.r); top.fillStyle(gloss, 0.12).fillCircle(t.x - t.r * 0.25, t.y - t.r * 0.25, t.r * 0.45); }
+      const paintOf = (c: string) => hexToNumber(c.startsWith('token:') ? tokenColor(theme, c.slice(6), P.classic.landmark) : c);
       for (const l of city.landmarks) {
         const x = l.x - l.w / 2, y = l.y - l.h / 2;
         if (ground && !l.image) { // sulla mappa basta un segnaposto con il nome
           const r = (l.featured ? 44 : 26) * K * (vector ? .67 : 1);
-          const model = vector ? monumentPosition(l.id) : undefined;
+          const model = vector ? monumentPosition(l.id, MONUMENTS) : undefined;
           const px = model ? model.x * S : l.x, py = model ? model.y * S : l.y;
           if (l.featured) this.tweens.add({ targets: this.add.circle(px, py, r).setStrokeStyle(10 * K, paintOf(l.color), 1), scale: 2.4, alpha: 0, duration: 1400, repeat: -1 });
-          top.fillStyle(0x000000, 0.25).fillCircle(px + 4 * K, py + 6 * K, r);
+          top.fillStyle(tint(P.hud.markerShadow), 0.25).fillCircle(px + 4 * K, py + 6 * K, r);
           top.fillStyle(paintOf(l.color), 1).fillCircle(px, py, r);
-          top.lineStyle(8 * K, col('bg', '#1a1430'), 1).strokeCircle(px, py, r);
-          if (l.label) this.add.text(px, py - r - 28 * K, l.label, l.featured ? { ...label(72, 14), color: tokenColor(theme, 'accent2') } : label(60, 12)).setOrigin(0.5);
+          top.lineStyle(8 * K, tint(P.hud.markerOutline), 1).strokeCircle(px, py, r);
+          if (l.label) this.add.text(px, py - r - 28 * K, l.label, l.featured ? { ...label(72, 14), color: P.hud.textHighlight } : label(60, 12)).setOrigin(0.5);
           continue;
         }
         if (l.image && this.textures.exists(l.image)) this.add.image(l.x, l.y, l.image).setDisplaySize(l.w, l.h);
-        else if (l.shape === 'water') { top.fillStyle(paintOf(l.color), 1).fillRoundedRect(x, y, l.w, l.h, Math.min(l.w, l.h) / 2); top.lineStyle(8, 0xffffff, 0.25); for (let k = 1; k <= 3; k++) top.lineBetween(x + l.w * 0.2, y + (l.h * k) / 4, x + l.w * (0.45 + 0.1 * k), y + (l.h * k) / 4); }
-        else if (l.shape === 'circle') { const r = Math.min(l.w, l.h) / 2; top.fillStyle(0x000000, 0.28).fillCircle(l.x + 16, l.y + 20, r); top.fillStyle(paintOf(l.color), 1).fillCircle(l.x, l.y, r); top.lineStyle(10, 0x000000, 0.12).strokeCircle(l.x, l.y, r * 0.62); top.fillStyle(0xffffff, 0.3).fillCircle(l.x, l.y, r * 0.22); }
+        else if (l.shape === 'water') { top.fillStyle(paintOf(l.color), 1).fillRoundedRect(x, y, l.w, l.h, Math.min(l.w, l.h) / 2); top.lineStyle(8, gloss, 0.25); for (let k = 1; k <= 3; k++) top.lineBetween(x + l.w * 0.2, y + (l.h * k) / 4, x + l.w * (0.45 + 0.1 * k), y + (l.h * k) / 4); }
+        else if (l.shape === 'circle') { const r = Math.min(l.w, l.h) / 2; top.fillStyle(shade, 0.28).fillCircle(l.x + 16, l.y + 20, r); top.fillStyle(paintOf(l.color), 1).fillCircle(l.x, l.y, r); top.lineStyle(10, shade, 0.12).strokeCircle(l.x, l.y, r * 0.62); top.fillStyle(gloss, 0.3).fillCircle(l.x, l.y, r * 0.22); }
         else { // palazzo a portici: una fila di archi scuri lungo il bordo
-          top.fillStyle(0x000000, 0.28).fillRect(x + 16, y + 20, l.w, l.h); top.fillStyle(paintOf(l.color), 1).fillRect(x, y, l.w, l.h);
-          top.fillStyle(0x000000, 0.22); for (let ax = x + 24; ax < x + l.w - 30; ax += 46) { top.fillRect(ax, y + 16, 22, 26); top.fillRect(ax, y + l.h - 42, 22, 26); }
+          top.fillStyle(shade, 0.28).fillRect(x + 16, y + 20, l.w, l.h); top.fillStyle(paintOf(l.color), 1).fillRect(x, y, l.w, l.h);
+          top.fillStyle(shade, 0.22); for (let ax = x + 24; ax < x + l.w - 30; ax += 46) { top.fillRect(ax, y + 16, 22, 26); top.fillRect(ax, y + l.h - 42, 22, 26); }
           for (let ay = y + 58; ay < y + l.h - 70; ay += 46) { top.fillRect(x + 16, ay, 26, 22); top.fillRect(x + l.w - 42, ay, 26, 22); }
         }
         if (l.label) this.add.text(l.x, l.y, l.label, { ...label(60, 12), align: 'center', wordWrap: { width: Math.max(260, l.w) } }).setOrigin(0.5);
@@ -524,7 +525,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
 
     person(style: PersonStyle, x: number, y: number) {
       if (!vector) return this.add.image(x, y, style === 'warden' ? 'vigile' : 'walker').setScale(K * 2.1);
-      return this.add.image(x, y, personTexture(style)).setDisplaySize(.86 * worldPerMetre, .69 * worldPerMetre).setDepth(2);
+      return this.add.image(x, y, personTexture(style)).setDisplaySize(SZ.person.length * worldPerMetre, SZ.person.width * worldPerMetre).setDepth(2);
     }
 
     walkFrame(speed: number) {
@@ -533,27 +534,27 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
 
     /** Allarga prima nelle manovre e conserva una vista più ampia vicino alle svolte. */
     eurZoom(kmh: number, turnNear = false) {
-      if (this.onFoot) return L.zoom * 4.55;
+      if (this.onFoot) return L.zoom * CAM.footZoom;
       const length = this.ride.rot === 0 ? this.car.displayWidth : this.car.displayHeight;
-      const focus = Phaser.Math.Clamp(Math.sqrt(2.97 * worldPerMetre / length), .67, 1.12);
-      const pace = this.rail ? 1 : Phaser.Math.Clamp((kmh - 5) / 64, 0, 1);
-      const opening = Math.max(turnNear ? .29 : 0, pace * pace * (3 - 2 * pace));
-      return L.zoom * (2.04 * focus * (1 - opening) + 1.12 * opening);
+      const focus = Phaser.Math.Clamp(Math.sqrt(SZ.player.length * worldPerMetre / length), .67, 1.12);
+      const pace = this.rail ? 1 : Phaser.Math.Clamp((kmh - CAM.openFromKmh) / (CAM.openFullKmh - CAM.openFromKmh), 0, 1);
+      const opening = Math.max(turnNear ? CAM.turnOpening : 0, pace * pace * (3 - 2 * pace));
+      return L.zoom * (CAM.closeZoom * focus * (1 - opening) + CAM.farZoom * opening);
     }
 
     reactToDriver(n: Npc) {
       if (!vector || this.rail || n.kind === 'police' || this.clock < this.trafficReactionAt || this.clock < (n.honkAt ?? 0)) return;
-      n.honkAt = this.clock + 4.5;
+      n.honkAt = this.clock + TT.honkEverySec;
       hooks.onSound('driverHorn');
       const vehicleLines = n.kind === 'scooter' ? ST.lines.scooter : n.kind === 'bus' ? ST.lines.bus : undefined;
       const lines = vehicleLines?.length ? vehicleLines : ST.lines.traffic;
-      const cameo = ++this.trafficReactions % 3 === 0 && ST.cameos.length
+      const cameo = ++this.trafficReactions % TT.cameoEvery === 0 && ST.cameos.length
         ? ST.cameos[this.cameoIndex++ % ST.cameos.length] : undefined;
-      this.trafficReactionAt = this.clock + (cameo ? 3.55 : 2.3);
+      this.trafficReactionAt = this.clock + (cameo ? TT.cameoGapSec : TT.lineGapSec);
       const text = cameo?.line ?? lines[Math.floor(n.phase * 17) % lines.length] ?? '';
       if (text) this.speaking = {
         npc: n,
-        line: { text, character: cameo?.character, start: this.clock, until: this.clock + (cameo ? 3.35 : 2.1) },
+        line: { text, character: cameo?.character, start: this.clock, until: this.clock + (cameo ? TT.cameoSec : TT.lineSec) },
       };
     }
 
@@ -580,12 +581,12 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
     }
 
     /** Una battuta di strada, a rotazione: i testi stanno nei contenuti della città. */
-    say(lines: string[], x = this.x, y = this.y) { if (lines.length) this.float(lines[this.said++ % lines.length], tokenColor(theme, 'text'), x, y); }
+    say(lines: string[], x = this.x, y = this.y) { if (lines.length) this.float(lines[this.said++ % lines.length], P.hud.text, x, y); }
     solid(x: number, y: number) { const u = this.under(x, y); return u === WATER || u === SOLID; }
 
     /** Il veicolo più vicino in cui salire: uno fermo, oppure quello di qualcun altro. */
     reach(): { ride?: Ride; npc?: Npc } | undefined {
-      let best: { ride?: Ride; npc?: Npc } | undefined, min = vector ? 3.05 * worldPerMetre : 190 * K;
+      let best: { ride?: Ride; npc?: Npc } | undefined, min = vector ? GD.reachM * worldPerMetre : 190 * K;
       for (const r of this.parked) { const d = Math.hypot(r.x - this.x, r.y - this.y); if (d < min) { min = d; best = { ride: r }; } }
       if (ST.carjack) for (const n of this.npcs) { if (n.kind === 'police') continue; const d = Math.hypot(n.x - this.x, n.y - this.y) - n.r * 0.5; if (d < min) { min = d; best = { npc: n }; } }
       return best;
@@ -629,8 +630,8 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
     talk(person: Pedestrian) {
       const lines=ST.lines.pedestrian;
       if (!lines.length) return;
-      person.chatUntil=this.clock+3.1;
-      person.nextChat=this.clock+4.4;
+      person.chatUntil=this.clock+TT.chatSec;
+      person.nextChat=this.clock+TT.chatEverySec;
       this.footSpeech={person,line:{text:lines[this.said++%lines.length],start:this.clock,until:person.chatUntil}};
     }
 
@@ -652,7 +653,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       else if (!this.solid(this.x,ny)) this.y=ny;
       this.x=Math.max(RADIUS,Math.min(city.width-RADIUS,this.x)); this.y=Math.max(RADIUS,Math.min(city.height-RADIUS,this.y));
       if (vector) {
-        createLuigiWalkSprites(this,controls.outfit,controls.hat);
+        createLuigiWalkSprites(this,P.people.luigi,TX.walkHead,controls.outfit,controls.hat);
         const key=luigiWalkTexture(controls.outfit,controls.hat,this.walkFrame(length>.08 ? pace : 0));
         if (this.walker.texture.key!==key) this.walker.setTexture(key);
       }
@@ -725,9 +726,9 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       const text = lines.length ? lines[Math.floor(this.clock * 7) % lines.length] : '';
       if (vector && !this.rail) {
         if (!this.streetNotice || this.streetNotice.until <= this.clock || this.streetNotice.until - this.clock < 1.8) {
-          this.streetNotice = { kind: 'impact', text, until: this.clock + 2.1 };
+          this.streetNotice = { kind: 'impact', text, until: this.clock + GD.noticeSec };
         }
-      } else if (text) this.float(text, tokenColor(theme, 'ko'));
+      } else if (text) this.float(text, P.hud.textAlert);
     }
 
     /** Il GPS prende il volante dalla posizione attuale e si riallinea al percorso senza scatti. */
@@ -821,7 +822,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         const vn = this.vx * hit.nx + this.vy * hit.ny; if (vn < 0) { this.vx -= 1.35 * vn * hit.nx; this.vy -= 1.35 * vn * hit.ny; this.vx *= 0.8; this.vy *= 0.8; this.bump(-vn); }
       }
       for (const l of city.landmarks) {
-        if (l.shape !== 'circle' || (vector && monumentPosition(l.id))) continue;
+        if (l.shape !== 'circle' || (vector && monumentPosition(l.id, MONUMENTS))) continue;
         const r = Math.min(l.w, l.h) / 2 + RADIUS, d = Math.hypot(this.x - l.x, this.y - l.y); if (d >= r || d < 1e-3) continue;
         const nx = (this.x - l.x) / d, ny = (this.y - l.y) / d; this.x += nx * (r - d); this.y += ny * (r - d);
         const vn = this.vx * nx + this.vy * ny; if (vn < 0) { this.vx -= 1.35 * vn * nx; this.vy -= 1.35 * vn * ny; this.bump(-vn); }
@@ -836,7 +837,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       const dusty = !rearRoad && velocity > (vector ? 18 * worldPerMetre / 3.6 : 145 * V);
       if ((dusty || this.skidAmount > .16) && this.clock >= this.nextSmoke) {
         this.nextSmoke = this.clock + (dusty ? .08 : .11 - this.skidAmount * .07);
-        this.puffs?.setParticleTint(dusty ? 0xcdb48a : 0xdce6e9)
+        this.puffs?.setParticleTint(tint(dusty ? P.effects.dust : P.effects.tyreSmoke))
           .emitParticleAt(this.x - Math.cos(this.heading) * axle, this.y - Math.sin(this.heading) * axle, 1);
       }
     }
@@ -885,22 +886,22 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         return;
       }
       const forwardSpeed = this.vx * Math.cos(this.heading) + this.vy * Math.sin(this.heading);
-      const reason = toKmh(forwardSpeed) > 8 && this.under(this.x, this.y) === ROAD
+      const reason = toKmh(forwardSpeed) > PO.wrongWayKmh && this.under(this.x, this.y) === ROAD
         ? eurWrongWay(this.x / S, this.y / S, Math.atan2(this.vy, this.vx)) : undefined;
       this.wrongWayFor = reason ? this.wrongWayFor + dt : Math.max(0, this.wrongWayFor - dt * 2.4);
       if (this.wrongWayFor === 0) this.wrongWayFines = 0;
-      if (reason && this.wrongWayFines < 2 && this.wrongWayFor >= 3 + this.wrongWayFines * 4.5) {
+      if (reason && this.wrongWayFines < PO.wrongWayFines && this.wrongWayFor >= PO.wrongWayFineSec + this.wrongWayFines * PO.wrongWayFineEverySec) {
         this.wrongWayFines++;
         hooks.onCrime();
       }
-      if (reason && this.wrongWayFor >= .55) return { kind: 'wrong-way', reason };
+      if (reason && this.wrongWayFor >= PO.wrongWayWarnSec) return { kind: 'wrong-way', reason };
       this.offRoadFor = this.under(this.x, this.y) === ROAD ? 0 : this.offRoadFor + dt;
       const limitX = Phaser.Math.Clamp(this.x, boundaryBand, city.width - boundaryBand);
       const limitY = Phaser.Math.Clamp(this.y, boundaryBand, city.height - boundaryBand);
       if (limitX !== this.x || limitY !== this.y) {
         return { kind: 'boundary', bearing: Math.atan2(limitY - this.y, limitX - this.x), meters: 0 };
       }
-      if (this.offRoadFor > .20) {
+      if (this.offRoadFor > GD.offRoadSec) {
         if (this.clock >= this.rejoinAt || !this.rejoinPoint) {
           this.findRejoin();
           this.rejoinAt = this.clock + .15;
@@ -910,12 +911,12 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       } else {
         this.rejoinPoint = undefined;
       }
-      if (this.index > last * .91) return { kind: 'finish', bearing: Math.atan2(end.y - this.y, end.x - this.x), meters: toMeters(left) };
+      if (this.index > last * GD.finishFrom) return { kind: 'finish', bearing: Math.atan2(end.y - this.y, end.x - this.x), meters: toMeters(left) };
       const turn = turns.find(t => t.index >= this.index - 3);
       if (!turn) return;
       const distance = Math.max(0, (turn.index - this.index) * routeStep);
-      if (distance > Phaser.Math.Clamp(speed * 3.35, 10 * worldPerMetre, 48 * worldPerMetre)) return;
-      return { kind: 'turn', direction: turn.direction, meters: toMeters(distance), brake: toKmh(speed) > (turn.angle > 1 ? 39 : 51) };
+      if (distance > Phaser.Math.Clamp(speed * GD.turnWarnSec, GD.turnWarnMinM * worldPerMetre, GD.turnWarnMaxM * worldPerMetre)) return;
+      return { kind: 'turn', direction: turn.direction, meters: toMeters(distance), brake: toKmh(speed) > (turn.angle > 1 ? GD.sharpBrakeKmh : GD.brakeKmh) };
     }
 
     update() {
@@ -934,7 +935,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       if (this.arrived) { // arrivo: la camera stringe un attimo sull'auto, poi la scena passa oltre
         if (!controls.paused) this.arriveT += Math.min(0.25, real) * time.scale;
         const cam = this.cameras.main;
-        const zoom = vector ? Math.max(cam.zoom, L.zoom * 1.35) : L.zoom * 1.5;
+        const zoom = vector ? Math.max(cam.zoom, L.zoom * CAM.arriveZoom) : L.zoom * 1.5;
         const blend = vector ? 1 - Math.exp(-4 * Math.min(.25, real)) : Math.min(1, 4 * real);
         cam.setZoom(cam.zoom + (zoom - cam.zoom) * blend);
         if (this.arriveT >= 0.7 && !this.handed) { this.handed = true; hooks.onArrive(); }
@@ -942,7 +943,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       }
       if (controls.paused) return;
       const dt = Math.min(0.25, real) * time.scale; this.elapsed += dt; this.clock += dt;
-      const deadline = route.durationSec * DEADLINE;
+      const deadline = route.durationSec * GD.deadline;
 
       if (controls.autopilot && !this.rail && !this.walkAssist) this.toRail(false);
       if (!controls.autopilot && this.rail && !this.towing) { // chi presenta riprende il volante
@@ -976,7 +977,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
           else if (this.onFoot && this.talkTarget) this.talk(this.talkTarget);
           else if (ST.onFoot) {
             if (this.onFoot) this.board();
-            else if (!vector || toKmh(Math.hypot(this.vx,this.vy))<8) this.alight();
+            else if (!vector || toKmh(Math.hypot(this.vx,this.vy))<GD.exitMaxKmh) this.alight();
           }
         }
         if (this.onFoot) this.walk(dt);
@@ -993,7 +994,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         this.hornSeen = controls.horn;
         if (!this.onFoot) {
           hooks.onSound('horn'); this.say(ST.lines.horn);
-          for (const n of this.npcs) if (Math.hypot(n.x-this.x,n.y-this.y)<520*K) n.scared=this.clock+1.6;
+          for (const n of this.npcs) if (Math.hypot(n.x-this.x,n.y-this.y)<520*K) n.scared=this.clock+TT.hornScareSec;
           for (const p of this.pedestrians) if (Math.hypot(p.img.x-this.x,p.img.y-this.y)<9*worldPerMetre && this.under(p.img.x,p.img.y)!==ROAD) {
             p.holdUntil=this.clock+1.25;
             const fence=poseOnRoute(p.path.points,0);
@@ -1005,13 +1006,13 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       const speedNow = Math.hypot(this.vx, this.vy);
       for (const h of this.holes) if (!this.onFoot && this.clock - h.hit > 2 && Math.hypot(h.x - this.x, h.y - this.y) < 34 * K) {
         h.hit = this.clock; this.cameras.main.shake(130, 0.006); hooks.onSound('bump');
-        if (vector && !this.rail) this.streetNotice = { kind: 'pothole', text: ST.lines.pothole[1] ?? '', until: this.clock + 2.1 };
+        if (vector && !this.rail) this.streetNotice = { kind: 'pothole', text: ST.lines.pothole[1] ?? '', until: this.clock + GD.noticeSec };
         else this.say(ST.lines.pothole);
         if (!this.rail) { this.vx *= HOLE; this.vy *= HOLE; }
       }
-      for (const w of this.wardens) if (!this.onFoot && this.clock - w.last > 5 && speedNow > TOP * 0.6 && Math.hypot(w.x - this.x, w.y - this.y) < 190 * K) {
+      for (const w of this.wardens) if (!this.onFoot && this.clock - w.last > PO.wardenEverySec && speedNow > TOP * PO.wardenSpeed && Math.hypot(w.x - this.x, w.y - this.y) < 190 * K) {
         w.last = this.clock; hooks.onSound('whistle');
-        if (vector && !this.rail) this.streetNotice = { kind: 'warden', text: ST.lines.warden[0] ?? '', until: this.clock + 2.1 };
+        if (vector && !this.rail) this.streetNotice = { kind: 'warden', text: ST.lines.warden[0] ?? '', until: this.clock + GD.noticeSec };
         else this.say(ST.lines.warden, w.x, w.y);
         if (!this.rail) hooks.onCrime();
       }
@@ -1031,7 +1032,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         const t=this.reach();
         this.prompt=t ? (t.npc ? ST.hints.steal : ST.hints.enter) : '';
         if (ST.lines.pedestrian.length) {
-          let nearest=2.45*worldPerMetre;
+          let nearest=GD.talkM*worldPerMetre;
           for (const person of this.pedestrians) {
             const distance=Math.hypot(person.img.x-this.x,person.img.y-this.y);
             if (distance<nearest && this.clock>=person.nextChat && this.under(person.img.x,person.img.y)!==ROAD) {
@@ -1043,16 +1044,16 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       }
       const q=this.rail||this.walkAssist ? undefined : this.quests.find(k=>Math.hypot(k.x-this.x,k.y-this.y)<420*K);
       this.nearQuest=q?.outcome;
-      if (q) this.prompt=`${project.game.trials.labels.questHint} · ${q.label}`;
+      if (q) this.prompt=fillText(UI.hud.quest,{invito:project.game.trials.labels.questHint,nome:q.label});
 
-      const pursuit = !!this.police && controls.wanted >= 2 && !this.rail;
+      const pursuit = !!this.police && controls.wanted >= PO.wantedStars && !this.rail;
       if (pursuit && this.police?.trip && this.clock >= this.policeScanAt) {
         this.policeScanAt = this.clock + .65;
         const p = this.police, camera = this.cameras.main.worldView;
         const distance = Math.hypot(p.x - this.x, p.y - this.y);
         const span = Math.max(camera.width, camera.height);
         if (this.clock >= this.policeDispatchAt && !camera.contains(p.x, p.y) && distance > span * 1.2) {
-          this.policeDispatchAt = this.clock + 2.8;
+          this.policeDispatchAt = this.clock + PO.dispatchSec;
           const approach = eurTrafficTrip(this, S, this.trafficRandom);
           const origin = approach && poseOnRoute(approach.points, .05);
           if (origin && !camera.contains(origin.x, origin.y)) {
@@ -1072,7 +1073,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         const before = poseOnRoute(r, n.d / n.len, 0);
         const ahead = poseOnRoute(r, (n.d + n.dir * Math.max(vector ? 10 : 35, n.speed * .7)) / n.len, 0);
         const angle = Phaser.Math.Angle.Wrap(ahead.angle - before.angle);
-        const bendSpeed = n.cruise * (activePolice ? 1.66 : 1) / (1 + 1.5 * Math.abs(angle));
+        const bendSpeed = n.cruise * (activePolice ? PO.pursuitBoost : 1) / (1 + 1.5 * Math.abs(angle));
         const forwardX = Math.cos(before.angle) * n.dir, forwardY = Math.sin(before.angle) * n.dir;
         const atEnd = (n.dir > 0 ? n.len - n.d : n.d);
         const deceleration = vector ? 28 : 185;
@@ -1119,7 +1120,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
           target = trafficSpeed(playerAhead - n.img.displayWidth / 2 - RADIUS - 12 * K - closing * .55, playerSpeed, target, deceleration);
           if (playerAhead < 42 * worldPerMetre && (target < beforePlayer * .58 || closing > 4)) {
             n.blockedByPlayer = (n.blockedByPlayer ?? 0) + dt;
-            if (n.blockedByPlayer > .65) this.reactToDriver(n);
+            if (n.blockedByPlayer > TT.blockedSec) this.reactToDriver(n);
           } else n.blockedByPlayer = 0;
         } else n.blockedByPlayer = 0;
         const tangent = (fraction: number) => {
@@ -1201,8 +1202,8 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         n.light?.setPosition(n.x + Math.cos(n.img.rotation) * nose, n.y + Math.sin(n.img.rotation) * nose);
         n.beacon?.setPosition(n.x, n.y).setVisible(activePolice)
           .setAlpha(Math.floor(this.clock * 4) % 2 ? (controls.day ? .25 : .66) : .03);
-        if (activePolice && this.clock >= this.sirenAt && Math.hypot(playerDx, playerDy) < 225 * S) {
-          this.sirenAt = this.clock + 2.2;
+        if (activePolice && this.clock >= this.sirenAt && Math.hypot(playerDx, playerDy) < PO.sirenRange * S) {
+          this.sirenAt = this.clock + PO.sirenEverySec;
           hooks.onSound('siren');
         }
       }
@@ -1215,8 +1216,8 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
           i.taken = true; this.combo++; const gain = Math.round(i.credits * (1 + tune.bonus / 100)) * Math.min(3, 1 + Math.floor((this.combo - 1) / 3));
           this.total += gain; hooks.onPickup(gain, this.total, this.combo);
           this.tweens.killTweensOf(i.img); this.tweens.add({ targets: i.img, scale: i.img.scale * 2.2, alpha: 0, duration: 260 });
-          this.float(`+${gain}`, tokenColor(theme, 'accent2')); this.cameras.main.shake(80, 0.003);
-          const ring = this.add.circle(i.x, i.y, 44 * K).setStrokeStyle(10 * K, col('accent2', '#ffd23f'), 1); this.tweens.add({ targets: ring, scale: 2.6, alpha: 0, duration: 380, onComplete: () => ring.destroy() });
+          this.float(fillText(UI.hud.pickup, { crediti: gain }), P.hud.textHighlight); this.cameras.main.shake(80, 0.003);
+          const ring = this.add.circle(i.x, i.y, 44 * K).setStrokeStyle(10 * K, tint(P.hud.pickupRing), 1); this.tweens.add({ targets: ring, scale: 2.6, alpha: 0, duration: 380, onComplete: () => ring.destroy() });
         } else if (!i.taken && !i.missed && i.index < this.index - 14) { i.missed = true; this.combo = 0; hooks.onPickup(0, this.total, 0); }
       }
 
@@ -1249,18 +1250,18 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       const speedRatio = Math.min(1, speed / TOP);
       const bend = vector && !this.onFoot && !this.rail && speed > 8 * worldPerMetre / 3.6
         && Math.hypot(this.x - main[this.index].x, this.y - main[this.index].y) < roadWidth * .65
-        ? turns.find(t => t.index >= this.index && (t.index - this.index) * routeStep < 20 * worldPerMetre) : undefined;
+        ? turns.find(t => t.index >= this.index && (t.index - this.index) * routeStep < CAM.turnAheadM * worldPerMetre) : undefined;
       const zoom = vector ? this.eurZoom(toKmh(speed), !!bend) : L.zoom * (this.onFoot ? 1.45 : .95 - .25 * speedRatio);
       const cameraDt = vector ? Math.min(.1, real) : dt;
-      const zoomRate = vector ? (zoom < cam.zoom ? 3.2 : 1.7) : 4;
+      const zoomRate = vector ? (zoom < cam.zoom ? CAM.openRate : CAM.closeRate) : 4;
       cam.setZoom(cam.zoom + (zoom - cam.zoom) * (1 - Math.exp(-zoomRate * cameraDt)));
       // Lo spostamento segue la direzione in cui l'auto si muove, anche in retromarcia.
-      const screenLimit = (vector ? .21 : .32) * Math.min(cam.width, cam.height) / cam.zoom;
-      const leadTime = vector ? (this.onFoot ? .32 : .85) : .45;
+      const screenLimit = (vector ? CAM.leadLimit : .32) * Math.min(cam.width, cam.height) / cam.zoom;
+      const leadTime = vector ? (this.onFoot ? CAM.footLeadSec : CAM.leadSec) : .45;
       const reach = Math.min(screenLimit, leadTime * speed) / (speed || 1);
       const ease = 1 - Math.exp(-3 * cameraDt);
       const afterBend = bend && main[Math.min(last, bend.index + 6)];
-      const steerLook = afterBend && this.under(this.x, this.y) === ROAD ? .2 : 0;
+      const steerLook = afterBend && this.under(this.x, this.y) === ROAD ? CAM.turnLook : 0;
       const aimX = this.vx * reach + (afterBend ? (afterBend.x - this.x) * steerLook : 0);
       const aimY = this.vy * reach + (afterBend ? (afterBend.y - this.y) * steerLook : 0);
       const limit = Math.min(1, screenLimit / (Math.hypot(aimX, aimY) || 1));
@@ -1282,7 +1283,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
             this.walker.setPosition(this.x,this.y);
           }
         }
-        this.arrived=this.onFoot && Math.hypot(this.footGoal.x-this.x,this.footGoal.y-this.y)<1.45*worldPerMetre;
+        this.arrived=this.onFoot && Math.hypot(this.footGoal.x-this.x,this.footGoal.y-this.y)<GD.walkArriveM*worldPerMetre;
         if (this.walkAssist && controls.timed && this.elapsed>=deadline+.4) this.arrived=true;
         this.footMarker?.setVisible(this.onFoot || left<arriveRadius*1.4);
       } else {
@@ -1299,26 +1300,26 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         if (this.footGoal && this.clearWalk(this.x,this.y,this.footGoal,36*S)) {
           const mx=this.footGoal.x-this.x,my=this.footGoal.y-this.y;
           const count=Math.ceil(Math.hypot(mx,my)/(1.25*worldPerMetre));
-          this.gps.fillStyle(0x9be8ec,.92);
+          this.gps.fillStyle(tint(P.hud.footPath),.92);
           for (let i=2;i<count;i++) this.gps.fillCircle(this.x+mx*i/count,this.y+my*i/count,.14*worldPerMetre);
         }
       } else if (vector) {
-        this.gps.lineStyle(1.05, 0xff76ad, .9);
+        this.gps.lineStyle(1.05, tint(P.hud.gps), .9);
         for (let i = 1; i < ahead.length; i++) {
           if (!clearGps[this.index + i]) continue;
           const a = ahead[i - 1], b = ahead[i];
           this.gps.lineBetween(a.x, a.y, b.x, b.y);
         }
       } else {
-        this.gps.lineStyle((44 - 17 * L.relief) * K, col('bg', '#1a1430'), .55).strokePoints(ahead, false);
-        this.gps.lineStyle((26 - 12 * L.relief) * K, col('accent', '#ff3d81'), .95).strokePoints(ahead, false);
+        this.gps.lineStyle((44 - 17 * L.relief) * K, tint(P.classic.gpsCasing), .55).strokePoints(ahead, false);
+        this.gps.lineStyle((26 - 12 * L.relief) * K, tint(P.classic.gps), .95).strokePoints(ahead, false);
       }
       if (guidance?.kind === 'rejoin' && this.rejoinPoint && this.rejoinDirect) {
         const dx = this.rejoinPoint.x - this.x, dy = this.rejoinPoint.y - this.y;
         const dashes = Math.min(60, Math.ceil(Math.hypot(dx, dy) / (26 * K)));
-        this.gps.fillStyle(0xffc56b, .95);
+        this.gps.fillStyle(tint(P.hud.rejoin), .95);
         for (let i = 3; i <= dashes; i++) this.gps.fillCircle(this.x + dx * i / dashes, this.y + dy * i / dashes, 5 * K);
-        this.gps.lineStyle(6 * K, 0xffc56b).strokeCircle(this.rejoinPoint.x, this.rejoinPoint.y, 26 * K);
+        this.gps.lineStyle(6 * K, tint(P.hud.rejoin)).strokeCircle(this.rejoinPoint.x, this.rejoinPoint.y, 26 * K);
       }
 
       const chat=this.onFoot && this.footSpeech && this.footSpeech.line.until>this.clock ? this.footSpeech.line : undefined;
@@ -1329,8 +1330,8 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         meters: this.arrived ? 0 : (guidance?.kind==='walk' ? guidance.meters : toMeters(left)), footGoal: this.footGoal && {x:this.footGoal.x/S,y:this.footGoal.y/S}, towing: this.towing, onFoot: this.onFoot, prompt: this.prompt, quest: !!this.nearQuest });
       if (this.arrived) {
         this.say(ST.lines.arrive);
-        this.cameras.main.flash(260, 255, 240, 200);
-        const halo = this.add.circle(end.x, end.y, arriveRadius).setStrokeStyle(16 * K, col('accent2', '#ffd23f'), 1);
+        this.cameras.main.flash(260, ...channels(P.hud.arriveFlash));
+        const halo = this.add.circle(end.x, end.y, arriveRadius).setStrokeStyle(16 * K, tint(P.hud.destination), 1);
         this.tweens.add({ targets: halo, scale: 2, alpha: 0, duration: 650 });
       }
     }
@@ -1343,6 +1344,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   const city = useMemo(() => {
     const world = buildCity(route, project.cities[route.city], project.game.canvas);
     if (world.def.id !== 'eur' || !world.def.look.vectorMap || !world.def.ground) return world;
+    setEurRoadWidths(world.def.roads);
     const legal = eurDirections(world.main[0], world.main.at(-1)!, world.def.worldScale);
     if (!legal) return world;
     return { ...world, main: legal.points, mainLength: legal.length, roads: [legal.points, ...world.roads.slice(1)] };
@@ -1364,7 +1366,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   const stations = project.game.audio.radio;
   const stationMusic = radioMusic(project, node, radioChoice);
   const stationLabel = stations.find(station => station.music === stationMusic)?.label
-    ?? (stationMusic === null ? 'Spenta' : 'Radio di bordo');
+    ?? (stationMusic === null ? city.def.ui.radio.off : city.def.ui.radio.name);
   const cycleRadio = (direction: 1 | -1) => {
     const choices = [...stations.map(station => station.music), null];
     const current = choices.findIndex(music => music === stationMusic);
@@ -1410,7 +1412,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   const [combo, setCombo] = useState(0);
   const [stars, setStars] = useState(0);
   // Le stelle calano da sole se si guida puliti per un po'.
-  useEffect(() => { if (!stars) return; const t = setTimeout(() => setStars((n) => Math.max(0, n - 1)), 9000 / time.scale); return () => clearTimeout(t); }, [stars]);
+  useEffect(() => { if (!stars) return; const t = setTimeout(() => setStars((n) => Math.max(0, n - 1)), city.def.police.starDecaySec * 1000 / time.scale); return () => clearTimeout(t); }, [stars, city]);
   const [tel, setTel] = useState<Telemetry>({ clock: 0, practiced: 0, device: controls.current.device, slip: 0, x: route.points[0].x, y: route.points[0].y, heading: 0, kmh: 0, progress: 0, meters: 0, towing: false, onFoot: false, prompt: '', quest: false });
   const done = useRef(complete); done.current = complete;
   controls.current.outfit=outfit; controls.current.hat=hat;
@@ -1420,14 +1422,17 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   useEffect(() => {
     let total = 0, shown = 0, starred = 0, game: Phaser.Game | null = null, gone = false;
     const inEur = city.def.id === 'eur';
-    const motor = engine(inEur);
+    const sounds = city.def.sounds, law = city.def.police;
+    const motor = engine(inEur && { urls: { engine: assetUrl(project, sounds.engine), skid: assetUrl(project, sounds.skid), horn: assetUrl(project, sounds.horn), impact: assetUrl(project, sounds.impact) },
+      engine: sounds.engineVolume, engineRev: sounds.engineRevVolume, skid: sounds.skidVolume });
     driveAudio.current = motor;
-    const playVehicleSound = inEur ? driveSound : sfx;
+    const playVehicleSound: typeof driveSound = inEur
+      ? (name) => driveSound(name, name === 'bump' ? sounds.impactVolume : name === 'horn' ? sounds.hornVolume : undefined) : sfx;
     // Il font dei titoli deve essere pronto prima che Phaser disegni le scritte.
     const fonts = document.fonts?.load(`40px ${activeTheme(project).fonts.heading ?? activeTheme(project).fonts.body}`).catch(() => []) ?? Promise.resolve([]);
     void fonts.then(() => { if (gone) return; game = new Phaser.Game({
       type: Phaser.AUTO, parent: host.current!, width: project.game.canvas.width, height: project.game.canvas.height,
-      backgroundColor: tokenColor(activeTheme(project), 'bg'), banner: false, audio: { noAudio: true },
+      backgroundColor: resolvePalette(city.def.palette, activeTheme(project)).hud.backdrop, banner: false, audio: { noAudio: true },
       scale: { mode: Phaser.Scale.NONE }, input: { keyboard: false, mouse: false, touch: false },
       scene: createScene(project, route, city, controls.current, {
         onPickup: (gain, t, c) => { total = t; setCredits(t); setCombo(c); if (gain) sfx('pickup'); },
@@ -1441,8 +1446,8 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
           anchor.style.setProperty('--car-y', `${point.y}px`);
           anchor.toggleAttribute('data-below', point.y < project.game.canvas.height * .29);
         },
-        onBump: () => { playVehicleSound('bump'); const now = performance.now(); if (now - starred > 2000) { starred = now; setStars((n) => Math.min(5, n + 1)); } }, // una stella per urto, non per ogni rimbalzo
-        onCrime: () => { setStars((n) => Math.min(5, n + 1)); },
+        onBump: () => { playVehicleSound('bump'); const now = performance.now(); if (now - starred > law.bumpStarSec * 1000) { starred = now; setStars((n) => Math.min(law.maxStars, n + 1)); } }, // una stella per urto, non per ogni rimbalzo
+        onCrime: () => { setStars((n) => Math.min(law.maxStars, n + 1)); },
         onSound: playVehicleSound,
         onQuest: (outcome) => { sfx('whoosh'); done.current(outcome, total ? [{ type: 'addCredits', amount: total }] : []); },
         onArrive: () => { sfx('arrive'); done.current('arrived', total ? [{ type: 'addCredits', amount: total }] : []); },
@@ -1498,6 +1503,8 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
     };
   };
   const def = city.def; const dest = route.points.at(-1)!; const map = assetUrl(project, def.background);
+  const ui = def.ui, hints = def.street.hints, keys = ui.keys;
+  const paint = useMemo(() => resolvePalette(def.palette, activeTheme(project)).hud, [def, project]);
   const line = (pts: { x: number; y: number }[]) => pts.map((p) => `${p.x},${p.y}`).join(' ');
   // Radar: un cerchio di mappa attorno all'auto; ciò che è fuori resta agganciato al bordo.
   const R = Math.min(def.width, def.height) * 0.14, u = R / 12;
@@ -1511,26 +1518,27 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   const speech = tel.speech;
   const cameo = speech?.character ? project.characters[speech.character] : undefined;
   const portrait = assetUrl(project, cameo?.avatar);
+  const distance = (meters: number) => meters > def.guidance.hereM ? fillText(ui.hud.distance, { metri: meters }) : ui.guidance.here;
   const finishCoach = () => { setCoachOpen(false); runner.finishDriveCoach(); };
   const coachVisible = !paused && !tel.onFoot && !tel.assisted && !controls.current.autopilot && !urgent && !tel.prompt && !notice && tel.guidance?.kind !== 'park';
   const goal = edge(tel.onFoot && tel.footGoal ? tel.footGoal : dest); const wanted = stars ? def.wantedLines[Math.min(stars, def.wantedLines.length) - 1] : '';
   return (
-    <div className={`stage drive${eur ? ' drive-eur' : ''}`} data-light={eur ? (day ? 'day' : 'night') : undefined} style={{ '--vignette': eur && day ? .14 : def.look.vignette } as CSSProperties} data-testid="drive" data-x={Math.round(tel.x)} data-y={Math.round(tel.y)} data-kmh={tel.kmh} data-progress={Math.floor(tel.progress * 100)} data-towing={tel.towing} data-foot={tel.onFoot} data-walk-look={outfit?.id ?? 'default'} data-walk-hat={hat?.id ?? 'off'}>
+    <div className={`stage drive${eur ? ' drive-eur' : ''}`} data-light={eur ? (day ? 'day' : 'night') : undefined} style={{ '--vignette': eur && day ? def.camera.dayVignette : def.look.vignette } as CSSProperties} data-testid="drive" data-x={Math.round(tel.x)} data-y={Math.round(tel.y)} data-kmh={tel.kmh} data-progress={Math.floor(tel.progress * 100)} data-towing={tel.towing} data-foot={tel.onFoot} data-walk-look={outfit?.id ?? 'default'} data-walk-hat={hat?.id ?? 'off'}>
       <div ref={host} className="phaser-host" />
       {!eur && <div className="drive-card" key={route.id}><small>{def.title}</small><b>{route.title}</b></div>}
       <div className="drive-hud">
-        {(!eur || credits > 0) && <b className="money" data-testid="drive-credits">+{credits} crediti</b>}
-        {(!eur || stars > 0) && <div className="stars" aria-label={`${stars} su 5`}>{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= stars ? 'on' : ''}>★</i>)}</div>}
-        {tel.police ? <span className="drive-police" role="status">Polizia in inseguimento</span> : wanted && <span className="wanted" key={stars}>{wanted}</span>}
-        {combo >= 3 && <span className="combo" key={combo}>Serie ×{Math.min(3, 1 + Math.floor((combo - 1) / 3))}</span>}
+        {(!eur || credits > 0) && <b className="money" data-testid="drive-credits">{fillText(ui.hud.credits, { crediti: credits })}</b>}
+        {(!eur || stars > 0) && <div className="stars" aria-label={fillText(ui.hud.stars, { stelle: stars, massimo: def.police.maxStars })}>{Array.from({ length: def.police.maxStars }, (_, i) => <i key={i} className={i < stars ? 'on' : ''}>{ui.hud.star}</i>)}</div>}
+        {tel.police ? <span className="drive-police" role="status">{ui.hud.police}</span> : wanted && <span className="wanted" key={stars}>{wanted}</span>}
+        {combo >= 3 && <span className="combo" key={combo}>{fillText(ui.hud.combo, { serie: Math.min(3, 1 + Math.floor((combo - 1) / 3)) })}</span>}
       </div>
       {tel.towing && def.towMessage && <div className="tow" data-testid="drive-tow">{def.towMessage}</div>}
       <div className="radar">
         <svg viewBox={`${tel.x - R} ${tel.y - R} ${R * 2} ${R * 2}`}>
           {def.id === 'eur' && def.look.vectorMap ? <>
-            <rect width={def.width} height={def.height} fill="#303e43" />
-            <g fill="none" stroke="#7d9299" strokeLinecap="round" strokeLinejoin="round">
-              {eurRadarRoads.map(({ width, d }) => <path key={width} d={d} strokeWidth={width * .67} />)}
+            <rect width={def.width} height={def.height} fill={paint.radarGround} />
+            <g fill="none" stroke={paint.radarRoads} strokeLinecap="round" strokeLinejoin="round">
+              {eurRadarRoads().map(({ width, d }) => <path key={width} d={d} strokeWidth={width * .67} />)}
             </g>
           </> : map ? <><image href={map} width={def.width} height={def.height} /><rect width={def.width} height={def.height} fill={def.look.tint} style={{ mixBlendMode: 'multiply' }} /></> : def.streets.map((s) => <polyline key={s.id} className="street" points={line(s.points)} style={{ strokeWidth: u }} />)}
           <polyline className="gps" style={{ strokeWidth: u * 1.3 }} points={line(city.main.filter((_, i) => i % 4 === 0 || i === city.main.length - 1).map((p) => ({ x: p.x / def.worldScale, y: p.y / def.worldScale })))} />
@@ -1551,50 +1559,50 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
         </div>}
       </div>}
       {notice && <div key={notice.until} className={`drive-nav street-notice ${notice.kind}`} role="status" data-testid="drive-reaction">
-        <span aria-hidden="true" className="drive-nav-arrow">!</span>
-        <span><b>{notice.kind === 'impact' ? 'Urto' : notice.kind === 'pothole' ? 'Buca' : 'Vigile'}</b>
+        <span aria-hidden="true" className="drive-nav-arrow">{ui.notices.symbol}</span>
+        <span><b>{ui.notices[notice.kind]}</b>
           {notice.text && <small>{notice.text}</small>}</span>
       </div>}
       {!notice && tel.guidance && <div key={tel.guidance.kind === 'turn' ? `${tel.guidance.direction}-${tel.guidance.brake}` : tel.guidance.kind} className={`drive-nav ${tel.guidance.kind}`} data-testid="drive-nav" data-kind={tel.guidance.kind}>
         <span aria-hidden="true" className="drive-nav-arrow" style={tel.guidance.kind === 'turn' || tel.guidance.kind === 'wrong-way' || tel.guidance.kind === 'park' ? undefined : { rotate: `${tel.guidance.bearing * 180 / Math.PI + 90}deg` }}>
-          {tel.guidance.kind === 'turn' ? (tel.guidance.direction === 'left' ? '↰' : '↱') : tel.guidance.kind === 'wrong-way' ? '!' : tel.guidance.kind === 'park' ? 'P' : '↑'}
+          {tel.guidance.kind === 'turn' ? (tel.guidance.direction === 'left' ? ui.guidance.leftSymbol : ui.guidance.rightSymbol) : tel.guidance.kind === 'wrong-way' ? ui.guidance.warningSymbol : tel.guidance.kind === 'park' ? ui.guidance.parkSymbol : ui.guidance.arrowSymbol}
         </span>
-        <span><b>{tel.guidance.kind === 'park' ? 'Fermati e scendi' : tel.guidance.kind === 'walk' ? route.walkIn?.label : tel.guidance.kind === 'wrong-way' ? 'Contromano' : tel.guidance.kind === 'turn' ? (tel.guidance.direction === 'left' ? 'Curva a sinistra' : 'Curva a destra') : tel.guidance.kind === 'finish' ? 'Zona di arrivo' : tel.guidance.kind === 'boundary' ? 'Fine della zona · Torna verso l’EUR' : 'Rientra in carreggiata'}</b>
+        <span><b>{tel.guidance.kind === 'park' ? ui.guidance.park : tel.guidance.kind === 'walk' ? route.walkIn?.label : tel.guidance.kind === 'wrong-way' ? ui.guidance.wrongWay : tel.guidance.kind === 'turn' ? (tel.guidance.direction === 'left' ? ui.guidance.turnLeft : ui.guidance.turnRight) : tel.guidance.kind === 'finish' ? ui.guidance.finish : tel.guidance.kind === 'boundary' ? ui.guidance.boundary : ui.guidance.rejoin}</b>
           {tel.guidance.kind === 'wrong-way'
-            ? <small>{tel.guidance.reason === 'oneway' ? 'Rientra nel senso consentito' : 'Tieni la destra'}</small>
-            : tel.guidance.kind === 'park' ? <small><Glyph pad="y" kbd="E" /> Poi prosegui a piedi</small>
-            : tel.guidance.kind !== 'boundary' && <small>{tel.guidance.meters > 4 ? `${tel.guidance.meters} m` : 'Qui'}{tel.guidance.kind === 'turn' && tel.guidance.brake && ' · Frena'}</small>}</span>
+            ? <small>{tel.guidance.reason === 'oneway' ? ui.guidance.oneway : ui.guidance.opposing}</small>
+            : tel.guidance.kind === 'park' ? <small><Glyph pad="y" kbd={keys.action} /> {ui.guidance.parkHint}</small>
+            : tel.guidance.kind !== 'boundary' && <small>{tel.guidance.kind === 'turn' && tel.guidance.brake ? fillText(ui.guidance.brake, { distanza: distance(tel.guidance.meters) }) : distance(tel.guidance.meters)}</small>}</span>
       </div>}
-      {!tel.onFoot && !tel.assisted && <div className="speedo"><b>{tel.kmh}</b><small>km/h</small></div>}
-      {tel.prompt && <div className={`drive-prompt ${tel.quest ? 'quest' : ''}`} key={tel.prompt} data-testid="drive-prompt"><Glyph pad="y" kbd="E" />{tel.prompt}</div>}
-      {eur && <button className="drive-light" type="button" aria-label="Modalità diurna" aria-pressed={day}
-        onClick={toggleLight}><span aria-hidden="true">{day ? '☀' : '☾'}</span> {day ? 'Giorno' : 'Notte'}</button>}
-      {eur ? <div className="objective"><div><small>{tel.onFoot ? 'A piedi' : 'Destinazione'}</small><b>{route.destinationLabel}</b></div><span data-testid="drive-distance">{tel.meters} m</span></div>
-        : def.objective && <div className="objective">{def.objective.split('{luogo}')[0]}<b>{def.objective.includes('{luogo}') ? route.destinationLabel : ''}</b>{def.objective.split('{luogo}')[1] ?? ''} <span data-testid="drive-distance">{tel.meters} m</span></div>}
+      {!tel.onFoot && !tel.assisted && <div className="speedo"><b>{tel.kmh}</b><small>{ui.hud.speedUnit}</small></div>}
+      {tel.prompt && <div className={`drive-prompt ${tel.quest ? 'quest' : ''}`} key={tel.prompt} data-testid="drive-prompt"><Glyph pad="y" kbd={keys.action} />{tel.prompt}</div>}
+      {eur && <button className="drive-light" type="button" aria-label={ui.light.label} aria-pressed={day}
+        onClick={toggleLight}><span aria-hidden="true">{day ? ui.light.daySymbol : ui.light.nightSymbol}</span> {day ? ui.light.day : ui.light.night}</button>}
+      {eur ? <div className="objective"><div><small>{tel.onFoot ? ui.hud.onFoot : ui.hud.destination}</small><b>{route.destinationLabel}</b></div><span data-testid="drive-distance">{fillText(ui.hud.distance, { metri: tel.meters })}</span></div>
+        : def.objective && <div className="objective">{def.objective.split('{luogo}')[0]}<b>{def.objective.includes('{luogo}') ? route.destinationLabel : ''}</b>{def.objective.split('{luogo}')[1] ?? ''} <span data-testid="drive-distance">{fillText(ui.hud.distance, { metri: tel.meters })}</span></div>}
       {eur && coachOpen && (!coachSeen || coachReplay > 0) && <DriveCoach key={coachReplay}
-        elapsed={tel.clock} practiced={tel.practiced} device={tel.device} visible={coachVisible} onDone={finishCoach} />}
+        elapsed={tel.clock} practiced={tel.practiced} device={tel.device} visible={coachVisible} onDone={finishCoach} coach={ui.coach} />}
       {(stations.length > 0 || eur) && <div className="drive-tools">
-        {eur && <button className="drive-tool-help" type="button" aria-label="Mostra i controlli di guida"
-          onClick={() => { setCoachReplay(value => value + 1); setCoachOpen(true); }}>?</button>}
-        {stations.length > 0 && <div className="drive-radio" aria-label="Radio di bordo">
-          <button type="button" aria-label="Stazione precedente" onClick={() => cycleRadio(-1)}>‹</button>
+        {eur && <button className="drive-tool-help" type="button" aria-label={ui.controls.help}
+          onClick={() => { setCoachReplay(value => value + 1); setCoachOpen(true); }}>{ui.controls.helpSymbol}</button>}
+        {stations.length > 0 && <div className="drive-radio" aria-label={ui.radio.name}>
+          <button type="button" aria-label={ui.radio.previous} onClick={() => cycleRadio(-1)}>{ui.radio.previousSymbol}</button>
           <div className="drive-station" aria-live="polite" data-testid="drive-station" data-station={stationMusic ?? 'off'}>
-            <small>Radio <kbd>{tel.device === 'pad' ? 'R3' : tel.device === 'keyboard' ? 'V' : ''}</kbd></small>
+            <small>{ui.radio.short} <kbd>{tel.device === 'pad' ? keys.radioPad : tel.device === 'keyboard' ? keys.radio : ''}</kbd></small>
             <b>{stationLabel}</b>
           </div>
-          <button type="button" aria-label="Stazione successiva" onClick={() => cycleRadio(1)}>›</button>
+          <button type="button" aria-label={ui.radio.next} onClick={() => cycleRadio(1)}>{ui.radio.nextSymbol}</button>
         </div>}
       </div>}
       <div className="drive-pad">
         {tel.onFoot && (hat || availableHat) && <button className="wide" type="button" onClick={toggleHat}
-          aria-pressed={!!hat} data-testid="walk-hat"><Glyph pad="x" kbd="U" />{hat ? 'Togli cappello' : 'Metti cappello'}</button>}
-        {def.street.onFoot && !controls.current.autopilot && <button className="wide" data-testid="drive-action" disabled={tel.onFoot && !tel.prompt && !tel.quest} onClick={() => { controls.current.action++; }}>{tel.onFoot ? tel.prompt || def.street.hints.enter : def.street.hints.exit}<kbd>E</kbd></button>}
-        {!tel.onFoot && <button className="wide drive-touch" onClick={() => { controls.current.horn++; }}>{def.street.hints.horn}<kbd>C</kbd></button>}
-        {!tel.onFoot && <button {...hold('handbrake')} aria-label="Freno a mano" className="wide drive-touch">Freno a mano</button>}
-        <button className="drive-touch" {...hold('left')} aria-label="Sinistra">◀</button>
-        <button className="drive-touch" {...hold('brake')} aria-label="Frena">▼</button>
-        <button className="drive-touch" {...hold('gas')} aria-label="Accelera">▲</button>
-        <button className="drive-touch" {...hold('right')} aria-label="Destra">▶</button>
+          aria-pressed={!!hat} data-testid="walk-hat"><Glyph pad="x" kbd={keys.hat} />{hat ? hints.hatOff : hints.hatOn}</button>}
+        {def.street.onFoot && !controls.current.autopilot && <button className="wide" data-testid="drive-action" disabled={tel.onFoot && !tel.prompt && !tel.quest} onClick={() => { controls.current.action++; }}>{tel.onFoot ? tel.prompt || hints.enter : hints.exit}<kbd>{keys.action}</kbd></button>}
+        {!tel.onFoot && <button className="wide drive-touch" onClick={() => { controls.current.horn++; }}>{hints.horn}<kbd>{keys.horn}</kbd></button>}
+        {!tel.onFoot && <button {...hold('handbrake')} aria-label={hints.handbrake} className="wide drive-touch">{hints.handbrake}</button>}
+        <button className="drive-touch" {...hold('left')} aria-label={ui.controls.left}>{ui.controls.leftSymbol}</button>
+        <button className="drive-touch" {...hold('brake')} aria-label={ui.controls.brake}>{ui.controls.brakeSymbol}</button>
+        <button className="drive-touch" {...hold('gas')} aria-label={ui.controls.gas}>{ui.controls.gasSymbol}</button>
+        <button className="drive-touch" {...hold('right')} aria-label={ui.controls.right}>{ui.controls.rightSymbol}</button>
       </div>
     </div>
   );

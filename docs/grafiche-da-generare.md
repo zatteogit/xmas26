@@ -93,6 +93,17 @@ Oggi pista, auto e luci sono disegnate dal codice. Grafiche facoltative:
 - **Auto viste dall'alto:** `vehicle.gp-<nome>.png`, 128×64, muso a destra, una per avversario.
 - **Icone ricambi nuovi:** `item.carburatore`, `item.candele`, `item.turbo`, `item.alettone`, 256×256, stesso stile delle altre icone (sezione 3).
 
+## 8. Scaletta GigiGTA: fondali e figure che mancano
+
+Oggi queste scene usano un fondale vicino o un disegno del codice. Con lo stesso ID nell'inbox si sostituiscono senza toccare altro.
+
+- **Obelisco, Circuito Formula P:** `bg.eur.obelisco.png`, 1920×1080, piazza con l'obelisco al tramonto, spazio libero in basso per due figure. Oggi la tappa Copy usa un fondale generico.
+- **Riva del laghetto:** `bg.eur.laghetto-riva.png`, 1920×1080, per boutique e ring di Daniele. Il fondale importato da Figma è quadrato (1080×1080) e non copre il 16:9.
+- **Muro della Metro P:** `bg.metro-p.muro.png`, 1920×1080, parete chiara con molto spazio vuoto al centro (sopra ci va il post). Si collega da Studio → Prove → «Il post alla Metro P» → «Fondale: il muro». Oggi il muro è un colore pieno.
+- **Bomboletta:** `prop.bomboletta.png`, 256×512, su trasparente. Stessa scheda, campo «Bomboletta».
+- **Pierpaolo Cito:** avatar e una posa, come gli altri del cast (`char.pierpaolo.avatar.png`, `char.pierpaolo.pose.rilassata.png`), per affiancarlo ad Andrea S in boutique.
+- **Palazzo dei Congressi e Nuvola:** citati negli appunti come scenari, oggi senza scena. Servono solo se si aggiunge una tappa.
+
 ## Verifica dopo la consegna
 
 - Le figure del pugilato hanno tutte la stessa altezza e i piedi nello stesso punto.

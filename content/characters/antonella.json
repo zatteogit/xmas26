@@ -2,6 +2,7 @@
   "id": "antonella",
   "name": "Antonella",
   "role": "",
+  "group": "copy",
   "avatar": "char.antonella.avatar",
   "poses": {
     "rilassata": "char.antonella.pose.rilassata",

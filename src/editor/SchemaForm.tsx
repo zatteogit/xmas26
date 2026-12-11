@@ -47,7 +47,8 @@ function StringField({ schema, value, onChange, required, ctx, parent }: FieldPr
     </span>
   );
   if (schema.widget === 'element') return select([[CAMERA_TARGET, 'Camera'], ...((ctx.layoutId ? p.layouts[ctx.layoutId]?.elements : []) ?? []).map((e): [string, string] => [e.id, e.name])]);
-  if (schema.widget === 'pose') return select(Object.keys(p.characters[parent?.speaker]?.poses ?? {}).map((k) => [k, k]));
+  if (schema.widget === 'pose') return select(Object.keys(p.characters[parent?.speaker ?? parent?.character ?? parent?.challenger ?? parent?.keeper]?.poses ?? {}).map((k) => [k, k]));
+  if (schema.widget === 'mission') return select(p.game.missions.map((m): [string, string] => [m.id, `${m.title} · ${m.place}`]));
   if (schema.widget === 'color') {
     const tokens = Object.keys(Object.values(p.themes)[0]?.colors ?? {});
     return (

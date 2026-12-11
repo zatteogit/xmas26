@@ -108,23 +108,25 @@ export const voicePitch = (id: string, declared?: number) => declared ?? 150 + (
 /* ---------- audio della guida EUR ---------- */
 const driveSamples = ['engine', 'skid', 'horn', 'impact'] as const;
 type DriveSample = typeof driveSamples[number];
-const driveBuffers = new Map<DriveSample, Promise<AudioBuffer | undefined>>();
+const driveBuffers = new Map<string, Promise<AudioBuffer | undefined>>();
 const decodedDriveBuffers = new Map<DriveSample, AudioBuffer>();
+/** Campioni e volumi scelti nei contenuti della città; ciò che manca resta com'era. */
+export type DriveSounds = { urls?: Partial<Record<DriveSample, string>>; engine?: number; engineRev?: number; skid?: number };
 
-function loadDriveSample(b: Bus, name: DriveSample) {
-  const cached = driveBuffers.get(name);
-  if (cached) return cached;
-  const loading = fetch(`${import.meta.env.BASE_URL}eur/${name}.wav`).then(async (response) => {
+function loadDriveSample(b: Bus, name: DriveSample, url = `${import.meta.env.BASE_URL}eur/${name}.wav`) {
+  const cached = driveBuffers.get(url);
+  if (cached) return cached.then((buffer) => { if (buffer) decodedDriveBuffers.set(name, buffer); return buffer; });
+  const loading = fetch(url).then(async (response) => {
     if (!response.ok) return;
     const buffer = await b.ctx.decodeAudioData(await response.arrayBuffer());
     decodedDriveBuffers.set(name, buffer);
     return buffer;
   }).catch(() => undefined);
-  driveBuffers.set(name, loading);
+  driveBuffers.set(url, loading);
   return loading;
 }
 
-export function driveSound(name: 'horn' | 'bump' | 'door' | 'whistle' | 'siren' | 'driverHorn') {
+export function driveSound(name: 'horn' | 'bump' | 'door' | 'whistle' | 'siren' | 'driverHorn', volume?: number) {
   if (audio.muted) return;
   if (name === 'door' || name === 'whistle' || name === 'siren' || name === 'driverHorn') return sfx(name);
   const buffer = decodedDriveBuffers.get(name === 'bump' ? 'impact' : 'horn');
@@ -132,14 +134,15 @@ export function driveSound(name: 'horn' | 'bump' | 'door' | 'whistle' | 'siren' 
   if (!b || !buffer) return sfx(name);
   const src = b.ctx.createBufferSource(), gain = b.ctx.createGain();
   src.buffer = buffer;
-  gain.gain.value = name === 'bump' ? .34 : .26;
+  gain.gain.value = volume ?? (name === 'bump' ? .34 : .26);
   src.connect(gain).connect(b.sfx);
   src.onended = () => { src.disconnect(); gain.disconnect(); };
   src.start();
 }
 
 
-export function engine(sampled = false) {
+export function engine(sampled: boolean | DriveSounds = false) {
+  const mix = { engine: .08, engineRev: .12, skid: .16, ...(typeof sampled === 'object' ? sampled : {}) };
   const b = get(); if (!b) return { set: () => {}, stop: () => {} };
   const t = b.ctx.currentTime; const out = b.ctx.createGain(); out.gain.value = 0; out.connect(b.sfx);
   const lp = b.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; lp.connect(out);
@@ -151,7 +154,7 @@ export function engine(sampled = false) {
   const layers: Partial<Record<'engine' | 'skid', { src: AudioBufferSourceNode; gain: GainNode }>> = {};
   if (sampled) {
     for (const name of driveSamples) {
-      void loadDriveSample(b, name).then((buffer) => {
+      void loadDriveSample(b, name, mix.urls?.[name]).then((buffer) => {
         if (stopped || !buffer || (name !== 'engine' && name !== 'skid')) return;
         const src = b.ctx.createBufferSource(), gain = b.ctx.createGain();
         gain.gain.value = 0;
@@ -175,8 +178,8 @@ export function engine(sampled = false) {
       out.gain.setTargetAtTime(on ? volume * (motor ? .38 : 1) : 0, now, .12);
       sg.gain.setTargetAtTime(on ? skid * (tyres ? .012 : .05) : 0, now, .05);
       motor?.src.playbackRate.setTargetAtTime(.57 + Math.min(.3, Math.floor(gear) * .075) + rev * .45, now, .12);
-      motor?.gain.gain.setTargetAtTime(on ? .08 + Math.min(.12, kmh / 680) : 0, now, .12);
-      tyres?.gain.gain.setTargetAtTime(on ? skid * .16 : 0, now, .07);
+      motor?.gain.gain.setTargetAtTime(on ? mix.engine + Math.min(mix.engineRev, kmh / 680) : 0, now, .12);
+      tyres?.gain.gain.setTargetAtTime(on ? skid * mix.skid : 0, now, .07);
     },
     stop() {
       if (stopped) return;

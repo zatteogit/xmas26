@@ -1,11 +1,8 @@
 {
   "id": "social-guida",
-  "title": "Social · Verso Laghetto dell’EUR",
+  "title": "4 Social · Verso il Fungo",
   "type": "drive",
-  "targetDurationSec": 20,
+  "targetDurationSec": 18,
   "mission": "social",
-  "content": "eur-social",
-  "outcomes": {
-    "sfida": "social-sfida"
-  }
+  "content": "eur-social"
 }

@@ -56,6 +56,9 @@ export class StoryRunner {
   }
   private enter(nodeId: string, game: GameState) {
     if (nodeId === END) { this.set({ game, ended: true }); return; }
+    // Varco: senza i requisiti si finisce nella scena di recupero (che poi riporta qui o prosegue).
+    const gate = this.project.nodes[nodeId];
+    if (gate?.orElse && this.project.nodes[gate.orElse] && !(gate.orElse in game.choices) && !gate.requires.every((c) => check(game, c, this.project))) nodeId = gate.orElse;
     const next = { ...game, currentNode: nodeId, visit: game.visit + 1 };
     this.set({ game: next, checkpoints: [...this.state.checkpoints, next], ended: false });
     this.skipIfNeeded();

@@ -10,7 +10,8 @@
     "posa-4": "char.matteo.pose.posa-4",
     "posa-5": "char.matteo.pose.posa-5",
     "posa-6": "char.matteo.pose.posa-6",
-    "posa-7": "char.matteo.pose.posa-7"
+    "posa-7": "char.matteo.pose.posa-7",
+    "variante-01": "char.matteo.pose.variante-01"
   },
   "defaultPose": "posa-1"
 }

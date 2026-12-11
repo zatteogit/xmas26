@@ -1,0 +1,72 @@
+{
+  "id": "obelisco",
+  "title": "Obelisco · Gang Copy",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "fondale",
+      "name": "Fondale",
+      "kind": "image",
+      "assetId": "bg.poi.design",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080,
+      "locked": true
+    },
+    {
+      "id": "paola",
+      "name": "Paola",
+      "kind": "image",
+      "assetId": "char.paola.pose.rilassata",
+      "x": 300,
+      "y": 930,
+      "width": 156,
+      "height": 500,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false
+    },
+    {
+      "id": "antonella",
+      "name": "Antonella",
+      "kind": "image",
+      "assetId": "char.antonella.pose.saluto",
+      "x": 1640,
+      "y": 930,
+      "width": 235,
+      "height": 500,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": true
+    },
+    {
+      "id": "posto-sinistra",
+      "name": "Posto a sinistra nel dialogo",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-1",
+      "x": 560,
+      "y": 1000,
+      "width": 205,
+      "height": 660,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false,
+      "role": "dialogo-sinistra"
+    },
+    {
+      "id": "posto-destra",
+      "name": "Posto a destra nel dialogo",
+      "kind": "image",
+      "assetId": "char.david.pose.braccia-incrociate",
+      "x": 1360,
+      "y": 1000,
+      "width": 253,
+      "height": 660,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false,
+      "role": "dialogo-destra"
+    }
+  ]
+}

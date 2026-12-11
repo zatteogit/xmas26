@@ -1,0 +1,10 @@
+{
+  "id": "design-boutique",
+  "title": "3 Grafica · Boutique: cappello e outfit da ring",
+  "type": "shop",
+  "targetDurationSec": 11,
+  "mission": "design",
+  "layout": "laghetto",
+  "content": "boutique",
+  "timeoutSec": 16
+}

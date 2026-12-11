@@ -8,6 +8,7 @@ import { FitBox } from './render/Stage';
 import { Player } from './ui/Player';
 import { Stage } from './render/Stage';
 import { setMusic } from './ui/audio';
+import { musicOf } from './engine/radio';
 import { assetUrl } from './render/theme';
 import { startPad } from './ui/pad';
 import './ui/styles.css';
@@ -22,10 +23,10 @@ startPad(); // joypad attivo già dalla schermata iniziale
 function App() {
   const urlMode = params.get('mode') as Mode | null;
   const [start, setStart] = useState<{ mode: Mode; resume: boolean } | null>(urlMode ? { mode: urlMode, resume: false } : null);
-  if (errors.length) return <div className="errors"><h1>Contenuti non validi</h1><ul>{errors.map((e, i) => <li key={i}><code>{e.file}</code> {e.message}</li>)}</ul></div>;
+  if (errors.length) return <div className="errors"><h1>{project.game?.ui.title.invalid ?? 'Contenuti non validi'}</h1><ul>{errors.map((e, i) => <li key={i}><code>{e.file}</code> {e.message}</li>)}</ul></div>;
   if (start) return <Player project={project} mode={start.mode} from={params.get('from') ?? undefined} state={start.resume ? StoryRunner.loadSave() : undefined} persist />;
   const save = StoryRunner.loadSave();
-  const tune = project.game.audio.title ? project.music[project.game.audio.title] : undefined;
+  const tune = musicOf(project, project.game.audio.title), T = project.game.ui.title;
   setMusic(tune, assetUrl(project, tune?.asset));
   return (
     <FitBox project={project}>
@@ -34,12 +35,12 @@ function App() {
         <h1>{project.game.title}</h1>
         {project.game.subtitle && <p className="subtitle">{project.game.subtitle}</p>}
         <div className="title-actions" data-pad="focus">
-          <button className="btn" data-testid="start-play" onClick={() => setStart({ mode: 'play', resume: false })}>Gioca</button>
-          <button className="btn ghost" data-testid="start-show" onClick={() => setStart({ mode: 'show', resume: false })}>Show</button>
-          <button className="btn ghost" data-testid="start-autoplay" onClick={() => setStart({ mode: 'autoplay', resume: false })}>Autoplay</button>
-          {save && project.nodes[save.currentNode] && <button className="btn ghost" onClick={() => setStart({ mode: 'play', resume: true })}>Continua</button>}
+          <button className="btn" data-testid="start-play" onClick={() => setStart({ mode: 'play', resume: false })}>{T.play}</button>
+          <button className="btn ghost" data-testid="start-show" onClick={() => setStart({ mode: 'show', resume: false })}>{T.show}</button>
+          <button className="btn ghost" data-testid="start-autoplay" onClick={() => setStart({ mode: 'autoplay', resume: false })}>{T.autoplay}</button>
+          {save && project.nodes[save.currentNode] && <button className="btn ghost" onClick={() => setStart({ mode: 'play', resume: true })}>{T.resume}</button>}
         </div>
-        <p className="muted">H regia · P pausa · N salta · R ricomincia scena · M muto · F schermo intero · O autopilot</p>
+        <p className="muted">{T.keys}</p>
       </div>
     </FitBox>
   );

@@ -10,7 +10,7 @@ import { carMods, carPaint, carScore } from '../engine/state';
 import { Stage } from '../render/Stage';
 import { assetUrl } from '../render/theme';
 import { Dressed, figureOf } from '../render/look';
-import { Glyph, Prompts, usePad } from '../ui/pad';
+import { Glyph, Prompts, fill, usePad } from '../ui/pad';
 import type { ModuleProps } from './types';
 import { useKey } from './useKey';
 import { sfx } from '../ui/sfx';
@@ -32,7 +32,7 @@ function useCount(value: number) {
 export function Shop({ project, node, runner, complete, auto, paused }: ModuleProps) {
   const shop = project.shops[node.content!];
   const game = useStore(runner.store, (s) => s.game);
-  const G = project.game.garage, T = G.labels;
+  const G = project.game.garage, T = G.labels, K = project.game.ui.pad;
   const garage = shop.kind === 'garage', boutique = shop.kind === 'boutique';
   const [bought, setBought] = useState<Record<string, number>>({});
   const [said, setSaid] = useState(shop.greeting);
@@ -126,7 +126,7 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
   const scoreAfter = Object.values(after).reduce((a, b) => a + b, 0);
   const paint = trying?.paint || carPaint(project, game);
   const car = assetUrl(project, shop.vehicle);
-  const chips = (i: Item) => <>{CAR_STATS.filter((k) => i.mods[k]).map((k) => <i key={k} className={i.mods[k] > 0 ? 'up' : 'down'}>{i.mods[k] > 0 ? '+' : ''}{i.mods[k]} {G.stats[k]}</i>)}{i.discount > 0 && <i className="up">−{i.discount}% {T.discount}</i>}{i.pickupBonus > 0 && <i className="up">+{i.pickupBonus}% {T.pickup}</i>}</>;
+  const chips = (i: Item) => <>{CAR_STATS.filter((k) => i.mods[k]).map((k) => <i key={k} className={i.mods[k] > 0 ? 'up' : 'down'}>{i.mods[k] > 0 ? '+' : ''}{i.mods[k]} {G.stats[k]}</i>)}{i.discount > 0 && <i className="up">{fill(T.discountChip, { n: i.discount, testo: T.discount })}</i>}{i.pickupBonus > 0 && <i className="up">{fill(T.pickupChip, { n: i.pickupBonus, testo: T.pickup })}</i>}</>;
   const inSlot = trying?.slot ? project.items[game.car?.[trying.slot] ?? ''] : undefined;
 
   return (
@@ -134,7 +134,7 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
       <div className={`store ${garage ? 'garage' : ''} ${boutique ? 'boutique' : ''}`} data-testid="shop">
         <div className="store-sign">{shop.sign && <small>{shop.sign}</small>}<h2>{shop.title}</h2></div>
         <div className="wallet"><small>{T.wallet}</small><strong className={wallet !== game.credits ? 'moving' : ''} data-testid="shop-credits">{wallet} <em>{T.credits}</em></strong>
-          {deal.list.map((o) => <span key={o.label} className="offer">−{o.percent}% {o.label}</span>)}</div>
+          {deal.list.map((o) => <span key={o.label} className="offer">{fill(T.offer, { n: o.percent, nome: o.label })}</span>)}</div>
 
         <aside className="showcase">
           {garage ? (
@@ -142,9 +142,9 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
               <div className="turntable"><div className="spot" /><div className="disc" />
                 <div className="car" key={stamp?.n} style={{ '--paint': paint ?? 'transparent' } as CSSProperties}>{car && <><img src={car} alt="" /><i style={{ WebkitMaskImage: `url("${car}")`, maskImage: `url("${car}")` }} /></>}</div>
               </div>
-              <div className="score" data-testid="car-score"><b>{score}</b>{scoreAfter !== score && <em className={scoreAfter > score ? 'up' : 'down'}>▸ {scoreAfter}</em>}<span>{G.score}</span></div>
+              <div className="score" data-testid="car-score"><b>{score}</b>{scoreAfter !== score && <em className={scoreAfter > score ? 'up' : 'down'}>{fill(T.scoreAfter, { n: scoreAfter })}</em>}<span>{G.score}</span></div>
               <ul className="stats">{CAR_STATS.map((k: CarStat) => { const d = after[k] - now[k]; return (
-                <li key={k}><span>{G.stats[k]}</span><div className="bar"><i style={{ width: `${Math.max(0, Math.min(100, (Math.min(now[k], after[k]) / BAR_MAX) * 100))}%` }} />{d !== 0 && <i className={d > 0 ? 'gain' : 'loss'} style={{ width: `${Math.min(100, (Math.abs(d) / BAR_MAX) * 100)}%` }} />}</div><em className={d > 0 ? 'up' : d < 0 ? 'down' : ''}>{d ? `${d > 0 ? '+' : ''}${d}` : now[k] || '·'}</em></li>
+                <li key={k}><span>{G.stats[k]}</span><div className="bar"><i style={{ width: `${Math.max(0, Math.min(100, (Math.min(now[k], after[k]) / BAR_MAX) * 100))}%` }} />{d !== 0 && <i className={d > 0 ? 'gain' : 'loss'} style={{ width: `${Math.min(100, (Math.abs(d) / BAR_MAX) * 100)}%` }} />}</div><em className={d > 0 ? 'up' : d < 0 ? 'down' : ''}>{d ? `${d > 0 ? '+' : ''}${d}` : now[k] || T.zero}</em></li>
               ); })}</ul>
             </div>
           ) : boutique && dressed ? (
@@ -154,15 +154,15 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
         </aside>
 
         <section className="aisle">
-          {groups.length > 1 && <nav className="tabs"><Glyph pad="lb" kbd={boutique ? 'Tab' : '◀'} />{groups.map((g) => <button key={g} className={g === tab ? 'on' : ''} onClick={() => { sfx('click'); setTab(g); }} data-testid={`shop-tab-${g}`}>{g}</button>)}<Glyph pad="rb" kbd="▶" /></nav>}
+          {groups.length > 1 && <nav className="tabs"><Glyph pad="lb" kbd={boutique ? K.tab : K.left} />{groups.map((g) => <button key={g} className={g === tab ? 'on' : ''} onClick={() => { sfx('click'); setTab(g); }} data-testid={`shop-tab-${g}`}>{g}</button>)}<Glyph pad="rb" kbd={K.right} /></nav>}
           {boutique ? (
             <div className="rack" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
               {shelf.map((e) => { const v = view(e.item); return (
                 <button key={e.item} ref={cursor === e.item ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined} className={`hanger ${cursor === e.item ? 'cur' : ''} ${v.on ? 'fitted' : ''} ${v.open ? '' : 'locked'} ${v.must && !v.have && !v.on ? 'must' : ''} ${v.item.look ? '' : 'small'}`} onPointerEnter={() => setCursor(e.item)} onClick={() => { setCursor(e.item); act(e.item); }} data-testid={`buy-${e.item}`}>
                   <img src={thumb(v.item)} alt="" />
-                  <em>{v.canTakeOff ? T.unwear : v.on ? `✓ ${T.worn}` : v.have > 0 ? T.wear : v.price ? v.price : T.free}</em>
+                  <em>{v.canTakeOff ? T.unwear : v.on ? fill(T.done, { testo: T.worn }) : v.have > 0 ? T.wear : v.price ? v.price : T.free}</em>
                   {v.must && !v.have && !v.on && <i>{T.must}</i>}
-                  {stamp?.id === e.item && <span className="stamp" key={stamp.n}>✓</span>}
+                  {stamp?.id === e.item && <span className="stamp" key={stamp.n}>{T.stamp}</span>}
                 </button>
               ); })}
             </div>
@@ -173,13 +173,13 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
                 <div className="what">{v.part && <small>{v.item.slot}</small>}<b>{v.item.name}</b><span className="chips">{chips(v.item)}</span></div>
                 {v.have > 0 && !v.part && <em className="have">{T.owned} {v.have}</em>}
                 {v.canTakeOff ? <button className="tag fit" onClick={(ev)=>{ev.stopPropagation();takeOff(v.item);}}>{T.unwear}</button>
-                  : v.on ? <span className="state">✓ {v.dress ? T.worn : T.fitted}</span>
+                  : v.on ? <span className="state">{fill(T.done, { testo: v.dress ? T.worn : T.fitted })}</span>
                   : v.canFit ? <button className="tag fit" onClick={(ev) => { ev.stopPropagation(); fit(v.item); }} data-testid={`fit-${e.item}`}>{v.dress ? T.wear : T.fit}</button>
                   : <button className={`tag ${v.poor ? 'poor' : ''}`} disabled={v.open && (v.left <= 0 || v.poor)} onClick={(ev) => { ev.stopPropagation(); setCursor(e.item); buy(e.item); }} data-testid={`buy-${e.item}`}>
-                    {!v.open ? <>🔒 {T.locked}</> : v.left <= 0 ? T.soldOut : <><small>{v.dress ? T.buyWear : v.part ? T.buyFit : T.buy}</small>{v.price !== e.price && <s>{e.price}</s>}<b>{v.price}</b> <span>{T.credits}</span></>}
+                    {!v.open ? fill(T.lockedTag, { testo: T.locked }) : v.left <= 0 ? T.soldOut : <><small>{v.dress ? T.buyWear : v.part ? T.buyFit : T.buy}</small>{v.price !== e.price && <s>{e.price}</s>}<b>{v.price}</b> <span>{T.credits}</span></>}
                   </button>}
-                {v.canSell && <button className="tag sell" onClick={(ev) => { ev.stopPropagation(); sell(e.item); }} data-testid={`sell-${e.item}`}>{T.sell} +{v.resale}</button>}
-                {stamp?.id === e.item && <span className="stamp" key={stamp.n}>✓</span>}
+                {v.canSell && <button className="tag sell" onClick={(ev) => { ev.stopPropagation(); sell(e.item); }} data-testid={`sell-${e.item}`}>{fill(T.sellFor, { testo: T.sell, n: v.resale })}</button>}
+                {stamp?.id === e.item && <span className="stamp" key={stamp.n}>{T.stamp}</span>}
               </article>
             ); })}
           </div>}
@@ -187,7 +187,7 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
 
         <aside className="card" key={cursor}>
           {eyed && <>
-            <div className={`art kind-${eyed.item.kind} ${eyed.open ? '' : 'locked'}`}><img src={boutique ? thumb(eyed.item) : assetUrl(project, eyed.item.icon)} alt="" />{!eyed.open && <span>🔒</span>}</div>
+            <div className={`art kind-${eyed.item.kind} ${eyed.open ? '' : 'locked'}`}><img src={boutique ? thumb(eyed.item) : assetUrl(project, eyed.item.icon)} alt="" />{!eyed.open && <span>{T.lock}</span>}</div>
             <h3>{eyed.item.name}</h3>
             <p className={eyed.open ? '' : 'why'}>{eyed.open ? eyed.item.description : eyed.e.lockedText || eyed.item.description}</p>
             <div className="chips big">{chips(eyed.item)}</div>
@@ -198,11 +198,11 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
         </aside>
 
         <Prompts items={[
-          { pad: 'a', kbd: 'Invio', label: eyed?.canTakeOff ? T.unwear : !eyed || eyed.on || !eyed.open || (eyed.left <= 0 && !eyed.canFit) ? '' : eyed.dress ? (eyed.canFit ? T.wear : T.buyWear) : eyed.canFit ? T.fit : eyed.part ? T.buyFit : T.buy },
-          { pad: 'x', kbd: 'X', label: eyed?.canSell ? `${T.sell} +${eyed.resale}` : '' },
-          { pad: 'lb', kbd: boutique ? 'Tab' : '◀ ▶', label: groups.length > 1 ? T.aisle : '' },
+          { pad: 'a', kbd: K.enter, label: eyed?.canTakeOff ? T.unwear : !eyed || eyed.on || !eyed.open || (eyed.left <= 0 && !eyed.canFit) ? '' : eyed.dress ? (eyed.canFit ? T.wear : T.buyWear) : eyed.canFit ? T.fit : eyed.part ? T.buyFit : T.buy },
+          { pad: 'x', kbd: T.keySell, label: eyed?.canSell ? fill(T.sellFor, { testo: T.sell, n: eyed.resale }) : '' },
+          { pad: 'lb', kbd: boutique ? K.tab : K.leftRight, label: groups.length > 1 ? T.aisle : '' },
         ]} />
-        <button className={`store-exit ${missing.length ? 'held' : ''}`} onClick={leave} data-testid="shop-exit"><Glyph pad="b" kbd="Esc" />{T.exit}</button>
+        <button className={`store-exit ${missing.length ? 'held' : ''}`} onClick={leave} data-testid="shop-exit"><Glyph pad="b" kbd={K.esc} />{T.exit}</button>
       </div>
     </Stage>
   );

@@ -13,10 +13,14 @@ export function nextNodeId(p: Project, nodeId: string, outcome: string): string 
   return (i >= 0 && p.game.sequence[i + 1]) || END;
 }
 
-/** Tutte le scene in cui si può finire uscendo da questa. */
+/** Un varco chiuso manda alla sua scena di recupero: chi punta a una scena con varco può finire anche lì. */
+const gateOf = (p: Project, target: string): string[] => { const o = p.nodes[target]?.orElse; return o && p.nodes[o] && p.nodes[target].requires.length ? [target, o] : [target]; };
+/** Tutte le scene in cui si può finire uscendo da questa (comprese le scene di recupero dei varchi). */
 export const exitsOf = (p: Project, nodeId: string): string[] => {
   const n = p.nodes[nodeId]; if (!n) return [];
-  return [...new Set([nextNodeId(p, nodeId, n.fallback), ...Object.keys(n.outcomes).map((o) => nextNodeId(p, nodeId, o))])];
+  const direct = [nextNodeId(p, nodeId, n.fallback), ...Object.keys(n.outcomes).map((o) => nextNodeId(p, nodeId, o))];
+  // La scena di recupero non rimanda a sé stessa passando dal varco: da lì il varco è aperto.
+  return [...new Set(direct.flatMap((t) => (p.nodes[t]?.orElse === nodeId ? [t] : gateOf(p, t))))];
 };
 
 /** Durata nominale da una scena fino alla fine, seguendo sempre l'outcome di fallback. `timeouts`: conta i timeout al posto delle durate. */

@@ -2,7 +2,7 @@ import { useStore } from 'zustand';
 import { Stage } from '../render/Stage';
 import { Glyph, usePad } from '../ui/pad';
 import { sfx } from '../ui/audio';
-import { radioMusic } from '../engine/radio';
+import { radioMusic, musicOf } from '../engine/radio';
 import { useAfter, useClock } from './useClock';
 import { useKey } from './useKey';
 import type { ModuleProps } from './types';
@@ -57,27 +57,27 @@ export function Radio({ project, node, runner, complete, auto, paused }: ModuleP
       <section className="radio-console" aria-labelledby="radio-title" data-testid="radio-scene">
         <header className="radio-console-header">
           <h1 id="radio-title">{tuner.title}</h1>
-          <span aria-hidden="true">FM</span>
+          <span aria-hidden="true">{tuner.band}</span>
         </header>
         <div className="radio-face">
           <button className="radio-knob previous" type="button" disabled={paused || stations.length < 2}
-            aria-label="Stazione precedente" onClick={() => tune(index - 1)}><span aria-hidden="true">‹</span></button>
+            aria-label={tuner.prev} onClick={() => tune(index - 1)}><span aria-hidden="true">{tuner.prevIcon}</span></button>
           <div className="radio-display" aria-live="polite" data-testid="radio-display">
-            <div className="radio-frequency">{station?.frequency ? <>{station.frequency} <small>MHz</small></> : 'FM'}</div>
-            <strong>{station?.label ?? 'Spenta'}</strong>
-            <small>{music ? project.music[music]?.name : ''}</small>
+            <div className="radio-frequency">{station?.frequency ? <>{station.frequency} <small>{tuner.unit}</small></> : tuner.band}</div>
+            <strong>{station?.label ?? tuner.off}</strong>
+            <small>{musicOf(project, music)?.name ?? ''}</small>
           </div>
           <button className="radio-knob next" type="button" disabled={paused || stations.length < 2}
-            aria-label="Stazione successiva" onClick={() => tune(index + 1)}><span aria-hidden="true">›</span></button>
+            aria-label={tuner.next} onClick={() => tune(index + 1)}><span aria-hidden="true">{tuner.nextIcon}</span></button>
         </div>
-        {!!stations.length && <div className="radio-presets" aria-label="Stazioni della radio">
+        {!!stations.length && <div className="radio-presets" aria-label={tuner.presets}>
           {stations.map((preset, i) => <button key={preset.music} type="button" disabled={paused}
             aria-label={preset.label} aria-pressed={i === index} onClick={() => tune(i)}>{i + 1}</button>)}
         </div>}
         <footer className="radio-console-footer">
-          <span className="radio-key-hint"><Glyph pad="left" kbd="←" /><Glyph pad="right" kbd="→" /> Sintonizza</span>
+          <span className="radio-key-hint"><Glyph pad="left" kbd={tuner.prevKey} /><Glyph pad="right" kbd={tuner.nextKey} /> {tuner.tune}</span>
           <button className="radio-start" type="button" disabled={paused} onClick={start} data-testid="radio-start">
-            <Glyph pad="a" kbd="Invio" />{tuner.start}
+            <Glyph pad="a" kbd={project.game.ui.pad.enter} />{tuner.start}
           </button>
         </footer>
         {timeout && <div className="radio-time" aria-hidden="true">

@@ -2,6 +2,7 @@
   "id": "david",
   "name": "David",
   "role": "",
+  "group": "copy",
   "avatar": "char.david.avatar",
   "poses": {
     "rilassata": "char.david.pose.rilassata",

@@ -9,7 +9,7 @@ import { useKey } from './useKey';
 export const galleryDurationSec = (g: { secondsPerEntry: number; entries: unknown[] }) => g.secondsPerEntry * (g.entries.length + 2);
 
 export function Gallery({ project, node, complete, paused }: ModuleProps) {
-  const g = project.galleries[node.content!];
+  const g = project.galleries[node.content!], T = project.game.ui.gallery;
   const [offset, setOffset] = useState(0);
   const step = g.secondsPerEntry * 1000;
   const t = useClock(paused, 'gallery') + offset;
@@ -31,9 +31,9 @@ export function Gallery({ project, node, complete, paused }: ModuleProps) {
         )}
         {slide > g.entries.length && <div className="gallery-card" key="outro"><p className="outro">{g.outro}</p></div>}
         <div className="gallery-nav">
-          <button onClick={() => go(-1)} disabled={slide === 0} aria-label="Indietro">◀</button>
+          <button onClick={() => go(-1)} disabled={slide === 0} aria-label={T.back}>{T.backIcon}</button>
           <span className="dots">{Array.from({ length: g.entries.length + 2 }, (_, i) => <i key={i} className={i === slide ? 'on' : i < slide ? 'seen' : ''} />)}</span>
-          <button onClick={() => go(1)} aria-label="Avanti" data-testid="gallery-next">▶</button>
+          <button onClick={() => go(1)} aria-label={T.next} data-testid="gallery-next">{T.nextIcon}</button>
         </div>
         <div className="gallery-progress"><i style={{ width: `${((t % step) / step) * 100}%` }} /></div>
       </div>

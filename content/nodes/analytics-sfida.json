@@ -1,10 +1,10 @@
 {
   "id": "analytics-sfida",
-  "title": "Analytics · Sfida di strada",
+  "title": "1 Analisi · Quiz contro uno della gang",
   "type": "trial",
+  "targetDurationSec": 27,
   "mission": "analytics",
   "content": "bilancio",
-  "targetDurationSec": 16,
-  "fallback": "failed",
-  "next": "analytics-dialogo"
+  "timeoutSec": 33,
+  "fallback": "failed"
 }

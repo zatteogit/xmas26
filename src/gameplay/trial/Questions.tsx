@@ -1,7 +1,7 @@
 /** Giro di domande da quiz televisivo: una domanda alla volta, quattro risposte sui quattro pulsanti, tempo che scorre, serie di risposte giuste. */
 import { useMemo, useState } from 'react';
 import type { Trial } from '../../../schemas';
-import { Glyph, usePad, type PadButton } from '../../ui/pad';
+import { Glyph, fill, fillNodes, usePad, type PadButton } from '../../ui/pad';
 import { sfx } from '../../ui/sfx';
 import { useAfter, useClock } from '../useClock';
 import { useKey } from '../useKey';
@@ -45,7 +45,7 @@ export function Questions({ project, trial, auto, paused, seed, slotMs, live, fi
   const next = () => {
     if (!shown) return;
     if (i + 1 < list.length) { setI(i + 1); setPicked(undefined); setPicked2(undefined); }
-    else finish(live ? duelWon(right, right2, trial.passAt) : right >= trial.passAt, live ? `${right}–${right2}` : `${right}/${list.length} ${T.score}`);
+    else finish(live ? duelWon(right, right2, trial.passAt) : right >= trial.passAt, live ? fill(T.tally, { a: right, b: right2 }) : fill(T.scoreOf, { n: right, totale: list.length, testo: T.score }));
   };
   useAfter(t, limit, !shown, () => { answer('@tempo'); answer('@tempo', 1); });
   // In Autoplay risponde da solo e passa oltre, restando nei tempi della scena.
@@ -59,10 +59,10 @@ export function Questions({ project, trial, auto, paused, seed, slotMs, live, fi
   return (
     <div className={`quizshow ${live ? 'duel' : ''}`} data-testid="trial-questions">
       <header>
-        <span className="count">{T.question} <b>{i + 1}</b>/{list.length}</span>
+        <span className="count">{fillNodes(T.count, { testo: T.question, n: <b>{i + 1}</b>, totale: list.length })}</span>
         <div className="dots">{list.map((x, k) => <i key={x.id} className={k < i ? 'done' : k === i ? 'now' : ''} />)}</div>
         {!live && streak >= 2 && <span className="streak" key={streak}>{streak} {T.streak}</span>}
-        {live ? <span className="tally two" data-testid="trial-score"><b className={picked ? 'in' : ''}>{me?.name ?? T.liveP1} {right}</b><i>–</i><b className={`p2 ${picked2 ? 'in' : ''}`}>{right2} {who?.name ?? T.liveP2}</b></span>
+        {live ? <span className="tally two" data-testid="trial-score"><b className={picked ? 'in' : ''}>{me?.name ?? T.liveP1} {right}</b><i>{T.dash}</i><b className={`p2 ${picked2 ? 'in' : ''}`}>{right2} {who?.name ?? T.liveP2}</b></span>
           : <span className="tally" data-testid="trial-score">{right} {T.score}</span>}
       </header>
       <div className={`timer ${left < 0.3 && !shown ? 'hurry' : ''}`}><i style={{ transform: `scaleX(${left})` }} /></div>
@@ -81,7 +81,7 @@ export function Questions({ project, trial, auto, paused, seed, slotMs, live, fi
         <div className={`verdict ${picked === correct.id ? 'ok' : 'ko'}`} data-testid="trial-verdict">
           <b>{picked === '@tempo' ? T.timeUp : picked === correct.id ? T.right : T.wrong}</b>
           <span>{q.explain}</span>
-          <button className="btn" onClick={next} data-testid="trial-next"><Glyph pad="a" kbd="Invio" />{T.next}</button>
+          <button className="btn" onClick={next} data-testid="trial-next"><Glyph pad="a" kbd={project.game.ui.pad.enter} />{T.next}</button>
         </div>
       )}
     </div>

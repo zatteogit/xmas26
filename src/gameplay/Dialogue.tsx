@@ -7,6 +7,7 @@ import { useStore } from 'zustand';
 import type { ModuleProps } from './types';
 import { useKey } from './useKey';
 import { sfx, voice, voicePitch } from '../ui/audio';
+import { fill } from '../ui/pad';
 import { useClock } from './useClock';
 import { parseRich, runs, typeTimes } from './richText';
 
@@ -16,7 +17,6 @@ export const poseAsset = (ch: Character | undefined, pose?: string) => ch && (ch
 /** Una battuta della conversazione. La scena «scelta» usa lo stesso palco: lì chi chiede può mancare. */
 export type Line = Omit<DialogueLine, 'speaker'> & { speaker?: string; replyMs?: number };
 type Side = 'left' | 'right';
-const EMOTE: Record<string, string> = { sorpresa: '!', dubbio: '?', silenzio: '…', rabbia: '💢', sudore: '💧', idea: '💡', musica: '♪' };
 const aura = (ch?: Character) => (ch?.color ? { '--aura': ch.color } as CSSProperties : undefined);
 
 /** Figura in scena. Al cambio di posa quella vecchia sfuma sotto mentre la nuova entra col movimento scelto. */
@@ -37,7 +37,7 @@ function Actor({ project, ch, pose, side, active, talking, enter, emote, wear, m
     <div className={`actor ${side} ${active ? 'active' : ''} ${talking ? 'talking' : ''}`} style={{ ...aura(ch), ...mark }} data-testid={`actor-${side}`}>
       {prev && <span key={`out-${prev}`} className="pose out"><img src={prev} alt="" draggable={false} /></span>}
       <span key={src} className={`pose in-${prev ? enter : 'primo'}`}><img src={src} alt={ch?.name ?? ''} draggable={false} /><Hat fig={fig} /></span>
-      {emote && <span key={emote + src} className="emote">{EMOTE[emote]}</span>}
+      {emote && <span key={emote + src} className="emote">{(project.game.ui.dialogue.emotes as Record<string, string>)[emote]}</span>}
     </div>
   );
 }
@@ -57,7 +57,7 @@ type Props = Pick<ModuleProps, 'project' | 'auto' | 'paused'> & {
 
 /** Conversazione a battute con regia per battuta (piano, cambio di posa, effetto) e scelte del giocatore. */
 export function Conversation({ project, layoutId, lines, fallback, counter = true, auto, paused, onPick, onDone, wear }: Props) {
-  const cfg = project.game.dialogue;
+  const cfg = project.game.dialogue, T = project.game.ui.dialogue;
   const [path, setPath] = useState([0]);
   const i = path.at(-1)!, line = lines[i];
   const [picked, setPicked] = useState<string>();
@@ -133,11 +133,11 @@ export function Conversation({ project, layoutId, lines, fallback, counter = tru
               ? [...r.text].map((ch, n) => <span key={`${r.start}-${n}`} className="g-wave" style={{ animationDelay: `${-n * 70}ms` }}>{ch}</span>)
               : <span key={`${r.start}${r.hidden}`} className={`${r.kind ? `g-${r.kind}` : ''} ${r.hidden ? 'g-hidden' : ''}`}>{r.text}</span>)}
           </span>
-          {counter && <span className="vn-count">{i + 1}/{lines.length}</span>}
-          {!choosing && <span className={`vn-next ${full ? 'ready' : ''}`}>▼</span>}
+          {counter && <span className="vn-count">{fill(T.counter, { n: i + 1, totale: lines.length })}</span>}
+          {!choosing && <span className={`vn-next ${full ? 'ready' : ''}`}>{T.next}</span>}
         </button>
         {choosing && <div className={`vn-choices ${line.side}`} data-testid="choice">
-        {line.options.map((o, n) => <button key={o.id} className={`vn-choice ${n === cursor ? 'on' : ''}`} style={{ '--n': n } as CSSProperties} onPointerEnter={() => setCursor(n)} onClick={() => pick(o.id)} data-testid={`choice-${o.id}`}><i>▶</i>{o.text}</button>)}
+        {line.options.map((o, n) => <button key={o.id} className={`vn-choice ${n === cursor ? 'on' : ''}`} style={{ '--n': n } as CSSProperties} onPointerEnter={() => setCursor(n)} onClick={() => pick(o.id)} data-testid={`choice-${o.id}`}><i>{T.cursor}</i>{o.text}</button>)}
         <small>{cfg.choiceHint}</small>
       </div>}
       </div>

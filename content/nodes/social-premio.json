@@ -1,9 +1,9 @@
 {
   "id": "social-premio",
-  "title": "Social · Ricompensa",
+  "title": "4 Social · Gigi acquisito",
   "type": "reward",
   "targetDurationSec": 5,
   "mission": "social",
-  "layout": "poi-social",
+  "layout": "fungo",
   "content": "social-missione"
 }

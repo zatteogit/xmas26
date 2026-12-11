@@ -1,102 +1,52 @@
 {
   "id": "eur-analytics",
-  "title": "Verso il Palazzo dello Sport",
+  "title": "Dal Laghetto al Colosseo quadrato",
   "city": "eur",
   "vehicle": "vehicle.auto",
   "pickupAsset": "prop.credito",
   "durationSec": 19,
   "points": [
     {
-      "x": 565,
-      "y": 685
+      "x": 571,
+      "y": 686
     },
     {
-      "x": 572,
-      "y": 683
+      "x": 589,
+      "y": 694
     },
     {
-      "x": 585,
-      "y": 689
+      "x": 597,
+      "y": 692
     },
     {
-      "x": 593,
-      "y": 690
+      "x": 693,
+      "y": 446
     },
     {
-      "x": 601,
-      "y": 695
+      "x": 693,
+      "y": 443
     },
     {
-      "x": 739,
-      "y": 748
+      "x": 689,
+      "y": 437
     },
     {
-      "x": 748,
-      "y": 757
+      "x": 548,
+      "y": 383
     },
     {
-      "x": 757,
-      "y": 759
-    },
-    {
-      "x": 765,
-      "y": 765
-    },
-    {
-      "x": 772,
-      "y": 765
-    },
-    {
-      "x": 786,
-      "y": 779
-    },
-    {
-      "x": 787,
-      "y": 784
-    },
-    {
-      "x": 809,
-      "y": 818
-    },
-    {
-      "x": 817,
-      "y": 838
-    },
-    {
-      "x": 818,
-      "y": 862
-    },
-    {
-      "x": 816,
-      "y": 870
-    },
-    {
-      "x": 706,
-      "y": 1149
-    },
-    {
-      "x": 700,
-      "y": 1155
-    },
-    {
-      "x": 694,
-      "y": 1155
-    },
-    {
-      "x": 647,
-      "y": 1137
-    },
-    {
-      "x": 642,
-      "y": 1133
-    },
-    {
-      "x": 642,
-      "y": 1130
+      "x": 578,
+      "y": 307
     }
   ],
-  "destinationLabel": "Palazzo dello Sport",
-  "walkIn": { "label": "Ingresso del Palazzo dello Sport", "toward": { "x": 652, "y": 1050 } },
+  "destinationLabel": "Colosseo quadrato",
+  "walkIn": {
+    "label": "Scalinata del Colosseo quadrato",
+    "toward": {
+      "x": 583,
+      "y": 264
+    }
+  },
   "pickups": [
     {
       "id": "c1",
@@ -106,69 +56,52 @@
     },
     {
       "id": "c2",
-      "at": 0.195,
+      "at": 0.198,
       "offset": -0.6,
       "credits": 5
     },
     {
       "id": "c3",
-      "at": 0.29,
+      "at": 0.295,
       "offset": 0,
       "credits": 5
     },
     {
       "id": "c4",
-      "at": 0.385,
+      "at": 0.392,
       "offset": 0.6,
       "credits": 5
     },
     {
       "id": "c5",
-      "at": 0.48,
+      "at": 0.49,
       "offset": 0.6,
       "credits": 5
     },
     {
       "id": "c6",
-      "at": 0.575,
+      "at": 0.588,
       "offset": -0.6,
       "credits": 5
     },
     {
       "id": "c7",
-      "at": 0.67,
+      "at": 0.685,
       "offset": 0,
       "credits": 5
     },
     {
       "id": "c8",
-      "at": 0.765,
+      "at": 0.782,
       "offset": -0.6,
       "credits": 5
     },
     {
       "id": "c9",
-      "at": 0.86,
+      "at": 0.88,
       "offset": 0.6,
       "credits": 5
     }
   ],
-  "quests": [
-    {
-      "id": "sfida",
-      "at": 0.5,
-      "offset": 1.3,
-      "character": "riccardo",
-      "label": "Riccardo ti sfida",
-      "outcome": "sfida"
-    },
-    {
-      "id": "gp",
-      "at": 0.22,
-      "offset": -1.3,
-      "character": "gianni",
-      "label": "Gran Premio Lundquist",
-      "outcome": "gp"
-    }
-  ]
+  "quests": []
 }

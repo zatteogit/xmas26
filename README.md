@@ -38,6 +38,7 @@ Serve Node 22. La prima volta: `npm install`.
 | `npm test` | Test unitari |
 | `npm run test:e2e` | Test nel browser, compreso il test di accettazione del designer |
 | `npm run build` | Build statica in `dist/` (solo il gioco, senza Studio) |
+| `VITE_PUBLIC=1 npm run build` | La stessa build, ma per una copia da pubblicare online: le musiche segnate «Solo in locale» non vengono usate e suona la loro alternativa. I file non pubblicabili restano comunque in `dist/`: vanno esclusi a mano da ciò che si carica (oggi `assets/game/music/outrun/`) |
 | `npm run build:studio-demo` | Costruisce in `dist-studio/` lo Studio di prova per il browser: stessi strumenti, ma salva solo nel browser e non sincronizza gli asset |
 | `npm run preview` | Serve `dist/` su `http://localhost:4173` |
 | `npm run presenta` | Compila, serve `dist/` in locale e apre il browser. Su macOS: doppio clic su `Avvia Xmas26.command` |
@@ -46,6 +47,39 @@ Serve Node 22. La prima volta: `npm install`.
 URL utili del gioco: `?mode=play|show|autoplay`, `?from=<id scena>` e `?speed=N` (tempo accelerato, solo per le prove).
 
 Stato: **prelavorato**. Il gioco si gioca dall'inizio alla fine, ma grafica, testi e schede del tributo sono segnaposto da sostituire dallo Studio. Dettagli in [docs/piano-sviluppo.md](docs/piano-sviluppo.md#8-stato). Avvio, calendario e checklist per il giorno: [docs/presentazione.md](docs/presentazione.md).
+
+### Scaletta di oggi (GigiGTA)
+
+Scopo del gioco: Gigi acquisisce i quattro «tipi di Gigi» sfidando le gang della comunicazione, poi entra a Viale Europa. L'ordine è in `content/game.json` → `sequence` e si cambia dallo Studio, scheda **Scene**, che lo mostra a blocchi.
+
+| Blocco | Luogo | Scene | Durata |
+|---|---|---|---|
+| Apertura | Viale Europa, cascatelle del laghetto | accesso negato al varco → Paolo fa tai chi, «Usa l'A.I.», petali → autoradio | 60 s |
+| 1 · Gang Analisi | Colosseo quadrato | guida → Gianni → quiz contro uno della gang a scelta (bilancio) → Gigi acquisito | 75 s |
+| 2 · Gang Copy | Obelisco, Circuito Formula P | guida → garage di Marta → David → Gran Premio Lundquist (vittoria garantita) → Gigi acquisito | 75 s |
+| 3 · Gang Grafica e Markup | Laghetto | guida → boutique (cappello di Babbo Natale, outfit da ring) → Daniele → pugilato → Gigi acquisito | 75 s |
+| 4 · Gang Social | Fungo, Metro P | guida → Sabrina → quiz contro uno della gang a scelta → bomboletta sul post sbagliato → Gigi acquisito | 75 s |
+| Finale | Viale Europa | guida → varco (si apre solo con i quattro Gigi) → passaggio di consegne: i dieci avatar di Paolo → accesso consentito | 180 s |
+
+Fuori scaletta, raggiunte solo per diramazione: le sfide di strada (Matteo sul nostro lavoro, Daniele in bici) e il varco chiuso con l'abbuono di Paolo, che scatta se si arriva a Viale Europa senza i quattro Gigi. Le appartenenze alle gang e il testo del finale sono **proposte da confermare**.
+
+### Cosa si modifica dove (Studio)
+
+| Voglio cambiare… | Dove |
+|---|---|
+| Ordine delle scene o di un'intera tappa | Scene: frecce sulla riga (↑ ↓) o sul blocco (⇈ ⇊). ⇣ toglie una scena dalla scaletta senza cancellarla, ⇡ la rimette |
+| Nome, luogo e sottotitolo di una tappa | Scene → ✎ sul blocco (oppure Gioco → Missioni) |
+| Chi fa parte di una gang | Contenuti → Personaggi → «Gruppo». Chi ha il gruppo entra da solo tra gli sfidanti delle prove che lo usano |
+| Chi si può sfidare in un quiz, con che battuta e quali domande | Prove → la prova → «Sfidanti a scelta» e «Gruppo da cui pescare gli sfidanti». «Domande prese da» riusa la banca di un'altra prova |
+| Una prova che non si può perdere | Prove → la prova → «Vittoria garantita» (oggi: Gran Premio Lundquist) |
+| I post della bomboletta | Prove → «Il post alla Metro P» → Post. La parola sbagliata e quella giusta si scrivono così: `Buon [Nattale|Natale]`. Tempo, vernice, colori, muro e scritte sono nella stessa scheda |
+| Una porta che si apre solo a certe condizioni | Scene → la scena → «Varco: si entra solo se» e «Varco: altrimenti vai a» (la scena di recupero) |
+| Qualsiasi scritta dell'interfaccia (pulsanti, HUD, regia, schermata iniziale, tasti mostrati) | Gioco → «Scritte dell'interfaccia». I segnaposto tra graffe, come `{crediti}`, vanno lasciati |
+| Guida all'EUR: scritte, colori, camera, traffico, polizia, suoni, materiali, monumenti | Contenuti → Città → EUR |
+| Circuito del Gran Premio, avversari, prove lungo il giro | Prove → Gran Premio → `race` |
+| Colori, font, raggi, ombre | Tema |
+
+Restano nel codice, per scelta: la fisica dell'auto, la mappatura dei tasti (le etichette mostrate sono modificabili, i tasti no) e la geometria vettoriale dell'EUR.
 
 ### Dove sta cosa
 
@@ -85,7 +119,7 @@ Fuori dalla guida il joypad fa da tastiera: A conferma, X/Y/B rispondono 1/2/3, 
 La sintesi Web Audio e i campioni locali della guida EUR funzionano offline. Le fonti dei campioni sono nei crediti della guida.
 
 - **Musiche:** nello Studio, raccolta «Musiche» (`content/music/`). Ogni musica è una base a passi, 16 per battuta: `x` colpo forte, `o` piano, `.` pausa per cassa, rullante e charleston; per basso e melodia il carattere è il grado della scala (`0`–`9`, poi `a`, `b`…), `-` tiene la nota. Gli accordi sono uno per battuta, gradi separati da spazio.
-- **Usare un brano vero:** importa un file audio come asset e sceglilo nel campo «File audio» della musica. Se c'è, suona quello al posto della base.
+- **Usare un brano vero:** importa un file audio come asset e sceglilo nel campo «File audio» della musica. Se c'è, suona quello al posto della base. Se il file non si può pubblicare (brano commerciale, diritti non verificati) spunta «Solo in locale» e scegli l'«Alternativa»: nelle copie pubbliche (`VITE_PUBLIC=1`) suona quella.
 - **A piedi:** fermati e usa **E** o **Y** per scendere, parlare con i passanti o risalire. Usa **WASD**, le frecce o la levetta sinistra per camminare. Il segnale azzurro indica l’ultimo tratto verso il luogo della missione.
 - **Cappelli:** in boutique, seleziona un accessorio del reparto Testa per indossarlo o toglierlo. A piedi, **U** o **X** alterna il cappello equipaggiato. Gli outfit si scelgono separatamente.
 - **Radio di bordo:** dopo il prologo scegli nella 500 con **←/→** o con le frecce del gamepad. Conferma con **Invio** o **A**. Durante la guida usa `V` (o `Shift+V` per tornare indietro), `R3` sul joypad (premi la levetta destra) o le frecce nel selettore. Le stazioni sono in `game.json` → Audio → «Stazioni della radio di bordo». Le basi della radio possono essere sostituite nello Studio. [Prompt Suno per l’intero gioco](docs/prompt-suno.md)
@@ -134,6 +168,8 @@ Tutte le prove si modificano dallo Studio, scheda **Prove**: giri di domande, sf
 - **Sfide di strada**: nei percorsi (`routes → quests`) si mette chi aspetta a bordo strada; nella scena di guida si collega l'outcome alla scena della prova, che con «Poi vai a» rientra nella missione. Sono facoltative e non contano nel percorso nominale; compaiono solo se c'è tempo per finirle entro il limite.
 
 - **Gran Premio** (`kind: gran-premio`): il circuito è la lista di punti in `race → track`; giri, durata massima, avversari (con il loro passo) e prove lungo il giro (chicane = frecce al volo, pit stop = quattro tasti in ordine, domanda) sono nei contenuti. Gas **RT/A** o ▲, freno **LT/B** o ▼, corsia ◀ ▶: dietro a qualcuno si carica la scia, cambiando corsia la si spende. Si supera solo arrivando primi.
+- **Bomboletta** (`kind: spray`): un post finito online ha delle parole sbagliate. ◀ ▶ (o un tocco) scelgono la parola, Spazio/A tenuto premuto la copre e sotto compare quella giusta. Coprire una parola giusta spreca vernice e tempo, ma non blocca.
+- **Sfidante a scelta**: se la prova ha più sfidanti, nella schermata VS si scelgono con ◀ ▶ o con un clic prima di partire.
 - **Sfide dal vivo**: nella schermata VS chi è in sala preme un tasto del **secondo joypad** oppure **K** e gioca al posto del computer. Domande: 7 8 9 0. Bici: J/L pedala, K scatto. Gran Premio: I gas, K freno, J/L corsia. Si spegne per prova con `live: false`.
 
 ## Guardaroba e boutique
@@ -163,5 +199,7 @@ Tema → Font: `display` solo per titoli e logo, `heading` per intestazioni e nu
 I fondali delle scene e l'auto sono disegnati da `scripts/fondali/genera.mjs` (palette in cima al file). Dopo una modifica: `node scripts/fondali/genera.mjs && npm run sync:assets`. Un file con lo stesso ID da Figma o in `inbox/` li sostituisce.
 
 ### Licenze
+
+**Musica da sostituire prima di qualsiasi uso pubblico:** i sei file in `assets/game/music/outrun/` sono registrazioni della colonna sonora di un videogioco commerciale. Nel gioco sono segnati «Solo in locale» e hanno ciascuno un'alternativa sintetizzata; non vanno caricati online. Per la presentazione conviene sostituirli con brani originali o con licenza ([prompt](docs/prompt-suno.md)).
 
 Dipendenze a runtime: Phaser, React, Zod, Zustand, tutte MIT. La guida usa [P2-es TopDownVehicle](https://github.com/pmndrs/p2-es) v1.2.3. Le licenze del motore e di poly-decomp-es sono incluse in `assets/game/licenses/` e nella build offline. I loghi nella pagina «Grafiche» di Figma **non sono usati dal gioco**: le licenze non sono state verificate. La mappa dell'EUR (`bg.eur.mappa`) è disegnata da `scripts/mappa-eur/` con dati © OpenStreetMap contributors (licenza ODbL, https://www.openstreetmap.org/copyright). L’attribuzione e le licenze di materiali e suoni sono in [Crediti EUR](assets/game/licenses/eur.html), accessibili dalla barra di regia. Il font dei titoli è Pricedown (`font/Pricedown Bl.otf`): licenza da verificare; gli altri font in `font/` non sono usati.

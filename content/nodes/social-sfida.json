@@ -1,10 +1,10 @@
 {
   "id": "social-sfida",
-  "title": "Social · Sfida di strada",
+  "title": "4 Social · Quiz contro uno della gang",
   "type": "trial",
+  "targetDurationSec": 20,
   "mission": "social",
-  "content": "fisica",
-  "targetDurationSec": 16,
-  "fallback": "failed",
-  "next": "social-dialogo"
+  "content": "sfida-social",
+  "timeoutSec": 25,
+  "fallback": "failed"
 }

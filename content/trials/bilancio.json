@@ -1,14 +1,14 @@
 {
   "id": "bilancio",
-  "title": "I conti di Poste",
+  "title": "I conti in ordine",
   "topic": "bilancio",
   "kind": "domande",
-  "challenger": "riccardo",
+  "challenger": "gianni",
   "player": "luigi",
   "intro": "Tutti parlano dei numeri. Tu li sai?",
   "ask": 3,
   "shuffle": false,
-  "secondsPerQuestion": 9,
+  "secondsPerQuestion": 7,
   "passAt": 2,
   "questions": [
     {
@@ -224,6 +224,21 @@
     {
       "type": "addXp",
       "amount": 5
+    }
+  ],
+  "challengerPose": "braccia-incrociate",
+  "rosterGroup": "analytics",
+  "roster": [
+    {
+      "id": "gianni",
+      "character": "gianni",
+      "pose": "braccia-incrociate",
+      "intro": "Tutti parlano dei numeri. Tu li sai?"
+    },
+    {
+      "id": "riccardo",
+      "character": "riccardo",
+      "intro": "Io li ho anche in pivot. Vediamo se li hai in testa."
     }
   ]
 }

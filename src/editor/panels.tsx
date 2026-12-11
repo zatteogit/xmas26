@@ -8,6 +8,8 @@ import { SchemaForm, defaultsOf, jsonSchemaOf } from './SchemaForm';
 import { patchElement } from './StageEditor';
 import { patchClip } from './TimelinePanel';
 import { newId, removeDoc, setDoc, usagesOf, useStudio } from './store';
+import { rosterOf } from '../engine/trial';
+import { blocksOf, moveBlock } from './scaletta';
 
 const clone = <T,>(v: T): T => structuredClone(v);
 
@@ -34,37 +36,72 @@ export function deleteNode(p: Project, nodeId: string): Project {
   return next;
 }
 
+const TYPE_ICON: Record<NodeType, string> = { cutscene: '🎬', radio: '📻', drive: '🚗', dialogue: '💬', quiz: '❓', puzzle: '🧩', choice: '🔀', shop: '🛒', reward: '🏅', gallery: '🖼', trial: '🥊', end: '🏁' };
+const clockOf = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+
 export function SceneList({ project }: { project: Project }) {
   const { sel, commit, select, set } = useStudio();
   const [drag, setDrag] = useState<number | null>(null);
+  const [closed, setClosed] = useState<Record<string, boolean>>({});
   const seq = project.game.sequence;
   const reorder = (from: number, to: number) => { if (to < 0 || to >= seq.length || from === to) return; const s = [...seq]; const [x] = s.splice(from, 1); s.splice(to, 0, x); commit({ ...project, game: { ...project.game, sequence: s } }); };
   const add = (type: NodeType) => {
     const template = Object.values(project.nodes).find((n) => n.type === type);
     if (template) { const r = duplicateNode(project, template.id); const seq2 = r.project.game.sequence.filter((x) => x !== r.id); seq2.splice(seq2.indexOf(sel.nodeId ?? '') + 1 || seq2.length, 0, r.id); commit({ ...r.project, game: { ...r.project.game, sequence: seq2 } }); select({ nodeId: r.id }); return; }
     const id = newId(type, Object.keys(project.nodes));
-    commit({ ...setDoc(project, 'nodes', { id, title: `Nuova scena ${type}`, type, targetDurationSec: 10, skippable: true, fallback: 'default', outcomes: {}, skipIf: [] }), game: { ...project.game, sequence: [...seq, id] } }); select({ nodeId: id });
+    commit({ ...setDoc(project, 'nodes', { id, title: `Nuova scena ${type}`, type, targetDurationSec: 10, skippable: true, fallback: 'default', outcomes: {}, skipIf: [], requires: [] }), game: { ...project.game, sequence: [...seq, id] } }); select({ nodeId: id });
   };
-  let clock = 0;
+  const pick = (id: string) => { select({ nodeId: id }); set({ t: 0, playing: false, preview: false }); };
+  const remove = (id: string, i: number) => { const n = project.nodes[id]; const used = usagesOf(project, id).filter((u) => u !== 'game.json'); if (sure(`Eliminare «${n.title}»?${used.length ? `\nÈ citata da: ${used.join(', ')}` : ''}`)) { commit(deleteNode(project, id)); select({ nodeId: seq[i + 1] ?? seq[i - 1] }); } };
+  const blocks = blocksOf(project);
+  const starts: number[] = []; seq.reduce((t, id, i) => { starts[i] = t; return t + (project.nodes[id]?.targetDurationSec ?? 0); }, 0);
+  const aside = Object.values(project.nodes).filter((n) => !seq.includes(n.id));
+  /** Da dove si arriva a una scena fuori scaletta: diramazione, «poi vai a» o varco chiuso. */
+  const reachedFrom = (id: string) => Object.values(project.nodes).flatMap((n) => [
+    ...Object.entries(n.outcomes).filter(([, t]) => t === id).map(([o]) => `${n.title} · se «${o}»`),
+    ...(n.next === id ? [`dopo ${n.title}`] : []), ...(n.orElse === id ? [`${n.title} · varco chiuso`] : []),
+  ]);
+  const row = (id: string, i: number | null) => {
+    const n = project.nodes[id]; if (!n) return null; const inSeq = i !== null;
+    return (
+      <div key={id} data-testid={`scene-${id}`} className={`scene ${sel.nodeId === id ? 'selected' : ''} ${inSeq && drag === i ? 'dragging' : ''}`} draggable={inSeq}
+        onClick={() => pick(id)} onDragStart={() => inSeq && setDrag(i)} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag !== null && inSeq) reorder(drag, i); setDrag(null); }} onDragEnd={() => setDrag(null)}>
+        <span className="n" title={n.type}>{TYPE_ICON[n.type]}</span>
+        <span className="scene-title"><b>{n.title}</b><small>{n.type} · {n.targetDurationSec}s{inSeq ? ` · da ${clockOf(starts[i])}` : ''}{!n.skippable ? ' · 🔒' : ''}{n.requires.length ? ' · 🚧 varco' : ''}{Object.keys(n.outcomes).length ? ' · 🔀' : ''}{!inSeq ? ` · ${reachedFrom(id).join('; ') || 'non raggiunta'}` : ''}</small></span>
+        <span className="scene-tools" onClick={(e) => e.stopPropagation()}>
+          {inSeq ? <>
+            <button title="Sposta su" disabled={i === 0} onClick={() => reorder(i, i - 1)} data-testid={`scene-up-${id}`}>↑</button>
+            <button title="Sposta giù" disabled={i === seq.length - 1} onClick={() => reorder(i, i + 1)} data-testid={`scene-down-${id}`}>↓</button>
+            <button title="Togli dalla scaletta (la scena resta, tra quelle fuori scaletta)" onClick={() => commit({ ...project, game: { ...project.game, sequence: seq.filter((x) => x !== id) } })} data-testid={`scene-out-${id}`}>⇣</button>
+          </> : <button title="Metti in scaletta, in fondo" onClick={() => commit({ ...project, game: { ...project.game, sequence: [...seq.filter((x) => project.nodes[x]?.type !== 'end'), id, ...seq.filter((x) => project.nodes[x]?.type === 'end')] } })} data-testid={`scene-in-${id}`}>⇡</button>}
+          <button title="Duplica" onClick={() => { const r = duplicateNode(project, id); commit(r.project); select({ nodeId: r.id }); }}>⧉</button>
+          <button title="Elimina" onClick={() => remove(id, i ?? -1)}>✕</button>
+        </span>
+      </div>
+    );
+  };
   return (
-    <div className="scene-list">
-      {seq.map((id, i) => {
-        const n = project.nodes[id]; if (!n) return null; const start = clock; clock += n.targetDurationSec;
-        return (
-          <div key={id} data-testid={`scene-${id}`} className={`scene ${sel.nodeId === id ? 'selected' : ''} ${drag === i ? 'dragging' : ''}`} draggable
-            onClick={() => { select({ nodeId: id }); set({ t: 0, playing: false, preview: false }); }}
-            onDragStart={() => setDrag(i)} onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag !== null) reorder(drag, i); setDrag(null); }} onDragEnd={() => setDrag(null)}>
-            <span className="n">{i + 1}</span>
-            <span className="scene-title"><b>{n.title}</b><small>{n.type} · {n.targetDurationSec}s · da {Math.floor(start / 60)}:{String(Math.round(start % 60)).padStart(2, '0')}{!n.skippable ? ' · 🔒' : ''}</small></span>
+    <div className="scene-list" data-testid="scaletta">
+      {blocks.map((b, k) => { const shut = closed[b.key]; const m = b.mission ? project.game.missions.findIndex((x) => x.id === b.mission) : -1; return (
+        <section key={b.key} className={`block ${b.mission ? 'tappa' : 'cornice'}`} data-testid={`block-${b.key.replace('@', '')}`}>
+          <header onClick={() => setClosed({ ...closed, [b.key]: !shut })}>
+            <span className="caret">{shut ? '▸' : '▾'}</span>
+            <span className="block-title"><b>{m >= 0 ? `${m + 1} · ` : ''}{b.title}</b><small>{b.place ? `${b.place} · ` : ''}{b.to - b.from + 1} scene · {b.sec}s · da {clockOf(starts[b.from])}</small></span>
             <span className="scene-tools" onClick={(e) => e.stopPropagation()}>
-              <button title="Sposta su" disabled={i === 0} onClick={() => reorder(i, i - 1)} data-testid={`scene-up-${id}`}>↑</button>
-              <button title="Sposta giù" disabled={i === seq.length - 1} onClick={() => reorder(i, i + 1)} data-testid={`scene-down-${id}`}>↓</button>
-              <button title="Duplica" onClick={() => { const r = duplicateNode(project, id); commit(r.project); select({ nodeId: r.id }); }}>⧉</button>
-              <button title="Elimina" onClick={() => { const used = usagesOf(project, id).filter((u) => u !== 'game.json'); if (sure(`Eliminare «${n.title}»?${used.length ? `\nÈ citata da: ${used.join(', ')}` : ''}`)) { commit(deleteNode(project, id)); select({ nodeId: seq[i + 1] ?? seq[i - 1] }); } }}>✕</button>
+              <button title="Sposta tutto il blocco prima" disabled={k === 0} onClick={() => commit(moveBlock(project, k, -1))} data-testid={`block-up-${b.key.replace('@', '')}`}>⇈</button>
+              <button title="Sposta tutto il blocco dopo" disabled={k === blocks.length - 1} onClick={() => commit(moveBlock(project, k, 1))} data-testid={`block-down-${b.key.replace('@', '')}`}>⇊</button>
+              {b.mission && <button title="Nome, luogo e sottotitolo della tappa" onClick={() => select({ nodeId: sel.nodeId, game: true })}>✎</button>}
             </span>
-          </div>
-        );
-      })}
+          </header>
+          {!shut && seq.slice(b.from, b.to + 1).map((id, j) => row(id, b.from + j))}
+        </section>
+      ); })}
+      {aside.length > 0 && (
+        <section className="block fuori" data-testid="block-fuori">
+          <header onClick={() => setClosed({ ...closed, '@fuori': !closed['@fuori'] })}><span className="caret">{closed['@fuori'] ? '▸' : '▾'}</span><span className="block-title"><b>Fuori scaletta</b><small>sfide di strada, varchi chiusi: {aside.length} scene che si raggiungono solo per diramazione</small></span></header>
+          {!closed['@fuori'] && aside.map((n) => row(n.id, null))}
+        </section>
+      )}
       <select className="add" value="" onChange={(e) => e.target.value && add(e.target.value as NodeType)} data-testid="scene-add">
         <option value="">+ Aggiungi scena…</option>{NODE_TYPES.map((t) => <option key={t}>{t}</option>)}
       </select>
@@ -204,8 +241,8 @@ export function TrialBrowser({ project }: { project: Project }) {
   const names = project.game.trials.topics;
   const all = TRIAL_COLLECTIONS.flatMap((coll) => Object.values(project[coll] as Record<string, any>).map((d) => ({ coll, d })));
   const scenes = (id: string, coll: CollectionName) => Object.values(project.nodes).filter((n) => NODE_CONTENT[n.type] === coll && n.content === id).map((n) => n.title);
-  const kindOf = (coll: string, d: any) => (coll === 'trials' ? (d.kind === 'domande' ? `${d.questions.length} domande · ne chiede ${Math.min(d.ask, d.questions.length)}` : d.kind === 'bici-pugilato' ? 'bici e pugilato' : d.kind) : coll === 'quizzes' ? 'domanda singola' : `puzzle · ${d.kind}`);
-  const add = (kind: 'domande' | 'bici' | 'pugilato') => {
+  const kindOf = (coll: string, d: any) => (coll === 'trials' ? `${d.kind === 'domande' ? (d.questionsFrom ? `domande di «${project.trials[d.questionsFrom]?.title ?? d.questionsFrom}»` : `${d.questions.length} domande · ne chiede ${Math.min(d.ask, d.questions.length)}`) : d.kind === 'bici-pugilato' ? 'bici e pugilato' : d.kind === 'spray' ? `bomboletta · ${d.spray.posts.length} post` : d.kind}${rosterOf(project, d).length > 1 ? ` · ${rosterOf(project, d).length} sfidanti a scelta` : ''}${d.guaranteed ? ' · vittoria garantita' : ''}` : coll === 'quizzes' ? 'domanda singola' : `puzzle · ${d.kind}`);
+  const add = (kind: Project['trials'][string]['kind']) => {
     const id = newId('prova', Object.keys(project.trials)), t = topic === 'tutte' ? (kind === 'domande' ? 'lavoro' : 'sport') : topic;
     commit(setDoc(project, 'trials', { ...defaultsOf(jsonSchemaOf(COLLECTIONS.trials.schema)), id, title: 'Nuova prova', topic: t, kind } as any)); select({ ...sel, doc: { collection: 'trials', id } });
   };
@@ -227,10 +264,14 @@ export function TrialBrowser({ project }: { project: Project }) {
           </div>
         ) : null; })}
       </div>
-      <div className="row"><button className="add" onClick={() => add('domande')} data-testid="trial-add">+ Giro di domande</button><button className="add" onClick={() => add('bici')}>+ Bici</button><button className="add" onClick={() => add('pugilato')}>+ Pugilato</button></div>
+      <div className="row"><button className="add" onClick={() => add('domande')} data-testid="trial-add">+ Giro di domande</button><button className="add" onClick={() => add('bici')}>+ Bici</button><button className="add" onClick={() => add('pugilato')}>+ Pugilato</button><button className="add" onClick={() => add('gran-premio')}>+ Gran premio</button><button className="add" onClick={() => add('spray')} data-testid="trial-add-spray">+ Bomboletta</button></div>
     </div>
   );
 }
+
+/** Una prova mostra solo i campi del suo tipo: il resto resta nel file ma non ingombra. */
+const TRIAL_PARTS: Record<string, string[]> = { domande: ['questions', 'questionsFrom', 'ask', 'shuffle', 'secondsPerQuestion', 'passAt'], bici: ['bike'], pugilato: ['boxing'], 'bici-pugilato': ['bike', 'boxing'], 'gran-premio': ['race'], spray: ['spray'] };
+const trialHide = (kind: string) => [...new Set(Object.values(TRIAL_PARTS).flat())].filter((k) => !(TRIAL_PARTS[kind] ?? []).includes(k));
 
 function Issues({ issues, files }: { issues: Issue[]; files: string[] }) {
   const mine = issues.filter((i) => files.includes(i.file));
@@ -292,7 +333,7 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
         <h3>{COLLECTIONS[collection].label} <small>{id}</small></h3>
         <div className="row"><button onClick={() => select({ nodeId: sel.nodeId })}>← Torna alla scena</button></div>
         <Issues issues={issues} files={[fileOf(collection, id)]} />
-        <SchemaForm schema={COLLECTIONS[collection].schema} value={doc} ctx={ctx} onChange={(v) => commit(setDoc(project, collection, v), `form:${collection}:${id}`)} />
+        <SchemaForm schema={COLLECTIONS[collection].schema} value={doc} ctx={collection === 'trials' ? { ...ctx, hide: trialHide(doc.kind) } : ctx} onChange={(v) => commit(setDoc(project, collection, v), `form:${collection}:${id}`)} />
       </div>
     );
   }
@@ -317,7 +358,7 @@ export function Inspector({ project, issues }: { project: Project; issues: Issue
     <div className="inspector" data-testid="inspector-node">
       <h3>Scena <small>{node.id}</small></h3>
       <Issues issues={issues} files={[fileOf('nodes', node.id)]} />
-      <SchemaForm schema={NodeSchema} value={node} ctx={{ ...ctx, hide: ['skipIf'], overrides: { content: coll ? { ref: coll } : { readOnly: true }, mission: { enum: project.game.missions.map((m) => m.id) } } }}
+      <SchemaForm schema={NodeSchema} value={node} ctx={{ ...ctx, hide: ['skipIf'], overrides: { content: coll ? { ref: coll } : { readOnly: true } } }}
         onChange={(v) => commit(setDoc(project, 'nodes', v), `form:node:${node.id}`)} />
       {content && coll && <>
         <h3>{COLLECTIONS[coll].label} <small>{content.id}</small></h3>

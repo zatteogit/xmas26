@@ -4,7 +4,7 @@
 import { useMemo, useRef, type CSSProperties } from 'react';
 import type { Trial } from '../../../schemas';
 import { assetUrl } from '../../render/theme';
-import { Glyph, Prompts, padHeld, usePad, type PadButton } from '../../ui/pad';
+import { Glyph, Prompts, fill, padHeld, usePad, type PadButton } from '../../ui/pad';
 import { sfx } from '../../ui/sfx';
 import { useFrame } from '../useClock';
 import { useKey } from '../useKey';
@@ -42,7 +42,7 @@ export function buildTrack(points: Pt[], topSpeed: number) {
 }
 
 /** Regole della gara, senza disegno. `tune` sono i ricambi montati; con `live` il primo avversario lo guida una persona. */
-export function raceSim(cfg: Cfg, seed = 1, tune: { topSpeed: number; acceleration: number } = { topSpeed: 0, acceleration: 0 }, live = false) {
+export function raceSim(cfg: Cfg, seed = 1, tune: { topSpeed: number; acceleration: number } = { topSpeed: 0, acceleration: 0 }, live = false, guaranteed = false) {
   const top = cfg.topSpeed * (1 + tune.topSpeed / 300), accel = top * 0.85 * (1 + tune.acceleration / 200);
   const track = buildTrack(cfg.track, top), total = track.length * cfg.laps;
   let r = seed * 9301 + 49297; const rand = () => { r = (r * 233280 + 49297) % 2147483647; return (r % 1000) / 1000; };
@@ -121,14 +121,17 @@ export function raceSim(cfg: Cfg, seed = 1, tune: { topSpeed: number; accelerati
         const pit = todo.findIndex((x, k) => x.kind === 'pit' && k > v.pitted && v.d >= posOf(x)); if (pit >= 0) { v.pitted = pit; v.stall = PIT_AI_MS; }
         if (v.human) return drive(v, sec, p2.gas, p2.brake);
         if (since < react[i]) return;
-        const gapMe = v.d - me.d, band = gapMe > track.length * 0.18 ? 0.88 : gapMe < -track.length * 0.18 ? 1.08 : 1;
+        const gapMe = v.d - me.d;
+        // Vittoria garantita: nell'ultimo tratto chi è davanti molla (batteria scarica), chi è dietro non rimonta.
+        const fade = guaranteed && Math.max(v.d, me.d) > total - track.length * 0.45;
+        const band = fade ? (gapMe > 0 ? 0.42 : 0.8) : gapMe > track.length * 0.18 ? 0.88 : gapMe < -track.length * 0.18 ? 1.08 : 1;
         const want = Math.min(top * v.pace * band, track.limitAhead(v.d, v.speed * 0.5) * 0.98);
         if (v.blocked > 350 || (v.slip > 0.85 && ahead(v) && ahead(v).d - v.d < 120)) swap(v);
         drive(v, sec, v.speed < want, v.speed > want * 1.06);
       });
       const now = place(me); if (now !== before && s.t - s.overtakeAt > 900) { s.overtake = now < before ? 1 : -1; s.overtakeAt = s.t; }
       s.place = now; s.lap = Math.min(cfg.laps, Math.floor(Math.max(0, me.d) / track.length) + 1);
-      if (me.finished !== undefined || s.t - lightsOut >= cfg.durationSec * 1000) { s.phase = 'over'; s.place = place(me); s.won = s.place === 1; }
+      if (me.finished !== undefined || s.t - lightsOut >= cfg.durationSec * 1000) { s.phase = 'over'; s.place = guaranteed ? 1 : place(me); s.won = s.place === 1; }
     },
     /** Autoplay: guida pulita, prove riuscite con tempi umani. */
     bot() {
@@ -145,11 +148,9 @@ export function raceSim(cfg: Cfg, seed = 1, tune: { topSpeed: number; accelerati
   };
 }
 
-const ARROW = { left: '◀', right: '▶' } as Record<string, string>;
-
 export function Race({ project, trial, auto, paused, seed, live, car, finish }: StageProps) {
-  const cfg = trial.race, T = project.game.trials.labels;
-  const sim = useRef<ReturnType<typeof raceSim>>(undefined); sim.current ??= raceSim(cfg, seed, car.mods, live);
+  const cfg = trial.race, T = project.game.trials.labels, K = project.game.ui.pad;
+  const sim = useRef<ReturnType<typeof raceSim>>(undefined); sim.current ??= raceSim(cfg, seed, car.mods, live, trial.guaranteed);
   const m = sim.current, s = m.s, me = m.me;
   const keys = useRef({ gas: false, brake: false, gas2: false, brake2: false }); const done = useRef(false); const botKey = useRef(0);
   const said = useRef({ text: '', at: -9999, wide: 0, over: -9999 });
@@ -187,7 +188,7 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
     if (s.rocket && said.current.text !== cfg.lines.rocket && s.t - m.lightsOut < 500) say(cfg.lines.rocket);
     if (s.wide && s.wide !== said.current.wide) { said.current.wide = s.wide; say(pick(cfg.lines.wide) ?? T.tooFast); }
     if (s.overtakeAt !== said.current.over) { said.current.over = s.overtakeAt; say(pick(s.overtake > 0 ? cfg.lines.overtake : cfg.lines.overtaken)); }
-    if (s.phase === 'over' && !done.current) { done.current = true; sfx(s.won ? 'arrive' : 'ko'); finish(s.won, `${s.place}° ${T.place.toLowerCase()}`); }
+    if (s.phase === 'over' && !done.current) { done.current = true; sfx(s.won ? 'arrive' : 'ko'); finish(s.won, fill(T.placeSummary, { n: s.place, testo: T.place.toLowerCase() })); }
   });
 
   const lamps = useMemo(() => Array.from({ length: Math.floor(m.track.length / 260) }, (_, i) => m.track.at(i * 260 + 130, i % 2 ? 3.4 : -3.4)), [m]);
@@ -226,7 +227,7 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
         {gates.map((g) => { const p = m.track.at(g.at * m.track.length, -3.6); const passed = me.d > (g.lap - 1 + g.at) * m.track.length; return (
           <g key={g.id} className={`gate ${passed ? 'done' : ''} kind-${g.kind}`} transform={`translate(${p.x} ${p.y})`}>
             <rect x="-24" y="-24" width="48" height="48" rx="10" />
-            <text y="10">{g.kind === 'pit' ? 'P' : g.kind === 'domanda' ? '?' : '↝'}</text>
+            <text y="10">{g.kind === 'pit' ? T.gatePit : g.kind === 'domanda' ? T.gateAsk : T.gateChicane}</text>
           </g>
         ); })}
         {m.cars.map((c, i) => { const p = m.track.at(c.d, c.shownLane); const mine = c === me; const col = mine ? car.paint ?? '#9fc4dc' : c.color;
@@ -244,14 +245,14 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
       </svg>
 
       <div className="race-hud">
-        <div className={`place p${s.place}`} data-testid="race-place"><b>{s.place}°</b><small>{T.place}</small></div>
-        <div className="lap"><small>{s.lap === cfg.laps && cfg.laps > 1 ? T.lastLap : T.lap}</small><b>{s.lap}/{cfg.laps}</b></div>
+        <div className={`place p${s.place}`} data-testid="race-place"><b>{fill(T.ordinal, { n: s.place })}</b><small>{T.place}</small></div>
+        <div className="lap"><small>{s.lap === cfg.laps && cfg.laps > 1 ? T.lastLap : T.lap}</small><b>{fill(T.lapOf, { n: s.lap, totale: cfg.laps })}</b></div>
         <ol className="board">{order.map((c) => <li key={c.id} className={c === me ? 'me' : ''} style={{ '--car': c === me ? car.paint ?? '#9fc4dc' : c.color } as CSSProperties}><i />{names[m.cars.indexOf(c)]}</li>)}</ol>
         <div className="dash">
-          <div className="speed"><b>{Math.round(me.speed * 0.42)}</b><small>km/h</small></div>
+          <div className="speed"><b>{Math.round(me.speed * 0.42)}</b><small>{T.kmh}</small></div>
           <div className={`slip ${me.slip > 0.25 ? 'ready' : ''}`}><small>{T.slip}</small><div className="bar"><i style={{ width: `${me.slip * 100}%` }} /></div></div>
           <div className={`race-speed-guide ${needsBrake ? 'hot' : ''}`}>
-            <small>{needsBrake ? T.brake : 'Velocità in curva'}</small>
+            <small>{needsBrake ? T.brake : T.cornerSpeed}</small>
             <div className="race-speed-meter">
               <i style={{ width: `${Math.min(100, 100 * me.speed / m.top)}%` }} />
               <b style={{ left: `${100 * safeSpeed / m.top}%` }} />
@@ -266,7 +267,7 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
 
       {ch && ch.def.kind === 'chicane' && (
         <div className={`qte ${ch.done ?? ''} ${s.t - ch.flash < 250 ? 'miss' : ''}`} data-testid="race-chicane"><small>{ch.def.label || T.chicane}</small>
-          <div className="arrows">{ch.seq.map((a, i) => <i key={i} className={i < ch.step ? 'hit' : i === ch.step && !ch.done ? 'now' : ''}>{ARROW[a]}</i>)}</div>
+          <div className="arrows">{ch.seq.map((a, i) => <i key={i} className={i < ch.step ? 'hit' : i === ch.step && !ch.done ? 'now' : ''}>{a === 'left' ? T.chicaneLeft : T.chicaneRight}</i>)}</div>
           {!ch.done && <div className="fuse"><i style={{ transform: `scaleX(${Math.max(0, 1 - (s.t - ch.t0) / ARROW_MS)})` }} /></div>}</div>
       )}
       {ch && ch.def.kind === 'pit' && (
@@ -278,8 +279,8 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
           <div className="opts">{q.options.map((o, i) => <span key={o.id} className={ch.done ? (o.correct ? 'ok' : ch.picked === o.id ? 'ko' : 'out') : ''}><Glyph pad={PIT[i]} kbd={i + 1} />{o.text}</span>)}</div>
           {!ch.done && <div className="fuse"><i style={{ transform: `scaleX(${Math.max(0, 1 - (s.t - ch.t0) / ASK_MS)})` }} /></div>}</div>
       )}
-      {live && <div className="p2-strip"><b>{T.liveP2} · {names[0]}</b><span><Glyph pad="rt" kbd="I" player={1} /> {T.gas}</span><span><Glyph pad="lt" kbd="K" player={1} /> {T.brake}</span><span><Glyph pad="left" kbd="J" player={1} /><Glyph pad="right" kbd="L" player={1} /> {T.lane}</span></div>}
-      <Prompts items={[{ pad: 'rt', kbd: '▲', label: T.gas }, { pad: 'lt', kbd: '▼', label: T.brake }, { pad: 'left', kbd: '◀ ▶', label: T.lane }]} />
+      {live && <div className="p2-strip"><b>{fill(T.p2Tag, { giocatore: T.liveP2, nome: names[0] })}</b><span><Glyph pad="rt" kbd={T.keyP2Gas} player={1} /> {T.gas}</span><span><Glyph pad="lt" kbd={T.keyP2Brake} player={1} /> {T.brake}</span><span><Glyph pad="left" kbd={T.keyP2Left} player={1} /><Glyph pad="right" kbd={T.keyP2Right} player={1} /> {T.lane}</span></div>}
+      <Prompts items={[{ pad: 'rt', kbd: K.up, label: T.gas }, { pad: 'lt', kbd: K.down, label: T.brake }, { pad: 'left', kbd: K.leftRight, label: T.lane }]} />
     </div>
   );
 }

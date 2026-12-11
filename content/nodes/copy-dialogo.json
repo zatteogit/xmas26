@@ -1,10 +1,10 @@
 {
   "id": "copy-dialogo",
-  "title": "Copy · Incontro",
+  "title": "2 Copy · David e la gang",
   "type": "dialogue",
-  "targetDurationSec": 18,
+  "targetDurationSec": 10,
   "mission": "copy",
-  "layout": "poi-copy",
+  "layout": "obelisco",
   "content": "copy-incontro",
-  "timeoutSec": 23
+  "timeoutSec": 14
 }

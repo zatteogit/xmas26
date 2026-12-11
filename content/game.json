@@ -10,34 +10,36 @@
   },
   "theme": "default",
   "sequence": [
+    "intro-varco",
     "prologo",
     "autoradio",
+    "analytics-guida",
+    "analytics-dialogo",
+    "analytics-sfida",
+    "analytics-premio",
+    "analytics-chiusura",
     "copy-guida",
+    "copy-garage",
     "copy-dialogo",
-    "copy-quiz",
-    "copy-shop",
+    "copy-gp",
     "copy-premio",
     "copy-chiusura",
     "design-guida",
+    "design-boutique",
     "design-dialogo",
-    "design-puzzle",
-    "design-shop",
+    "design-pugilato",
     "design-premio",
     "design-chiusura",
     "social-guida",
     "social-dialogo",
-    "social-scelta",
-    "social-shop",
+    "social-sfida",
+    "social-spray",
     "social-premio",
     "social-chiusura",
-    "analytics-guida",
-    "analytics-dialogo",
-    "analytics-puzzle",
-    "analytics-shop",
-    "analytics-premio",
-    "analytics-chiusura",
+    "finale-guida",
+    "finale-varco",
     "tributo",
-    "finale-scena",
+    "finale-ingresso",
     "finale"
   ],
   "start": {
@@ -50,28 +52,28 @@
   },
   "missions": [
     {
+      "id": "analytics",
+      "title": "Gang Analisi",
+      "subtitle": "In palio GG Analytics, il Gigi che conta",
+      "place": "Colosseo quadrato"
+    },
+    {
       "id": "copy",
-      "title": "GG Copy",
-      "subtitle": "La copia che scrive",
-      "place": "Palazzo della Civiltà"
+      "title": "Gang Copy",
+      "subtitle": "In palio GG Copy, il Gigi che scrive",
+      "place": "Obelisco · Circuito Formula P"
     },
     {
       "id": "design",
-      "title": "GG Design",
-      "subtitle": "La copia che allinea",
-      "place": "Palazzo dei Congressi"
-    },
-    {
-      "id": "social",
-      "title": "GG Social",
-      "subtitle": "La copia che risponde",
+      "title": "Gang Grafica e Markup",
+      "subtitle": "In palio GG Design, il Gigi che allinea",
       "place": "Laghetto dell’EUR"
     },
     {
-      "id": "analytics",
-      "title": "GG Analytics",
-      "subtitle": "La copia che conta",
-      "place": "Palazzo dello Sport"
+      "id": "social",
+      "title": "Gang Social",
+      "subtitle": "In palio GG Social, il Gigi che risponde",
+      "place": "Fungo · Metro P"
     }
   ],
   "audio": {
@@ -80,12 +82,36 @@
     "voices": true,
     "title": "sigla",
     "radio": [
-      { "label": "Radio Aò!", "frequency": "87.6", "music": "outrun-magical-sound-shower" },
-      { "label": "Raccordo e Rallento", "frequency": "91.1", "music": "outrun-passing-breeze" },
-      { "label": "Coatto Stereo", "frequency": "95.4", "music": "outrun-splash-wave" },
-      { "label": "Ultimo Clacson", "frequency": "99.0", "music": "outrun-last-wave" },
-      { "label": "Doppia Fila FM", "frequency": "103.2", "music": "outrun-cruising-line" },
-      { "label": "Me So’ Perso", "frequency": "106.5", "music": "outrun-camino-a-mi-amor" }
+      {
+        "label": "Radio Aò!",
+        "frequency": "87.6",
+        "music": "outrun-magical-sound-shower"
+      },
+      {
+        "label": "Raccordo e Rallento",
+        "frequency": "91.1",
+        "music": "outrun-passing-breeze"
+      },
+      {
+        "label": "Coatto Stereo",
+        "frequency": "95.4",
+        "music": "outrun-splash-wave"
+      },
+      {
+        "label": "Ultimo Clacson",
+        "frequency": "99.0",
+        "music": "outrun-last-wave"
+      },
+      {
+        "label": "Doppia Fila FM",
+        "frequency": "103.2",
+        "music": "outrun-cruising-line"
+      },
+      {
+        "label": "Me So’ Perso",
+        "frequency": "106.5",
+        "music": "outrun-camino-a-mi-amor"
+      }
     ],
     "scenes": {
       "cutscene": "alba",

@@ -1,0 +1,12 @@
+{
+  "id": "danilo",
+  "name": "Danilo",
+  "role": "",
+  "avatar": "char.danilo.avatar",
+  "poses": {
+    "rilassata": "char.danilo.pose.rilassata",
+    "braccia-incrociate": "char.danilo.pose.braccia-incrociate",
+    "occhiali": "char.danilo.pose.occhiali"
+  },
+  "defaultPose": "rilassata"
+}

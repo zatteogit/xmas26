@@ -1,0 +1,175 @@
+{
+  "id": "gran-premio-due-giri",
+  "title": "Gran Premio Lundquist · due giri",
+  "topic": "sport",
+  "kind": "gran-premio",
+  "challenger": "gianni",
+  "player": "luigi",
+  "intro": "Regolamento breve: il secondo è il primo degli ultimi.",
+  "live": true,
+  "race": {
+    "title": "Gran Premio Lundquist",
+    "laps": 2,
+    "durationSec": 36,
+    "topSpeed": 520,
+    "night": true,
+    "track": [
+      {
+        "x": 330,
+        "y": 300
+      },
+      {
+        "x": 800,
+        "y": 200
+      },
+      {
+        "x": 1250,
+        "y": 330
+      },
+      {
+        "x": 1640,
+        "y": 230
+      },
+      {
+        "x": 1730,
+        "y": 560
+      },
+      {
+        "x": 1450,
+        "y": 860
+      },
+      {
+        "x": 1040,
+        "y": 690
+      },
+      {
+        "x": 640,
+        "y": 880
+      },
+      {
+        "x": 250,
+        "y": 700
+      }
+    ],
+    "rivals": [
+      {
+        "id": "r1",
+        "character": "gianni",
+        "color": "#ff3d81",
+        "pace": 0.93,
+        "sprite": "vehicle.gp-gianni"
+      },
+      {
+        "id": "r2",
+        "character": "manolo",
+        "color": "#3ddc97",
+        "pace": 0.9,
+        "sprite": "vehicle.gp-manolo"
+      },
+      {
+        "id": "r3",
+        "character": "david",
+        "color": "#ffd23f",
+        "pace": 0.87,
+        "sprite": "vehicle.gp-david"
+      }
+    ],
+    "challenges": [
+      {
+        "id": "chicane-1",
+        "lap": 1,
+        "at": 0.34,
+        "kind": "chicane",
+        "label": "Chicane",
+        "steps": 4
+      },
+      {
+        "id": "box",
+        "lap": 1,
+        "at": 0.74,
+        "kind": "pit",
+        "label": "Pit stop: quattro gomme"
+      },
+      {
+        "id": "fisica",
+        "lap": 2,
+        "at": 0.26,
+        "kind": "domanda",
+        "label": "Domanda al volo",
+        "question": {
+          "id": "attrito",
+          "text": "In curva, che cosa tiene l’auto in strada?",
+          "options": [
+            {
+              "id": "attrito",
+              "text": "L’attrito delle gomme",
+              "correct": true
+            },
+            {
+              "id": "centrifuga",
+              "text": "La forza centrifuga",
+              "correct": false
+            },
+            {
+              "id": "clacson",
+              "text": "Il clacson",
+              "correct": false
+            },
+            {
+              "id": "fede",
+              "text": "La fiducia",
+              "correct": false
+            }
+          ],
+          "explain": "L’attrito fa da forza centripeta: senza, l’auto va dritta.",
+          "source": "Meccanica di base: moto circolare"
+        }
+      },
+      {
+        "id": "chicane-2",
+        "lap": 2,
+        "at": 0.66,
+        "kind": "chicane",
+        "label": "Chicane stretta",
+        "steps": 5
+      }
+    ],
+    "lines": {
+      "start": "Semafori spenti: si parte!",
+      "falseStart": "Falsa partenza! Motore spento per punizione.",
+      "rocket": "Partenza a razzo!",
+      "wide": [
+        "Lungo! Il fisico ha sbagliato la traiettoria.",
+        "Troppo forte: la curva non perdona."
+      ],
+      "overtake": [
+        "Sorpasso!",
+        "Passa! E saluta pure."
+      ],
+      "overtaken": [
+        "Sorpassato. Si può ancora rimediare."
+      ],
+      "lastLap": "Ultimo giro!"
+    },
+    "vehicle": "vehicle.auto",
+    "background": "bg.gran-premio"
+  },
+  "successFeedback": "Primo. L’unico piazzamento che fa classifica.",
+  "failFeedback": "Non primo. Cioè: come non aver corso.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 60
+    },
+    {
+      "type": "addXp",
+      "amount": 25
+    }
+  ],
+  "consolationEffects": [
+    {
+      "type": "addXp",
+      "amount": 5
+    }
+  ]
+}

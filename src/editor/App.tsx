@@ -16,7 +16,7 @@ type Tab = 'scene' | 'prove' | 'asset' | 'contenuti';
 
 /** Progetto di una scena sola, per provare una prova senza cercarla nel gioco. */
 const TRY = 'prova-di-prova';
-const tryProject = (p: Project, trial: string): Project => ({ ...p, game: { ...p.game, sequence: [TRY] }, nodes: { ...p.nodes, [TRY]: { id: TRY, title: 'Prova', type: 'trial', content: trial, targetDurationSec: 30, skippable: true, fallback: 'failed', outcomes: {}, skipIf: [] } } });
+const tryProject = (p: Project, trial: string): Project => ({ ...p, game: { ...p.game, sequence: [TRY] }, nodes: { ...p.nodes, [TRY]: { id: TRY, title: 'Prova', type: 'trial', content: trial, targetDurationSec: 30, skippable: true, fallback: 'failed', outcomes: {}, skipIf: [], requires: [] } } });
 
 function SaveDialog({ onClose }: { onClose: () => void }) {
   const { project, disk, save } = useStudio();

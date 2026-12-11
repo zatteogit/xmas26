@@ -2,6 +2,7 @@
   "id": "gianni",
   "name": "Gianni",
   "role": "",
+  "group": "analytics",
   "avatar": "char.gianni.avatar",
   "poses": {
     "rilassata": "char.gianni.pose.rilassata",

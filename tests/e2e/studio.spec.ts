@@ -25,6 +25,7 @@ test('un designer modifica grafica, timeline e contenuti senza codice', async ({
   const field = (scope: string, name: string, tag = 'input') => page.locator(`[data-testid=${scope}] [data-field=${name}] ${tag}`).first();
 
   // 1. Sostituire un personaggio: stesso elemento, stesso ID, altro asset.
+  await page.getByTestId('scene-prologo').click();
   await page.getByTestId('layer-paolo').click();
   await page.getByTestId('tab-asset').click();
   await page.getByTestId('asset-char.gianni.pose.saluto').click();
@@ -54,21 +55,27 @@ test('un designer modifica grafica, timeline e contenuti senza codice', async ({
   await page.getByTestId('tab-scene').click();
   await page.getByTestId('scene-copy-dialogo').click();
   await field('content-form', 'text', 'textarea').fill('Battuta modificata dallo Studio.');
-  await field('content-form', 'pose', 'select').selectOption('posa-3');
+  await field('content-form', 'pose', 'select').selectOption('saluto');
   await expect(page.getByTestId('module-ghost').getByTestId('dialogue-line')).toHaveText('Battuta modificata dallo Studio.');
 
-  // 5. Riordinare due scene.
-  await page.getByTestId('scene-down-copy-quiz').click();
+  // 5. Riordinare due scene, e poi una tappa intera: il blocco «Gang Analisi» passa dopo «Gang Copy» con tutte le sue scene.
+  await page.getByTestId('scene-down-copy-dialogo').click();
+  await page.getByTestId('block-down-analytics').click();
   // 6. Accorciare un clip trascinandone il bordo.
   await page.getByTestId('scene-prologo').click();
   const end = (await page.getByTestId('clip-sub-1-end').boundingBox())!;
   await page.mouse.move(end.x + 3, end.y + 8); await page.mouse.down();
   await page.mouse.move(end.x - 87, end.y + 8, { steps: 5 }); await page.mouse.up();
-  // 7. Modificare una risposta e un prezzo.
-  await page.getByTestId('scene-copy-quiz').click();
-  await field('content-form', 'text').fill('Risposta riscritta');
-  await page.getByTestId('scene-copy-shop').click();
+  // 7. Modificare una domanda, un prezzo, il post della bomboletta e una scritta dell'interfaccia.
+  await page.getByTestId('scene-analytics-sfida').click();
+  await page.locator('[data-testid=content-form] [data-field=text] :is(input, textarea)').first().fill('Domanda riscritta?');
+  await page.getByTestId('scene-copy-garage').click();
   await field('content-form', 'price').fill('7');
+  await page.getByTestId('scene-social-spray').click();
+  await page.locator('[data-testid=content-form] [data-field=text] :is(input, textarea)').first().fill('Buone [fesste|feste] dallo Studio!');
+  await page.getByTestId('tab-gioco').click();
+  await page.locator('[data-testid=inspector-game] [data-field=play] input[value="Gioca"]').first().fill('Si parte');
+  await page.getByTestId('tab-scene').click();
 
   // 8. Salvare: prima il riepilogo delle modifiche, poi la scrittura su disco.
   await expect(page.getByTestId('issues')).not.toContainText('errori');
@@ -76,17 +83,21 @@ test('un designer modifica grafica, timeline e contenuti senza codice', async ({
   await expect(page.getByTestId('save-dialog')).toContainText('content/dialogues/copy-incontro.json');
   await page.getByTestId('save-confirm').click();
   await expect(page.getByTestId('save')).toHaveText('Salvato');
-  expect(json('layouts/prologo.json').elements.find((e: any) => e.id === 'paolo')).toMatchObject({ assetId: 'char.gianni.pose.saluto', x: x1, height: h1 });
+  expect(json('layouts/cascatelle.json').elements.find((e: any) => e.id === 'paolo')).toMatchObject({ assetId: 'char.gianni.pose.saluto', x: x1, height: h1 });
   expect(json('themes/default.json').colors.accent).toBe('#00c2a8');
-  expect(json('dialogues/copy-incontro.json').lines[0]).toMatchObject({ text: 'Battuta modificata dallo Studio.', pose: 'posa-3' });
-  const seq = json('game.json').sequence; expect(seq.indexOf('copy-shop')).toBeLessThan(seq.indexOf('copy-quiz'));
-  expect(json('timelines/prologo.json').tracks.flatMap((t: any) => t.clips).find((c: any) => c.id === 'sub-1').durationMs).toBeLessThan(4500);
-  expect(json('quizzes/copy-prova.json').options[0].text).toBe('Risposta riscritta');
-  expect(json('shops/copy-bottega.json').entries[0].price).toBe(7);
+  expect(json('dialogues/copy-incontro.json').lines[0]).toMatchObject({ text: 'Battuta modificata dallo Studio.', pose: 'saluto' });
+  const saved = json('game.json'), seq = saved.sequence; expect(seq.indexOf('copy-gp')).toBeLessThan(seq.indexOf('copy-dialogo'));
+  expect(seq.indexOf('copy-chiusura')).toBeLessThan(seq.indexOf('analytics-guida')); // la tappa si è spostata intera
+  expect(saved.missions.map((m: any) => m.id).slice(0, 2)).toEqual(['copy', 'analytics']);
+  expect(saved.ui.title.play).toBe('Si parte');
+  expect(json('timelines/prologo.json').tracks.flatMap((t: any) => t.clips).find((c: any) => c.id === 'sub-1').durationMs).toBeLessThan(4200);
+  expect(json('trials/bilancio.json').questions[0].text).toBe('Domanda riscritta?');
+  expect(json('shops/garage.json').entries[0].price).toBe(7);
+  expect(json('trials/spray-metro.json').spray.posts[0].text).toBe('Buone [fesste|feste] dallo Studio!');
 
   // 9. Riaprire: le modifiche ci sono.
   await page.reload();
-  await page.getByTestId('scene-copy-shop').click();
+  await page.getByTestId('scene-copy-garage').click();
   await expect(field('content-form', 'price')).toHaveValue('7');
 
   // 10. Annullare una modifica (e ripeterla).
@@ -105,7 +116,11 @@ test('un designer modifica grafica, timeline e contenuti senza codice', async ({
   await expect(page.locator('.pane-center').getByTestId('dialogue-line')).toHaveText('Battuta modificata dallo Studio.');
   await page.screenshot({ path: 'test-results/studio-dopo.png' });
   // Il server di sviluppo rilegge i file appena salvati: se serve si riapre la pagina.
-  await expect(async () => { await page.goto('/?mode=play&from=copy-shop'); await expect(page.getByTestId('buy-vocabolario')).toContainText('7 crediti', { timeout: 3000 }); }).toPass({ timeout: 30_000 });
+  await expect(async () => { await page.goto('/?mode=play&from=copy-garage'); await expect(page.getByTestId('buy-carburatore')).toContainText('7 crediti', { timeout: 3000 }); }).toPass({ timeout: 30_000 });
+  // Anche le scritte dell'interfaccia e i contenuti delle prove arrivano dal JSON appena salvato.
+  await page.goto('/'); await expect(page.getByTestId('start-play')).toContainText('Si parte');
+  await page.goto('/?mode=play&from=social-spray'); await page.getByTestId('trial-start').click();
+  await expect(page.getByTestId('trial-spray')).toContainText('fesste');
   expect(problems).toEqual([]);
 });
 
@@ -125,9 +140,8 @@ test('trova e sostituisci, bozza automatica e validazione in linea', async ({ pa
   await expect(page.getByTestId('doc-characters-gg-copy')).toContainText('GG Testi');
   // Un riferimento rotto compare come errore e blocca il salvataggio.
   await page.getByTestId('tab-scene').click();
-  await page.getByTestId('scene-copy-quiz').click();
-  await page.locator('[data-testid=inspector-node] [data-field=layout] select').selectOption('');
-  await page.locator('[data-testid=content-form] [data-field=correct] input').nth(1).uncheck();
+  await page.getByTestId('scene-analytics-sfida').click();
+  await page.locator('[data-testid=content-form] [data-field=correct] input').nth(2).uncheck();
   await expect(page.getByTestId('issues')).toContainText('errori');
   await expect(page.getByTestId('save')).toBeDisabled();
 });
@@ -166,13 +180,14 @@ test('le prove stanno tutte in una scheda: si filtrano per argomento, si modific
   await page.addInitScript(() => localStorage.removeItem('xmas26.studio.draft'));
   await page.goto('/studio.html');
   await page.getByTestId('tab-prove').click();
-  for (const id of ['trials-fisica', 'trials-bilancio', 'trials-lavoro', 'trials-sfida-daniele', 'quizzes-copy-prova', 'puzzles-design-prova']) await expect(page.getByTestId(`doc-${id}`)).toBeVisible();
+  for (const id of ['trials-fisica', 'trials-bilancio', 'trials-lavoro', 'trials-sfida-daniele', 'trials-spray-metro', 'trials-gran-premio-lundquist', 'quizzes-copy-prova', 'puzzles-design-prova']) await expect(page.getByTestId(`doc-${id}`)).toBeVisible();
   await page.getByTestId('topic-bilancio').click();
   await expect(page.getByTestId('doc-trials-bilancio')).toBeVisible(); await expect(page.getByTestId('doc-trials-fisica')).toHaveCount(0);
   await page.getByTestId('doc-trials-bilancio').click();
-  await expect(page.locator('.pane-right')).toContainText('Ricavi del Gruppo');
+  await expect(page.locator('.pane-right')).toContainText('Utile netto del 2025');
   await page.getByTestId('try-bilancio').click();
-  await expect(page.getByTestId('trial-intro')).toContainText('I conti di Poste');
+  await expect(page.getByTestId('trial-intro')).toContainText('I conti in ordine');
+  await expect(page.getByTestId('trial-roster')).toBeVisible(); // lo sfidante si sceglie anche nella prova fatta dallo Studio
   expect(problems).toEqual([]);
 });
 

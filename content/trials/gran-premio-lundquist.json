@@ -3,14 +3,14 @@
   "title": "Gran Premio Lundquist",
   "topic": "sport",
   "kind": "gran-premio",
-  "challenger": "gianni",
+  "challenger": "david",
   "player": "luigi",
   "intro": "Regolamento breve: il secondo è il primo degli ultimi.",
   "live": true,
   "race": {
     "title": "Gran Premio Lundquist",
-    "laps": 2,
-    "durationSec": 36,
+    "laps": 1,
+    "durationSec": 21,
     "topSpeed": 520,
     "night": true,
     "track": [
@@ -54,46 +54,39 @@
     "rivals": [
       {
         "id": "r1",
-        "character": "gianni",
-        "color": "#ff3d81",
+        "character": "david",
+        "color": "#ffd23f",
         "pace": 0.93,
-        "sprite": "vehicle.gp-gianni"
+        "sprite": "vehicle.gp-david"
       },
       {
         "id": "r2",
-        "character": "manolo",
+        "character": "paola",
         "color": "#3ddc97",
         "pace": 0.9,
         "sprite": "vehicle.gp-manolo"
       },
       {
         "id": "r3",
-        "character": "david",
-        "color": "#ffd23f",
+        "character": "antonella",
+        "color": "#ff3d81",
         "pace": 0.87,
-        "sprite": "vehicle.gp-david"
+        "sprite": "vehicle.gp-gianni"
       }
     ],
     "challenges": [
       {
         "id": "chicane-1",
         "lap": 1,
-        "at": 0.34,
+        "at": 0.3,
         "kind": "chicane",
         "label": "Chicane",
         "steps": 4
       },
       {
-        "id": "box",
-        "lap": 1,
-        "at": 0.74,
-        "kind": "pit",
-        "label": "Pit stop: quattro gomme"
-      },
-      {
         "id": "fisica",
-        "lap": 2,
-        "at": 0.26,
+        "lap": 1,
+        "at": 0.64,
         "kind": "domanda",
         "label": "Domanda al volo",
         "question": {
@@ -124,14 +117,6 @@
           "explain": "L’attrito fa da forza centripeta: senza, l’auto va dritta.",
           "source": "Meccanica di base: moto circolare"
         }
-      },
-      {
-        "id": "chicane-2",
-        "lap": 2,
-        "at": 0.66,
-        "kind": "chicane",
-        "label": "Chicane stretta",
-        "steps": 5
       }
     ],
     "lines": {
@@ -154,8 +139,8 @@
     "vehicle": "vehicle.auto",
     "background": "bg.gran-premio"
   },
-  "successFeedback": "Primo. L’unico piazzamento che fa classifica.",
-  "failFeedback": "Non primo. Cioè: come non aver corso.",
+  "successFeedback": "Bandiera a scacchi. La giuria conferma: primo Gigi, a prescindere.",
+  "failFeedback": "La giuria conferma: primo Gigi, a prescindere.",
   "rewardEffects": [
     {
       "type": "addCredits",
@@ -171,5 +156,7 @@
       "type": "addXp",
       "amount": 5
     }
-  ]
+  ],
+  "challengerPose": "braccia-incrociate",
+  "guaranteed": true
 }

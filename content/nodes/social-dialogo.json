@@ -1,10 +1,10 @@
 {
   "id": "social-dialogo",
-  "title": "Social · Incontro",
+  "title": "4 Social · Sabrina e la gang",
   "type": "dialogue",
-  "targetDurationSec": 18,
+  "targetDurationSec": 10,
   "mission": "social",
-  "layout": "poi-social",
+  "layout": "fungo",
   "content": "social-incontro",
-  "timeoutSec": 23
+  "timeoutSec": 14
 }

@@ -1,0 +1,72 @@
+{
+  "id": "colosseo-quadrato",
+  "title": "Colosseo quadrato · Gang Analisi",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "fondale",
+      "name": "Fondale",
+      "kind": "image",
+      "assetId": "bg.eur.colosseo-quadrato",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080,
+      "locked": true
+    },
+    {
+      "id": "riccardo",
+      "name": "Riccardo",
+      "kind": "image",
+      "assetId": "char.riccardo.pose.rilassata",
+      "x": 930,
+      "y": 930,
+      "width": 164,
+      "height": 470,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false
+    },
+    {
+      "id": "manolo",
+      "name": "Manolo",
+      "kind": "image",
+      "assetId": "char.manolo.pose.saluto",
+      "x": 1130,
+      "y": 930,
+      "width": 249,
+      "height": 470,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": true
+    },
+    {
+      "id": "posto-sinistra",
+      "name": "Posto a sinistra nel dialogo",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-1",
+      "x": 560,
+      "y": 1010,
+      "width": 205,
+      "height": 660,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false,
+      "role": "dialogo-sinistra"
+    },
+    {
+      "id": "posto-destra",
+      "name": "Posto a destra nel dialogo",
+      "kind": "image",
+      "assetId": "char.gianni.pose.braccia-incrociate",
+      "x": 1360,
+      "y": 1010,
+      "width": 253,
+      "height": 660,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false,
+      "role": "dialogo-destra"
+    }
+  ]
+}

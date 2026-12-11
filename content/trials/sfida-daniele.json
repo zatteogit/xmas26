@@ -1,12 +1,12 @@
 {
   "id": "sfida-daniele",
-  "title": "La sfida di Daniele",
+  "title": "Il ring di Daniele",
   "topic": "sport",
-  "kind": "bici-pugilato",
+  "kind": "pugilato",
   "challenger": "daniele",
   "challengerPose": "braccia-incrociate",
   "player": "luigi",
-  "intro": "Basta scrivania. Prima in bici, poi sul ring.",
+  "intro": "Basta scrivania. Guantoni.",
   "bike": {
     "distance": 260,
     "durationSec": 13,
@@ -35,7 +35,7 @@
     "rivalSprite": "char.daniele.bici"
   },
   "boxing": {
-    "durationSec": 14,
+    "durationSec": 15,
     "rivalEnergy": 7,
     "hearts": 3,
     "windupMs": 800,
@@ -66,8 +66,8 @@
       "colpito": "char.daniele.box.colpito"
     }
   },
-  "successFeedback": "Va bene, hai vinto. Domani però si corre.",
-  "failFeedback": "Non male, per uno che prende l’ascensore.",
+  "successFeedback": "Va bene, hai vinto. Il Gigi che allinea è tuo.",
+  "failFeedback": "Non male, per uno che prende l’ascensore. Il Gigi te lo porto io.",
   "rewardEffects": [
     {
       "type": "addCredits",

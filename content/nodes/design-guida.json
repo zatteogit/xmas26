@@ -1,11 +1,11 @@
 {
   "id": "design-guida",
-  "title": "Design · Verso Palazzo dei Congressi",
+  "title": "3 Grafica · Verso il Laghetto",
   "type": "drive",
-  "targetDurationSec": 20,
+  "targetDurationSec": 17,
   "mission": "design",
   "content": "eur-design",
   "outcomes": {
-    "sfida": "design-sfida"
+    "sfida": "strada-bici"
   }
 }

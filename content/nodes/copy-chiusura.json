@@ -1,9 +1,9 @@
 {
   "id": "copy-chiusura",
-  "title": "Copy · Chiusura",
+  "title": "2 Copy · Chiusura",
   "type": "cutscene",
-  "targetDurationSec": 7,
+  "targetDurationSec": 4,
   "mission": "copy",
-  "layout": "poi-copy-chiusura",
-  "timeline": "poi-copy-chiusura"
+  "layout": "obelisco-chiusura",
+  "timeline": "obelisco-chiusura"
 }

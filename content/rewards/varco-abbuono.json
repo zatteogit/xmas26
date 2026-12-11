@@ -1,0 +1,24 @@
+{
+  "id": "varco-abbuono",
+  "title": "L’abbuono di Paolo",
+  "text": "Per stavolta i Gigi che ti mancano te li presta Paolo. Ad interim, ovviamente.",
+  "image": "reward.badge",
+  "effects": [
+    {
+      "type": "completeMission",
+      "mission": "analytics"
+    },
+    {
+      "type": "completeMission",
+      "mission": "copy"
+    },
+    {
+      "type": "completeMission",
+      "mission": "design"
+    },
+    {
+      "type": "completeMission",
+      "mission": "social"
+    }
+  ]
+}

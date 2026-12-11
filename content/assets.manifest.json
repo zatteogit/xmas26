@@ -33,6 +33,42 @@
       },
       "sha256": "cc07a589215a73411d3932d918997b978deaaa885378bb664e0485ab191ea8f1"
     },
+    "bg.eur.colosseo-quadrato": {
+      "id": "bg.eur.colosseo-quadrato",
+      "path": "bg/eur/colosseo-quadrato.webp",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/bg.eur.colosseo-quadrato.png",
+        "hash": "background@1080:a3f1196edd6db7b2f17dde53034876232695aa5e5785c7dfaae5dd1cb6baac55"
+      },
+      "sha256": "a13880bc1cc21f14c252e00450984bf75100a770b646c684e021a8ae972f48f7"
+    },
+    "bg.eur.laghetto-obelisco": {
+      "id": "bg.eur.laghetto-obelisco",
+      "path": "bg/eur/laghetto-obelisco.webp",
+      "kind": "image",
+      "width": 1080,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/bg.eur.laghetto-obelisco.png",
+        "hash": "background@1080:d8b674f74617fb199b14bcf9f6ccb13cca1379bcba4fd37b989ff5dac8ebacba"
+      },
+      "sha256": "1436e39a088255a85d236d63d65c4b027d9bde3b44607167a648c43b888a457b"
+    },
     "bg.eur.mappa": {
       "id": "bg.eur.mappa",
       "path": "bg/eur/mappa.webp",
@@ -50,6 +86,42 @@
         "hash": "map@5400:871ccdf7afd9abba6fe5b1f932e09b9d54903fbd661ce5198718da51718f7cf7"
       },
       "sha256": "668582593e1bd53833e3082652d9189d5601f5c955f2546f54b47bc986c611c9"
+    },
+    "bg.eur.palasport": {
+      "id": "bg.eur.palasport",
+      "path": "bg/eur/palasport.webp",
+      "kind": "image",
+      "width": 1621,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/bg.eur.palasport.png",
+        "hash": "background@1080:94b2d4ad4a894fb11a29a0faed6614915591e290deada8f00f7cb09c828e9098"
+      },
+      "sha256": "6b22a57eb3b68c267d3d833cd52f15aaca4c13017ec812994fa1c2ae774faadc"
+    },
+    "bg.eur.viale-europa": {
+      "id": "bg.eur.viale-europa",
+      "path": "bg/eur/viale-europa.webp",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/bg.eur.viale-europa.png",
+        "hash": "background@1080:f725390af9bfdef7f0826e6d7eff5fd434a9f069834c565b09f16a65f6fa82bd"
+      },
+      "sha256": "9e5829e33163c49ba01c2d4754af2849ede7501b76a0b163241712450d3b4495"
     },
     "bg.fungo": {
       "id": "bg.fungo",
@@ -108,6 +180,24 @@
         "hash": "background@1080:ceb3df1e229da045a53ce0aee69d1bc2c41ca55ab692d3d7d40af768a0184957"
       },
       "sha256": "baaf874b9b10e35c1df4af0c0f7fe7dfe283b2aa1ee81008adcc6ddbd4c272cd"
+    },
+    "bg.laghetto.cascatelle": {
+      "id": "bg.laghetto.cascatelle",
+      "path": "bg/laghetto/cascatelle.webp",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/bg.laghetto.cascatelle.png",
+        "hash": "background@1080:b86728b707763706caee103cd4f5ecf22951cd93eeef9030e8d883df22d0116c"
+      },
+      "sha256": "856ae8da623dbc1b1a58405a1d9141939b500e245bedb8654de5f4ee04e1a82b"
     },
     "bg.officina": {
       "id": "bg.officina",
@@ -242,6 +332,78 @@
         "hash": "background@1080:66cc2f46d795b53ad55818aeaa27c2abc776e766d706ba1fdcb6471c9d5486fe"
       },
       "sha256": "66cc2f46d795b53ad55818aeaa27c2abc776e766d706ba1fdcb6471c9d5486fe"
+    },
+    "char.andrea-m.avatar": {
+      "id": "char.andrea-m.avatar",
+      "path": "char/andrea-m/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.andrea-m.avatar.png",
+        "hash": "avatar@512:21f9f31d357aaa1c74e1ab7d9d58ff5b9a11430c5d9c9175cecc082f1537733a"
+      },
+      "sha256": "0f03dff274df1433956423807bcbe75aa522f56a4c90ec7634dd6aaafdee57a0"
+    },
+    "char.andrea-m.pose.frontale": {
+      "id": "char.andrea-m.pose.frontale",
+      "path": "char/andrea-m/pose/frontale.webp",
+      "kind": "image",
+      "width": 483,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.andrea-m.pose.frontale.png",
+        "hash": "pose@1440:c31374ec740749f52ad7da0f36a0b0305b775edbd6a7f58943131b7548b936ea"
+      },
+      "sha256": "30f8e6eea2b785ee9334f4639a00cf398d9ec7313b48d428487dcc57c75ad338"
+    },
+    "char.andrea-m.pose.tre-quarti": {
+      "id": "char.andrea-m.pose.tre-quarti",
+      "path": "char/andrea-m/pose/tre-quarti.webp",
+      "kind": "image",
+      "width": 501,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.andrea-m.pose.tre-quarti.png",
+        "hash": "pose@1440:9e6b501bea7c34197f915add6e77036abce8e9e71acd1434bd8d1e8fac93a697"
+      },
+      "sha256": "cb370db995b0e46a8bae68fe47bbc8c05434c28ce42d12577356330b5349cb81"
+    },
+    "char.andrea-m.pose.variante-02": {
+      "id": "char.andrea-m.pose.variante-02",
+      "path": "char/andrea-m/pose/variante-02.webp",
+      "kind": "image",
+      "width": 498,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.andrea-m.pose.variante-02.png",
+        "hash": "pose@1440:aa90016cd2909accf408514ca869fcc002306b753c0fd2b9b67905a18f9864f8"
+      },
+      "sha256": "bfcef5542ad80732ae62c6879e228b6f43198e315ae841f1f6d96542b56e9dfd"
     },
     "char.andrea-s.avatar": {
       "id": "char.andrea-s.avatar",
@@ -563,6 +725,24 @@
       },
       "sha256": "2480af5f067278f559c44cd95870a11bb0d140ceb157fa5753fceba22d8075e4"
     },
+    "char.cristina-p.pose.variante-01": {
+      "id": "char.cristina-p.pose.variante-01",
+      "path": "char/cristina-p/pose/variante-01.webp",
+      "kind": "image",
+      "width": 442,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.cristina-p.pose.variante-01.png",
+        "hash": "pose@1440:d52f3c666349b08c003df1245990d33d560294bc04552f360da76366e60bc8b8"
+      },
+      "sha256": "fbb3b6d93069a9b671ed78099fcd798c568031d006e74d59edd03beefc65c799"
+    },
     "char.cristina-t.avatar": {
       "id": "char.cristina-t.avatar",
       "path": "char/cristina-t/avatar.webp",
@@ -867,6 +1047,78 @@
       },
       "sha256": "39369dfe367eca0c76ae00bd98277f47c7e4f3f6eaf7875279055b36cdd88c2c"
     },
+    "char.danilo.avatar": {
+      "id": "char.danilo.avatar",
+      "path": "char/danilo/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.danilo.avatar.png",
+        "hash": "avatar@512:b34c2afbe45b7ce2e33408c60fcd34a1996d225f16a4a06108f052b5dc7eeb72"
+      },
+      "sha256": "ef3f2adc63e8ea47abddffb3a7d813192758fe6eca88c12325fef3c91b5e8b1e"
+    },
+    "char.danilo.pose.braccia-incrociate": {
+      "id": "char.danilo.pose.braccia-incrociate",
+      "path": "char/danilo/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 501,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.danilo.pose.braccia-incrociate.png",
+        "hash": "pose@1440:b760148a9be19490016bea92066a80dbea6ecee0968e544481941315dd1d7398"
+      },
+      "sha256": "315c88e0afbc595cf0f25d2eec107fc948cbbd2fa4152ba2785222c0ad12ae61"
+    },
+    "char.danilo.pose.occhiali": {
+      "id": "char.danilo.pose.occhiali",
+      "path": "char/danilo/pose/occhiali.webp",
+      "kind": "image",
+      "width": 614,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.danilo.pose.occhiali.png",
+        "hash": "pose@1440:9c06ee7c5ad328d752d555dc6c653af20a67ac835ad7384b0afd4694243eeb10"
+      },
+      "sha256": "c5fca7641a8eb7cd3b3891eb081ee3bcf72b94fba45387e402f166ab45c688ef"
+    },
+    "char.danilo.pose.rilassata": {
+      "id": "char.danilo.pose.rilassata",
+      "path": "char/danilo/pose/rilassata.webp",
+      "kind": "image",
+      "width": 577,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.danilo.pose.rilassata.png",
+        "hash": "pose@1440:05200616dd640a1327bc3f0ce34aba7f1c62c85aa5d6d88fadae57632a9a91da"
+      },
+      "sha256": "3e3e3e1754baf64a5fa15a4079f9843ce1da449482b9c415d4b6def7dc0857c8"
+    },
     "char.david.avatar": {
       "id": "char.david.avatar",
       "path": "char/david/avatar.webp",
@@ -946,6 +1198,222 @@
         "hash": "pose@1440:47547855871800a799a189627d47b9b70136578dd6a6896768c2d921e22042d7"
       },
       "sha256": "748aee96f0b16923e561bf2e5770026a82bd4dece8245c8fcbf629fea7d2d362"
+    },
+    "char.edoardo.avatar": {
+      "id": "char.edoardo.avatar",
+      "path": "char/edoardo/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.edoardo.avatar.png",
+        "hash": "avatar@512:f4f06341cbed4f70bc40688aa8be546e9c713d6cedada949a55153d8b417a123"
+      },
+      "sha256": "c1fd3db7069d49fd0bcefd1abc5134b5c0d5115462c3733fb8f8cdf4a26f5250"
+    },
+    "char.edoardo.pose.frontale": {
+      "id": "char.edoardo.pose.frontale",
+      "path": "char/edoardo/pose/frontale.webp",
+      "kind": "image",
+      "width": 532,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.edoardo.pose.frontale.png",
+        "hash": "pose@1440:44fc5f1dcb2487cb68936f726c8c9789f5d0cd4b0b24c74b682212259f17c945"
+      },
+      "sha256": "6c5aed67fddb9e734d07ccf3310bd495f5f63bc4c3293686e344fcc84c023d1c"
+    },
+    "char.edoardo.pose.polsino": {
+      "id": "char.edoardo.pose.polsino",
+      "path": "char/edoardo/pose/polsino.webp",
+      "kind": "image",
+      "width": 489,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.edoardo.pose.polsino.png",
+        "hash": "pose@1440:c08ff7791f8e7f414bd55d4db5e199403dec749b2d7126698e2d3a1cccb19c6e"
+      },
+      "sha256": "4296238f2846455703a1bfde27cb34ea49273cd07e5ff81c6f7c67678b90b6a1"
+    },
+    "char.edoardo.pose.rilassata": {
+      "id": "char.edoardo.pose.rilassata",
+      "path": "char/edoardo/pose/rilassata.webp",
+      "kind": "image",
+      "width": 519,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.edoardo.pose.rilassata.png",
+        "hash": "pose@1440:078bb3f3912e8798b496f97d3725ff95e0d4e640055bb2158164e8ecc562ac4c"
+      },
+      "sha256": "e9da4453bf6efa1dae7125e93bac002f042c2d26da21334d40f08792d85314d2"
+    },
+    "char.fabio.avatar": {
+      "id": "char.fabio.avatar",
+      "path": "char/fabio/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.fabio.avatar.png",
+        "hash": "avatar@512:a59d2607a11af8e9cd00608b139f312fcf8bf63e3ec978813b1f0bb7d22c36b7"
+      },
+      "sha256": "3fe5819cbbe3585a8d8709d3f5365ddac65979bb1a8237ba246da16dbf9e42d7"
+    },
+    "char.fabio.pose.braccia-incrociate": {
+      "id": "char.fabio.pose.braccia-incrociate",
+      "path": "char/fabio/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 484,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.fabio.pose.braccia-incrociate.png",
+        "hash": "pose@1440:cbb126625cdcad133fea6272afe86b488ee3c28d40106b650e089a407da2c8cc"
+      },
+      "sha256": "25177f8986ef25716bc303254af4f6e00968dbae9deded9d5e9b660749aa2c69"
+    },
+    "char.fabio.pose.gesto": {
+      "id": "char.fabio.pose.gesto",
+      "path": "char/fabio/pose/gesto.webp",
+      "kind": "image",
+      "width": 602,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.fabio.pose.gesto.png",
+        "hash": "pose@1440:1d642394bf923332121c50559f65813c8dad54ae9c5a4060856b67a2d43d8697"
+      },
+      "sha256": "9c63d783fd929254c54183fa13b168538e11791137cc1d28cdf13471be07e9fe"
+    },
+    "char.fabio.pose.rilassata": {
+      "id": "char.fabio.pose.rilassata",
+      "path": "char/fabio/pose/rilassata.webp",
+      "kind": "image",
+      "width": 559,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.fabio.pose.rilassata.png",
+        "hash": "pose@1440:3f5d6097a4591e2fce90c481b6d8d2e760a9f6a34a99ce4a69fbe0e4a0699814"
+      },
+      "sha256": "90d232bca79153d338a4c4bc28df5c384741a2acb714b4792e9d0747bc6c0dda"
+    },
+    "char.francesco.avatar": {
+      "id": "char.francesco.avatar",
+      "path": "char/francesco/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.francesco.avatar.png",
+        "hash": "avatar@512:685ab21dd4d69e2aa82ebe831c83cf604db4916a57496f29189ca257cd730a81"
+      },
+      "sha256": "60339e849f060a0d79a0099f16de736facacf08d5d2ac238bfd42a560d400944"
+    },
+    "char.francesco.pose.con-taccuino": {
+      "id": "char.francesco.pose.con-taccuino",
+      "path": "char/francesco/pose/con-taccuino.webp",
+      "kind": "image",
+      "width": 540,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.francesco.pose.con-taccuino.png",
+        "hash": "pose@1440:afddcfd23f550d95d548abec9e32023a7d8f4caa5d6ac3319346ff004eb42802"
+      },
+      "sha256": "20168d558dc8e22cd1490540bd95b778ffd4ddbb952c6b81e7c06e412ff4c33d"
+    },
+    "char.francesco.pose.frontale": {
+      "id": "char.francesco.pose.frontale",
+      "path": "char/francesco/pose/frontale.webp",
+      "kind": "image",
+      "width": 532,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.francesco.pose.frontale.png",
+        "hash": "pose@1440:7c9c277c389521a6063c7e2ef59af120394d93f4e0eb461a261f566f39d55c9a"
+      },
+      "sha256": "5373d605c3ad90134c0c879374350b553d012f3cd78973d8ba35c3abd7a4cb65"
+    },
+    "char.francesco.pose.rilassata": {
+      "id": "char.francesco.pose.rilassata",
+      "path": "char/francesco/pose/rilassata.webp",
+      "kind": "image",
+      "width": 541,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.francesco.pose.rilassata.png",
+        "hash": "pose@1440:5b18faea72cfc8b01f7cdb66db15850dbbdf450abf70889a87629c613ceb52bb"
+      },
+      "sha256": "930c99db67331aa0d9454f953e12ab97f333c917f3a2c47537b10d110512d5c7"
     },
     "char.gaetano.avatar": {
       "id": "char.gaetano.avatar",
@@ -1426,6 +1894,24 @@
         "hash": "pose@1440:3898f33e0e2658997c087a2fa5ac7ab6ac5f5275f6f95193af0ff43989e8254c"
       },
       "sha256": "783e8d57cb2d84cb4c7b860a70ae3b120956a9eae40242c2e00650f888dc917a"
+    },
+    "char.gianluca.pose.variante-01": {
+      "id": "char.gianluca.pose.variante-01",
+      "path": "char/gianluca/pose/variante-01.webp",
+      "kind": "image",
+      "width": 586,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.gianluca.pose.variante-01.png",
+        "hash": "pose@1440:17a2514cd31c6c56e718dace9c637c11d30eba8294cf392418fca28161deb40a"
+      },
+      "sha256": "74a22b560f586947974dcc306668529c214f01708eaa88d0598fccbc12f0ecf3"
     },
     "char.gianni.avatar": {
       "id": "char.gianni.avatar",
@@ -1919,6 +2405,78 @@
       },
       "sha256": "b6e49d04ffe0de15b955319a8c4c4a7984b0af4e441cf05d4dd17e4716bfe336"
     },
+    "char.marina-v.avatar": {
+      "id": "char.marina-v.avatar",
+      "path": "char/marina-v/avatar.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 512,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.marina-v.avatar.png",
+        "hash": "avatar@512:472a674083ca43d18ec7d0a7b3c8b57497e13a9c4f6428e4fb1349c3b89d86ef"
+      },
+      "sha256": "230220fd26a6b66ceedbab2aa4fcd6fb2a8fb3359fae8d1c03031f20d01df50f"
+    },
+    "char.marina-v.pose.braccia-incrociate": {
+      "id": "char.marina-v.pose.braccia-incrociate",
+      "path": "char/marina-v/pose/braccia-incrociate.webp",
+      "kind": "image",
+      "width": 532,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.marina-v.pose.braccia-incrociate.png",
+        "hash": "pose@1440:94334077e2ac3591d61ebfbd7ce66c2123b2bbd0d25d6f743ba49cbe9f0e9478"
+      },
+      "sha256": "69e96a594797865b06b6060352696ed969d205df5c29ac59b8cd022e06700051"
+    },
+    "char.marina-v.pose.rilassata": {
+      "id": "char.marina-v.pose.rilassata",
+      "path": "char/marina-v/pose/rilassata.webp",
+      "kind": "image",
+      "width": 586,
+      "height": 1438,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.marina-v.pose.rilassata.png",
+        "hash": "pose@1440:fb3493f0b724f1810969aeffccb3af1853a02c3f066b6368b7798c9a7c4d235f"
+      },
+      "sha256": "b34b1eba2e7a96721e89d19710fa0303613b7747166dfce52d2046290429df93"
+    },
+    "char.marina-v.pose.spallaccio": {
+      "id": "char.marina-v.pose.spallaccio",
+      "path": "char/marina-v/pose/spallaccio.webp",
+      "kind": "image",
+      "width": 593,
+      "height": 1432,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.marina-v.pose.spallaccio.png",
+        "hash": "pose@1440:8f42fa72138887f8cd902800f500ce87ef56263f90b4b1591504708ad5672b9d"
+      },
+      "sha256": "1a4999257093b3a7b139e3638b7cb1eca823415e202fb38da23621968471a43f"
+    },
     "char.marta.avatar": {
       "id": "char.marta.avatar",
       "path": "char/marta/avatar.webp",
@@ -2159,6 +2717,24 @@
       },
       "sha256": "38b30841255eca209fe9bd6a1e9b7c47c8f62d65bef858eb3b89b1c921aac10d"
     },
+    "char.matteo.pose.variante-01": {
+      "id": "char.matteo.pose.variante-01",
+      "path": "char/matteo/pose/variante-01.webp",
+      "kind": "image",
+      "width": 525,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.matteo.pose.variante-01.png",
+        "hash": "pose@1440:7520a6e217d99a765f4a804f8e1b578a84a76c9eaa35c4057e843bcf6c3021e6"
+      },
+      "sha256": "e1078c3ee0bb726fb00372c3566e8d1d8807cdc7c4814665986e813e869f3f70"
+    },
     "char.paola.avatar": {
       "id": "char.paola.avatar",
       "path": "char/paola/avatar.webp",
@@ -2378,6 +2954,24 @@
         "hash": "pose@1440:b15269fe886efc2ff2409042eb85e660ec6742eae32ee5b168925c29c2ecdcb3"
       },
       "sha256": "82c088af198f9f2d81aca47672e873b17966e12eaa54ec24976ebc47ab8a4d62"
+    },
+    "char.paolo.pose.taichi-saluto": {
+      "id": "char.paolo.pose.taichi-saluto",
+      "path": "char/paolo/pose/taichi-saluto.webp",
+      "kind": "image",
+      "width": 474,
+      "height": 1440,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.paolo.pose.taichi-saluto.png",
+        "hash": "pose@1440:0265196a8247787787ab8d9bf0b42b2a8c4bba53b4d08516807f8f9cfb7ef551"
+      },
+      "sha256": "861b0af283b656e9d6313d43f80fef73342b1f95c485e8df9b15dd43cc85f7ed"
     },
     "char.paolo.pose.taichi-sfera": {
       "id": "char.paolo.pose.taichi-sfera",
@@ -2638,6 +3232,132 @@
         "hash": "pose@1440:a94edf62571cf588bf7508995e33bd09dcd96d870586b1dc8baa720df090b230"
       },
       "sha256": "18e588a55382fdcb8a978d1f9f0e9f4ee3ed9cd8cf0e5d0353d09cbd1f188c4e"
+    },
+    "eur.asphalt": {
+      "id": "eur.asphalt",
+      "path": "eur/asphalt.webp",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/eur.asphalt.webp",
+        "hash": "prop@512:21caef6a667ad10132699761c62419d95a970cf2be983b7e3af8b4d007ed0ef6"
+      },
+      "sha256": "21caef6a667ad10132699761c62419d95a970cf2be983b7e3af8b4d007ed0ef6"
+    },
+    "eur.engine": {
+      "id": "eur.engine",
+      "path": "eur/engine.wav",
+      "kind": "audio",
+      "width": 0,
+      "height": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/eur.engine.wav",
+        "hash": "prop@512:a6eef1273db2d9bf4e1b9af3d374b81fc27979d26275e02814fcc511d4dfc374"
+      },
+      "sha256": "a6eef1273db2d9bf4e1b9af3d374b81fc27979d26275e02814fcc511d4dfc374"
+    },
+    "eur.grass": {
+      "id": "eur.grass",
+      "path": "eur/grass.webp",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/eur.grass.webp",
+        "hash": "prop@512:f84f57f3dd8ac55713b45319b662dceed7f5131fb6077f244e720e71cfe42e86"
+      },
+      "sha256": "f84f57f3dd8ac55713b45319b662dceed7f5131fb6077f244e720e71cfe42e86"
+    },
+    "eur.horn": {
+      "id": "eur.horn",
+      "path": "eur/horn.wav",
+      "kind": "audio",
+      "width": 0,
+      "height": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/eur.horn.wav",
+        "hash": "prop@512:712014a277540a96345856539981a976c33754a3d4f79522caed5ff073db4201"
+      },
+      "sha256": "712014a277540a96345856539981a976c33754a3d4f79522caed5ff073db4201"
+    },
+    "eur.impact": {
+      "id": "eur.impact",
+      "path": "eur/impact.wav",
+      "kind": "audio",
+      "width": 0,
+      "height": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/eur.impact.wav",
+        "hash": "prop@512:9383a787d180f369d435866d6030c02368ddc61843ea36451f09445e916013f5"
+      },
+      "sha256": "9383a787d180f369d435866d6030c02368ddc61843ea36451f09445e916013f5"
+    },
+    "eur.skid": {
+      "id": "eur.skid",
+      "path": "eur/skid.wav",
+      "kind": "audio",
+      "width": 0,
+      "height": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/eur.skid.wav",
+        "hash": "prop@512:4bec30652c5ab82c53521aae1d5d0f1b5b32f66324b0ff8e77cece4f1085654c"
+      },
+      "sha256": "4bec30652c5ab82c53521aae1d5d0f1b5b32f66324b0ff8e77cece4f1085654c"
+    },
+    "eur.stone": {
+      "id": "eur.stone",
+      "path": "eur/stone.webp",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/eur.stone.webp",
+        "hash": "prop@512:436abd7c48824420b2c83e6006e2ccf32f364f6e31f5188ac6d3946ea65252d2"
+      },
+      "sha256": "436abd7c48824420b2c83e6006e2ccf32f364f6e31f5188ac6d3946ea65252d2"
     },
     "item.alettone": {
       "id": "item.alettone",

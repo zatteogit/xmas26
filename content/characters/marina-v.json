@@ -1,0 +1,12 @@
+{
+  "id": "marina-v",
+  "name": "Marina V",
+  "role": "",
+  "avatar": "char.marina-v.avatar",
+  "poses": {
+    "rilassata": "char.marina-v.pose.rilassata",
+    "braccia-incrociate": "char.marina-v.pose.braccia-incrociate",
+    "spallaccio": "char.marina-v.pose.spallaccio"
+  },
+  "defaultPose": "rilassata"
+}

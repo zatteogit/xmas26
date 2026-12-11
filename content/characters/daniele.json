@@ -2,6 +2,7 @@
   "id": "daniele",
   "name": "Daniele",
   "role": "",
+  "group": "design",
   "avatar": "char.daniele.avatar",
   "poses": {
     "rilassata": "char.daniele.pose.rilassata",

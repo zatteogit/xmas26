@@ -1,10 +1,10 @@
 {
   "id": "design-dialogo",
-  "title": "Design · Incontro",
+  "title": "3 Grafica · Daniele e la gang",
   "type": "dialogue",
-  "targetDurationSec": 18,
+  "targetDurationSec": 11,
   "mission": "design",
-  "layout": "poi-design",
+  "layout": "laghetto",
   "content": "design-incontro",
-  "timeoutSec": 23
+  "timeoutSec": 15
 }

@@ -2,7 +2,7 @@
  *  Stare a ruota dell'avversario fa recuperare fiato; lo scatto lo consuma. Si arriva sempre: allo scadere vince chi è davanti. */
 import { useRef, type CSSProperties } from 'react';
 import { assetUrl } from '../../render/theme';
-import { Glyph, Prompts, padHeld, usePad } from '../../ui/pad';
+import { Glyph, Prompts, fill, padHeld, usePad } from '../../ui/pad';
 import { sfx } from '../../ui/sfx';
 import { useFrame } from '../useClock';
 import { useKey } from '../useKey';
@@ -83,7 +83,7 @@ function Rider({ src, sprite, lean, spin, tag }: { src?: string; sprite?: string
 }
 
 export function Bike({ project, trial, auto, paused, live, finish }: StageProps) {
-  const cfg = trial.bike, T = project.game.trials.labels;
+  const cfg = trial.bike, T = project.game.trials.labels, K = project.game.ui.pad;
   const sim = useRef<ReturnType<typeof bikeSim>>(undefined); sim.current ??= bikeSim(cfg, live);
   const keys = useRef({ sprint: false, sprint2: false }); const done = useRef(false); const said = useRef('');
   const s = sim.current.s;
@@ -108,7 +108,7 @@ export function Bike({ project, trial, auto, paused, live, finish }: StageProps)
     }
     m.step(dt, keys.current.sprint || padHeld().a, keys.current.sprint2 || padHeld(1).a);
     const u = m.s.surge >= 0 ? cfg.surges[m.s.surge].line : ''; if (u && u !== said.current) { said.current = u; sfx('whoosh'); }
-    if (m.s.over && !done.current) { done.current = true; sfx(m.s.won ? 'arrive' : 'ko'); finish(m.s.won, `${Math.round(Math.abs(m.s.me - m.s.rival))} m`); }
+    if (m.s.over && !done.current) { done.current = true; sfx(m.s.won ? 'arrive' : 'ko'); finish(m.s.won, fill(T.meters, { n: Math.round(Math.abs(m.s.me - m.s.rival)) })); }
   });
 
   const who = trial.challenger ? project.characters[trial.challenger] : undefined, me = trial.player ? project.characters[trial.player] : undefined;
@@ -130,19 +130,19 @@ export function Bike({ project, trial, auto, paused, live, finish }: StageProps)
       <div className="bike-hud">
         <div className="track"><i className="r" style={{ left: `${Math.min(100, (s.rival / cfg.distance) * 100)}%` }} /><i className="m" style={{ left: `${Math.min(100, (s.me / cfg.distance) * 100)}%` }} /></div>
         <div className="gauges">
-          <div className="bike-position"><b>{gap > 0 ? '+' : ''}{gap} m</b><small>{gap > 0 ? 'In testa' : gap < 0 ? 'Dal primo' : 'Alla pari'}</small></div>
+          <div className="bike-position"><b>{fill(T.meters, { n: `${gap > 0 ? '+' : ''}${gap}` })}</b><small>{gap > 0 ? T.ahead : gap < 0 ? T.behind : T.level}</small></div>
           <div className={`gauge breath ${s.breath < 20 ? 'low' : ''}`}><small>{T.breath}</small><div className="bar"><i style={{ width: `${s.breath}%` }} /></div></div>
-          <div className="speed"><b>{Math.round(s.speed * 3.6)}</b><small>km/h</small></div>
+          <div className="speed"><b>{Math.round(s.speed * 3.6)}</b><small>{T.kmh}</small></div>
         </div>
         {s.drafting && <div className="draft-tag">{T.draft}</div>}
       </div>
-      {live && <div className="p2-strip"><b>{T.liveP2} · {who?.name}</b><span><Glyph pad="lt" kbd="J" player={1} /><Glyph pad="rt" kbd="L" player={1} /> {T.pedal}</span><span><Glyph pad="a" kbd="K" player={1} /> {T.sprint}</span><div className="bar"><i style={{ width: `${s.p2.breath}%` }} /></div></div>}
+      {live && <div className="p2-strip"><b>{fill(T.p2Tag, { giocatore: T.liveP2, nome: who?.name })}</b><span><Glyph pad="lt" kbd={T.keyP2Left} player={1} /><Glyph pad="rt" kbd={T.keyP2Right} player={1} /> {T.pedal}</span><span><Glyph pad="a" kbd={T.keyP2Sprint} player={1} /> {T.sprint}</span><div className="bar"><i style={{ width: `${s.p2.breath}%` }} /></div></div>}
       <div className="cadence-control">
-        <button type="button" className="beat-button" onClick={pedal} disabled={paused || auto}><Glyph pad="x" kbd="Spazio" /> Pedala</button>
+        <button type="button" className="beat-button" onClick={pedal} disabled={paused || auto}><Glyph pad="x" kbd={K.space} /> {T.pedalBtn}</button>
         <div className="beat-meter"><i style={{ left: `${beatProgress * 100}%` }} /></div>
-        <strong className={timing || ''}>{timing === 'good' ? `A ritmo ×${s.streak}` : timing === 'early' ? 'Troppo presto' : timing === 'late' ? 'Troppo tardi' : 'Premi nella zona verde'}</strong>
+        <strong className={timing || ''}>{timing === 'good' ? fill(T.onBeat, { n: s.streak }) : timing === 'early' ? T.early : timing === 'late' ? T.late : T.beatHint}</strong>
       </div>
-      <Prompts items={[{ pad: 'lt', kbd: '◀ ▶', label: 'Pedali alternati' }, { pad: 'a', kbd: '▲', label: T.sprint }]} />
+      <Prompts items={[{ pad: 'lt', kbd: K.leftRight, label: T.alternate }, { pad: 'a', kbd: K.up, label: T.sprint }]} />
 
     </div>
   );

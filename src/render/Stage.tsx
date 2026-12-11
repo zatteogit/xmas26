@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, typ
 import type { Project } from '../../schemas';
 import { evalStage, type Drawn, type Frame } from './evalStage';
 import { activeTheme, assetUrl, cssColor, themeVars } from './theme';
+import { PadTextProvider } from '../ui/pad';
 
 /** Scala uniforme del canvas logico dentro lo spazio disponibile. */
 export function FitBox({ project, children, onScale }: { project: Project; children: ReactNode; onScale?: (s: number) => void }) {
@@ -17,7 +18,7 @@ export function FitBox({ project, children, onScale }: { project: Project; child
   }, [width, height]);
   return (
     <div ref={ref} className="fitbox">
-      <div className="canvas" style={{ width, height, transform: `translate(-50%, -50%) scale(${scale})`, ...themeVars(activeTheme(project)), ...shotVars(project) }}>{children}</div>
+      <div className="canvas" style={{ width, height, transform: `translate(-50%, -50%) scale(${scale})`, ...themeVars(activeTheme(project)), ...shotVars(project) }}><PadTextProvider value={project.game.ui.pad}>{children}</PadTextProvider></div>
     </div>
   );
 }
@@ -55,7 +56,7 @@ export function Stage({ project, layoutId, timelineId, t = 0, onElementDown, ove
           // I posti del dialogo sono segni a terra: si vedono e si spostano nello Studio, in gioco ci va chi parla.
           if (el.role && !onElementDown) return null;
           const common = { 'data-el': el.id, style: elementStyle(el), onPointerDown: onElementDown && ((e: PointerEvent) => onElementDown(e, el)) };
-          if (el.kind === 'image') { const src = assetUrl(project, el.assetId); return src ? <img key={el.id} {...common} className={el.role ? 'mark' : el.assetId?.startsWith('char.') ? 'alive' : undefined} data-role={el.role} src={src} alt="" draggable={false} /> : <div key={el.id} {...common} className="missing">{el.assetId ?? 'nessun asset'}</div>; }
+          if (el.kind === 'image') { const src = assetUrl(project, el.assetId); return src ? <img key={el.id} {...common} className={el.role ? 'mark' : el.assetId?.startsWith('char.') ? 'alive' : undefined} data-role={el.role} src={src} alt="" draggable={false} /> : <div key={el.id} {...common} className="missing">{el.assetId ?? project.game.ui.stage.noAsset}</div>; }
           if (el.kind === 'rect') return <div key={el.id} {...common} style={{ ...common.style, background: cssColor(el.color, 'var(--c-surface)'), borderRadius: el.radius ?? 0 }} />;
           return <div key={el.id} {...common} className="stage-text" style={{ ...common.style, color: cssColor(el.color, 'var(--c-text)'), fontSize: el.fontSize ?? 34, fontFamily: `var(--f-${el.fontToken ?? 'body'})`, textAlign: el.align ?? 'left' }}>{el.text}</div>;
         })}

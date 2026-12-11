@@ -1,0 +1,11 @@
+{
+  "id": "copy-gp",
+  "title": "2 Copy · Gran Premio Lundquist",
+  "type": "trial",
+  "targetDurationSec": 28,
+  "mission": "copy",
+  "content": "gran-premio-lundquist",
+  "music": "gran-premio",
+  "timeoutSec": 34,
+  "fallback": "passed"
+}

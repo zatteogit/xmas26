@@ -1,0 +1,72 @@
+{
+  "id": "laghetto",
+  "title": "Laghetto · Gang Grafica e Markup",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "fondale",
+      "name": "Fondale",
+      "kind": "image",
+      "assetId": "bg.poi.social",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080,
+      "locked": true
+    },
+    {
+      "id": "cristina-p",
+      "name": "Cristina P",
+      "kind": "image",
+      "assetId": "char.cristina-p.pose.posa-1",
+      "x": 860,
+      "y": 815,
+      "width": 174,
+      "height": 520,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false
+    },
+    {
+      "id": "andrea-s",
+      "name": "Andrea S",
+      "kind": "image",
+      "assetId": "char.andrea-s.pose.saluto",
+      "x": 1090,
+      "y": 815,
+      "width": 269,
+      "height": 520,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": true
+    },
+    {
+      "id": "posto-sinistra",
+      "name": "Posto a sinistra nel dialogo",
+      "kind": "image",
+      "assetId": "char.luigi.pose.posa-1",
+      "x": 560,
+      "y": 838,
+      "width": 199,
+      "height": 640,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false,
+      "role": "dialogo-sinistra"
+    },
+    {
+      "id": "posto-destra",
+      "name": "Posto a destra nel dialogo",
+      "kind": "image",
+      "assetId": "char.daniele.pose.braccia-incrociate",
+      "x": 1360,
+      "y": 838,
+      "width": 249,
+      "height": 640,
+      "anchorX": 0.5,
+      "anchorY": 1,
+      "flipX": false,
+      "role": "dialogo-destra"
+    }
+  ]
+}

@@ -36,7 +36,7 @@ export function Quiz({ project, node, complete, auto, paused }: ModuleProps) {
             </button>
           ))}
         </div>
-        {option && <div className={`feedback ${option.correct ? 'ok' : 'ko'}`}><span>{option.feedback}</span><button className="btn" onClick={done} data-testid="quiz-continue"><Glyph pad="a" kbd="Invio" />Avanti</button></div>}
+        {option && <div className={`feedback ${option.correct ? 'ok' : 'ko'}`}><span>{option.feedback}</span><button className="btn" onClick={done} data-testid="quiz-continue"><Glyph pad="a" kbd={project.game.ui.pad.enter} />{project.game.ui.common.next}</button></div>}
       </div>
     </Stage>
   );

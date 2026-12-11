@@ -97,3 +97,17 @@ fieldset.group, fieldset.list { border: 1px solid var(--line); border-radius: 8p
 .trials .topics { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; } .trials .topics button { padding: 3px 8px; border-radius: 999px; font-size: 12px; } .trials .topics button.on { background: var(--accent, #ff3d81); color: #fff; } .trials .topics small { opacity: .7; }
 .trials h4 { margin: 10px 0 2px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; opacity: .7; }
 .trials .row { display: flex; gap: 4px; margin-top: 8px; } .trials .row .add { flex: 1; }
+
+/* Scaletta: blocchi (apertura, tappe, finale) con le loro scene. */
+.block > header { display: flex; align-items: center; gap: 6px; padding: 7px 8px; background: #1b2233; border-bottom: 1px solid var(--line); border-top: 1px solid var(--line); cursor: pointer; position: sticky; top: 0; z-index: 1; }
+.block.tappa > header { box-shadow: inset 3px 0 0 var(--accent, #ffd23f); }
+.block.fuori > header { box-shadow: inset 3px 0 0 #7d8aa8; }
+.block .caret { width: 14px; color: var(--dim); } .block-title { flex: 1; min-width: 0; display: grid; } .block-title b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .block-title small { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.block .scene { padding-left: 14px; } .scene .n { width: 22px; text-align: center; }
+.scene-title small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Le azioni della riga compaiono al passaggio o sulla scena scelta: il titolo ha tutta la larghezza e si legge intero (due righe). */
+.block .scene { position: relative; } .block .scene .scene-title b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+.block .scene .scene-tools { position: absolute; right: 4px; bottom: 3px; display: none; padding: 2px; border-radius: 7px; background: #141a28; box-shadow: 0 0 0 1px var(--line), -10px 0 14px #141a28cc; }
+.block .scene:hover .scene-tools, .block .scene:focus-within .scene-tools { display: flex; }
+.block .scene .scene-tools button { min-width: 0; width: 22px; height: 20px; padding: 0; font-size: 12px; line-height: 1; }
+.module-solo { position: absolute; inset: 0; pointer-events: none; }

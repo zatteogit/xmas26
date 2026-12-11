@@ -1,45 +1,35 @@
 {
   "id": "social-incontro",
-  "title": "Incontro con GG Social",
+  "title": "Gang Social · Sabrina sotto il Fungo",
   "lines": [
     {
       "id": "l1",
-      "speaker": "luigi",
-      "pose": "posa-1",
-      "side": "left",
-      "text": "Tu devi essere quello che risponde ai commenti.",
-      "durationMs": 4056,
-      "shot": "campo-lungo"
+      "speaker": "sabrina",
+      "pose": "braccia-incrociate",
+      "side": "right",
+      "text": "*Gang Social*, sotto il Fungo. Rispondiamo a tutti, sempre. Anche a te.",
+      "durationMs": 3500,
+      "shot": "campo-lungo",
+      "enter": "scatto"
     },
     {
       "id": "l2",
-      "speaker": "gg-social",
-      "pose": "decisa",
-      "side": "right",
-      "text": "A tutti. Uno per uno. Anche a quelli IN MAIUSCOLO. *Ad interim*, dalle sei di stamattina.",
-      "durationMs": 5976,
-      "shot": "a-due",
-      "fx": "velocita",
-      "enter": "salto"
+      "speaker": "luigi",
+      "pose": "posa-6",
+      "side": "left",
+      "text": "Mi manca l’ultimo Gigi. Quello che risponde.",
+      "durationMs": 2600,
+      "shot": "a-due"
     },
     {
       "id": "l3",
-      "speaker": "luigi",
-      "pose": "posa-4",
-      "side": "left",
-      "text": "Paolo diceva «usa l’*A.I.*». Tu come la usi?",
-      "durationMs": 3816,
-      "shot": "primo-piano"
-    },
-    {
-      "id": "l4",
-      "speaker": "gg-social",
-      "pose": "pensierosa",
+      "speaker": "sabrina",
+      "pose": "saluto",
       "side": "right",
-      "text": "Fino in fondo: sono *ad interim* anche di me stesso. Ecco, ne è arrivato un altro. Fai tu.",
-      "durationMs": 6024,
-      "shot": "a-due",
-      "enter": "scossa",
+      "text": "Scegli chi sfidare. Poi c’è un post da sistemare alla Metro P: è _già online_.",
+      "durationMs": 3900,
+      "shot": "primo-piano",
+      "fx": "brillio",
       "emote": "sorpresa"
     }
   ]

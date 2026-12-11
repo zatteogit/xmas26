@@ -1,0 +1,12 @@
+{
+  "id": "fabio",
+  "name": "Fabio",
+  "role": "",
+  "avatar": "char.fabio.avatar",
+  "poses": {
+    "rilassata": "char.fabio.pose.rilassata",
+    "braccia-incrociate": "char.fabio.pose.braccia-incrociate",
+    "gesto": "char.fabio.pose.gesto"
+  },
+  "defaultPose": "rilassata"
+}

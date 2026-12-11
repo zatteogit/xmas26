@@ -2,6 +2,7 @@
   "id": "riccardo",
   "name": "Riccardo",
   "role": "",
+  "group": "analytics",
   "avatar": "char.riccardo.avatar",
   "poses": {
     "rilassata": "char.riccardo.pose.rilassata",

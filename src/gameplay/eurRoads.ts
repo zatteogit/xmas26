@@ -1,9 +1,10 @@
 import geometry from '../../assets/sorgenti-gioco/eur-vettoriale.json';
+import { CITY_DEFAULTS, type City } from '../../schemas';
 import { sampleRoute, type Pt } from './route';
 
 type RawRoad = [number, number[], boolean, number, number[], number, number, number, boolean];
-export const eurRoads = (geometry.roads as RawRoad[]).map(([width, points, major, marked, junctions, forward, backward, middle, shared]) =>
-  [Math.max(major ? 10.8 : 5.9, width * (major ? 1.09 : 1.15)), points, major, marked, junctions, forward, backward, middle, shared] as const);
+export type RoadWidths = Pick<City['roads'], 'majorScale' | 'majorMin' | 'minorScale' | 'minorMin'>;
+export type EurRoad = readonly [width: number, points: number[], major: boolean, marked: number, junctions: number[], forward: number, backward: number, middle: number, shared: boolean];
 
 type Segment = {
   a: Pt; b: Pt; dx: number; dy: number; length: number; width: number;
@@ -15,10 +16,6 @@ const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x
 const key = (x: number, y: number) => `${x}:${y}`;
 const nodeKey = (p: Pt) => key(p.x, p.y);
 const cell = 24;
-const arcs: Arc[] = [];
-const exits = new Map<string, Arc[]>();
-const grid = new Map<string, Segment[]>();
-const junctionGrid = new Map<string, Pt[]>();
 
 function push<T>(map: Map<string, T[]>, at: string, value: T) {
   const values = map.get(at);
@@ -26,42 +23,67 @@ function push<T>(map: Map<string, T[]>, at: string, value: T) {
   else map.set(at, [value]);
 }
 
-for (const [width, flat, , , junctions, forward, backward, middle, shared] of eurRoads) {
-  const points = Array.from({ length: flat.length / 2 }, (_, i) => ({ x: flat[i * 2], y: flat[i * 2 + 1] }));
-  for (const i of junctions) {
-    const p = points[i];
-    push(junctionGrid, key(Math.floor(p.x / cell), Math.floor(p.y / cell)), p);
-  }
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1], b = points[i];
-    const length = Math.hypot(b.x - a.x, b.y - a.y);
-    if (length < .03) continue;
-    const dx = (b.x - a.x) / length, dy = (b.y - a.y) / length;
-    const segment = { a, b, dx, dy, length, width, forward, backward, middle, shared };
-    const reach = width / 2 + 2;
-    for (let x = Math.floor((Math.min(a.x, b.x) - reach) / cell); x <= Math.floor((Math.max(a.x, b.x) + reach) / cell); x++) {
-      for (let y = Math.floor((Math.min(a.y, b.y) - reach) / cell); y <= Math.floor((Math.max(a.y, b.y) + reach) / cell); y++) {
-        push(grid, key(x, y), segment);
-      }
+/** Rete stradale con le larghezze di carreggiata scelte nei contenuti della città. */
+function buildNetwork(widths: RoadWidths) {
+  const roads: EurRoad[] = (geometry.roads as RawRoad[]).map(([width, points, major, marked, junctions, forward, backward, middle, shared]) =>
+    [Math.max(major ? widths.majorMin : widths.minorMin, width * (major ? widths.majorScale : widths.minorScale)), points, major, marked, junctions, forward, backward, middle, shared] as const);
+  const arcs: Arc[] = [];
+  const exits = new Map<string, Arc[]>();
+  const grid = new Map<string, Segment[]>();
+  const junctionGrid = new Map<string, Pt[]>();
+  for (const [width, flat, , , junctions, forward, backward, middle, shared] of roads) {
+    const points = Array.from({ length: flat.length / 2 }, (_, i) => ({ x: flat[i * 2], y: flat[i * 2 + 1] }));
+    for (const i of junctions) {
+      const p = points[i];
+      push(junctionGrid, key(Math.floor(p.x / cell), Math.floor(p.y / cell)), p);
     }
-    const add = (from: Pt, to: Pt, dir: 1 | -1, lanes: number) => {
-      if (!lanes) return;
-      const total = forward + backward + middle;
-      // Mezzeria della corsia più a destra, anche sulle carreggiate con più corsie per verso.
-      const offset = shared ? width * .17 : width * (.5 - .5 / total);
-      const arc = { segment, from, to, dx: dx * dir, dy: dy * dir, lanes, offset };
-      arcs.push(arc);
-      push(exits, nodeKey(from), arc);
-    };
-    add(a, b, 1, forward);
-    add(b, a, -1, backward);
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i];
+      const length = Math.hypot(b.x - a.x, b.y - a.y);
+      if (length < .03) continue;
+      const dx = (b.x - a.x) / length, dy = (b.y - a.y) / length;
+      const segment = { a, b, dx, dy, length, width, forward, backward, middle, shared };
+      const reach = width / 2 + 2;
+      for (let x = Math.floor((Math.min(a.x, b.x) - reach) / cell); x <= Math.floor((Math.max(a.x, b.x) + reach) / cell); x++) {
+        for (let y = Math.floor((Math.min(a.y, b.y) - reach) / cell); y <= Math.floor((Math.max(a.y, b.y) + reach) / cell); y++) {
+          push(grid, key(x, y), segment);
+        }
+      }
+      const add = (from: Pt, to: Pt, dir: 1 | -1, lanes: number) => {
+        if (!lanes) return;
+        const total = forward + backward + middle;
+        // Mezzeria della corsia più a destra, anche sulle carreggiate con più corsie per verso.
+        const offset = shared ? width * .17 : width * (.5 - .5 / total);
+        const arc = { segment, from, to, dx: dx * dir, dy: dy * dir, lanes, offset };
+        arcs.push(arc);
+        push(exits, nodeKey(from), arc);
+      };
+      add(a, b, 1, forward);
+      add(b, a, -1, backward);
+    }
   }
+  return { roads, arcs, exits, grid, junctionGrid };
 }
+
+const signature = (w: RoadWidths) => [w.majorScale, w.majorMin, w.minorScale, w.minorMin].join('|');
+let current = signature(CITY_DEFAULTS.roads);
+let network = buildNetwork(CITY_DEFAULTS.roads);
+
+/** La città in scena decide le larghezze: la rete si ricostruisce solo quando cambiano. */
+export function setEurRoadWidths(widths: RoadWidths) {
+  const next = signature(widths);
+  if (next === current) return;
+  current = next;
+  network = buildNetwork(widths);
+}
+
+/** Le strade con la larghezza in uso. L'elenco cambia identità quando cambiano le larghezze. */
+export const eurRoadList = () => network.roads;
 
 function nearbyJunction(x: number, y: number, range: number) {
   const cx = Math.floor(x / cell), cy = Math.floor(y / cell);
   for (let i = cx - 1; i <= cx + 1; i++) for (let j = cy - 1; j <= cy + 1; j++) {
-    if (junctionGrid.get(key(i, j))?.some(p => Math.hypot(x - p.x, y - p.y) < range)) return true;
+    if (network.junctionGrid.get(key(i, j))?.some(p => Math.hypot(x - p.x, y - p.y) < range)) return true;
   }
   return false;
 }
@@ -70,7 +92,7 @@ function nearbyJunction(x: number, y: number, range: number) {
 export function eurWrongWay(x: number, y: number, heading: number) {
   const fx = Math.cos(heading), fy = Math.sin(heading);
   let nearest: { segment: Segment; side: number; alignment: number; score: number } | undefined;
-  for (const segment of grid.get(key(Math.floor(x / cell), Math.floor(y / cell))) ?? []) {
+  for (const segment of network.grid.get(key(Math.floor(x / cell), Math.floor(y / cell))) ?? []) {
     const { a, dx, dy, length, width } = segment;
     const d = clamp((x - a.x) * dx + (y - a.y) * dy, 0, length);
     const px = x - a.x - dx * d, py = y - a.y - dy * d;
@@ -93,7 +115,7 @@ export function eurWrongWay(x: number, y: number, heading: number) {
 }
 
 function closestArcs(p: Pt) {
-  return arcs.map(arc => {
+  return network.arcs.map(arc => {
     const d = clamp((p.x - arc.from.x) * arc.dx + (p.y - arc.from.y) * arc.dy, 0, arc.segment.length);
     return { arc, d, distance: Math.hypot(p.x - arc.from.x - d * arc.dx, p.y - arc.from.y - d * arc.dy) };
   }).sort((a, b) => a.distance - b.distance);
@@ -147,7 +169,7 @@ function directedPath(start: Arc, goal: Arc) {
       return [start, ...path.reverse()];
     }
     open.delete(candidate);
-    for (const arc of exits.get(candidate) ?? []) {
+    for (const arc of network.exits.get(candidate) ?? []) {
       if (nodeKey(arc.to) === nodeKey(start.from) && candidate === first) continue;
       const next = nodeKey(arc.to), after = best + arc.segment.length + (arc.segment.shared ? 2 : 0);
       if (after >= (cost.get(next) ?? Infinity)) continue;
@@ -187,7 +209,7 @@ export function eurTrafficTrip(anchor: Pt, scale: number, random: () => number, 
     while (path.length < 65 && length < 330) {
       const last = path.at(-1)!;
       const nextKey = nodeKey(last.to);
-      const candidates = (exits.get(nextKey) ?? []).filter(a => !visited.has(nodeKey(a.to)) && (!wide || !a.segment.shared));
+      const candidates = (network.exits.get(nextKey) ?? []).filter(a => !visited.has(nodeKey(a.to)) && (!wide || !a.segment.shared));
       visited.add(nextKey);
       if (!candidates.length) break;
       const ranked = candidates.map(arc => ({ arc, score: arc.dx * last.dx + arc.dy * last.dy + random() * 1.6 }))

@@ -1,48 +1,52 @@
 {
   "id": "analytics-incontro",
-  "title": "Incontro con GG Analytics",
+  "title": "Gang Analisi · Gianni al Colosseo quadrato",
   "lines": [
     {
       "id": "l1",
-      "speaker": "luigi",
-      "pose": "posa-2",
-      "side": "left",
-      "text": "L’ultimo. Tu sei quello che conta le cose.",
-      "durationMs": 3816,
-      "shot": "campo-lungo"
-    },
-    {
-      "id": "l2",
-      "speaker": "gg-analytics",
-      "pose": "decisa",
+      "speaker": "gianni",
+      "pose": "braccia-incrociate",
       "side": "right",
-      "text": "Tutte. Col pallottoliere. Esempio: tu hai detto «ad interim» *undici volte*. Paolo, zero.",
-      "durationMs": 5976,
-      "shot": "a-due",
-      "emote": "idea"
+      "text": "Gigi. Qui al Colosseo quadrato comanda la *Gang Analisi*. Si passa solo coi numeri in ordine.",
+      "durationMs": 5200,
+      "shot": "campo-lungo",
+      "enter": "scatto",
+      "options": [
+        {
+          "id": "conta",
+          "text": "«Mi serve il Gigi che conta.»",
+          "reply": "Contare lo sanno fare tutti. È far tornare i conti, il difficile.",
+          "replyPose": "saluto",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "id": "interim",
+          "text": "«Ad interim faccio anche l’analista.»",
+          "reply": "Ad interim. Come le stime: poi si rettificano.",
+          "replyPose": "saluto",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "l3",
-      "speaker": "luigi",
-      "pose": "posa-4",
-      "side": "left",
-      "text": "Zero?! Ha detto «A.I.», l’ho sentito benissimo!",
-      "durationMs": 4008,
-      "shot": "confronto",
-      "fx": "shock",
-      "tone": "urlo",
-      "enter": "scossa"
-    },
-    {
-      "id": "l4",
-      "speaker": "gg-analytics",
-      "pose": "pensierosa",
+      "speaker": "gianni",
+      "pose": "saluto",
       "side": "right",
-      "text": "Appunto. C’è uno scarto che _non mi torna_. Ma prima i numeri: abbinami questi.",
-      "durationMs": 5832,
-      "shot": "dettaglio",
-      "fx": "linee",
-      "enter": "taglio"
+      "text": "Allora scegli uno dei miei e rispondi. Chi sbaglia rifà il report. *Tutto.*",
+      "durationMs": 5500,
+      "shot": "primo-piano",
+      "fx": "linee"
     }
   ]
 }

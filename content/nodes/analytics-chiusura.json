@@ -1,9 +1,9 @@
 {
   "id": "analytics-chiusura",
-  "title": "Analytics · Chiusura",
+  "title": "1 Analisi · Chiusura",
   "type": "cutscene",
-  "targetDurationSec": 7,
+  "targetDurationSec": 9,
   "mission": "analytics",
-  "layout": "poi-analytics-chiusura",
-  "timeline": "poi-analytics-chiusura"
+  "layout": "colosseo-quadrato-chiusura",
+  "timeline": "colosseo-quadrato-chiusura"
 }

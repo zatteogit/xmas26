@@ -1,11 +1,23 @@
 import Phaser from 'phaser';
 import geometry from '../../assets/sorgenti-gioco/eur-vettoriale.json';
+import type { City } from '../../schemas';
+import { channels, ink, type DrivePalette } from './drivePalette';
 
 type Point3 = readonly [x: number, y: number, z: number];
+type Monument = City['monuments'][number];
+type Model = Monument['model'];
+
+/** Ingombro del disegno di ogni forma: metà tela e, per i palazzi, la base su cui è modellata. */
+const models: Record<Model, { half: number; base?: readonly [number, number] }> = {
+  civilta: { half: 44, base: [34, 33] }, congressi: { half: 66, base: [83, 47] }, sport: { half: 60 }, fungo: { half: 37 }, obelisco: { half: 23 },
+};
+/** Le forme che hanno la propria pianta nella cartografia: indice tra i tetti. */
+const footprints: Partial<Record<Model, number>> = geometry.monuments;
+const RADIANS = Math.PI / 180;
 
 /** Il volume è orientato dal lato lungo dell'impronta cartografica. */
-function frame(id: keyof typeof geometry.monuments) {
-  const ring = geometry.roofs[geometry.monuments[id]][1] as number[][];
+function frame(index: number) {
+  const ring = geometry.roofs[index][1] as number[][];
   const p = ring[0];
   let length = 0, angle = 0;
   for (let i = 0; i < p.length; i += 2) {
@@ -27,34 +39,41 @@ function frame(id: keyof typeof geometry.monuments) {
   return { x: cx * c - cy * s, y: cx * s + cy * c, angle, width: wu, depth: wv };
 }
 
-const sites = {
-  civilta: frame('civilta'),
-  congressi: frame('congressi'),
-  sport: { x: 652.07, y: 1050.63, angle: 0 },
-  fungo: { x: 464, y: 1112, angle: 0 },
-  obelisco: { x: 873, y: 481, angle: -.28 },
-};
-
-export function monumentPosition(id: string) {
-  if (id === 'civilta' || id === 'congressi' || id === 'sport' || id === 'fungo' || id === 'obelisco') return sites[id];
+type Site = { x: number; y: number; angle: number; sx: number; sy: number };
+const sites = new WeakMap<Monument, Site | null>();
+/** Dove e come si disegna un monumento: posizione e rotazione lasciate vuote seguono la sua pianta sulla mappa. */
+function siteOf(monument: Monument) {
+  let site = sites.get(monument);
+  if (site === undefined) {
+    const index = footprints[monument.model];
+    const plan = index === undefined ? undefined : frame(index);
+    const base = models[monument.model].base;
+    const x = monument.x ?? plan?.x, y = monument.y ?? plan?.y;
+    site = x === undefined || y === undefined ? null : {
+      x, y, angle: monument.rotation === undefined ? plan?.angle ?? 0 : monument.rotation * RADIANS,
+      sx: plan && base ? plan.width / base[0] : 1, sy: plan && base ? plan.depth / base[1] : 1,
+    };
+    sites.set(monument, site);
+  }
+  return site ?? undefined;
 }
 
-/** I due palazzi condividono la sagoma con la maschera delle collisioni. */
-export function hasMonumentModel(rings: number[][], index: number) {
-  if (Object.values(geometry.monuments).includes(index)) return true;
+export function monumentPosition(id: string, monuments: Monument[]) {
+  const monument = monuments.find(m => m.id === id);
+  return monument && siteOf(monument);
+}
+
+/** Il modello sostituisce il palazzo generico disegnato sulla stessa pianta. */
+export function hasMonumentModel(rings: number[][], index: number, monuments: Monument[]) {
+  // Un palazzo spostato dai contenuti lascia la propria pianta: lì torna un edificio qualunque.
+  if (monuments.some(m => footprints[m.model] === index && m.x === undefined && m.y === undefined)) return true;
   const shape = rings[0];
   const xs = shape.filter((_, i) => i % 2 === 0), ys = shape.filter((_, i) => i % 2 === 1);
   const x = (Math.min(...xs) + Math.max(...xs)) / 2, y = (Math.min(...ys) + Math.max(...ys)) / 2;
-  return [sites.fungo, sites.obelisco, sites.sport].some(site => Math.hypot(site.x - x, site.y - y) < 9);
+  return monuments.some(m => footprints[m.model] === undefined && m.x !== undefined && m.y !== undefined && Math.hypot(m.x - x, m.y - y) < 9);
 }
 
 type Surface = 'stone' | 'concrete' | 'metal' | 'glass' | 'recess';
-const daylight: Record<Surface, [number, number, number]> = {
-  stone: [239, 222, 194], concrete: [199, 186, 168], metal: [155, 172, 168], glass: [91, 137, 147], recess: [69, 66, 65],
-};
-const nightlight: Record<Surface, [number, number, number]> = {
-  stone: [172, 157, 145], concrete: [132, 133, 134], metal: [102, 124, 137], glass: [68, 105, 121], recess: [41, 43, 53],
-};
 const circle = (radius: number, z: number, steps = 48): Point3[] =>
   Array.from({ length: steps }, (_, i) => {
     const a = i * 2 * Math.PI / steps;
@@ -65,14 +84,18 @@ function quad(w: number, d: number, z: number, x = 0, y = 0): Point3[] {
 }
 
 /** Le mesh sono dipinte in proiezione obliqua e memorizzate una volta per illuminazione. */
-export function drawEurMonuments(scene: Phaser.Scene, scale: number, day: boolean) {
-  const models: Phaser.GameObjects.Image[] = [];
-  for (const [id, site] of Object.entries(sites)) {
-    const historic = id === 'civilta' ? sites.civilta : id === 'congressi' ? sites.congressi : undefined;
-    const sx = historic ? historic.width / (id === 'civilta' ? 34 : 83) : 1;
-    const sy = historic ? historic.depth / (id === 'civilta' ? 33 : 47) : 1;
-    const half = id === 'congressi' ? 66 : id === 'sport' ? 60 : id === 'civilta' ? 44 : id === 'fungo' ? 37 : 23;
-    const density = 12;
+export function drawEurMonuments(scene: Phaser.Scene, scale: number, day: boolean, monuments: Monument[], P: DrivePalette['monuments'], stoneTexture: string) {
+  const images: Phaser.GameObjects.Image[] = [];
+  const lit: Record<Surface, [number, number, number]> = day
+    ? { stone: channels(P.stoneDay), concrete: channels(P.concreteDay), metal: channels(P.metalDay), glass: channels(P.glassDay), recess: channels(P.recessDay) }
+    : { stone: channels(P.stoneNight), concrete: channels(P.concreteNight), metal: channels(P.metalNight), glass: channels(P.glassNight), recess: channels(P.recessNight) };
+  for (const monument of monuments) {
+    const site = siteOf(monument);
+    if (!site) continue;
+    const id = monument.model, { sx, sy } = site;
+    const half = models[id].half;
+    // Un monumento ingrandito dai contenuti conserva la stessa tela: si allarga solo sullo schermo.
+    const density = 12 * Math.min(1, monument.scale);
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = half * 2 * density;
     const ctx = canvas.getContext('2d')!;
@@ -80,10 +103,9 @@ export function drawEurMonuments(scene: Phaser.Scene, scale: number, day: boolea
     const c = Math.cos(site.angle), s = Math.sin(site.angle);
     const coordinates = ([x, y, z]: Point3) => [x * sx * c - y * sy * s - .32 * z, x * sx * s + y * sy * c - .49 * z] as const;
     const color = (surface: Surface, light: number) => {
-      const channels = (day ? daylight : nightlight)[surface];
-      return `rgb(${channels.map(channel => Math.round(Math.min(255, channel * light))).join(',')})`;
+      return `rgb(${lit[surface].map(channel => Math.round(Math.min(255, channel * light))).join(',')})`;
     };
-    const source = scene.textures.exists('eur-stone') ? scene.textures.get('eur-stone').getSourceImage() as HTMLImageElement : undefined;
+    const source = scene.textures.exists(stoneTexture) ? scene.textures.get(stoneTexture).getSourceImage() as HTMLImageElement : undefined;
     const grain = source && ctx.createPattern(source, 'repeat');
     grain?.setTransform(new DOMMatrix().scale(8 / source!.width, 8 / source!.height));
     const trace = (points: Point3[]) => {
@@ -124,9 +146,9 @@ export function drawEurMonuments(scene: Phaser.Scene, scale: number, day: boolea
         const floors = Math.floor((A[2] - a[2]) / 1.8);
         for (let row = 1; row <= floors; row++) {
           const z = a[2] + row * 1.75;
-          if (z < A[2] - .15) line([[a[0],a[1],z],[b[0],b[1],z]], .075, 'rgba(42,35,38,.22)');
+          if (z < A[2] - .15) line([[a[0],a[1],z],[b[0],b[1],z]], .075, ink(P.floorLine, .22));
         }
-        line([A,B], .2, 'rgba(255,245,217,.42)');
+        line([A,B], .2, ink(P.cornice, .42));
       }
     };
     const shell = (base: Point3[], top: Point3[], surface: Surface, detail = false) => {
@@ -146,13 +168,13 @@ export function drawEurMonuments(scene: Phaser.Scene, scale: number, day: boolea
       face(top,surface,1.02,surface !== 'glass');
     };
     const seams = (w: number, d: number, z: number, y = 0) => {
-      for (let x = -w/2 + 1.6; x < w/2; x += 1.6) line([[x,y-d/2,z],[x,y+d/2,z]], .07, 'rgba(47,44,43,.27)');
-      for (let v = y-d/2 + 1.6; v < y+d/2; v += 1.6) line([[-w/2,v,z],[w/2,v,z]], .07, 'rgba(47,44,43,.26)');
+      for (let x = -w/2 + 1.6; x < w/2; x += 1.6) line([[x,y-d/2,z],[x,y+d/2,z]], .07, ink(P.seam, .27));
+      for (let v = y-d/2 + 1.6; v < y+d/2; v += 1.6) line([[-w/2,v,z],[w/2,v,z]], .07, ink(P.seam, .26));
     };
     const shadow = (r: number, height: number) => {
       const x = height * (day ? .56 : .33), y = height * (day ? .68 : .43);
       for (const spread of [1.12,1.0,.88]) {
-        ctx.fillStyle = day ? '#34333b1d' : '#0814202a';
+        ctx.fillStyle = day ? P.shadowDay+'1d' : P.shadowNight+'2a';
         ctx.beginPath();
         ctx.ellipse(x * spread, y * spread, r * spread, r * .68 * spread, .54, 0, Math.PI*2); ctx.fill();
       }
@@ -176,7 +198,7 @@ export function drawEurMonuments(scene: Phaser.Scene, scale: number, day: boolea
           face(arch(x+.04,z+.12,.99,1.79), 'recess', .83);
           face(arch(x+.18,z+.27,.73,1.58), !day && (col+row*3)%8 === 1 ? 'stone' : 'glass', !day && (col+row*3)%8 === 1 ? 1.12 : .66);
           line([point(x-1.11,z),point(x+1.11,z)], .21, color('stone',1.09));
-          line(arch(x,z,1.12,1.97).slice(3), .13, 'rgba(255,245,224,.43)');
+          line(arch(x,z,1.12,1.97).slice(3), .13, ink(P.archLight, .43));
         }
       }
       block(29.8,29.8,29.8,30.6);
@@ -189,7 +211,7 @@ export function drawEurMonuments(scene: Phaser.Scene, scale: number, day: boolea
       face([court[1],court[2],[3.55,1.32,30.65],[3.55,-2.61,30.65]],'concrete',.85);
       face([[-3.55,-2.61,30.65],[3.55,-2.61,30.65],[3.55,1.32,30.65],[-3.55,1.32,30.65]], 'recess', .91, true);
       for (let x=-3;x<=3;x+=1.2) {
-        line([[x,-2.75,30.66],[x,-2.24,30.66]],.17,'#d7c6a575');
+        line([[x,-2.75,30.66],[x,-2.24,30.66]],.17,P.courtLine+'75');
       }
       line([court[2],court[3],court[0]], .33, color('stone',1.13));
       block(3.2,2.2,30.6,31.45,-8,-7,'concrete');
@@ -215,7 +237,7 @@ export function drawEurMonuments(scene: Phaser.Scene, scale: number, day: boolea
         const points=[vault(x,y),vault(x+1,y),vault(x+1,y+1),vault(x,y+1)];
         const light=.95 + .11*(x-y)/34 - .055*Math.abs(x+y)/34 + .025*Math.sin(x*5);
         face(points,'metal',light);
-        if ((x+17.5)%4===0) line([points[0],points[3]],.06,'#30383e42');
+        if ((x+17.5)%4===0) line([points[0],points[3]],.06,P.rib+'42');
       }
       const ridge = Array.from({length:25},(_,i)=>i/24);
       trace([
@@ -251,7 +273,7 @@ export function drawEurMonuments(scene: Phaser.Scene, scale: number, day: boolea
       round(9.35,9.35,29.35,29.8,'stone');
       round(9.33,8.7,29.8,30.25,'metal');
       round(4.5,4.1,30.26,30.53,'concrete');
-      for (const [x,y] of circle(1,0,20)) line([[4.5*x,4.5*y,30.27],[8.6*x,8.6*y,30.24]],.11,'#30383e5c');
+      for (const [x,y] of circle(1,0,20)) line([[4.5*x,4.5*y,30.27],[8.6*x,8.6*y,30.24]],.11,P.rib+'5c');
       round(1.9,1.9,30.53,30.85,'metal');
     } else if (id === 'sport') {
       shadow(32,14);
@@ -277,7 +299,7 @@ export function drawEurMonuments(scene: Phaser.Scene, scale: number, day: boolea
       blendGrain();
       for (const [x,y] of circle(1,0,32)) line(
         Array.from({length:17},(_,i)=>{ const r=36.5-i*2.15; return [x*r,y*r,domeZ(r)]; }),
-        .12,'#40525964');
+        .12,P.domeRib+'64');
       round(3.5,3.2,14.38,14.74,'concrete');
     } else {
       shadow(5,19);
@@ -288,9 +310,10 @@ export function drawEurMonuments(scene: Phaser.Scene, scale: number, day: boolea
         if (signedArea(points)>0) face(points,'stone',.86);
       }
     }
-    const key = `eur-monument-${id}-${day ? 'day' : 'night'}`;
+    const key = `eur-monument-${monument.id}-${day ? 'day' : 'night'}`;
     scene.textures.addCanvas(key, canvas);
-    models.push(scene.add.image(site.x*scale,site.y*scale,key).setDisplaySize(half*2*scale,half*2*scale).setDepth(-7.3).setVisible(false));
+    const extent = half*2*monument.scale*scale;
+    images.push(scene.add.image(site.x*scale,site.y*scale,key).setDisplaySize(extent,extent).setDepth(-7.3).setVisible(false));
   }
-  return (active: boolean) => { for (const model of models) model.setVisible(active); };
+  return (active: boolean) => { for (const image of images) image.setVisible(active); };
 }

@@ -1,64 +1,35 @@
 {
   "id": "copy-incontro",
-  "title": "Incontro con GG Copy",
+  "title": "Gang Copy · David all’Obelisco",
   "lines": [
     {
       "id": "l1",
-      "speaker": "luigi",
-      "pose": "posa-1",
-      "side": "left",
-      "text": "Scusa, ma tu… _sei me?_",
-      "durationMs": 3600,
+      "speaker": "david",
+      "pose": "braccia-incrociate",
+      "side": "right",
+      "text": "Benvenuto al *Circuito Formula P*. La Gang Copy non scrive: sorpassa.",
+      "durationMs": 3800,
       "shot": "campo-lungo",
-      "emote": "dubbio"
+      "enter": "scatto"
     },
     {
       "id": "l2",
-      "speaker": "gg-copy",
-      "pose": "decisa",
-      "side": "right",
-      "text": "Sono te, *ad interim* al copy. Da stamattina ho riscritto lo stesso titolo quarantadue volte. ~A mano.~",
-      "durationMs": 6500,
-      "shot": "a-due",
-      "enter": "scatto",
-      "options": [
-        {
-          "id": "ai",
-          "text": "«Paolo ha detto: usa l’A.I.»",
-          "reply": "E infatti: *ad interim*. Lo sto usando benissimo.",
-          "replyPose": "pensierosa",
-          "effects": [
-            {
-              "type": "addXp",
-              "amount": 5
-            }
-          ]
-        },
-        {
-          "id": "conta",
-          "text": "«Quarantadue volte?!»",
-          "reply": "Quarantatré, se conto questa conversazione.",
-          "replyPose": "rilassata",
-          "effects": [
-            {
-              "type": "addXp",
-              "amount": 5
-            }
-          ]
-        }
-      ]
+      "speaker": "luigi",
+      "pose": "posa-4",
+      "side": "left",
+      "text": "La 500 è appena uscita dal garage di Marta.",
+      "durationMs": 2700,
+      "shot": "a-due"
     },
     {
-      "id": "l4",
-      "speaker": "gg-copy",
-      "pose": "pensierosa",
+      "id": "l3",
+      "speaker": "david",
+      "pose": "saluto",
       "side": "right",
-      "text": "Ho solo un crampo al sinonimo. Tieni: scegli tu, io non distinguo più le parole.",
-      "durationMs": 6168,
+      "text": "Gran Premio Lundquist. Chi vince si prende il Gigi che scrive.",
+      "durationMs": 3500,
       "shot": "primo-piano",
-      "fx": "cupo",
-      "emote": "sudore",
-      "enter": "dissolvenza"
+      "fx": "velocita"
     }
   ]
 }

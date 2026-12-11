@@ -3,7 +3,7 @@
 import { useRef, type CSSProperties } from 'react';
 import type { BoxMove } from '../../../schemas';
 import { assetUrl } from '../../render/theme';
-import { Glyph, Prompts, usePad } from '../../ui/pad';
+import { Glyph, Prompts, fill, usePad } from '../../ui/pad';
 import { sfx } from '../../ui/sfx';
 import { useFrame } from '../useClock';
 import { useKey } from '../useKey';
@@ -57,7 +57,7 @@ export function boxSim(cfg: StageProps['trial']['boxing']) {
 }
 
 export function Boxing({ project, trial, auto, paused, finish }: StageProps) {
-  const cfg = trial.boxing, T = project.game.trials.labels;
+  const cfg = trial.boxing, T = project.game.trials.labels, K = project.game.ui.pad;
   const sim = useRef<ReturnType<typeof boxSim>>(undefined); sim.current ??= boxSim(cfg);
   const done = useRef(false); const rang = useRef(false);
   const s = sim.current.s;
@@ -80,7 +80,7 @@ export function Boxing({ project, trial, auto, paused, finish }: StageProps) {
     m.step(dt);
     if (m.s.hearts < hearts) sfx('bump');
     if (before !== 'windup' && m.s.phase === 'windup') sfx('tick');
-    if (m.s.over && !done.current) { done.current = true; sfx('bell'); finish(m.s.won, `${m.s.landed}–${m.s.taken}`); }
+    if (m.s.over && !done.current) { done.current = true; sfx('bell'); finish(m.s.won, fill(T.tally, { a: m.s.landed, b: m.s.taken })); }
   });
 
   const who = trial.challenger ? project.characters[trial.challenger] : undefined;
@@ -104,25 +104,25 @@ export function Boxing({ project, trial, auto, paused, finish }: StageProps) {
         <div className={`rival move-${s.phase === 'windup' && !figureUrl ? s.move : 'none'}`}>
           {rivalUrl && <img src={rivalUrl} alt="" />}
           {!figureUrl && <><b className="glove l" /><b className="glove r" /></>}
-          {s.phase === 'open' && <span className="dizzy">✦ ✦ ✦</span>}
+          {s.phase === 'open' && <span className="dizzy">{T.dizzy}</span>}
         </div>
       </div>
       {cue && <button type="button" onClick={() => evade(cue)} className={`cue cue-${cue} ${s.read ? 'defended' : ''}`} key={s.n}>
-        <Glyph pad={cue === 'block' ? 'b' : cue} kbd={cue === 'left' ? '◀' : cue === 'right' ? '▶' : '▼'} />
-        <b>{s.read ? 'Pronto' : cue === 'block' ? T.block : T.dodge}</b>
+        <Glyph pad={cue === 'block' ? 'b' : cue} kbd={cue === 'left' ? K.left : cue === 'right' ? K.right : K.down} />
+        <b>{s.read ? T.ready : cue === 'block' ? T.block : T.dodge}</b>
         <i style={{ transform: `scaleX(${Math.max(0, (s.until - s.t) / s.windupMs)})` }} />
       </button>}
-      {s.phase === 'open' && <button type="button" onClick={() => punch()} className="cue cue-open" key={`o${s.n}`}><Glyph pad="a" kbd="Spazio" /><b>{T.open}</b></button>}
+      {s.phase === 'open' && <button type="button" onClick={() => punch()} className="cue cue-open" key={`o${s.n}`}><Glyph pad="a" kbd={K.space} /><b>{T.open}</b></button>}
       {s.phase === 'floor' && <div className="floor-card"><b>{T.down}</b>{taunt && <span>{taunt}</span>}</div>}
-      {recent(500) && s.flash === 'perfect' && <div className="pop star" key={s.flashAt}>★</div>}
-      {recent(350) && s.flash === 'hit' && <div className="pop" key={s.flashAt}>{s.combo > 1 ? `×${s.combo}` : 'A segno!'}</div>}
+      {recent(500) && s.flash === 'perfect' && <div className="pop star" key={s.flashAt}>{T.star}</div>}
+      {recent(350) && s.flash === 'hit' && <div className="pop" key={s.flashAt}>{s.combo > 1 ? fill(T.combo, { n: s.combo }) : T.hit}</div>}
       <div className={`my-gloves ${s.t - s.lastPunch < 140 ? `jab-${s.punchHand}` : ''} ${dodging === 'block' ? 'guard' : ''}`} style={gloves ? { '--glove-art': `url("${gloves}")` } as CSSProperties : undefined}>{gloves ? <><span /><span /></> : <><b /><b /></>}</div>
       <div className="box-hud">
-        <div className="side me"><span className="hearts">{Array.from({ length: cfg.hearts }, (_, i) => <i key={i} className={i < s.hearts ? 'on' : ''}>♥</i>)}</span><span className="stars">{[0, 1, 2].map((i) => <i key={i} className={i < s.stars ? 'on' : ''}>★</i>)}</span></div>
+        <div className="side me"><span className="hearts">{Array.from({ length: cfg.hearts }, (_, i) => <i key={i} className={i < s.hearts ? 'on' : ''}>{T.heart}</i>)}</span><span className="stars">{[0, 1, 2].map((i) => <i key={i} className={i < s.stars ? 'on' : ''}>{T.star}</i>)}</span></div>
         <div className="clock"><small>{T.round}</small><b>{Math.ceil(left)}</b></div>
         <div className="side foe"><small>{who?.name}</small><div className="bar"><i style={{ width: `${(s.energy / cfg.rivalEnergy) * 100}%` }} /></div></div>
       </div>
-      <Prompts items={[{ pad: 'left', kbd: '◀ ▶', label: T.dodge }, { pad: 'b', kbd: '▼', label: T.block }, { pad: 'a', kbd: 'Spazio', label: T.punch }, { pad: 'y', kbd: 'K', label: s.stars ? T.power : '' }]} />
+      <Prompts items={[{ pad: 'left', kbd: K.leftRight, label: T.dodge }, { pad: 'b', kbd: K.down, label: T.block }, { pad: 'a', kbd: K.space, label: T.punch }, { pad: 'y', kbd: T.keyPower, label: s.stars ? T.power : '' }]} />
     </div>
   );
 }

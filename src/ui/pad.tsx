@@ -1,7 +1,8 @@
 /** Joypad e tastiera con le stesse regole in tutto il gioco.
  *  Ogni pressione diventa un evento «pad» con il nome del pulsante: la scena che lo gestisce lo ferma,
  *  altrimenti vale il comportamento comune (croce = sposta la selezione, A = conferma, B = indietro, Start = pausa). */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Game } from '../../schemas';
 
 export const PAD_BUTTONS = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'select', 'start', 'l3', 'r3', 'up', 'down', 'left', 'right'] as const;
 export type PadButton = (typeof PAD_BUTTONS)[number];
@@ -105,11 +106,23 @@ export function usePadConnected(player = 0) {
   return on;
 }
 
-const GLYPH: Record<PadButton, string> = { a: 'A', b: 'B', x: 'X', y: 'Y', lb: 'LB', rb: 'RB', lt: 'LT', rt: 'RT', select: '⧉', start: '☰', l3: 'L3', r3: 'R3', up: '▲', down: '▼', left: '◀', right: '▶' };
+/** Simboli dei pulsanti e nomi dei tasti stanno nei contenuti (game.ui.pad): FitBox li passa a tutto ciò che contiene.
+ *  Fuori da un FitBox valgono i testi di partenza dello schema. */
+export type PadText = Game['ui']['pad'];
+const PadTextContext = createContext<PadText | undefined>(undefined);
+export const PadTextProvider = PadTextContext.Provider;
+let schemaText: PadText | undefined;
+const usePadText = () => useContext(PadTextContext) ?? (schemaText ??= Game.shape.ui.parse(undefined).pad);
+
+/** Riempie i segnaposto di una scritta dei contenuti: «Missione {n} di {totale}». */
+export const fill = (text: string, values: Record<string, string | number | undefined>) => text.replace(/\{(\w+)\}/g, (all, k: string) => (k in values ? String(values[k] ?? '') : all));
+/** Come `fill`, quando un valore è un elemento (un numero in grassetto) e non un testo. */
+export const fillNodes = (text: string, values: Record<string, ReactNode>): ReactNode[] => text.split(/(\{\w+\})/).map((part, i) => { const k = /^\{(\w+)\}$/.exec(part)?.[1]; return k !== undefined && k in values ? <Fragment key={i}>{values[k]}</Fragment> : part; });
+
 /** Il simbolo del comando: pulsante del joypad se ce n'è uno collegato, altrimenti il tasto. */
 export function Glyph({ pad, kbd, force, player = 0 }: { pad: PadButton; kbd?: ReactNode; force?: boolean; player?: number }) {
-  const on = usePadConnected(player);
-  return on || force || kbd === undefined ? <i className={`glyph pad-${pad}`}>{GLYPH[pad]}</i> : <kbd className="glyph">{kbd}</kbd>;
+  const on = usePadConnected(player), { glyphs } = usePadText();
+  return on || force || kbd === undefined ? <i className={`glyph pad-${pad}`}>{glyphs[pad]}</i> : <kbd className="glyph">{kbd}</kbd>;
 }
 /** Riga di comandi in fondo alla scena: «A Compra · B Esci». */
 export function Prompts({ items }: { items: { pad: PadButton; kbd?: ReactNode; label: string }[] }) {

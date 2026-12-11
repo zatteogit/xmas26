@@ -1,0 +1,27 @@
+{
+  "id": "finale-varco",
+  "title": "Finale · Al varco coi quattro Gigi (proposta da approvare)",
+  "type": "cutscene",
+  "targetDurationSec": 22,
+  "layout": "viale-europa-finale",
+  "timeline": "finale-varco",
+  "requires": [
+    {
+      "type": "missionDone",
+      "mission": "analytics"
+    },
+    {
+      "type": "missionDone",
+      "mission": "copy"
+    },
+    {
+      "type": "missionDone",
+      "mission": "design"
+    },
+    {
+      "type": "missionDone",
+      "mission": "social"
+    }
+  ],
+  "orElse": "varco-chiuso"
+}

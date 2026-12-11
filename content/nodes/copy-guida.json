@@ -1,11 +1,11 @@
 {
   "id": "copy-guida",
-  "title": "Copy · Verso Palazzo della Civiltà",
+  "title": "2 Copy · Verso l’Obelisco",
   "type": "drive",
-  "targetDurationSec": 20,
+  "targetDurationSec": 17,
   "mission": "copy",
   "content": "eur-copy",
   "outcomes": {
-    "sfida": "copy-sfida"
+    "sfida": "strada-lavoro"
   }
 }

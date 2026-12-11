@@ -1,9 +1,9 @@
 {
   "id": "design-chiusura",
-  "title": "Design · Chiusura",
+  "title": "3 Grafica · Chiusura",
   "type": "cutscene",
-  "targetDurationSec": 7,
+  "targetDurationSec": 9,
   "mission": "design",
-  "layout": "poi-design-chiusura",
-  "timeline": "poi-design-chiusura"
+  "layout": "laghetto-chiusura",
+  "timeline": "laghetto-chiusura"
 }

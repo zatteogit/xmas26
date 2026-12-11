@@ -1,0 +1,90 @@
+{
+  "id": "fungo-chiusura",
+  "title": "Gigi acquisito · Social",
+  "durationMs": 5000,
+  "tracks": [
+    {
+      "id": "personaggi",
+      "name": "Personaggi",
+      "kind": "personaggi",
+      "clips": [
+        {
+          "id": "gigi-entra",
+          "type": "tween",
+          "target": "gigi",
+          "startMs": 0,
+          "durationMs": 700,
+          "to": {
+            "x": 1290,
+            "opacity": 1
+          },
+          "from": {
+            "x": 1700,
+            "opacity": 0
+          },
+          "ease": "out"
+        },
+        {
+          "id": "gigi-si-unisce",
+          "type": "tween",
+          "target": "gigi",
+          "startMs": 2800,
+          "durationMs": 1900,
+          "to": {
+            "x": 760,
+            "opacity": 0,
+            "scale": 0.96
+          },
+          "ease": "in"
+        }
+      ]
+    },
+    {
+      "id": "oggetti",
+      "name": "Oggetti",
+      "kind": "oggetti",
+      "clips": [
+        {
+          "id": "timbro-show",
+          "type": "show",
+          "target": "timbro",
+          "startMs": 500,
+          "durationMs": 4500,
+          "fadeInMs": 200,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "timbro-pop",
+          "type": "tween",
+          "target": "timbro",
+          "startMs": 500,
+          "durationMs": 800,
+          "to": {
+            "scale": 1,
+            "rotation": 0
+          },
+          "from": {
+            "scale": 0.2,
+            "rotation": -40
+          },
+          "ease": "back"
+        }
+      ]
+    },
+    {
+      "id": "dialoghi",
+      "name": "Sottotitoli",
+      "kind": "dialoghi",
+      "clips": [
+        {
+          "id": "sub-1",
+          "type": "caption",
+          "startMs": 700,
+          "durationMs": 3700,
+          "text": "Rispondo io. A tutti. Anche a Paolo.",
+          "speaker": "gg-social"
+        }
+      ]
+    }
+  ]
+}

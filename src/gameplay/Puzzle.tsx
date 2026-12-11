@@ -22,6 +22,7 @@ export function isSolved(p: PuzzleDoc, order: string[], pairs: Record<string, st
 
 export function Puzzle({ project, node, complete, auto, paused }: ModuleProps) {
   const puzzle = project.puzzles[node.content!];
+  const U = project.game.ui, T = U.puzzle;
   const [order, setOrder] = useState(() => shuffled(puzzle.items).map((i) => i.id));
   const [pairs, setPairs] = useState<Record<string, string>>({}); // sinistra → id dell'elemento a destra
   const [picked, setPicked] = useState<string[]>([]);
@@ -64,7 +65,7 @@ export function Puzzle({ project, node, complete, auto, paused }: ModuleProps) {
               <button key={it.id} data-testid={`puzzle-item-${it.id}`} disabled={result !== undefined} onClick={() => tap(it.id)}
                 className={`tile ${hand === it.id ? 'held' : ''} ${picked.includes(it.id) ? 'picked' : ''} ${pairs[it.id] ? 'paired' : ''}`}>
                 {puzzle.kind === 'order' && <kbd>{i + 1}</kbd>}
-                {puzzle.kind === 'match' && <kbd>{pairs[it.id] ? rights.findIndex((r) => r.id === pairs[it.id]) + 1 : '?'}</kbd>}
+                {puzzle.kind === 'match' && <kbd>{pairs[it.id] ? rights.findIndex((r) => r.id === pairs[it.id]) + 1 : T.unpaired}</kbd>}
                 {it.text}
               </button>
             ))}
@@ -78,8 +79,8 @@ export function Puzzle({ project, node, complete, auto, paused }: ModuleProps) {
           )}
         </div>
         {result === undefined
-          ? <div className="feedback"><span className="muted">{puzzle.kind === 'order' ? 'Tocca due tessere per scambiarle.' : puzzle.kind === 'match' ? 'Tocca una voce a sinistra, poi il suo abbinamento.' : 'Tocca tutte quelle giuste.'}</span><button className="btn" disabled={!ready} onClick={() => confirm()} data-testid="puzzle-confirm"><Glyph pad="y" kbd="Invio" />Conferma</button></div>
-          : <div className={`feedback ${result ? 'ok' : 'ko'}`}><span data-testid="puzzle-feedback">{result ? puzzle.successFeedback : puzzle.failFeedback}</span><button className="btn" onClick={done} data-testid="puzzle-continue"><Glyph pad="y" kbd="Invio" />Avanti</button></div>}
+          ? <div className="feedback"><span className="muted">{puzzle.kind === 'order' ? T.orderHint : puzzle.kind === 'match' ? T.matchHint : T.selectHint}</span><button className="btn" disabled={!ready} onClick={() => confirm()} data-testid="puzzle-confirm"><Glyph pad="y" kbd={U.pad.enter} />{U.common.confirm}</button></div>
+          : <div className={`feedback ${result ? 'ok' : 'ko'}`}><span data-testid="puzzle-feedback">{result ? puzzle.successFeedback : puzzle.failFeedback}</span><button className="btn" onClick={done} data-testid="puzzle-continue"><Glyph pad="y" kbd={U.pad.enter} />{U.common.next}</button></div>}
       </div>
     </Stage>
   );

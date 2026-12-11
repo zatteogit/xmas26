@@ -1,9 +1,9 @@
 /** Host del gioco: sceglie il modulo per la scena corrente e offre la regia. */
 import { Fragment, useEffect, useMemo, useState, type ComponentType } from 'react';
-import { startPad } from './pad';
+import { fill, startPad } from './pad';
 import { useStore } from 'zustand';
 import type { NodeType, Project } from '../../schemas';
-import { radioMusic } from '../engine/radio';
+import { musicOf, radioMusic } from '../engine/radio';
 import { StoryRunner, type Mode } from '../engine/runner';
 import { time } from '../engine/time';
 import { carScore, type GameState } from '../engine/state';
@@ -33,10 +33,10 @@ export const MODULES: Record<Exclude<NodeType, 'end'>, ComponentType<ModuleProps
 function Scene({ runner }: { runner: StoryRunner }) {
   const s = useStore(runner.store);
   const node = runner.node; const project = runner.project;
-  if (!node) return <div className="panel">Scena «{s.game.currentNode}» inesistente.</div>;
+  if (!node) return <div className="panel">{fill(project.game.ui.player.missing, { scena: s.game.currentNode })}</div>;
   if (s.ended || node.type === 'end') return (
     <Stage project={project} layoutId={node.layout}>
-      <div className="end-actions"><button className="btn" data-testid="restart" onClick={() => runner.restartGame()}>Ricomincia</button></div>
+      <div className="end-actions"><button className="btn" data-testid="restart" onClick={() => runner.restartGame()}>{project.game.ui.player.restart}</button></div>
     </Stage>
   );
   const Module = MODULES[node.type];
@@ -61,16 +61,16 @@ function Hud({ runner }: { runner: StoryRunner }) {
   if (runner.node?.type === 'radio') return null;
   const mission = runner.project.game.missions.find((m) => m.id === runner.node?.mission);
   const items = Object.values(g.inventory).reduce((a, b) => a + b, 0);
-  const p = runner.project, score = carScore(p, g), homes = Object.keys(g.inventory).filter((id) => p.items[id]?.kind === 'casa');
+  const p = runner.project, T = p.game.ui.player, score = carScore(p, g), homes = Object.keys(g.inventory).filter((id) => p.items[id]?.kind === 'casa');
   return (
     <div className="hud" data-testid="hud">
       {mission && <span className="chip mission">{mission.title}</span>}
-      <span className="chip pips" title="Missioni">{runner.project.game.missions.map((m) => <i key={m.id} className={g.completedMissions.includes(m.id) ? 'done' : m.id === mission?.id ? 'now' : ''} />)}</span>
-      <span className="chip" data-testid="hud-credits">● {g.credits}</span>
-      <span className="chip">XP {g.xp}</span>
-      <span className="chip">Zaino {items}</span>
+      <span className="chip pips" title={T.missions}>{runner.project.game.missions.map((m) => <i key={m.id} className={g.completedMissions.includes(m.id) ? 'done' : m.id === mission?.id ? 'now' : ''} />)}</span>
+      <span className="chip" data-testid="hud-credits">{fill(T.credits, { n: g.credits })}</span>
+      <span className="chip">{fill(T.xp, { n: g.xp })}</span>
+      <span className="chip">{fill(T.bag, { n: items })}</span>
       {score !== 0 && <span className="chip" data-testid="hud-car">{p.game.garage.score} {score}</span>}
-      {homes.map((id) => <span key={id} className="chip home" data-testid="hud-home">⌂ {p.items[id].name}</span>)}
+      {homes.map((id) => <span key={id} className="chip home" data-testid="hud-home">{fill(T.home, { nome: p.items[id].name })}</span>)}
     </div>
   );
 }
@@ -83,7 +83,7 @@ function MissionBanner({ runner }: { runner: StoryRunner }) {
   if (i < 0) return null; const m = missions[i];
   return (
     <div className="mission-banner" key={m.id} data-testid="mission-banner">
-      <small>Missione {i + 1} di {missions.length}</small><b>{m.title}</b>{m.subtitle && <span>{m.subtitle}</span>}
+      <small>{fill(runner.project.game.ui.player.mission, { n: i + 1, totale: missions.length })}</small><b>{m.title}</b>{m.subtitle && <span>{m.subtitle}</span>}
     </div>
   );
 }
@@ -97,7 +97,7 @@ function Soundtrack({ runner }: { runner: StoryRunner }) {
   useEffect(() => setLevels(a.musicVolume, a.sfxVolume), [a.musicVolume, a.sfxVolume]);
   useEffect(() => setMuted(s.muted), [s.muted]);
   useEffect(() => duckMusic(s.paused), [s.paused]);
-  useEffect(() => { const m = id ? project.music[id] : undefined; setMusic(m, assetUrl(project, m?.asset)); }, [id, project]);
+  useEffect(() => { const m = musicOf(project, id); setMusic(m, assetUrl(project, m?.asset)); }, [id, project]);
   useEffect(() => () => setMusic(undefined), []);
   return null;
 }

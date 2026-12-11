@@ -2,6 +2,8 @@
 import { CAMERA_TARGET, NODE_CONTENT, type Effect, type Project } from '../../schemas';
 import { fileOf, type Issue } from './project';
 import { exitsOf, pathDurations, END } from '../engine/graph';
+import { questionsOf, rosterOf } from '../engine/trial';
+import { parsePost } from '../gameplay/trial/spraySim';
 export { pathDurations };
 
 export function validateProject(p: Project): Issue[] {
@@ -36,19 +38,27 @@ export function validateProject(p: Project): Issue[] {
     for (const cameo of city.street.cameos) has(fileOf('cities', city.id), 'characters', cameo.character, 'Avatar nel traffico');
   }
   for (const n of Object.values(p.nodes)) has(fileOf('nodes', n.id), 'music', n.music, 'Musica');
-  for (const m of Object.values(p.music)) asset(fileOf('music', m.id), m.asset, 'File audio');
+  for (const m of Object.values(p.music)) {
+    const f = fileOf('music', m.id); asset(f, m.asset, 'File audio'); has(f, 'music', m.fallback, 'Musica di riserva');
+    if (m.fallback === m.id) err(f, 'La musica di riserva non può essere sé stessa');
+    if (m.localOnly && !m.fallback) warn(f, 'File «solo in sala» senza musica di riserva: nelle copie pubbliche qui ci sarà silenzio');
+  }
   const seen = new Set<string>();
   for (const id of p.game.sequence) {
     if (!p.nodes[id]) err('game.json', `Sequenza: scena «${id}» inesistente`);
     if (seen.has(id)) err('game.json', `Sequenza: scena «${id}» ripetuta`);
     seen.add(id);
   }
-  const reached = new Set(Object.values(p.nodes).flatMap((n) => [...Object.values(n.outcomes), n.next ?? '']));
+  const reached = new Set(Object.values(p.nodes).flatMap((n) => [...Object.values(n.outcomes), n.next ?? '', n.orElse ?? '']));
   for (const n of Object.values(p.nodes)) {
     const f = fileOf('nodes', n.id);
     if (!seen.has(n.id) && !reached.has(n.id)) warn(f, 'Scena non inserita nella sequenza e non raggiunta da nessuna diramazione');
     if (!seen.has(n.id) && !n.next && n.type !== 'end') warn(f, 'Scena fuori sequenza senza «Poi vai a»: dopo questa il gioco finisce');
-    has(f, 'nodes', n.next, 'Poi vai a');
+    has(f, 'nodes', n.next, 'Poi vai a'); has(f, 'nodes', n.orElse, 'Varco: altrimenti vai a');
+    if (n.requires.length && !n.orElse) warn(f, 'Varco con requisiti ma senza scena di recupero: i requisiti non hanno effetto');
+    if (n.orElse && !n.requires.length) warn(f, 'Scena di recupero indicata ma nessun requisito: il varco è sempre aperto');
+    if (n.orElse === n.id) err(f, 'La scena di recupero del varco non può essere la scena stessa');
+    for (const c of [...n.requires, ...n.skipIf]) if (c.type === 'missionDone' && !p.game.missions.some((m) => m.id === c.mission)) err(f, `Condizione: missione «${c.mission}» non definita`);
     has(f, 'layouts', n.layout, 'Layout');
     has(f, 'timelines', n.timeline, 'Timeline');
     const coll = NODE_CONTENT[n.type];
@@ -98,10 +108,28 @@ export function validateProject(p: Project): Issue[] {
     has(f, 'characters', t.challenger, 'Chi sfida'); has(f, 'characters', t.player, 'Chi viene sfidato');
     const ch = t.challenger ? p.characters[t.challenger] : undefined;
     if (ch && t.challengerPose && !ch.poses[t.challengerPose]) warn(f, `${ch.name} non ha la posa «${t.challengerPose}», verrà usata quella predefinita`);
+    has(f, 'trials', t.questionsFrom, 'Domande prese da');
+    if (t.questionsFrom === t.id) err(f, 'Una prova non può prendere le domande da sé stessa');
+    for (const r of t.roster) {
+      has(f, 'characters', r.character, `Sfidante «${r.id}»`); has(f, 'trials', r.from, `Sfidante «${r.id}»: domande`);
+      const rc = p.characters[r.character]; if (rc && r.pose && !rc.poses[r.pose]) warn(f, `Sfidante «${r.id}»: ${rc.name} non ha la posa «${r.pose}», verrà usata quella predefinita`);
+    }
+    if (t.rosterGroup && !p.game.missions.some((m) => m.id === t.rosterGroup)) err(f, `Gruppo degli sfidanti «${t.rosterGroup}» non definito tra le missioni`);
+    if (t.rosterGroup && rosterOf(p, t).length < 2) warn(f, 'Sfidanti a scelta: nel gruppo c’è meno di due persone, non c’è niente da scegliere');
+    if (t.kind === 'spray') {
+      const posts = t.spray.posts.map((x) => ({ x, errors: parsePost(x.text).filter((w) => w.fix).length }));
+      if (!posts.some((x) => x.errors > 0)) err(f, 'La bomboletta ha bisogno di almeno un post con una parola da correggere: [sbagliata|giusta]');
+      for (const x of posts) if (!x.errors) warn(f, `Post «${x.x.id}»: nessuna parola da correggere, non verrà usato`);
+      const most = Math.max(0, ...posts.map((x) => x.errors));
+      if (most * t.spray.holdMs / 1000 > t.spray.paint) err(f, 'La vernice non basta per coprire tutti gli errori di un post: la prova non si può superare');
+      if (most * t.spray.holdMs / 1000 > t.spray.durationSec) err(f, 'Il tempo non basta per coprire tutti gli errori di un post: la prova non si può superare');
+      asset(f, t.spray.background, 'Fondale'); asset(f, t.spray.can, 'Bomboletta');
+    }
     if (t.kind === 'domande') {
-      if (!t.questions.length) err(f, 'Una prova a domande ha bisogno di almeno una domanda');
-      if (t.questions.length < t.ask) warn(f, `Chiede ${t.ask} domande ma ne ha ${t.questions.length}: le farà tutte`);
-      if (t.passAt > Math.min(t.ask, t.questions.length)) err(f, 'Le risposte giuste richieste sono più delle domande fatte: la prova non si può superare');
+      const questions = questionsOf(p, t);
+      if (!questions.length) err(f, 'Una prova a domande ha bisogno di almeno una domanda (sue o prese da un’altra prova)');
+      if (questions.length < t.ask) warn(f, `Chiede ${t.ask} domande ma ne ha ${questions.length}: le farà tutte`);
+      if (t.passAt > Math.min(t.ask, questions.length)) err(f, 'Le risposte giuste richieste sono più delle domande fatte: la prova non si può superare');
       const ids = new Set<string>();
       for (const q of t.questions) {
         if (ids.has(q.id)) err(f, `Domanda «${q.id}» duplicata`); ids.add(q.id);
@@ -140,6 +168,7 @@ export function validateProject(p: Project): Issue[] {
   for (const r of Object.values(p.rewards)) { const f = fileOf('rewards', r.id); asset(f, r.image, 'Immagine'); effects(f, r.effects); }
   for (const c of Object.values(p.characters)) {
     const f = fileOf('characters', c.id); asset(f, c.avatar, 'Avatar', false);
+    if (c.group && !p.game.missions.some((m) => m.id === c.group)) err(f, `Gruppo «${c.group}» non definito tra le missioni`);
     for (const [k, a] of Object.entries(c.poses)) asset(f, a, `Posa «${k}»`, false);
     if (!c.poses[c.defaultPose]) err(f, `Posa predefinita «${c.defaultPose}» inesistente`);
   }
@@ -152,7 +181,9 @@ export function validateProject(p: Project): Issue[] {
       if (users.some((n) => !n.outcomes[q.outcome])) warn(f, `Sfida «${q.id}»: una scena di guida che usa questo percorso non ha la diramazione «${q.outcome}»`);
     }
   }
-  for (const c of Object.values(p.cities)) { const f = fileOf('cities', c.id); asset(f, c.background, 'Mappa'); for (const l of c.landmarks) if (l.image) asset(f, l.image, `Grafica di «${l.label || l.id}»`); }
+  for (const c of Object.values(p.cities)) { const f = fileOf('cities', c.id); asset(f, c.background, 'Mappa'); for (const l of c.landmarks) if (l.image) asset(f, l.image, `Grafica di «${l.label || l.id}»`);
+    for (const [k, v] of Object.entries({ ...c.sounds, ...c.textures })) if (typeof v === 'string') asset(f, v, `Guida · ${k}`, false);
+  }
 
   // Grafo: ogni scena deve poter arrivare alla fine, per qualsiasi outcome.
   const start = p.game.sequence[0];

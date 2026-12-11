@@ -49,6 +49,8 @@ export function StageEditor({ project, nodeId }: { project: Project; nodeId: str
   };
 
   if (node.type === 'drive') return <FitBox project={project} onScale={(s) => (scale.current = s)}><RouteEditor project={project} route={project.routes[node.content!]} scale={scale} /></FitBox>;
+  // Senza layout (prove, gare): si vede comunque il modulo com'è in gioco, fermo sul primo fotogramma.
+  if (!layout && Ghost && node.content) return <div className="stage-editor"><FitBox project={project}><div className="module-solo" data-testid="module-ghost"><Ghost project={project} node={node} runner={ghostRunner} complete={() => {}} auto={false} paused autopilot={false} muted /></div></FitBox></div>;
   if (!layout) return <div className="empty">Questa scena non ha un layout. Creane uno dall'ispettore.</div>;
   return (
     <div className="stage-editor" onPointerDown={() => select({ nodeId })}>

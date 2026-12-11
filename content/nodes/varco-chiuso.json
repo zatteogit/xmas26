@@ -1,0 +1,9 @@
+{
+  "id": "varco-chiuso",
+  "title": "Varco chiuso · Mancano dei Gigi",
+  "type": "cutscene",
+  "targetDurationSec": 8,
+  "layout": "viale-europa",
+  "timeline": "varco-chiuso",
+  "next": "varco-abbuono"
+}

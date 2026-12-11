@@ -4,7 +4,11 @@ import { ROAD } from './city';
 type Point = { x: number; y: number };
 type Mark = { a: Point; b: Point; strength: number; at: number };
 
+/** Durata, larghezza e colore dei segni: contenuti della città. */
+export type TyreMarkStyle = { seconds: number; fadeSec: number; width: number; color: number };
+
 export class TyreMarks {
+  constructor(private style: TyreMarkStyle) {}
   private marks: Mark[] = [];
   private previous: (Point | undefined)[] = [];
 
@@ -31,11 +35,12 @@ export class TyreMarks {
   }
 
   render(g: Phaser.GameObjects.Graphics, scale: number, clock: number) {
-    this.marks = this.marks.slice(-360).filter(mark => clock - mark.at < 14);
+    const { seconds, fadeSec, width, color } = this.style;
+    this.marks = this.marks.slice(-360).filter(mark => clock - mark.at < seconds);
     g.clear();
     for (const { a, b, strength, at } of this.marks) {
-      const fade = Math.min(1, (at + 14 - clock) / 5);
-      g.lineStyle((3.5 + strength * 1.5) * scale, 0x121820, fade * (.2 + .43 * strength)).lineBetween(a.x, a.y, b.x, b.y);
+      const fade = Math.min(1, (at + seconds - clock) / fadeSec);
+      g.lineStyle((width + strength * 1.5) * scale, color, fade * (.2 + .43 * strength)).lineBetween(a.x, a.y, b.x, b.y);
     }
   }
 }

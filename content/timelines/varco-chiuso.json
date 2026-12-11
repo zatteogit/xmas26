@@ -1,0 +1,111 @@
+{
+  "id": "varco-chiuso",
+  "title": "Varco chiuso · Mancano dei Gigi",
+  "durationMs": 8000,
+  "tracks": [
+    {
+      "id": "personaggi",
+      "name": "Personaggi",
+      "kind": "personaggi",
+      "clips": [
+        {
+          "id": "luigi-show",
+          "type": "show",
+          "target": "luigi",
+          "startMs": 0,
+          "durationMs": 8000,
+          "fadeInMs": 300,
+          "fadeOutMs": 0
+        }
+      ]
+    },
+    {
+      "id": "effetti",
+      "name": "Varco",
+      "kind": "effetti",
+      "clips": [
+        {
+          "id": "pannello-show",
+          "type": "show",
+          "target": "varco-pannello",
+          "startMs": 0,
+          "durationMs": 8000,
+          "fadeInMs": 300,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "titolo-show",
+          "type": "show",
+          "target": "varco-titolo",
+          "startMs": 0,
+          "durationMs": 8000,
+          "fadeInMs": 300,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "negato-show",
+          "type": "show",
+          "target": "varco-negato",
+          "startMs": 300,
+          "durationMs": 7700,
+          "fadeInMs": 120,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "negato-pop",
+          "type": "tween",
+          "target": "varco-negato",
+          "startMs": 300,
+          "durationMs": 600,
+          "to": {
+            "scale": 1
+          },
+          "from": {
+            "scale": 0.5
+          },
+          "ease": "back"
+        },
+        {
+          "id": "nota-show",
+          "type": "show",
+          "target": "varco-nota",
+          "startMs": 900,
+          "durationMs": 7100,
+          "fadeInMs": 300,
+          "fadeOutMs": 0
+        },
+        {
+          "id": "ok-mai",
+          "type": "show",
+          "target": "varco-ok",
+          "startMs": 0,
+          "durationMs": 1,
+          "fadeInMs": 0,
+          "fadeOutMs": 0
+        }
+      ]
+    },
+    {
+      "id": "dialoghi",
+      "name": "Sottotitoli",
+      "kind": "dialoghi",
+      "clips": [
+        {
+          "id": "sub-1",
+          "type": "caption",
+          "startMs": 500,
+          "durationMs": 3300,
+          "text": "«Accesso negato. Mancano dei Gigi.»"
+        },
+        {
+          "id": "sub-2",
+          "type": "caption",
+          "startMs": 4100,
+          "durationMs": 3600,
+          "text": "Me ne manca qualcuno. Paolo, per stavolta me li abbuoni tu?",
+          "speaker": "luigi"
+        }
+      ]
+    }
+  ]
+}

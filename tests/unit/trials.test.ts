@@ -26,16 +26,17 @@ describe('prove', () => {
     expect(new Set(pickQuestions(mixed, 5).map((q) => q.id)).size).toBe(t.ask);
   });
   it('una prova in due fasi si supera vincendone una', () => {
-    const t = project.trials['sfida-daniele'];
+    const t = { ...project.trials['sfida-daniele'], kind: 'bici-pugilato' as const };
     expect(trialPassed(t, [true, false])).toBe(true); expect(trialPassed(t, [false, false])).toBe(false);
+    expect(trialPassed({ ...t, guaranteed: true }, [false, false])).toBe(true); // vittoria garantita: il verdetto non dipende dalle fasi
   });
 });
 
 describe('sfide di strada', () => {
   it('dopo la sfida si torna alla missione, e il percorso nominale non cambia', () => {
-    expect(nextNodeId(project, 'copy-guida', 'sfida')).toBe('copy-sfida');
-    expect(nextNodeId(project, 'copy-sfida', 'passed')).toBe('copy-dialogo');
-    expect(nextNodeId(project, 'copy-sfida', 'failed')).toBe('copy-dialogo');
+    expect(nextNodeId(project, 'copy-guida', 'sfida')).toBe('strada-lavoro');
+    expect(nextNodeId(project, 'strada-lavoro', 'passed')).toBe('copy-garage');
+    expect(nextNodeId(project, 'strada-lavoro', 'failed')).toBe('copy-garage');
     const d = pathDurations(project);
     expect(d.nominal).toBeLessThanOrEqual(project.game.budget.nominalSec); expect(d.detours).toBeGreaterThan(d.nominal);
   });

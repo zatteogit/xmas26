@@ -1,9 +1,9 @@
 {
   "id": "analytics-premio",
-  "title": "Analytics · Ricompensa",
+  "title": "1 Analisi · Gigi acquisito",
   "type": "reward",
   "targetDurationSec": 5,
   "mission": "analytics",
-  "layout": "poi-analytics",
+  "layout": "colosseo-quadrato",
   "content": "analytics-missione"
 }

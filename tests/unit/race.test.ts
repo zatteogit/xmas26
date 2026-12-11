@@ -4,7 +4,8 @@ import { readContent } from '../helpers';
 import { raceSim } from '../../src/gameplay/trial/Race';
 
 const { project } = buildProject(readContent());
-const cfg = project.trials['gran-premio-lundquist'].race!;
+const cfg = project.trials['gran-premio-due-giri'].race!; // la versione lunga, senza vittoria garantita: qui si prova l'equilibrio della gara
+const short = project.trials['gran-premio-lundquist'];
 type Sim = ReturnType<typeof raceSim>;
 function run(m: Sim, pilot: (m: Sim) => { gas: boolean; brake: boolean; key?: string }) {
   let n = 0;
@@ -19,6 +20,15 @@ describe('Gran Premio', () => {
   });
   it('in Autoplay si arriva primi, con qualsiasi sorteggio', () => {
     for (const seed of [1, 2, 3, 7, 11, 42]) { const m = raceSim(cfg, seed); const r = run(m, (x) => x.bot()); console.log('bot', seed, r); expect(r.won).toBe(true); }
+  });
+  it('vittoria garantita: nella gara della scaletta si arriva primi comunque, anche a mani ferme, e sempre entro il tempo', () => {
+    expect(short.guaranteed).toBe(true);
+    for (const pilot of [(x: Sim) => x.bot(), () => ({ gas: true, brake: false }), () => ({ gas: false, brake: false })]) for (const seed of [1, 4, 9]) {
+      const r = run(raceSim(short.race, seed, undefined, false, true), pilot);
+      expect(r.won).toBe(true); expect(r.place).toBe(1); expect(r.t).toBeLessThanOrEqual(short.race.durationSec + 0.1);
+    }
+    // senza la garanzia la stessa gara corta non si vince a mani ferme: la differenza la fa solo quel campo
+    expect(run(raceSim(short.race, 3), () => ({ gas: false, brake: false })).won).toBe(false);
   });
   it('a tavoletta senza frenare e senza fare le prove non si vince: conta solo il primo posto', () => {
     for (const seed of [1, 5, 9]) { const r = run(raceSim(cfg, seed), () => ({ gas: true, brake: false })); console.log('flat', seed, r); expect(r.won).toBe(false); }
@@ -62,9 +72,9 @@ describe('Guardaroba', () => {
     expect(other.hat).toBeUndefined(); expect(other.asset).toBe(project.characters.gianni.poses[project.characters.gianni.defaultPose]);
   });
   it('la boutique non lascia uscire senza cappello, e la validazione protegge da un obbligo fuori catalogo', () => {
-    const shop = project.shops['social-bottega'];
+    const shop = project.shops.boutique;
     expect(shop.required).toContain('cappello-natale');
-    const broken = { ...project, shops: { ...project.shops, 'social-bottega': { ...shop, required: ['non-esiste'] } } };
+    const broken = { ...project, shops: { ...project.shops, boutique: { ...shop, required: ['non-esiste'] } } };
     expect(validateProject(broken).some((i) => i.level === 'error' && i.message.includes('obbligatorio'))).toBe(true);
   });
 });

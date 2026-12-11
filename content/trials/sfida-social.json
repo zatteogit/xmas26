@@ -1,0 +1,47 @@
+{
+  "id": "sfida-social",
+  "title": "Botta e risposta",
+  "topic": "lavoro",
+  "kind": "domande",
+  "challenger": "sabrina",
+  "challengerPose": "braccia-incrociate",
+  "player": "luigi",
+  "intro": "Ai commenti rispondiamo in un’ora. Tu hai otto secondi.",
+  "questionsFrom": "lavoro",
+  "rosterGroup": "social",
+  "roster": [
+    {
+      "id": "sabrina",
+      "character": "sabrina",
+      "pose": "braccia-incrociate",
+      "intro": "Ai commenti rispondiamo in un’ora. Tu hai otto secondi."
+    },
+    {
+      "id": "gianluca",
+      "character": "gianluca",
+      "intro": "Dici sempre che sei un fisico. Vediamo.",
+      "from": "fisica"
+    }
+  ],
+  "ask": 2,
+  "secondsPerQuestion": 7,
+  "passAt": 1,
+  "successFeedback": "Risposta data, tono giusto. Ti mettiamo in turno.",
+  "failFeedback": "Tranquillo: rispondiamo noi. Tu metti il cuoricino.",
+  "rewardEffects": [
+    {
+      "type": "addCredits",
+      "amount": 30
+    },
+    {
+      "type": "addXp",
+      "amount": 15
+    }
+  ],
+  "consolationEffects": [
+    {
+      "type": "addXp",
+      "amount": 5
+    }
+  ]
+}
