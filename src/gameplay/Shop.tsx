@@ -90,7 +90,8 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
     return { e, item, left, price, open, have, on, part, dress, must: shop.required.includes(itemId), canFit, canSell, canTakeOff, poor: open && left > 0 && game.credits < price, resale: resaleOf(shop, e) };
   };
   const act = (id?: string) => { if (!id) return; const v = view(id); if (v.canTakeOff) return takeOff(v.item); if (v.on) return; if (v.canFit) fit(v.item); else buy(id); };
-  const COLS = 5;
+  // Scaffale della boutique: pochi capi, schede grandi; tanti capi, una colonna in più.
+  const COLS = shelf.length <= 6 ? 3 : 4;
   const move = (d: number) => { const i = shelf.findIndex((e) => e.item === cursor), n = shelf[Math.max(0, Math.min(shelf.length - 1, i + d))]; if (n && n.item !== cursor) { setCursor(n.item); sfx('click'); } };
   const hop = (d: number) => { if (groups.length < 2) return; sfx('click'); setTab(groups[(groups.indexOf(tab) + d + groups.length) % groups.length]); };
 
@@ -154,9 +155,9 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
         </aside>
 
         <section className="aisle">
-          {groups.length > 1 && <nav className="tabs"><Glyph pad="lb" kbd={boutique ? K.tab : K.left} />{groups.map((g) => <button key={g} className={g === tab ? 'on' : ''} onClick={() => { sfx('click'); setTab(g); }} data-testid={`shop-tab-${g}`}>{g}</button>)}<Glyph pad="rb" kbd={K.right} /></nav>}
+          {groups.length > 1 && <nav className="tabs">{groups.map((g) => <button key={g} className={g === tab ? 'on' : ''} onClick={() => { sfx('click'); setTab(g); }} data-testid={`shop-tab-${g}`}>{g}</button>)}</nav>}
           {boutique ? (
-            <div className="rack" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
+            <div className={`rack ${COLS === 3 ? 'few' : ''}`} style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
               {shelf.map((e) => { const v = view(e.item); return (
                 <button key={e.item} ref={cursor === e.item ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined} className={`hanger ${cursor === e.item ? 'cur' : ''} ${v.on ? 'fitted' : ''} ${v.open ? '' : 'locked'} ${v.must && !v.have && !v.on ? 'must' : ''} ${v.item.look ? '' : 'small'}`} onPointerEnter={() => setCursor(e.item)} onClick={() => { setCursor(e.item); act(e.item); }} data-testid={`buy-${e.item}`}>
                   <img src={thumb(v.item)} alt="" />
@@ -187,7 +188,7 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
 
         <aside className="card" key={cursor}>
           {eyed && <>
-            <div className={`art kind-${eyed.item.kind} ${eyed.open ? '' : 'locked'}`}><img src={boutique ? thumb(eyed.item) : assetUrl(project, eyed.item.icon)} alt="" />{!eyed.open && <span>{T.lock}</span>}</div>
+            <div className={`art kind-${eyed.item.kind} ${eyed.open ? '' : 'locked'} ${boutique && !eyed.item.look ? 'small' : ''}`}><img src={boutique ? thumb(eyed.item) : assetUrl(project, eyed.item.icon)} alt="" />{!eyed.open && <span>{T.lock}</span>}</div>
             <h3>{eyed.item.name}</h3>
             <p className={eyed.open ? '' : 'why'}>{eyed.open ? eyed.item.description : eyed.e.lockedText || eyed.item.description}</p>
             <div className="chips big">{chips(eyed.item)}</div>

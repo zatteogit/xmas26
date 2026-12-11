@@ -552,6 +552,24 @@ body.pad .fitbox [data-pad="focus"] button:focus, .fitbox [data-pad="focus"] but
 .card .price { position: static; margin-top: auto; } .card .swap { flex-wrap: wrap; }
 .row .tag span { display: none; } .row .tag b::after { content: ' ●'; font: 400 26px var(--f-heading); vertical-align: middle; }
 .card .art img { position: absolute; inset: 10px; width: calc(100% - 20px); height: calc(100% - 20px); max-height: none; object-fit: contain; }
+/* Negozi, impaginazione: la vetrina è una colonna (figura sopra, battuta sotto) così il fumetto non copre mai manichino o prestazioni;
+   i reparti stanno su una riga; lo scaffale sfuma in basso invece di sembrare tagliato. */
+.store.garage .showcase, .store.boutique .showcase { display: flex; flex-direction: column; padding: 0 40px 86px 50px; }
+.store.garage .bay, .store.boutique .fitting { position: relative; inset: auto; flex: 1 1 0; min-height: 0; }
+.store.boutique .fitting { margin: 34px 0 18px; } .store.boutique .fitting .mirror { inset: 0 60px 0; } .store.boutique .fitting .model { height: 96%; max-width: 100%; object-fit: contain; object-position: bottom; }
+.store.garage .bay { overflow: hidden; gap: 8px; align-content: start; }
+.store.garage .turntable { width: 300px; height: 300px; margin-top: 26px; } .store.garage .turntable .car { width: 132px; height: 198px; } .store.garage .turntable::before { inset: 30px; } .store.garage .turntable .disc { inset: 12px; }
+.store.garage .bay .score b { font-size: 68px; } .store.garage .bay .stats { padding: 10px 18px; gap: 5px; } .store.garage .bay .stats li { font-size: 26px; grid-template-columns: 196px 1fr 54px; }
+.store .bubble.small { position: relative; left: auto; right: auto; bottom: auto; flex: none; align-items: flex-start; gap: 14px; padding: 14px 20px 16px; }
+.store .bubble.small img { width: 68px; height: 68px; } .store .bubble.small p { font-size: 26px; line-height: 1.18; min-height: 2.36em; } .store .bubble.small b { font-size: 26px; }
+.store .tabs { flex-wrap: nowrap; gap: 6px; min-width: 0; margin-left: 30px; } .store .tabs button { flex: 0 1 auto; min-width: 0; padding: 8px 14px; font-size: 26px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.store .rows, .store .rack { padding-bottom: 44px; -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent); mask-image: linear-gradient(#000 calc(100% - 44px), transparent); }
+.row .what b { font-size: 30px; line-height: 1.08; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.store .rack { gap: 16px; padding-top: 40px; padding-left: 10px; } .store .rack .hanger i { top: -22px; left: -2px; font-size: 26px; rotate: -3deg; }
+.store .rack .hanger img { height: 230px; } .store .rack .hanger.small img { height: 150px; margin: 40px 0; }
+.store .rack.few .hanger { padding: 14px 10px 12px; } .store .rack.few .hanger img { height: 300px; } .store .rack.few .hanger.small img { height: 190px; margin: 55px 0; } .store .rack.few .hanger em { font-size: 42px; }
+.store.boutique .card .art.small img { position: absolute; inset: 24px; width: calc(100% - 48px); height: calc(100% - 48px); margin: 0; object-fit: contain; object-position: center; }
+.store .prompts { gap: 26px; } .store .prompts span { white-space: nowrap; }
 .garage .turntable { zoom: .72; }
 
 /* Le grafiche delle prove appoggiano nello spazio della scena. */
