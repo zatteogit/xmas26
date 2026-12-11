@@ -13,5 +13,6 @@
     "saluto": "char.paolo.pose.saluto"
   },
   "defaultPose": "taichi-apertura",
-  "voice": 120
+  "voice": 120,
+  "group": "copy"
 }
