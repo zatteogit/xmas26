@@ -57,21 +57,21 @@
         "character": "gianni",
         "color": "#ff3d81",
         "pace": 0.93,
-        "vehicle": "vehicle.gp-gianni"
+        "sprite": "vehicle.gp-gianni"
       },
       {
         "id": "r2",
         "character": "manolo",
         "color": "#3ddc97",
         "pace": 0.9,
-        "vehicle": "vehicle.gp-manolo"
+        "sprite": "vehicle.gp-manolo"
       },
       {
         "id": "r3",
         "character": "david",
         "color": "#ffd23f",
         "pace": 0.87,
-        "vehicle": "vehicle.gp-david"
+        "sprite": "vehicle.gp-david"
       }
     ],
     "challenges": [

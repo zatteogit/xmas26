@@ -13,6 +13,7 @@ export const FIGMA_MAP = path.join(ROOT, 'content/figma-map.json');
 /** Regole per ruolo: altezza massima a runtime, ritaglio dell'alfa, anchor. */
 export const ROLES = {
   pose: { maxHeight: 1440, trim: true, anchor: { x: 0.5, y: 1 } }, // anchor ai piedi
+  frame: { maxHeight: 1080, trim: false, anchor: { x: 0.5, y: 1 } }, // figure animate (pugilato, bici): stessa tela per tutti i fotogrammi, quindi niente ritaglio
   avatar: { maxHeight: 512, trim: false, anchor: { x: 0.5, y: 0.5 } },
   background: { maxHeight: 1080, trim: false, anchor: { x: 0.5, y: 0.5 } },
   map: { maxHeight: 5400, trim: false, anchor: { x: 0.5, y: 0.5 } }, // mappe della guida: si vedono ingrandite

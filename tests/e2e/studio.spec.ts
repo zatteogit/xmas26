@@ -175,3 +175,29 @@ test('le prove stanno tutte in una scheda: si filtrano per argomento, si modific
   await expect(page.getByTestId('trial-intro')).toContainText('I conti di Poste');
   expect(problems).toEqual([]);
 });
+
+test('i posti del dialogo si spostano sul canvas dello Studio e in gioco non si vedono i segnaposto', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(e.message));
+  await page.addInitScript(() => localStorage.removeItem('xmas26.studio.draft'));
+  await page.goto('/studio.html');
+  await page.getByTestId('scene-design-dialogo').click();
+  const mark = page.locator('[data-el=posto-sinistra]');
+  await expect(mark).toHaveAttribute('data-role', 'dialogo-sinistra');
+  await page.getByTestId('layer-posto-sinistra').click();
+  const x = page.locator('[data-testid=inspector-element] [data-field=x] input').first();
+  const x0 = Number(await x.inputValue());
+  const box = (await mark.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 90, box.y + box.height / 2, { steps: 5 }); await page.mouse.up();
+  expect(Number(await x.inputValue())).toBeGreaterThan(x0);
+  expect(problems).toEqual([]);
+
+  // In gioco: nessun segnaposto, e chi parla ha i piedi dove dice il layout salvato (838 px su 1080).
+  await page.goto('/?mode=play&from=design-dialogo');
+  await expect(page.getByTestId('actor-left')).toBeAttached();
+  await expect(page.locator('[data-role]')).toHaveCount(0);
+  await page.waitForTimeout(1200);
+  const feet = await page.evaluate(() => { const c = document.querySelector('.canvas')!.getBoundingClientRect(), a = document.querySelector('[data-testid=actor-left]')!.getBoundingClientRect(); return ((a.bottom - c.top) / c.height) * 1080; });
+  expect(Math.abs(feet - 838)).toBeLessThan(6);
+});

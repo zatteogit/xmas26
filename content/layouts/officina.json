@@ -1,0 +1,18 @@
+{
+  "id": "officina",
+  "title": "Officina",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "fondale",
+      "name": "Fondale",
+      "kind": "image",
+      "assetId": "bg.officina",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080,
+      "locked": true
+    }
+  ]
+}

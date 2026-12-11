@@ -52,8 +52,10 @@ export function Stage({ project, layoutId, timelineId, t = 0, onElementDown, ove
     <div className={`stage ${className ?? ''}`} style={{ background: cssColor(layout?.background, 'var(--c-bg)') }}>
       <div className="stage-world" style={{ transform: `translate(${-cam.x}px, ${-cam.y}px) scale(${cam.scale})` }}>
         {frame.elements.map((el) => {
+          // I posti del dialogo sono segni a terra: si vedono e si spostano nello Studio, in gioco ci va chi parla.
+          if (el.role && !onElementDown) return null;
           const common = { 'data-el': el.id, style: elementStyle(el), onPointerDown: onElementDown && ((e: PointerEvent) => onElementDown(e, el)) };
-          if (el.kind === 'image') { const src = assetUrl(project, el.assetId); return src ? <img key={el.id} {...common} className={el.assetId?.startsWith('char.') ? 'alive' : undefined} src={src} alt="" draggable={false} /> : <div key={el.id} {...common} className="missing">{el.assetId ?? 'nessun asset'}</div>; }
+          if (el.kind === 'image') { const src = assetUrl(project, el.assetId); return src ? <img key={el.id} {...common} className={el.role ? 'mark' : el.assetId?.startsWith('char.') ? 'alive' : undefined} data-role={el.role} src={src} alt="" draggable={false} /> : <div key={el.id} {...common} className="missing">{el.assetId ?? 'nessun asset'}</div>; }
           if (el.kind === 'rect') return <div key={el.id} {...common} style={{ ...common.style, background: cssColor(el.color, 'var(--c-surface)'), borderRadius: el.radius ?? 0 }} />;
           return <div key={el.id} {...common} className="stage-text" style={{ ...common.style, color: cssColor(el.color, 'var(--c-text)'), fontSize: el.fontSize ?? 34, fontFamily: `var(--f-${el.fontToken ?? 'body'})`, textAlign: el.align ?? 'left' }}>{el.text}</div>;
         })}

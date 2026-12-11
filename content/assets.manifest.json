@@ -15,162 +15,6 @@
       },
       "sha256": "e64e7386855b5cf1ff98cf197bf19f595ced45a829a994cde52e8323d0a433aa"
     },
-    "outfit.luigi.pose.12.senza-cappello": {
-      "id": "outfit.luigi.pose.12.senza-cappello",
-      "path": "outfit/luigi/pose/12-senza-cappello.webp",
-      "kind": "image",
-      "width": 494,
-      "height": 1440,
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.12.senza-cappello.webp",
-        "hash": "pose@1440:2ecec10394357f0489bb3b86b293c0006badb6dd81a1358ed6fdb66ad1960b1a"
-      },
-      "sha256": "2ecec10394357f0489bb3b86b293c0006badb6dd81a1358ed6fdb66ad1960b1a"
-    },
-    "outfit.luigi.pose.13.senza-cappello": {
-      "id": "outfit.luigi.pose.13.senza-cappello",
-      "path": "outfit/luigi/pose/13-senza-cappello.webp",
-      "kind": "image",
-      "width": 487,
-      "height": 1440,
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.13.senza-cappello.webp",
-        "hash": "pose@1440:274a5dcb58c6dbc4746be66c0aa2434719ee4caf50d468c075be742b03a19ecb"
-      },
-      "sha256": "274a5dcb58c6dbc4746be66c0aa2434719ee4caf50d468c075be742b03a19ecb"
-    },
-    "outfit.luigi.pose.03.senza-cappello": {
-      "id": "outfit.luigi.pose.03.senza-cappello",
-      "path": "outfit/luigi/pose/03-senza-cappello.webp",
-      "kind": "image",
-      "width": 444,
-      "height": 1440,
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.03.senza-cappello.webp",
-        "hash": "pose@1440:0dc0abaa13dc3bdb6c220cbe485aca28f1f40fd0cf046c2025eeae8c538abeb5"
-      },
-      "sha256": "0dc0abaa13dc3bdb6c220cbe485aca28f1f40fd0cf046c2025eeae8c538abeb5"
-    },
-    "outfit.luigi.pose.07.senza-cappello": {
-      "id": "outfit.luigi.pose.07.senza-cappello",
-      "path": "outfit/luigi/pose/07-senza-cappello.webp",
-      "kind": "image",
-      "width": 477,
-      "height": 1440,
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.07.senza-cappello.webp",
-        "hash": "pose@1440:447fd2edb3e83952a7c79880ce3ab7e86dfd0b282971f3d2a58a193f5f0b915f"
-      },
-      "sha256": "447fd2edb3e83952a7c79880ce3ab7e86dfd0b282971f3d2a58a193f5f0b915f"
-    },
-    "prop.cappellino-blu": {
-      "id": "prop.cappellino-blu",
-      "path": "prop/cappellino-blu.webp",
-      "kind": "image",
-      "width": 512,
-      "height": 355,
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/prop.cappellino-blu.webp",
-        "hash": "prop@512:f4042c5bd439c81026d680078837deeacec41990b10bb16a4690c595f51dc809"
-      },
-      "sha256": "f4042c5bd439c81026d680078837deeacec41990b10bb16a4690c595f51dc809"
-    },
-    "char.luigi.walk-head": {
-      "id": "char.luigi.walk-head",
-      "path": "char/luigi/walk-head.webp",
-      "kind": "image",
-      "width": 256,
-      "height": 256,
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/char.luigi.walk-head.webp",
-        "hash": "prop@512:f9e6d7d5e3539fadf84359a02432b94a7b50ea11454f0c9d6f40ce12f8ebe51a"
-      },
-      "sha256": "f9e6d7d5e3539fadf84359a02432b94a7b50ea11454f0c9d6f40ce12f8ebe51a"
-    },
-    "music.outrun.magical-sound-shower": {
-      "id": "music.outrun.magical-sound-shower",
-      "path": "music/outrun/magical-sound-shower.m4a",
-      "kind": "audio",
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/music.outrun.magical-sound-shower.m4a",
-        "hash": "prop@512:df69c49497ce9458344270bbc6f9fc95c180ff1e40f6e10e3f53b7fe54348d1c"
-      },
-      "sha256": "df69c49497ce9458344270bbc6f9fc95c180ff1e40f6e10e3f53b7fe54348d1c"
-    },
-    "music.outrun.passing-breeze": {
-      "id": "music.outrun.passing-breeze",
-      "path": "music/outrun/passing-breeze.m4a",
-      "kind": "audio",
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/music.outrun.passing-breeze.m4a",
-        "hash": "prop@512:10de10e8cedcf950ac865f248824285b659dd4ee33c8bb986c00e593299b8a4b"
-      },
-      "sha256": "10de10e8cedcf950ac865f248824285b659dd4ee33c8bb986c00e593299b8a4b"
-    },
-    "music.outrun.splash-wave": {
-      "id": "music.outrun.splash-wave",
-      "path": "music/outrun/splash-wave.m4a",
-      "kind": "audio",
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/music.outrun.splash-wave.m4a",
-        "hash": "prop@512:9bbdfbca660e4b6272a2c3034de420eafa1aa2203a9c24280f08109b12b0f8a2"
-      },
-      "sha256": "9bbdfbca660e4b6272a2c3034de420eafa1aa2203a9c24280f08109b12b0f8a2"
-    },
-    "music.outrun.last-wave": {
-      "id": "music.outrun.last-wave",
-      "path": "music/outrun/last-wave.m4a",
-      "kind": "audio",
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/music.outrun.last-wave.m4a",
-        "hash": "prop@512:a61fa1f100bab96d71787887f3ddc34fca570bff3618fe14c8e6f2282edc38e4"
-      },
-      "sha256": "a61fa1f100bab96d71787887f3ddc34fca570bff3618fe14c8e6f2282edc38e4"
-    },
-    "music.outrun.cruising-line": {
-      "id": "music.outrun.cruising-line",
-      "path": "music/outrun/cruising-line.m4a",
-      "kind": "audio",
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/music.outrun.cruising-line.m4a",
-        "hash": "prop@512:9076f3156abcc448ef886426d4d0b21435a161f03dd103e5ec71bc17fbd24d25"
-      },
-      "sha256": "9076f3156abcc448ef886426d4d0b21435a161f03dd103e5ec71bc17fbd24d25"
-    },
-    "music.outrun.camino-a-mi-amor": {
-      "id": "music.outrun.camino-a-mi-amor",
-      "path": "music/outrun/camino-a-mi-amor.m4a",
-      "kind": "audio",
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/music.outrun.camino-a-mi-amor.m4a",
-        "hash": "prop@512:7fc4184236eca992c27b36746bb16153581f2dd5aae1a64cc609ad6ff2950592"
-      },
-      "sha256": "7fc4184236eca992c27b36746bb16153581f2dd5aae1a64cc609ad6ff2950592"
-    },
     "bg.ciclabile": {
       "id": "bg.ciclabile",
       "path": "bg/ciclabile.webp",
@@ -1821,6 +1665,20 @@
       },
       "sha256": "61df5f09d5a1bda9d807968d307da7c1c36f41cc9176e34bc167038901413c18"
     },
+    "char.luigi.walk-head": {
+      "id": "char.luigi.walk-head",
+      "path": "char/luigi/walk-head.webp",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.luigi.walk-head.webp",
+        "hash": "prop@512:f9e6d7d5e3539fadf84359a02432b94a7b50ea11454f0c9d6f40ce12f8ebe51a"
+      },
+      "sha256": "f9e6d7d5e3539fadf84359a02432b94a7b50ea11454f0c9d6f40ce12f8ebe51a"
+    },
     "char.manolo.avatar": {
       "id": "char.manolo.avatar",
       "path": "char/manolo/avatar.webp",
@@ -3105,6 +2963,78 @@
       },
       "sha256": "278a28c9d5fe3e15e6eb1680fb8fc00735e9ff181695be8ecbeb1c115c800eb8"
     },
+    "music.outrun.camino-a-mi-amor": {
+      "id": "music.outrun.camino-a-mi-amor",
+      "path": "music/outrun/camino-a-mi-amor.m4a",
+      "kind": "audio",
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.outrun.camino-a-mi-amor.m4a",
+        "hash": "prop@512:7fc4184236eca992c27b36746bb16153581f2dd5aae1a64cc609ad6ff2950592"
+      },
+      "sha256": "7fc4184236eca992c27b36746bb16153581f2dd5aae1a64cc609ad6ff2950592"
+    },
+    "music.outrun.cruising-line": {
+      "id": "music.outrun.cruising-line",
+      "path": "music/outrun/cruising-line.m4a",
+      "kind": "audio",
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.outrun.cruising-line.m4a",
+        "hash": "prop@512:9076f3156abcc448ef886426d4d0b21435a161f03dd103e5ec71bc17fbd24d25"
+      },
+      "sha256": "9076f3156abcc448ef886426d4d0b21435a161f03dd103e5ec71bc17fbd24d25"
+    },
+    "music.outrun.last-wave": {
+      "id": "music.outrun.last-wave",
+      "path": "music/outrun/last-wave.m4a",
+      "kind": "audio",
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.outrun.last-wave.m4a",
+        "hash": "prop@512:a61fa1f100bab96d71787887f3ddc34fca570bff3618fe14c8e6f2282edc38e4"
+      },
+      "sha256": "a61fa1f100bab96d71787887f3ddc34fca570bff3618fe14c8e6f2282edc38e4"
+    },
+    "music.outrun.magical-sound-shower": {
+      "id": "music.outrun.magical-sound-shower",
+      "path": "music/outrun/magical-sound-shower.m4a",
+      "kind": "audio",
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.outrun.magical-sound-shower.m4a",
+        "hash": "prop@512:df69c49497ce9458344270bbc6f9fc95c180ff1e40f6e10e3f53b7fe54348d1c"
+      },
+      "sha256": "df69c49497ce9458344270bbc6f9fc95c180ff1e40f6e10e3f53b7fe54348d1c"
+    },
+    "music.outrun.passing-breeze": {
+      "id": "music.outrun.passing-breeze",
+      "path": "music/outrun/passing-breeze.m4a",
+      "kind": "audio",
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.outrun.passing-breeze.m4a",
+        "hash": "prop@512:10de10e8cedcf950ac865f248824285b659dd4ee33c8bb986c00e593299b8a4b"
+      },
+      "sha256": "10de10e8cedcf950ac865f248824285b659dd4ee33c8bb986c00e593299b8a4b"
+    },
+    "music.outrun.splash-wave": {
+      "id": "music.outrun.splash-wave",
+      "path": "music/outrun/splash-wave.m4a",
+      "kind": "audio",
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.outrun.splash-wave.m4a",
+        "hash": "prop@512:9bbdfbca660e4b6272a2c3034de420eafa1aa2203a9c24280f08109b12b0f8a2"
+      },
+      "sha256": "9bbdfbca660e4b6272a2c3034de420eafa1aa2203a9c24280f08109b12b0f8a2"
+    },
     "outfit.luigi.pose.01": {
       "id": "outfit.luigi.pose.01",
       "path": "outfit/luigi/pose/01.webp",
@@ -3158,6 +3088,20 @@
         "hash": "pose@1440:f2bf0cb139534ddf1b8ad4166e55a64c9cb0d0a0da39020f0b95256b975abe9a"
       },
       "sha256": "fec4fc9aab63445a3d24ad8b306248e4edbaee20e137e738b53a37b1d801366e"
+    },
+    "outfit.luigi.pose.03.senza-cappello": {
+      "id": "outfit.luigi.pose.03.senza-cappello",
+      "path": "outfit/luigi/pose/03-senza-cappello.webp",
+      "kind": "image",
+      "width": 444,
+      "height": 1440,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.03.senza-cappello.webp",
+        "hash": "pose@1440:0dc0abaa13dc3bdb6c220cbe485aca28f1f40fd0cf046c2025eeae8c538abeb5"
+      },
+      "sha256": "0dc0abaa13dc3bdb6c220cbe485aca28f1f40fd0cf046c2025eeae8c538abeb5"
     },
     "outfit.luigi.pose.04": {
       "id": "outfit.luigi.pose.04",
@@ -3230,6 +3174,20 @@
         "hash": "pose@1440:b19985b55926fb2d19a8bb0b10233fcf155d81cfb77722fcae37646c7d491997"
       },
       "sha256": "f3780f5c411cd53b5e334b2f4eb42bafe2d6017758eca7bd0f13257a94e8388e"
+    },
+    "outfit.luigi.pose.07.senza-cappello": {
+      "id": "outfit.luigi.pose.07.senza-cappello",
+      "path": "outfit/luigi/pose/07-senza-cappello.webp",
+      "kind": "image",
+      "width": 477,
+      "height": 1440,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.07.senza-cappello.webp",
+        "hash": "pose@1440:447fd2edb3e83952a7c79880ce3ab7e86dfd0b282971f3d2a58a193f5f0b915f"
+      },
+      "sha256": "447fd2edb3e83952a7c79880ce3ab7e86dfd0b282971f3d2a58a193f5f0b915f"
     },
     "outfit.luigi.pose.08": {
       "id": "outfit.luigi.pose.08",
@@ -3321,6 +3279,20 @@
       },
       "sha256": "d93eccc72183dcc475cbca8b55ea989148625128071e27d297bf337caa8e9c34"
     },
+    "outfit.luigi.pose.12.senza-cappello": {
+      "id": "outfit.luigi.pose.12.senza-cappello",
+      "path": "outfit/luigi/pose/12-senza-cappello.webp",
+      "kind": "image",
+      "width": 494,
+      "height": 1440,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.12.senza-cappello.webp",
+        "hash": "pose@1440:2ecec10394357f0489bb3b86b293c0006badb6dd81a1358ed6fdb66ad1960b1a"
+      },
+      "sha256": "2ecec10394357f0489bb3b86b293c0006badb6dd81a1358ed6fdb66ad1960b1a"
+    },
     "outfit.luigi.pose.13": {
       "id": "outfit.luigi.pose.13",
       "path": "outfit/luigi/pose/13.webp",
@@ -3338,6 +3310,20 @@
         "hash": "pose@1440:7eeee7a22d79f10631efec6f16b576f42b33564bf8cffe7cb17c6a27357d85bf"
       },
       "sha256": "e99e3e8ade368ed95d34dac1a3f39011cb0d9c257e844e7cd0b2c5728c79cf80"
+    },
+    "outfit.luigi.pose.13.senza-cappello": {
+      "id": "outfit.luigi.pose.13.senza-cappello",
+      "path": "outfit/luigi/pose/13-senza-cappello.webp",
+      "kind": "image",
+      "width": 487,
+      "height": 1440,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.13.senza-cappello.webp",
+        "hash": "pose@1440:274a5dcb58c6dbc4746be66c0aa2434719ee4caf50d468c075be742b03a19ecb"
+      },
+      "sha256": "274a5dcb58c6dbc4746be66c0aa2434719ee4caf50d468c075be742b03a19ecb"
     },
     "outfit.luigi.pose.14": {
       "id": "outfit.luigi.pose.14",
@@ -3518,6 +3504,20 @@
         "hash": "pose@1440:7f265fb6e4a5fd44c62f0d8a14704dac7deb47a1e58d1cfef0ca42fc7dd0e056"
       },
       "sha256": "91b10d3c1aaacc3578f4b8d6781e40d274316d4c2edefb41afe7ef25d5dd7201"
+    },
+    "prop.cappellino-blu": {
+      "id": "prop.cappellino-blu",
+      "path": "prop/cappellino-blu.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 355,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/prop.cappellino-blu.webp",
+        "hash": "prop@512:f4042c5bd439c81026d680078837deeacec41990b10bb16a4690c595f51dc809"
+      },
+      "sha256": "f4042c5bd439c81026d680078837deeacec41990b10bb16a4690c595f51dc809"
     },
     "prop.cappello-natale": {
       "id": "prop.cappello-natale",

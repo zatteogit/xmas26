@@ -856,3 +856,8 @@ body.pad .fitbox [data-pad="focus"] button:focus, .fitbox [data-pad="focus"] but
 .radio-console button:disabled { cursor: default; }
 .radio-time { height: 3px; margin-top: 8px; background: #ffffff21; }
 .radio-time i { display: block; height: 100%; background: #edac67; transform-origin: left center; }
+/* ── Campo lungo: chi parla sta sul segno a terra del layout (Studio → figura con «Posto nel dialogo») ── */
+.stage.vn.shot-campo-lungo .actor { left: var(--mark-x, 30%); bottom: var(--mark-b, 222px); height: var(--mark-h, 640px); }
+.stage.vn.shot-campo-lungo .actor.right { left: var(--mark-x, 70%); }
+.stage.vn.shot-campo-lungo .actor::before { content: ''; position: absolute; left: 50%; bottom: -3%; width: calc(var(--mark-h, 640px) * .46); height: calc(var(--mark-h, 640px) * .07); translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, #000a, #0005 55%, transparent); filter: blur(3px); }
+.stage-world .mark { opacity: .55; outline: 4px dashed var(--c-accent2); outline-offset: -2px; cursor: move; }
