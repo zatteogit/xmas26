@@ -3,6 +3,14 @@
   "note": "Mappa nodo Figma → ID logico. «local» è l’export di riserva usato se manca il download da Figma.",
   "entries": [
     {
+      "id": "bg.autoradio-500",
+      "role": "background",
+      "nodeId": "622:2",
+      "local": "assets/figma-attuale/gioco/fondali/autoradio-500-malibu.jpg",
+      "status": "da-sistemare",
+      "name": "Autoradio · Fiat 500 Malibu"
+    },
+    {
       "id": "char.luigi.avatar",
       "role": "avatar",
       "nodeId": "202:2",

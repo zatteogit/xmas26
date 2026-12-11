@@ -804,58 +804,54 @@ body.pad .fitbox [data-pad="focus"] button:focus, .fitbox [data-pad="focus"] but
 
 /* Sintonia nella 500. Il pannello è leggibile sul proiettore e interamente interattivo. */
 .radio-cabin .stage-world img { object-fit: cover; }
-.radio-cabin::after {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, transparent 26%, #26191b1a 52%, #160e1b40 100%);
-}
 .radio-console {
-  --radio-ink: #ede3d0; --radio-amber: #ffce76;
-  position: absolute; z-index: 1; right: 6%; top: 39%; width: 880px;
-  padding: 21px 31px 18px; color: var(--radio-ink); border: 6px solid #aa9984;
-  border-radius: 30px; background: linear-gradient(165deg, #423831 0%, #211e20 44%, #242020 100%);
-  box-shadow: inset 0 0 0 2px #e0cba6, 0 8px 0 #453b35, 0 24px 58px #1e111acc;
+  --radio-ink: #184744; --radio-screen-ink: #ffdfc2;
+  position: absolute; z-index: 1; right: 10%; top: 40%; width: 800px;
+  padding: 19px 29px 16px; color: var(--radio-ink); border: 5px solid #427f75;
+  border-radius: 32px; background: linear-gradient(165deg, #fff4df, #eed9b9);
+  box-shadow: inset 0 0 0 2px #fff9e6, 0 7px 0 #225a55, 0 13px 26px #173a3e80;
   font-family: var(--f-body);
 }
 .radio-console-header { display: flex; align-items: baseline; justify-content: space-between; padding: 0 10px 15px; }
 .radio-console-header h1 { margin: 0; font: 850 47px/1.05 var(--f-body); letter-spacing: -.035em; }
-.radio-console-header > span { font: 780 24px/1 var(--f-body); letter-spacing: .16em; color: #e6b788; }
+.radio-console-header > span { font: 780 24px/1 var(--f-body); letter-spacing: .16em; color: #8d3746; }
 .radio-face { display: grid; grid-template-columns: 90px minmax(0, 1fr) 90px; gap: 16px; align-items: center; }
 .radio-display {
-  padding: 20px 24px 20px; min-height: 164px; color: var(--radio-amber); border: 3px solid #7c6c56;
-  border-radius: 12px; background: radial-gradient(ellipse at 38% 30%, #493524, #261e1b 77%);
-  box-shadow: inset 0 0 24px #110c0a; text-shadow: 0 0 10px #e992514f;
+  padding: 20px 24px 20px; min-height: 164px; color: var(--radio-screen-ink); border: 3px solid #4f8579;
+  border-radius: 12px; background: linear-gradient(155deg, #254c50, #172f38);
+  box-shadow: inset 0 2px 9px #10242d;
 }
 .radio-display strong { display: block; font-size: 45px; font-weight: 850; line-height: 1.05; letter-spacing: -.035em; }
-.radio-display > small { display: block; margin-top: 6px; color: #f0dfc0; font-size: 24px; }
+.radio-display > small { display: block; margin-top: 6px; color: #eef4dd; font-size: 24px; }
 .radio-frequency { margin-bottom: 5px; font: 700 26px/1.1 'Courier New', monospace; letter-spacing: .07em; font-variant-numeric: tabular-nums; }
 .radio-frequency small { font-size: 16px; font-weight: 500; text-transform: uppercase; }
 .radio-knob {
-  width: 84px; height: 84px; border: 4px solid #8e7f70; border-radius: 50%; color: #ffe8c7; cursor: pointer;
-  background: radial-gradient(circle at 42% 34%, #645045, #3c332e 55%, #211e20 64%);
-  box-shadow: inset 0 0 0 2px #342723, 0 5px 0 #150f11;
+  width: 84px; height: 84px; border: 4px solid #467a6f; border-radius: 50%; color: #163f3d; cursor: pointer;
+  background: linear-gradient(155deg, #c0e0cb, #83b9aa);
+  box-shadow: inset 0 0 0 2px #e2edda, 0 4px 0 #315e53;
   font: 750 46px/.9 var(--f-body);
 }
 .radio-knob:active, .radio-presets button:active, .radio-start:active { translate: 0 2px; }
 .radio-knob:disabled { opacity: .7; cursor: default; }
 .radio-presets { display: flex; gap: 8px; margin: 17px 106px; }
 .radio-presets button {
-  flex: 1 1 0; min-height: 48px; color: var(--radio-ink); border: 1px solid #7a695b; border-radius: 5px;
-  background: linear-gradient(#4c4136, #332e2c); box-shadow: 0 3px 0 #181518; cursor: pointer;
+  flex: 1 1 0; min-height: 48px; color: var(--radio-ink); border: 1px solid #679280; border-radius: 8px;
+  background: #cfdfc8; box-shadow: 0 3px 0 #729685; cursor: pointer;
   font: 740 24px/1 'Courier New', monospace;
 }
-.radio-presets button[aria-pressed="true"] { background: #eabe79; color: #30231c; border-color: #ffe0a6; box-shadow: 0 0 12px #ecb36470; }
-.radio-console-footer { display: flex; justify-content: space-between; align-items: center; padding: 10px 1px 5px; border-top: 1px solid #cbad7745; }
-.radio-key-hint { display: inline-flex; gap: 6px; align-items: center; color: #f5dfc3; font-size: 23px; }
+.radio-presets button[aria-pressed="true"] { background: #ed977e; color: #462631; border-color: #9a5a55; box-shadow: 0 3px 0 #9a5a55; }
+.radio-console-footer { display: flex; justify-content: space-between; align-items: center; padding: 10px 1px 5px; border-top: 1px solid #92796463; }
+.radio-key-hint { display: inline-flex; gap: 6px; align-items: center; color: var(--radio-ink); font-size: 23px; }
 .radio-key-hint .glyph { margin-right: 2px; }
 .radio-start {
   display: inline-flex; align-items: center; gap: 12px; min-height: 63px; padding: 9px 22px;
-  border: 1px solid #ffdc94; border-radius: 9px; color: #241a1b; background: #ffcb74; cursor: pointer;
-  box-shadow: 0 4px 0 #714b34; font-size: 29px; font-weight: 880;
+  border: 1px solid #943f50; border-radius: 12px; color: #fff7e7; background: #a14355; cursor: pointer;
+  box-shadow: 0 4px 0 #65303b; font-size: 29px; font-weight: 880;
 }
-.radio-console button:focus-visible { outline: 4px solid #fff3cc; outline-offset: 4px; }
+.radio-console button:focus-visible { outline: 4px solid #1e5750; outline-offset: 4px; }
 .radio-console button:disabled { cursor: default; }
-.radio-time { height: 3px; margin-top: 8px; background: #ffffff21; }
-.radio-time i { display: block; height: 100%; background: #edac67; transform-origin: left center; }
+.radio-time { height: 3px; margin-top: 8px; background: #92796463; }
+.radio-time i { display: block; height: 100%; background: #a14355; transform-origin: left center; }
 /* ── Campo lungo: chi parla sta sul segno a terra del layout (Studio → figura con «Posto nel dialogo») ── */
 .stage.vn.shot-campo-lungo .actor { left: var(--mark-x, 30%); bottom: var(--mark-b, 222px); height: var(--mark-h, 640px); }
 .stage.vn.shot-campo-lungo .actor.right { left: var(--mark-x, 70%); }

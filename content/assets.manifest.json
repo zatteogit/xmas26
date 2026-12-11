@@ -7,13 +7,19 @@
       "kind": "image",
       "width": 1920,
       "height": 1080,
-      "status": "approvato",
-      "source": {
-        "type": "local",
-        "origin": "assets/sorgenti-gioco/inbox/bg.autoradio-500.webp",
-        "hash": "background@1080:e64e7386855b5cf1ff98cf197bf19f595ced45a829a994cde52e8323d0a433aa"
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
       },
-      "sha256": "e64e7386855b5cf1ff98cf197bf19f595ced45a829a994cde52e8323d0a433aa"
+      "status": "da-sistemare",
+      "source": {
+        "type": "figma",
+        "fileKey": "pyP9uaGT9tfmgsfX7I6dj0",
+        "nodeId": "622:2",
+        "origin": "assets/figma-attuale/gioco/fondali/autoradio-500-malibu.jpg",
+        "hash": "background@1080:226a32a1d00cff09141d3d8f8a348370f6472dacb5e05a6d93edb8a116f6cc54"
+      },
+      "sha256": "3cb1f0998ebe309cd589069ec0422b291b7b70adac9a03b4241d89161461142e"
     },
     "bg.ciclabile": {
       "id": "bg.ciclabile",
