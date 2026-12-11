@@ -1,6 +1,6 @@
 /** Stato dello Studio. Il documento è lo stesso Project del gioco; qui si aggiungono solo selezione, cronologia e salvataggio. */
 import { create } from 'zustand';
-import { loadContent, mergeShared, saveContent, storage, watchShared, type Where } from './backend';
+import { loadContent, saveContent, storage, watchShared, type Where } from './backend';
 import { COLLECTION_NAMES, type CollectionName, type Project } from '../../schemas';
 import { buildProject, projectToFiles, type Issue } from '../content/project';
 import { validateProject } from '../content/validate';
@@ -38,11 +38,11 @@ export const useStudio = create<Studio>((set, get) => ({
     try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null'); if (d && JSON.stringify(d) !== JSON.stringify(disk)) draft = d; } catch { /* nessuna bozza */ }
     const keep = get().sel.nodeId && project.nodes[get().sel.nodeId!] ? get().sel : { nodeId: project.game.sequence[0] };
     set({ project, disk, past: [], future: [], draft, sel: keep, status: '', where: storage(), remote: false });
-    if (!watching) { watching = true; void watchShared((files, uploads) => {
+    if (!watching) { watching = true; void watchShared((apply) => {
       const s = get(); if (!s.project) return;
       // Stesso punto di partenza di chi ha salvato: i contenuti su disco di questa sessione più i documenti condivisi.
       const base = { ...Object.fromEntries(Object.entries(s.disk).map(([k, v]) => [k, JSON.parse(v)])), 'assets.manifest.json': s.project.manifest };
-      const merged = mergeShared(base, files, uploads); const built = buildProject(merged).project; const theirs = projectToFiles(built);
+      const merged = apply(base); const built = buildProject(merged).project; const theirs = projectToFiles(built);
       const manifest = built.manifest; const same = JSON.stringify(theirs) === JSON.stringify(s.disk);
       if (same) { if (JSON.stringify(manifest) !== JSON.stringify(s.project.manifest)) set({ project: { ...s.project, manifest }, status: 'Nuovi asset caricati da qualcun altro' }); return; }
       const dirty = JSON.stringify(projectToFiles(s.project)) !== JSON.stringify(s.disk);

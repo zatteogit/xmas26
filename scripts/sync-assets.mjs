@@ -1,7 +1,7 @@
 // Sincronizza gli asset di gioco: segnaposto → mappa Figma → inbox manuale.
 // L'ordine conta: chi viene dopo sostituisce chi viene prima a parità di ID.
 import { existsSync } from 'node:fs';
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile, readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { FIGMA_MAP, GAME_ASSETS, MANIFEST, ROLES, ROOT, normalize, readJson, sha256, writeJson } from './lib/assets.mjs';
 import { writePlaceholders } from './make-placeholders.mjs';
@@ -47,4 +47,7 @@ for (const job of [...jobs.values()].sort((a, b) => a.id.localeCompare(b.id))) {
   assets[job.id] = entry;
 }
 await writeJson(MANIFEST, { schemaVersion: 1, assets });
+// I file caricati dallo Studio online stanno in assets/game/caricati/ finché non passano di qui: una volta normalizzati, la copia provvisoria si toglie.
+const UPLOADED = path.join(GAME_ASSETS, 'caricati');
+if (existsSync(UPLOADED)) for (const f of await readdir(UPLOADED)) if (assets[path.parse(f).name]?.path !== `caricati/${f}`) await rm(path.join(UPLOADED, f), { force: true });
 console.log(`Manifest: ${Object.keys(assets).length} asset, ${changed} nuovi o cambiati`);

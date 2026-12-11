@@ -39,7 +39,8 @@ Serve Node 22. La prima volta: `npm install`.
 | `npm run test:e2e` | Test nel browser, compreso il test di accettazione del designer |
 | `npm run build` | Build statica in `dist/` (solo il gioco, senza Studio) |
 | `VITE_PUBLIC=1 npm run build` | La stessa build, ma per una copia da pubblicare online: le musiche segnate «Solo in locale» non vengono usate e suona la loro alternativa. I file non pubblicabili restano comunque in `dist/`: vanno esclusi a mano da ciò che si carica (oggi `assets/game/music/outrun/`) |
-| `npm run build:studio-demo` | Costruisce in `dist-studio/` lo Studio di prova per il browser: stessi strumenti, ma salva solo nel browser e non sincronizza gli asset |
+| `npm run build:studio-demo` | Costruisce in `dist-studio/` lo Studio per il browser: senza un server dietro salva solo nel browser |
+| `npm run build:cloud` | La copia online per Cloudflare (gioco + Studio); `npm run deploy:cloud` la pubblica, `npm run test:cloud` la prova in locale. Vedi «Lavorare in più persone» |
 | `npm run preview` | Serve `dist/` su `http://localhost:4173` |
 | `npm run presenta` | Compila, serve `dist/` in locale e apre il browser. Su macOS: doppio clic su `Avvia Xmas26.command` |
 | `npm run record` | Registra il video di riserva (run intera in Autoplay) in `video/` |
@@ -134,11 +135,28 @@ La sintesi Web Audio e i campioni locali della guida EUR funzionano offline. Le 
 - **Guida**: Studio → Città → «Aspetto della guida» (`look`): luce, ombre dei palazzi, vicinanza della camera, fari, bordi scuri.
 - **Personaggi e fondali nuovi da Figma**: stanno in `assets/figma-attuale/gioco/` e in `content/figma-map.json`. Per sostituirne uno: stesso ID nell'inbox, poi `npm run sync:assets`.
 
-### Lavorare in più persone (Studio online)
+### Lavorare in più persone (online su Cloudflare)
 
-Lo Studio pubblicato salva in un archivio condiviso: la barra in alto mostra «● Condiviso». Ciò che salvi lo vedono subito gli altri; «＋ Carica» nella scheda Asset aggiunge immagini e audio visibili a tutti. Scrive solo chi è collaboratore della pagina. In locale (`npm run editor`) si scrive invece nei file del repository, e la condivisione passa da git.
+Gioco e Studio sono online, dietro accesso riservato (Cloudflare Access: codice via mail):
 
-Le modifiche fatte online **non arrivano da sole nel repository**: prima della presentazione vanno riportate in `content/` (e i file caricati in `assets/sorgenti-gioco/inbox/`).
+- gioco: <https://xmas26.zatteo.workers.dev/>
+- Studio: <https://xmas26.zatteo.workers.dev/studio/>
+
+**Il repository resta l'unica fonte.** Lo Studio online (barra in alto: «● GitHub») salva ogni volta come commit sul ramo indicato in `wrangler.jsonc` (`GITHUB_BRANCH`); «＋ Carica» nella scheda Asset aggiunge immagini e audio (fino a 10 MB) con un commit che contiene il sorgente in `assets/sorgenti-gioco/inbox/`, una copia subito utilizzabile in `assets/game/caricati/` e la voce nel manifesto. Chi lavora con git — persone o agenti, di qualunque tipo — fa `pull`/`push` sullo stesso ramo: lo Studio aperto si accorge dei commit altrui entro mezzo minuto, e il gioco online legge sempre i contenuti del ramo. In locale (`npm run editor`) si scrive nei file, come sempre.
+
+Come è fatto:
+
+| Pezzo | Dove | Note |
+| --- | --- | --- |
+| Worker | `worker/index.ts`, `wrangler.jsonc` | Serve i file statici e offre allo Studio la stessa API di quello locale (`/api/content`, `/api/save`, `/api/import`), ma dietro c'è GitHub |
+| Build | `npm run build:cloud` | Gioco in `dist/`, Studio in `dist/studio/`; esclude `music/outrun/` |
+| Deploy | Workers Builds | A ogni push sul ramo Cloudflare ricostruisce e pubblica da solo. A mano: `npm run deploy:cloud` (serve `wrangler login`) |
+| Accesso | Cloudflare Zero Trust → Access → applicazione «Xmas26 · gioco e Studio», policy «Xmas26 · squadra» | Per far entrare una persona si aggiunge la sua mail alla policy. Un agente che deve aprire il sito usa un *service token* aggiunto alla stessa applicazione; per lavorare sui contenuti gli basta il repository |
+| Segreto | Worker `xmas26` → Settings → Variables and Secrets → `GITHUB_TOKEN` | Token GitHub *fine-grained* limitato a questo repository, permesso «Contents: Read and write». Non va mai scritto nel repository né in chat. Senza token lo Studio online si apre ma non salva |
+
+Dopo un merge su `main` basta cambiare `GITHUB_BRANCH` in `wrangler.jsonc` e il ramo seguito da Workers Builds. Prova locale dell'intero giro, con Worker vero e GitHub finto: `npm run build:cloud && npm run test:cloud`.
+
+Quando un file caricato online passa da `npm run sync:assets`, viene normalizzato come gli altri e la copia provvisoria in `assets/game/caricati/` sparisce.
 
 ### Regia dei dialoghi
 

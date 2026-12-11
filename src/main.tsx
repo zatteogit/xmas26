@@ -14,7 +14,17 @@ import { startPad } from './ui/pad';
 import './ui/styles.css';
 
 // I contenuti entrano nel bundle: a runtime nessuna richiesta esterna.
-const { project, issues } = buildProject(import.meta.glob('/content/**/*.json', { eager: true, import: 'default' }));
+const bundled = buildProject(import.meta.glob('/content/**/*.json', { eager: true, import: 'default' }));
+// Solo nella copia online (VITE_LIVE=1): si provano prima i contenuti salvati dallo Studio sul ramo; se mancano o non sono validi, restano quelli del bundle.
+async function live(): Promise<typeof bundled | null> {
+  try {
+    const res = await Promise.race([fetch('/api/content', { cache: 'no-store' }), new Promise<null>((ok) => setTimeout(() => ok(null), 6000))]);
+    if (!res?.ok || !(res.headers.get('content-type') ?? '').includes('json')) return null;
+    const built = buildProject(await res.json());
+    return built.issues.some((i) => i.level === 'error') ? null : built;
+  } catch { return null; }
+}
+const { project, issues } = (import.meta.env.VITE_LIVE === '1' ? await live() : null) ?? bundled;
 const errors = [...issues, ...(issues.length ? [] : validateProject(project))].filter((i) => i.level === 'error');
 const params = new URLSearchParams(location.search);
 time.scale = Math.max(0.1, Number(params.get('speed')) || 1);

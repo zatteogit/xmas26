@@ -31,7 +31,7 @@ function SaveDialog({ onClose }: { onClose: () => void }) {
             <pre>{d.minus.map((l) => `- ${l.trim()}`).join('\n')}{d.minus.length ? '\n' : ''}{d.plus.map((l) => `+ ${l.trim()}`).join('\n')}</pre></details>
         ); })}
         {remove.map((f) => <p key={f}><code>content/{f}</code> eliminato</p>)}
-        <p className="hint">{useStudio.getState().where === 'disk' ? <>Prima di scrivere, le versioni attuali vengono copiate in <code>.studio/backups/</code>.</> : useStudio.getState().where === 'shared' ? 'Si salva nell’archivio condiviso: chi ha lo Studio aperto vede subito le modifiche.' : 'Si salva solo in questo browser.'}</p>
+        <p className="hint">{useStudio.getState().where === 'disk' ? <>Prima di scrivere, le versioni attuali vengono copiate in <code>.studio/backups/</code>.</> : useStudio.getState().where === 'github' ? 'Si salva come commit su GitHub: lo vedono tutti, persone e agenti, e resta nella cronologia del repository.' : useStudio.getState().where === 'shared' ? 'Si salva nell’archivio condiviso: chi ha lo Studio aperto vede subito le modifiche.' : 'Si salva solo in questo browser.'}</p>
         <div className="row end"><button onClick={onClose}>Annulla</button><button className="primary" data-testid="save-confirm" onClick={async () => { await save(); onClose(); }}>Salva {Object.keys(write).length + remove.length} file</button></div>
       </div>
     </div>
@@ -86,7 +86,7 @@ export function App() {
         <button onClick={() => (!dirty || sure('Scartare le modifiche non salvate e rileggere dal disco?')) && s.load()} title="Rilegge i file dal disco">⟲ Ricarica</button>
         <span className={`budget ${d.nominal > project.game.budget.nominalSec ? 'late' : ''}`} title="Percorso nominale / budget · massimo / limite" data-testid="budget">⏱ {d.nominal}s / {project.game.budget.nominalSec}s · max {d.max}s / {project.game.budget.maxSec}s</span>
         <button className={`issues-btn ${errors ? 'ko' : issues.length ? 'warn' : 'ok'}`} onClick={() => setShowIssues(!showIssues)} data-testid="issues">{errors ? `✖ ${errors} errori` : issues.length ? `⚠ ${issues.length} avvisi` : '✔ Valido'}</button>
-        <span className={`where ${s.where}`} data-testid="where" title={s.where === 'shared' ? 'Ciò che salvi e carichi lo vedono tutti quelli che aprono lo Studio' : s.where === 'disk' ? 'Si scrive nei file del repository' : 'Archivio condiviso non raggiungibile: le modifiche restano in questo browser'}>{s.where === 'shared' ? '● Condiviso' : s.where === 'disk' ? '● File locali' : '○ Solo questo browser'}</span>
+        <span className={`where ${s.where}`} data-testid="where" title={s.where === 'github' ? 'Ogni salvataggio è un commit su GitHub: lo vedono tutti, persone e agenti' : s.where === 'shared' ? 'Ciò che salvi e carichi lo vedono tutti quelli che aprono lo Studio' : s.where === 'disk' ? 'Si scrive nei file del repository' : 'Archivio condiviso non raggiungibile: le modifiche restano in questo browser'}>{s.where === 'github' ? '● GitHub' : s.where === 'shared' ? '● Condiviso' : s.where === 'disk' ? '● File locali' : '○ Solo questo browser'}</span>
         {DEMO && s.where === 'browser' && <button title="Butta le modifiche e torna ai contenuti originali" onClick={() => { resetDemo(); s.discardDraft(); void s.load(); }}>Versione di prova · ripristina</button>}
         <span className="status" data-testid="status">{s.status}</span>
         <span className="spacer" />

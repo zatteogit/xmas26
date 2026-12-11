@@ -4,5 +4,5 @@
     "jsx": "react-jsx", "strict": true, "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true,
     "isolatedModules": true, "types": ["vite/client", "node"], "allowImportingTsExtensions": true
   },
-  "include": ["src", "schemas", "scripts", "tests", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "schemas", "scripts", "tests", "worker", "vite.config.ts", "playwright.config.ts", "playwright.cloud.config.ts"]
 }

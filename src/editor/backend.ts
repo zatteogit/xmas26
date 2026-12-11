@@ -1,12 +1,14 @@
 // Dove lo Studio legge e scrive.
-// In locale: il dev server (file in content/). Online (build «demo»): l'archivio condiviso della pagina, così
-// ciò che una persona salva o carica lo vedono tutti; se l'archivio non c'è, solo questo browser.
+// In locale: il dev server (file in content/). Online (build «demo»), nell'ordine:
+// 1. il Worker di Cloudflare, che salva come commit su GitHub (worker/index.ts): lo vedono persone e agenti;
+// 2. l'archivio condiviso della pagina, se lo Studio è pubblicato come pagina con archivio;
+// 3. solo questo browser.
 import type { Asset } from '../../schemas';
 
 export const DEMO = import.meta.env.MODE === 'demo';
 const DEMO_KEY = 'xmas26.studio.demo';
 type Files = Record<string, string>;
-export type Where = 'disk' | 'shared' | 'browser';
+export type Where = 'disk' | 'github' | 'shared' | 'browser';
 export type FileDoc = { path: string; text: string; removed?: boolean };
 export type UploadDoc = { entry: string };
 
@@ -41,9 +43,23 @@ const readShared = async (db: any) => {
   return { files: f.docs.map((d: any) => d.data() as FileDoc), uploads: u.docs.map((d: any) => d.data() as UploadDoc) };
 };
 
+/* ---- Worker su Cloudflare: stessa API dello Studio locale, ma dietro c'è GitHub ---- */
+let headSha = '';
+const fromWorker = async (): Promise<Record<string, unknown> | null> => {
+  try {
+    const res = await timeout(fetch('/api/content', { cache: 'no-store' }), 12000, null);
+    if (!res?.ok || !(res.headers.get('content-type') ?? '').includes('json')) return null;
+    const sha = res.headers.get('x-head'); if (!sha) return null; // solo il Worker dice a che commit è il ramo
+    const out = await res.json(); if (!out?.['game.json']) return null;
+    headSha = sha; return out;
+  } catch { return null; }
+};
+
 /** Contenuti come mappa percorso → JSON già interpretato. */
 export async function loadContent(): Promise<Record<string, unknown>> {
   if (!DEMO) return (await fetch('/api/content')).json();
+  const live = await fromWorker();
+  if (live) { where = 'github'; return live; }
   const base = await bundled();
   const { db } = await cloud();
   if (db) {
@@ -67,13 +83,15 @@ export async function saveContent(all: Files, write: Files, remove: string[]): P
     } catch { return { ok: false, message: 'Non hai il permesso di salvare: chiedi a chi possiede la pagina di aggiungerti come collaboratore.' }; }
     return { ok: true, message: `Salvato per tutti: ${Object.keys(write).length + remove.length} file` };
   }
-  if (DEMO) {
+  if (DEMO && where !== 'github') {
     try { localStorage.setItem(DEMO_KEY, JSON.stringify(all)); } catch { return { ok: false, message: 'Questo browser non permette di salvare.' }; }
     return { ok: true, message: 'Salvato solo in questo browser: l’archivio condiviso non è raggiungibile' };
   }
-  const res = await fetch('/api/save', { method: 'POST', body: JSON.stringify({ write, remove }) });
-  const out = await res.json();
+  const res = await fetch('/api/save', { method: 'POST', body: JSON.stringify({ write, remove }) }).catch(() => null);
+  const out = await res?.json().catch(() => null);
+  if (!res || !out) return { ok: false, message: 'Errore di salvataggio: il server non risponde. Se sei online, ricarica la pagina e rifai l’accesso.' };
   if (!res.ok) return { ok: false, message: `Errore di salvataggio: ${out.error}` };
+  if (where === 'github') { if (out.commit) headSha = out.commit; return { ok: true, message: `Salvato su GitHub: ${out.saved + out.removed} file${out.commit ? ` · commit ${String(out.commit).slice(0, 7)}` : ''}` }; }
   return { ok: true, message: `Salvato: ${out.saved} file${out.removed ? `, ${out.removed} rimossi` : ''}${out.backup ? ` · backup ${out.backup}` : ''}` };
 }
 
@@ -88,6 +106,19 @@ const sizeOf = (file: Blob) => new Promise<{ width: number; height: number }>((o
 
 /** Online: carica un file nell'archivio condiviso e lo registra come asset. Lo vedono tutti quelli che aprono lo Studio. */
 export async function uploadShared(id: string, file: File): Promise<{ asset?: Asset; error?: string }> {
+  if (where === 'github') {
+    const audio = file.type.startsWith('audio/');
+    const size = audio ? { width: 0, height: 0 } : await sizeOf(file);
+    if (!audio && !size.width) return { error: 'Il file non è un’immagine leggibile.' };
+    const data = await new Promise<string>((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] ?? ''); r.onerror = () => ok(''); r.readAsDataURL(file); });
+    try {
+      const res = await fetch('/api/import', { method: 'POST', body: JSON.stringify({ from: 'file', id, name: file.name, data, ...size }) });
+      const out = await res.json();
+      if (!res.ok || !out.asset) return { error: out.error ?? 'Caricamento non riuscito' };
+      if (out.commit) headSha = out.commit;
+      return { asset: out.asset };
+    } catch (e) { return { error: `Caricamento non riuscito: ${String((e as Error)?.message ?? e)}` }; }
+  }
   const { db, assets } = await cloud();
   if (where !== 'shared' || !db) return { error: 'L’archivio condiviso non è raggiungibile: il caricamento funziona solo dalla pagina pubblicata, con l’accesso fatto.' };
   if (!assets) return { error: 'Non hai il permesso di caricare file: chiedi a chi possiede la pagina di aggiungerti come collaboratore.' };
@@ -103,11 +134,24 @@ export async function uploadShared(id: string, file: File): Promise<{ asset?: As
   } catch (e) { return { error: `Caricamento non riuscito: ${String((e as Error)?.message ?? e)}` }; }
 }
 
-/** Avvisa quando qualcun altro salva o carica. Restituisce la funzione per smettere di ascoltare. */
-export async function watchShared(onChange: (files: FileDoc[], uploads: UploadDoc[]) => void): Promise<() => void> {
+/** Avvisa quando qualcun altro salva o carica: passa la funzione che, dai contenuti di partenza, dà quelli aggiornati. Restituisce la funzione per smettere di ascoltare. */
+export async function watchShared(onChange: (apply: (base: Record<string, unknown>) => Record<string, unknown>) => void): Promise<() => void> {
+  if (where === 'github') { // GitHub non avvisa: ogni tanto si chiede qual è l'ultimo commit del ramo
+    const tick = async () => {
+      if (document.hidden) return;
+      try {
+        const res = await fetch('/api/head', { cache: 'no-store' }); if (!res.ok) return;
+        const { sha } = await res.json(); if (!sha || sha === headSha) return;
+        const fresh = await fromWorker(); if (fresh) onChange(() => fresh);
+      } catch { /* si riprova al prossimo giro */ }
+    };
+    const timer = window.setInterval(tick, 30000);
+    document.addEventListener('visibilitychange', tick); // chi torna sulla scheda vede subito le novità
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
+  }
   const { db } = await cloud(); if (where !== 'shared' || !db) return () => {};
   let files: FileDoc[] | null = null, uploads: UploadDoc[] | null = null, timer = 0;
-  const fire = () => { clearTimeout(timer); timer = window.setTimeout(() => { if (files && uploads) onChange(files, uploads); }, 700); };
+  const fire = () => { clearTimeout(timer); timer = window.setTimeout(() => { const f = files, u = uploads; if (f && u) onChange((base) => mergeShared(base, f, u)); }, 700); };
   const a = db.collection('files').onSnapshot((s: any) => { files = s.docs.map((d: any) => d.data()); fire(); }, () => {});
   const b = db.collection('uploads').onSnapshot((s: any) => { uploads = s.docs.map((d: any) => d.data()); fire(); }, () => {});
   return () => { clearTimeout(timer); a?.(); b?.(); };
