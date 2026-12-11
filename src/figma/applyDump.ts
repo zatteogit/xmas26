@@ -1,0 +1,126 @@
+/**
+ * Figma → gioco. Applica a un progetto ciò che Figma ha rilevato come cambiato (il «pacchetto» prodotto dal plugin
+ * o da scripts/figma/diff-content.figma.js): testi e valori delle tavole, variabili del tema, spostamenti nelle scene,
+ * tempi dei filmati. Funzione pura sul progetto che riceve: la usano il comando figma:pull, lo Studio e i test.
+ */
+import { BREAK, apply, entries, figmaText, parsePointer, parseSequence, sequenceText, toHex, type Entry } from './contentMap';
+import { CAMERA, keyTimes, liveClips, motionOf, warp } from './motion';
+
+/** Il progetto come lo vede il rientro: `game` più una mappa id → documento per ogni collezione. */
+export type Bag = { game: any } & Record<string, Record<string, any>>;
+export type Dump = {
+  count?: number;
+  texts?: [string, string][];
+  variables?: Record<string, unknown>;
+  /** Valori già calcolati per un elemento di una scena (assoluti: riapplicarli non cambia nulla). */
+  scenes?: { layout: string; element: string; set: Record<string, number | string> }[];
+  /** Per ogni frame «Motion · …»: durata, istanti dei fotogrammi chiave per livello, sottotitoli. */
+  motions?: { title: string; d: number; nodes: Record<string, number[]>; captions: [number, number, string][] }[];
+};
+export type Change = { collection: string; id: string; notes: string[] };
+export const SEQUENCE = '@game#sequence';
+export const BOARDS: [string, string[]][] = [
+  ['Gioco, messaggi e tema', ['game', 'themes']],
+  ['Scaletta e scene', ['@sequence', 'nodes']],
+  ['Dialoghi e scelte', ['dialogues', 'choices']],
+  ['Prove, quiz e puzzle', ['quizzes', 'puzzles', 'trials']],
+  ['Negozi, oggetti e premi', ['shops', 'rewards', 'items']],
+  ['Persone, tributo, musica e luoghi', ['characters', 'galleries', 'music', 'cities', 'routes']],
+  ['Testi delle scene e sottotitoli', ['layouts', 'timelines']],
+];
+
+/** Tutti i campi esposti sulle tavole, scaletta compresa. */
+export function allEntries(bag: Bag, collections: string[] = BOARDS.flatMap(([, parts]) => parts)): { collection: string; doc: any; entries: Entry[] }[] {
+  const out: { collection: string; doc: any; entries: Entry[] }[] = [], sorted = (c: string) => Object.keys(bag[c] ?? {}).sort().map((id) => bag[c][id]);
+  for (const c of collections) {
+    if (c === '@sequence') {
+      const titles = Object.fromEntries(sorted('nodes').map((n) => [n.id, n.title]));
+      out.push({ collection: c, doc: bag.game, entries: [{ pointer: SEQUENCE, path: ['sequence'], value: sequenceText(bag.game.sequence, titles).replace(/\n/g, BREAK) }] });
+    } else for (const d of c === 'game' ? [bag.game] : sorted(c)) out.push({ collection: c, doc: d, entries: entries(c, d.id, d).filter((e) => !(c === 'game' && e.path[0] === 'sequence')) });
+  }
+  return out;
+}
+
+const short = (s: string) => (s.length > 70 ? s.slice(0, 67) + '…' : s).replace(/\n/g, ' ↵ ');
+const near = (a: number, b: number, eps = 0.002) => Math.abs(a - b) <= eps;
+
+/**
+ * Modifica `bag` sul posto. `parse(collezione, doc)` restituisce il documento con i valori predefiniti dello schema
+ * (serve al motore per ricalcolare dov'erano i fotogrammi chiave). Torna i documenti toccati e ciò che non si è potuto applicare.
+ */
+export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc: any) => any): { changes: Change[]; problems: string[] } {
+  const changes = new Map<string, Change>(), problems: string[] = [];
+  const note = (collection: string, id: string, text: string) => { const k = collection + '/' + id; if (!changes.has(k)) changes.set(k, { collection, id, notes: [] }); changes.get(k)!.notes.push(text); };
+  const docOf = (collection: string, id: string) => (collection === 'game' ? bag.game : bag[collection]?.[id]);
+
+  // 1 · testi e valori delle tavole
+  const expected = allEntries(bag).flatMap((x) => x.entries), current = new Map(expected.map((e) => [e.pointer, figmaText(e.value)])), seen = new Map<string, string>();
+  for (const [name, text] of dump.texts ?? []) {
+    if (!current.has(name)) { problems.push(`${name}: livello che il gioco non conosce (rinominato o rimasto da una versione vecchia)`); continue; }
+    if (seen.has(name) && seen.get(name) !== text) { problems.push(`${name}: due livelli con lo stesso nome e testi diversi`); continue; }
+    seen.set(name, text);
+    if (current.get(name) === text) continue;
+    const p = parsePointer(name)!, d = docOf(p.collection, p.id);
+    if (name === SEQUENCE) {
+      const next = parseSequence(text), unknown = next.filter((id) => !bag.nodes[id]);
+      if (unknown.length) { problems.push(`Scaletta: scene inesistenti → ${unknown.join(', ')}`); continue; }
+      bag.game.sequence = next; note('game', '', `scaletta: ${next.length} scene`); continue;
+    }
+    const r = apply(d, p.path, text);
+    if (r.error) problems.push(`${name}: ${r.error}`); else if (r.changed) note(p.collection, p.id, `${p.path}: «${short(current.get(name)!)}» → «${short(text)}»`);
+  }
+  if (dump.count !== undefined && dump.count !== expected.length) problems.push(`In Figma ci sono ${dump.count} campi, il gioco ne ha ${expected.length}: le tavole vanno rigenerate (figma:push) dopo il rientro.`);
+
+  // 2 · variabili del tema: «colors/accent», «sizes/radius». Se anche il testo sulla tavola è cambiato, vince la variabile.
+  const theme = bag.themes?.default;
+  if (theme) for (const [name, value] of Object.entries(dump.variables ?? {})) {
+    const [group, key] = name.split('/'), old = theme[group]?.[key];
+    if (old === undefined) continue;
+    const next = typeof value === 'number' ? value : value && typeof value === 'object' && 'r' in value ? toHex(value as any) : undefined;
+    if (next === undefined || String(next).toLowerCase() === String(old).toLowerCase()) continue;
+    theme[group][key] = next; note('themes', 'default', `${group}.${key}: ${old} → ${next} (variabile)`);
+  }
+
+  // 3 · scene: posizione, misure, rotazione, opacità e testo di un elemento
+  const SCENE = new Set(['x', 'y', 'width', 'height', 'rotation', 'opacity', 'text']);
+  for (const s of dump.scenes ?? []) {
+    const el = bag.layouts?.[s.layout]?.elements?.find((e: any) => e.id === s.element);
+    if (!el) { problems.push(`Scena ${s.layout}: l'elemento «${s.element}» non c'è più`); continue; }
+    for (const [k, v] of Object.entries(s.set)) {
+      if (!SCENE.has(k) || (k === 'text' ? typeof v !== 'string' : typeof v !== 'number' || !Number.isFinite(v))) { problems.push(`Scena ${s.layout} · ${el.name}: «${k}» non si può riportare`); continue; }
+      const old = el[k] ?? (k === 'opacity' ? 1 : k === 'rotation' ? 0 : undefined);
+      if (old === v || (typeof v === 'number' && typeof old === 'number' && near(old, v, 0.01))) continue;
+      el[k] = v; note('layouts', s.layout, `${el.name} · ${k}: ${typeof old === 'string' ? '«' + short(old) + '»' : old} → ${typeof v === 'string' ? '«' + short(v) + '»' : v}`);
+    }
+  }
+
+  // 4 · filmati: gli stessi fotogrammi chiave, spostati sulla timeline di Figma, spostano inizio e durata dei clip
+  for (const m of dump.motions ?? []) {
+    const tl = Object.values(bag.timelines ?? {}).find((t: any) => t.title === m.title) as any;
+    const scene = tl && Object.values(bag.nodes).find((n: any) => n.timeline === tl.id) as any, layout = scene && bag.layouts[scene.layout];
+    if (!tl || !layout) { problems.push(`Filmato «${m.title}»: nel gioco non c'è una timeline con questo titolo`); continue; }
+    const P = parse('layouts', layout), base = motionOf(P, parse('timelines', tl)), ms = (s: number) => Math.round(s * 1000);
+    const nameOf = (target: string) => (target === CAMERA ? CAMERA : P.elements.find((e: any) => e.id === target)?.name);
+    for (const [name, fields] of Object.entries(base.tracks)) {
+      const before = keyTimes(fields), after = m.nodes[name];
+      if (!after) { problems.push(`Filmato «${m.title}»: il livello «${name}» non ha più fotogrammi chiave, non riportato`); continue; }
+      if (after.length !== before.length) { problems.push(`Filmato «${m.title}» · ${name}: i fotogrammi chiave erano ${before.length}, ora sono ${after.length}. Aggiunte e cancellazioni si fanno nello Studio`); continue; }
+      if (before.every((t, i) => near(t, after[i]))) continue;
+      const w = warp(before, after);
+      for (const c of liveClips(tl)) {
+        if (nameOf(c.target) !== name || c.type === 'caption') continue;
+        const a = c.startMs / 1000, b = a + c.durationMs / 1000, a2 = w(a), b2 = w(b), next: Record<string, number> = { startMs: Math.max(0, ms(a2)), durationMs: Math.max(1, ms(b2 - a2)) };
+        if (c.type === 'show') { if (c.fadeInMs) next.fadeInMs = Math.max(0, ms(w(a + c.fadeInMs / 1000) - a2)); if (c.fadeOutMs) next.fadeOutMs = Math.max(0, ms(b2 - w(b - c.fadeOutMs / 1000))); }
+        for (const [k, v] of Object.entries(next)) if (Math.abs(c[k] - v) > 2) { note('timelines', tl.id, `${name} · ${c.id} · ${k}: ${c[k]} → ${v}`); c[k] = v; }
+      }
+    }
+    const caps = liveClips(tl).filter((c) => c.type === 'caption');
+    if (caps.length !== m.captions.length) problems.push(`Filmato «${m.title}»: i sottotitoli erano ${caps.length}, ora sono ${m.captions.length}. Aggiunte e cancellazioni si fanno nello Studio`);
+    else caps.forEach((c, i) => {
+      const [a, b, text] = m.captions[i], next: Record<string, number | string> = { startMs: ms(a), durationMs: Math.max(1, ms(b - a)), text };
+      for (const [k, v] of Object.entries(next)) if (typeof v === 'string' ? (c[k] ?? '') !== v : Math.abs(c[k] - v) > 2) { note('timelines', tl.id, `sottotitolo ${i + 1} · ${k}: ${typeof v === 'string' ? '«' + short(String(c[k] ?? '')) + '» → «' + short(v) + '»' : c[k] + ' → ' + v}`); c[k] = v; }
+    });
+    if (Math.abs(tl.durationMs - ms(m.d)) > 2) { note('timelines', tl.id, `durata: ${tl.durationMs} → ${ms(m.d)}`); tl.durationMs = ms(m.d); }
+  }
+  return { changes: [...changes.values()], problems };
+}
