@@ -12,6 +12,13 @@
       "y": 540,
       "width": 1920,
       "height": 1080,
+      "rotation": 0,
+      "opacity": 1,
+      "blur": 0,
+      "flipX": false,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "visible": true,
       "locked": true
     },
     {
@@ -19,13 +26,18 @@
       "name": "Cristina P",
       "kind": "image",
       "assetId": "char.cristina-p.pose.posa-1",
-      "x": 860,
-      "y": 815,
+      "x": 858,
+      "y": 821,
       "width": 174,
       "height": 520,
+      "rotation": 0,
+      "opacity": 1,
+      "blur": 0,
+      "flipX": false,
       "anchorX": 0.5,
       "anchorY": 1,
-      "flipX": false
+      "visible": true,
+      "locked": false
     },
     {
       "id": "andrea-s",
@@ -33,12 +45,17 @@
       "kind": "image",
       "assetId": "char.andrea-s.pose.saluto",
       "x": 1090,
-      "y": 815,
+      "y": 820,
       "width": 269,
       "height": 520,
+      "rotation": 0,
+      "opacity": 1,
+      "blur": 0,
+      "flipX": true,
       "anchorX": 0.5,
       "anchorY": 1,
-      "flipX": true
+      "visible": true,
+      "locked": false
     },
     {
       "id": "posto-sinistra",
@@ -49,9 +66,14 @@
       "y": 838,
       "width": 199,
       "height": 640,
+      "rotation": 0,
+      "opacity": 1,
+      "blur": 0,
+      "flipX": false,
       "anchorX": 0.5,
       "anchorY": 1,
-      "flipX": false,
+      "visible": true,
+      "locked": false,
       "role": "dialogo-sinistra"
     },
     {
@@ -63,9 +85,14 @@
       "y": 838,
       "width": 249,
       "height": 640,
+      "rotation": 0,
+      "opacity": 1,
+      "blur": 0,
+      "flipX": false,
       "anchorX": 0.5,
       "anchorY": 1,
-      "flipX": false,
+      "visible": true,
+      "locked": false,
       "role": "dialogo-destra"
     }
   ]
