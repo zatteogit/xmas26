@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export VITE_PUBLIC=1
+exec ./node_modules/.bin/vite --mode figma --port "${PORT:?}" --host "${FIGMA_DEV_SERVER_HOST:-0.0.0.0}" --strictPort

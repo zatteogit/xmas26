@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+VITE_PUBLIC=1 npm run build:studio-demo
+rm -rf dist-studio/music/outrun
+[[ -f dist-studio/index.html ]]
+figma make deploy --build-dir dist-studio
