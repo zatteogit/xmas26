@@ -82,10 +82,13 @@ Fuori dalla guida il joypad fa da tastiera: A conferma, X/Y/B rispondono 1/2/3, 
 
 ### Cambiare musica, voci e volumi
 
-Tutto l'audio è sintetizzato dal gioco: nessun file, nessuna licenza, funziona offline.
+La sintesi Web Audio e i campioni locali della guida EUR funzionano offline. Le fonti dei campioni sono nei crediti della guida.
 
 - **Musiche:** nello Studio, raccolta «Musiche» (`content/music/`). Ogni musica è una base a passi, 16 per battuta: `x` colpo forte, `o` piano, `.` pausa per cassa, rullante e charleston; per basso e melodia il carattere è il grado della scala (`0`–`9`, poi `a`, `b`…), `-` tiene la nota. Gli accordi sono uno per battuta, gradi separati da spazio.
 - **Usare un brano vero:** importa un file audio come asset e sceglilo nel campo «File audio» della musica. Se c'è, suona quello al posto della base.
+- **A piedi:** fermati e usa **E** o **Y** per scendere, parlare con i passanti o risalire. Usa **WASD**, le frecce o la levetta sinistra per camminare. Il segnale azzurro indica l’ultimo tratto verso il luogo della missione.
+- **Cappelli:** in boutique, seleziona un accessorio del reparto Testa per indossarlo o toglierlo. A piedi, **U** o **X** alterna il cappello equipaggiato. Gli outfit si scelgono separatamente.
+- **Radio di bordo:** dopo il prologo scegli nella 500 con **←/→** o con le frecce del gamepad. Conferma con **Invio** o **A**. Durante la guida usa `V` (o `Shift+V` per tornare indietro), `R3` sul joypad (premi la levetta destra) o le frecce nel selettore. Le stazioni sono in `game.json` → Audio → «Stazioni della radio di bordo». Le basi della radio possono essere sostituite nello Studio. [Prompt Suno per l’intero gioco](docs/prompt-suno.md)
 - **Quale musica in quale scena:** `game.json` → Audio → «Musica per tipo di scena». Una singola scena può sceglierne un'altra dal suo campo «Musica».
 - **Voci dei dialoghi:** una nota per sillaba mentre il testo si scrive; l'altezza è nel campo «Voce» del personaggio. Si spengono da `game.json` → Audio.
 - **In presentazione:** `M` toglie l'audio; in pausa (`P`) la musica si abbassa da sola.
@@ -159,4 +162,4 @@ I fondali delle scene e l'auto sono disegnati da `scripts/fondali/genera.mjs` (p
 
 ### Licenze
 
-Dipendenze a runtime: Phaser, React, Zod, Zustand, tutte MIT. I loghi nella pagina «Grafiche» di Figma **non sono usati dal gioco**: le licenze non sono state verificate. La mappa dell'EUR (`bg.eur.mappa`) è disegnata da `scripts/mappa-eur/` con dati © OpenStreetMap contributors (licenza ODbL, https://www.openstreetmap.org/copyright): l'attribuzione va mostrata dove si mostra la mappa. Il font dei titoli è Pricedown (`font/Pricedown Bl.otf`): licenza da verificare; gli altri font in `font/` non sono usati.
+Dipendenze a runtime: Phaser, React, Zod, Zustand, tutte MIT. La guida usa [P2-es TopDownVehicle](https://github.com/pmndrs/p2-es) v1.2.3. Le licenze del motore e di poly-decomp-es sono incluse in `assets/game/licenses/` e nella build offline. I loghi nella pagina «Grafiche» di Figma **non sono usati dal gioco**: le licenze non sono state verificate. La mappa dell'EUR (`bg.eur.mappa`) è disegnata da `scripts/mappa-eur/` con dati © OpenStreetMap contributors (licenza ODbL, https://www.openstreetmap.org/copyright). L’attribuzione e le licenze di materiali e suoni sono in [Crediti EUR](assets/game/licenses/eur.html), accessibili dalla barra di regia. Il font dei titoli è Pricedown (`font/Pricedown Bl.otf`): licenza da verificare; gli altri font in `font/` non sono usati.

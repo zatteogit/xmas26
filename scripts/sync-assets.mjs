@@ -31,7 +31,8 @@ const previous = await readJson(MANIFEST, { assets: {} });
 if (existsSync(INBOX)) for (const f of await readdir(INBOX)) {
   if (f.startsWith('.')) continue;
   const id = path.parse(f).name;
-  const role = id.endsWith('.mappa') ? 'map' : id.startsWith('bg.') ? 'background' : id.includes('.pose.') ? 'pose' : id.endsWith('.avatar') ? 'avatar' : 'prop';
+  const fixedCanvas = /^char\.[^.]+\.(box\.|bici$)/.test(id) || id === 'prop.guantoni' || id.startsWith('vehicle.gp-');
+  const role = fixedCanvas ? 'sprite' : id.endsWith('.mappa') ? 'map' : id.startsWith('bg.') ? 'background' : id.includes('.pose.') ? 'pose' : id.endsWith('.avatar') ? 'avatar' : 'prop';
   jobs.set(id, { id, src: path.join(INBOX, f), role, status: previous.assets[id]?.status === 'approvato' ? 'approvato' : 'da-sistemare', source: { type: 'local', origin: `assets/sorgenti-gioco/inbox/${f}` } });
 }
 

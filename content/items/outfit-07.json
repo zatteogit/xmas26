@@ -2,13 +2,20 @@
   "id": "outfit-07",
   "name": "Canotta e cappellino al contrario",
   "description": "La visiera guarda indietro, lui avanti.",
-  "icon": "outfit.luigi.pose.07",
+  "icon": "outfit.luigi.pose.07.senza-cappello",
   "kind": "vestito",
   "slot": "Outfit",
-  "look": "outfit.luigi.pose.07",
+  "look": "outfit.luigi.pose.07.senza-cappello",
   "head": {
-    "x": 0.613,
+    "x": 0.603,
     "y": 0,
-    "w": 0.375
+    "w": 0.312
+  },
+  "walkLook": {
+    "top": "#263341",
+    "trousers": "#283944",
+    "trim": "#edc267",
+    "pattern": "stripe",
+    "glasses": true
   }
 }

@@ -96,6 +96,7 @@
     }
   ],
   "destinationLabel": "Palazzo dei Congressi",
+  "walkIn": { "label": "Ingresso del Palazzo dei Congressi", "toward": { "x": 1070, "y": 447 } },
   "pickups": [
     {
       "id": "c1",

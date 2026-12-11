@@ -11,6 +11,7 @@ export type RunnerState = {
   mode: Mode;
   paused: boolean;
   muted: boolean;
+  driveCoachSeen?: boolean;
   autopilot: boolean;
   ended: boolean;
 };
@@ -75,5 +76,9 @@ export class StoryRunner {
   }
   tick(dtSec: number) { if (!this.state.paused && !this.state.ended) this.store.setState({ game: { ...this.state.game, elapsedSec: this.state.game.elapsedSec + dtSec } }); }
   setMode(mode: Mode) { this.set({ mode, autopilot: mode !== 'play' }); }
+  setRadio(music: string | null) {
+    if (music !== this.state.game.radio) this.set({ game: { ...this.state.game, radio: music } });
+  }
+  finishDriveCoach() { this.set({ driveCoachSeen: true }); }
   toggle(key: 'paused' | 'muted' | 'autopilot') { this.set({ [key]: !this.state[key] } as Partial<RunnerState>); }
 }

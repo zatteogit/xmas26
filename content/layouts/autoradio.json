@@ -1,0 +1,18 @@
+{
+  "id": "autoradio",
+  "title": "Interno della Cinquecento",
+  "background": "#211c22",
+  "elements": [
+    {
+      "id": "abitacolo",
+      "name": "Abitacolo della 500 F",
+      "kind": "image",
+      "assetId": "bg.autoradio-500",
+      "x": 960,
+      "y": 540,
+      "width": 1920,
+      "height": 1080,
+      "locked": true
+    }
+  ]
+}

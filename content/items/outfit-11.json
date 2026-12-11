@@ -7,8 +7,16 @@
   "slot": "Outfit",
   "look": "outfit.luigi.pose.11",
   "head": {
-    "x": 0.524,
+    "x": 0.526,
     "y": 0,
-    "w": 0.265
+    "w": 0.271
+  },
+  "walkLook": {
+    "top": "#c7d7be",
+    "trousers": "#a58664",
+    "trim": "#e58b93",
+    "pattern": "floral",
+    "shorts": true,
+    "glasses": true
   }
 }

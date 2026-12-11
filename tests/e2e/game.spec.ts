@@ -36,7 +36,13 @@ test('Show: missione Copy a mano, errore non bloccante, acquisto e regia', async
   expect((await game(page)).elapsedSec).toBe(t0);
   await page.getByTestId('dir-pause').click();
   await page.getByTestId('dir-skip').click();
+  expect(await node(page)).toBe('autoradio');
+  await expect(page.getByTestId('radio-display')).toContainText('Radio Aò!');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByTestId('radio-display')).toContainText('Raccordo e Rallento');
+  await page.getByTestId('radio-start').click();
   expect(await node(page)).toBe('copy-guida');
+  await expect(page.getByTestId('drive-station')).toContainText('Raccordo e Rallento');
   await expect(page.getByTestId('mission-banner')).toContainText('GG Copy');
 
   // Guida: l'arrivo è garantito; acceleriamo.
@@ -52,8 +58,7 @@ test('Show: missione Copy a mano, errore non bloccante, acquisto e regia', async
   const xp = (await game(page)).xp;
   await page.getByTestId('dialogue-next').click(); await page.getByTestId('dialogue-next').click();
   await page.getByTestId('dialogue-next').click();
-  await page.keyboard.press('ArrowDown'); await expect(page.locator('.vn-choice.on')).toHaveAttribute('data-testid', 'choice-conta');
-  await page.keyboard.press('Enter');
+  await page.getByTestId('choice-conta').click();
   await expect(page.getByTestId('choice-reply')).toContainText('Quarantatré');
   for (let i = 0; i < 12 && (await node(page)) === 'copy-dialogo'; i++) await page.locator('.vn-box').click();
   expect(await node(page)).toBe('copy-quiz');
@@ -79,7 +84,7 @@ test('Show: missione Copy a mano, errore non bloccante, acquisto e regia', async
   expect((await game(page)).completedMissions).toEqual(['copy']);
 
   // Checkpoint: si torna al dialogo con lo stato di allora.
-  await page.getByTestId('dir-checkpoint').selectOption({ index: 2 });
+  await page.getByTestId('dir-checkpoint').selectOption({ label: '4. Copy · Incontro' });
   expect(await node(page)).toBe('copy-dialogo');
   expect((await game(page)).completedMissions).toEqual([]);
   expect(problems).toEqual([]);
@@ -162,7 +167,10 @@ test('Guida libera: si guida a mano, si urta senza bloccarsi, il GPS porta comun
   await expect(drive).toBeVisible(); await page.waitForTimeout(1200);
   const start = await pos(); expect(start.kmh).toBe(0);
   await page.keyboard.down('ArrowUp'); await page.waitForTimeout(2000);
-  const moving = await pos(); expect(moving.kmh).toBeGreaterThan(40); expect(moving.y).toBeLessThan(start.y - 20);
+  const moving = await pos();
+  expect(moving.kmh).toBeGreaterThan(7);
+  expect(moving.kmh).toBeLessThan(20);
+  expect(moving.y).toBeLessThan(start.y);
   await page.keyboard.down('ArrowRight'); await page.waitForTimeout(4000); await page.keyboard.up('ArrowRight'); await page.keyboard.up('ArrowUp');
   expect(await node(page)).toBe('copy-guida'); // nessun traino in Play: decide chi gioca
   expect((await pos()).x).not.toBe(start.x);
@@ -171,14 +179,28 @@ test('Guida libera: si guida a mano, si urta senza bloccarsi, il GPS porta comun
   await page.goto('/?mode=play&from=copy-guida');
   await expect(drive).toBeVisible(); await page.waitForTimeout(1500);
   await page.keyboard.press('e'); await expect(drive).toHaveAttribute('data-foot', 'true');
-  await page.evaluate(() => { const s = (window as any).__drive; const n = s.npcs.find((x: any) => x.kind === 'bus'); s.x = n.x + 6; s.y = n.y + 6; });
+  await page.evaluate(() => { const s = (window as any).__drive; const n = s.npcs.find((x: any) => x.kind === 'bus'); n.speed = n.cruise = 0; s.x = n.x + 6; s.y = n.y + 6; });
   await expect(page.locator('.drive-prompt')).toContainText('Prendi in prestito');
   await page.getByTestId('drive-action').click(); await expect(drive).toHaveAttribute('data-foot', 'false');
   await expect(page.locator('.stars i.on')).toHaveCount(1);
   const taken = await pos();
-  await page.keyboard.down('ArrowUp'); await page.waitForTimeout(1200);
-  const rolling = await pos(); await page.keyboard.up('ArrowUp');
-  expect(Math.hypot(rolling.x - taken.x, rolling.y - taken.y)).toBeGreaterThan(5);
+  await page.keyboard.down('ArrowUp');
+  await expect.poll(async () => {
+    const rolling = await pos();
+    return Math.hypot(rolling.x - taken.x, rolling.y - taken.y);
+  }).toBeGreaterThan(2);
+  await page.keyboard.up('ArrowUp');
+
+  // Un arrivo a piedi non scatta passando sul segnale in auto.
+  await page.evaluate(() => {
+    const s = (window as any).__drive;
+    s.x = s.footGoal.x; s.y = s.footGoal.y; s.vx = 0; s.vy = 0;
+  });
+  await expect(page.getByTestId('drive-nav')).toHaveAttribute('data-kind', 'park');
+  expect(await node(page)).toBe('copy-guida');
+  await page.keyboard.press('e');
+  await expect(drive).toHaveAttribute('data-foot', 'true');
+  await expect.poll(() => node(page)).toBe('copy-dialogo');
 
   // Show con il volante in mano e senza toccare nulla: il GPS prende il controllo e si arriva entro il margine.
   await page.goto('/?mode=show&from=copy-guida&speed=3');
@@ -266,7 +288,7 @@ test('La sfida di Daniele: persa a mani ferme non blocca, in Autoplay si vince e
   expect(problems).toEqual([]);
 });
 
-test('Boutique: senza cappello di Babbo Natale non si esce, gli abiti cambiano la figura', async ({ page }) => {
+test('Boutique: i cappelli si prendono e si tolgono indipendentemente dagli outfit', async ({ page }) => {
   const problems = watch(page);
   await page.goto('/?mode=play&from=social-shop'); await expect(page.getByTestId('shop')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -276,6 +298,18 @@ test('Boutique: senza cappello di Babbo Natale non si esce, gli abiti cambiano l
   await page.getByTestId('buy-cappello-natale').click();
   await expect(page.getByTestId('fitting')).toHaveAttribute('data-hat', 'on');
   expect((await game(page)).wear.Testa).toBe('cappello-natale');
+  // Click una seconda volta: resta nello zaino e il manichino mostra il capo realmente indossato.
+  await page.getByTestId('buy-cappello-natale').click();
+  await expect(page.getByTestId('fitting')).toHaveAttribute('data-hat', 'off');
+  expect((await game(page)).inventory['cappello-natale']).toBe(1);
+  await page.getByTestId('buy-cappellino-blu').click();
+  await expect(page.getByTestId('fitting')).toHaveAttribute('data-hat', 'on');
+  expect((await game(page)).wear.Testa).toBe('cappellino-blu');
+  // Si può passare da un cappello all'altro e toglierlo con il comando Indossa/Togli.
+  await page.getByTestId('buy-cappello-natale').click();
+  expect((await game(page)).wear.Testa).toBe('cappello-natale');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('fitting')).toHaveAttribute('data-hat', 'off');
   // Reparto abiti: quello gratuito si compra e si indossa in un colpo, e la figura cambia.
   await page.keyboard.press('Tab');
   await page.getByTestId('buy-outfit-01').click();

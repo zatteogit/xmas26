@@ -26,6 +26,7 @@ export const Effect = z.discriminatedUnion('type', [
   z.object({ type: z.literal('completeMission'), mission: z.string().meta(title('Missione')) }),
   z.object({ type: z.literal('installPart'), slot: z.string().meta(title('Posto sull’auto')), item: ref('items', 'Ricambio') }),
   z.object({ type: z.literal('wear'), slot: z.string().meta(title('Dove si indossa (Outfit, Testa…)')), item: ref('items', 'Capo') }),
+  z.object({ type: z.literal('unwear'), slot: z.string().meta(title('Da dove toglierlo')), item: ref('items', 'Capo da togliere') }),
 ]);
 export type Effect = z.infer<typeof Effect>;
 
@@ -47,7 +48,7 @@ export type CarStat = (typeof CAR_STATS)[number];
 const CAR_STAT_TITLES: Record<CarStat, string> = { topSpeed: 'Velocità', acceleration: 'Ripresa', steering: 'Sterzo', grip: 'Tenuta', suspension: 'Sospensioni', style: 'Stile' };
 
 /* ---------- Grafo: nodi ---------- */
-export const NODE_TYPES = ['cutscene', 'drive', 'dialogue', 'quiz', 'puzzle', 'choice', 'shop', 'reward', 'gallery', 'trial', 'end'] as const;
+export const NODE_TYPES = ['cutscene', 'radio', 'drive', 'dialogue', 'quiz', 'puzzle', 'choice', 'shop', 'reward', 'gallery', 'trial', 'end'] as const;
 export type NodeType = (typeof NODE_TYPES)[number];
 /** Collezione a cui punta `content` per ciascun tipo di nodo. */
 export const NODE_CONTENT: Partial<Record<NodeType, CollectionName>> = {
@@ -286,6 +287,7 @@ export const Trial = z.object({
       character: ref('characters', 'Chi guida').optional(),
       name: z.string().default('').meta(title('Nome sul cartellino (vuoto = quello del personaggio)')),
       color: color('Colore dell’auto').default('#ff3d81'),
+      vehicle: asset('Auto dell’avversario, vista dall’alto col muso a destra').optional(),
       pace: z.number().min(0.5).max(1.2).default(0.9).meta({ title: 'Passo (1 = veloce quanto chi gioca al massimo)', step: 0.01 }),
     })).min(1).max(5).default([{ id: 'r1', name: 'Rivale', color: '#ff3d81', pace: 0.9 }]).meta(title('Avversari (il primo è quello che si può guidare dal vivo)')),
     challenges: z.array(z.object({
@@ -370,7 +372,7 @@ export const Shop = z.object({
   greeting: longText('Saluto').default(''),
   kind: z.enum(['negozio', 'garage', 'boutique']).default('negozio').meta(title('Tipo: negozio · garage (mostra l’auto, i posti e le prestazioni) · boutique (mostra chi gioca con gli abiti addosso)')),
   model: ref('characters', 'Boutique: chi prova gli abiti').optional(),
-  required: z.array(ref('items', 'Capo')).default([]).meta(title('Non si esce senza avere addosso questi capi')),
+  required: z.array(ref('items', 'Capo')).default([]).meta(title('Capi da ritirare prima di uscire')),
   requiredText: z.string().default('').meta(title('Cosa dice il negoziante a chi prova a uscire senza')),
   vehicle: asset('Auto mostrata nel garage').optional(),
   entries: z.array(z.object({
@@ -409,6 +411,14 @@ export const Item = z.object({
   slot: z.string().optional().meta(title('Ricambi: posto sull’auto (Motore, Gomme…). Vestiti: dove si indossa (Outfit, Testa…). Uno solo per posto')),
   aisle: z.string().optional().meta(title('Reparto del negozio in cui compare (vuoto = automatico)')),
   look: asset('Vestiti: la figura intera con l’abito addosso (sostituisce le pose di chi lo indossa)').optional(),
+  walkLook: z.object({
+    top: z.string().regex(/^#[0-9a-fA-F]{6}$/).meta(title('Colore della parte superiore')),
+    trousers: z.string().regex(/^#[0-9a-fA-F]{6}$/).meta(title('Colore dei pantaloni')),
+    trim: z.string().regex(/^#[0-9a-fA-F]{6}$/).meta(title('Colore dei dettagli')),
+    pattern: z.enum(['plain', 'floral', 'stripe', 'camo', 'check', 'baroque']).default('plain'),
+    shorts: z.boolean().default(false), glasses: z.boolean().default(false),
+  }).optional().meta(title('Outfit in pianta')),
+  walkHat: z.enum(['santa', 'cap']).optional().meta(title('Cappello in pianta')),
   overlay: asset('Vestiti: grafica da appoggiare sulla testa (cappelli)').optional(),
   head: Head.optional().meta(title('Vestiti: dove sta la testa nella figura intera')),
   fit: z.object({
@@ -494,6 +504,8 @@ export const City = z.object({
     lamps: z.number().min(0).max(400).default(0).meta(title('Lampioni lungo le strade: distanza tra uno e l’altro (px della mappa; 0 = nessuno)')),
     lampColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#ffc56b').meta(title('Colore dei lampioni (#hex)')),
     glow: z.number().min(0).max(1).default(0).meta({ title: 'Bagliore di fari, lampioni e insegne (0 = spento)', step: 0.05 }),
+    relief: z.number().min(0).max(1).default(0).meta({ title: 'Rilievo e riflessi sull’asfalto (0 = spento)', step: 0.05 }),
+    vectorMap: z.boolean().default(false).meta(title('Mappa vettoriale EUR')),
   }).prefault({}).meta(title('Aspetto della guida')),
   handling: z.object({
     topSpeed: z.number().min(0.3).max(2).default(0.85).meta({ title: 'Velocità massima (1 = normale)', step: 0.05 }),
@@ -513,22 +525,30 @@ export const City = z.object({
     doubleParked: z.number().int().min(0).max(30).default(0).meta(title('Auto in doppia fila lungo il percorso')),
     potholes: z.number().int().min(0).max(40).default(0).meta(title('Buche lungo il percorso')),
     wardens: z.number().int().min(0).max(10).default(0).meta(title('Vigili lungo il percorso')),
+    pedestrians: z.number().int().min(0).max(30).default(0).meta(title('Pedoni lungo il percorso')),
     hints: z.object({
       exit: z.string().default('Scendi').meta(title('Tasto: scendere')),
       enter: z.string().default('Sali').meta(title('Tasto: risalire')),
       steal: z.string().default('Prendi in prestito').meta(title('Tasto: prendere l’auto di un altro')),
       horn: z.string().default('Clacson').meta(title('Tasto: clacson')),
+      talk: z.string().default('Parla').meta(title('Tasto: parlare con un pedone')),
     }).prefault({}).meta(title('Scritte dei tasti')),
+    cameos: z.array(z.object({
+      character: ref('characters', 'Avatar'),
+      line: z.string().min(1).meta(title('Battuta in romanesco')),
+    })).default([]).meta(title('Reazioni degli avatar nel traffico')),
     lines: z.object({
       pothole: z.array(z.string()).default([]).meta(title('Quando si prende una buca')),
       doubleParked: z.array(z.string()).default([]).meta(title('Quando si urta un’auto in doppia fila')),
       scooter: z.array(z.string()).default([]).meta(title('Quando si urta un motorino')),
       bus: z.array(z.string()).default([]).meta(title('Quando si urta un autobus')),
       warden: z.array(z.string()).default([]).meta(title('Quando un vigile fischia')),
+      traffic: z.array(z.string()).default([]).meta(title('Quando un automobilista protesta')),
       carjack: z.array(z.string()).default([]).meta(title('Cosa grida chi resta a piedi')),
       horn: z.array(z.string()).default([]).meta(title('Clacson')),
       exit: z.array(z.string()).default([]).meta(title('Quando si scende')),
       arrive: z.array(z.string()).default([]).meta(title('All’arrivo')),
+      pedestrian: z.array(z.string()).default([]).meta(title('Risposte dei pedoni')),
     }).prefault({}).meta(title('Battute di strada')),
   }).prefault({}).meta(title('Vita di strada: a piedi, auto degli altri, traffico')),
   buildings: z.boolean().default(true).meta(title('Genera i palazzi attorno alle strade')),
@@ -551,6 +571,10 @@ export const Route = z.object({
   durationSec: z.number().min(5).meta(title('Durata (s)')),
   points: z.array(Pt).min(2).meta(title('Percorso GPS (dalla partenza alla destinazione)')),
   destinationLabel: z.string().default('').meta(title('Nome della destinazione')),
+  walkIn: z.object({
+    label: z.string().min(1).meta(title('Dove andare a piedi')),
+    toward: Pt.meta(title('Punto di riferimento verso cui andare')),
+  }).optional().meta(title('Ultimo tratto a piedi')),
   pickups: z.array(z.object({
     id: Id,
     at: z.number().min(0).max(1).meta({ title: 'Posizione (0–1)', step: 0.01 }),
@@ -613,7 +637,7 @@ export const Game = z.object({
     parts: z.string().default('Ricambi').meta(title('Nome del reparto dei ricambi (quando sono pochi stanno tutti insieme)')),
     labels: z.object({
       buy: z.string().default('Compra'), fit: z.string().default('Monta'), buyFit: z.string().default('Compra e monta'), fitted: z.string().default('Montato'),
-      owned: z.string().default('Ne hai'), soldOut: z.string().default('Esaurito'), locked: z.string().default('Bloccato'), sell: z.string().default('Vendi'), exit: z.string().default('Esci'), aisle: z.string().default('Reparto'), wallet: z.string().default('Portafoglio'), fittedNow: z.string().default('Montato adesso'), empty: z.string().default('Posto libero'), price: z.string().default('Prezzo'), free: z.string().default('Gratis'), wear: z.string().default('Indossa'), buyWear: z.string().default('Compra e indossa'), worn: z.string().default('Addosso'), wornNow: z.string().default('Addosso adesso'), must: z.string().default('Da indossare'), nothing: z.string().default('Niente'), credits: z.string().default('crediti'), discount: z.string().default('sui prezzi'), pickup: z.string().default('crediti alla guida'),
+      owned: z.string().default('Ne hai'), soldOut: z.string().default('Esaurito'), locked: z.string().default('Bloccato'), sell: z.string().default('Vendi'), exit: z.string().default('Esci'), aisle: z.string().default('Reparto'), wallet: z.string().default('Portafoglio'), fittedNow: z.string().default('Montato adesso'), empty: z.string().default('Posto libero'), price: z.string().default('Prezzo'), free: z.string().default('Gratis'), wear: z.string().default('Indossa'), unwear: z.string().default('Togli'), buyWear: z.string().default('Compra e indossa'), worn: z.string().default('Addosso'), wornNow: z.string().default('Addosso adesso'), must: z.string().default('Da indossare'), nothing: z.string().default('Niente'), credits: z.string().default('crediti'), discount: z.string().default('sui prezzi'), pickup: z.string().default('crediti alla guida'),
     }).prefault({}).meta(title('Scritte dei tasti')),
   }).prefault({}).meta(title('Negozi e garage: nomi e scritte')),
   trials: z.object({
@@ -635,6 +659,15 @@ export const Game = z.object({
     sfxVolume: z.number().min(0).max(1).default(1).meta(title('Volume effetti')),
     voices: z.boolean().default(true).meta(title('Voce dei personaggi nei dialoghi')),
     title: ref('music', 'Musica della schermata iniziale').optional(),
+    radio: z.array(z.object({
+      label: z.string().min(1).meta(title('Nome della stazione')),
+      frequency: z.string().optional().meta(title('Frequenza mostrata sul display')),
+      music: ref('music', 'Brano della stazione'),
+    })).default([]).meta(title('Stazioni della radio di bordo')),
+    tuner: z.object({
+      title: z.string().default('Sintonizza la 500').meta(title('Titolo della scena')),
+      start: z.string().default('Metti in moto').meta(title('Pulsante di conferma')),
+    }).prefault({}).meta(title('Scena dell’autoradio')),
     scenes: z.record(z.string(), z.string()).default({}).meta(title('Musica per tipo di scena (tipo → musica)')),
   }).prefault({}).meta(title('Audio')),
   missions: z.array(z.object({ id: Id, title: z.string().meta(title('Titolo')), subtitle: z.string().default('').meta(title('Sottotitolo')), place: z.string().default('').meta(title('Luogo')) })).default([]).meta(title('Missioni')),

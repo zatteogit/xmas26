@@ -2,13 +2,20 @@
   "id": "outfit-03",
   "name": "Canotta 06 e mimetici",
   "description": "Il numero è 06. Il prefisso anche.",
-  "icon": "outfit.luigi.pose.03",
+  "icon": "outfit.luigi.pose.03.senza-cappello",
   "kind": "vestito",
   "slot": "Outfit",
-  "look": "outfit.luigi.pose.03",
+  "look": "outfit.luigi.pose.03.senza-cappello",
   "head": {
-    "x": 0.506,
+    "x": 0.501,
     "y": 0,
-    "w": 0.374
+    "w": 0.354
+  },
+  "walkLook": {
+    "top": "#24573f",
+    "trousers": "#55503a",
+    "trim": "#eac587",
+    "pattern": "camo",
+    "glasses": true
   }
 }

@@ -16,14 +16,15 @@ type Phase = 'rest' | 'windup' | 'strike' | 'open' | 'hit' | 'floor';
 
 export function boxSim(cfg: StageProps['trial']['boxing']) {
   const s = { t: 0, phase: 'rest' as Phase, until: cfg.restMs + 600, n: 0, move: cfg.pattern[0] as BoxMove, energy: cfg.rivalEnergy, hearts: cfg.hearts, stars: 0, landed: 0, taken: 0, falls: 0,
-    guard: undefined as Guard | undefined, guardAt: -9999, lock: 0, lastPunch: -9999, punchHand: 'l' as 'l' | 'r', combo: 0, flash: '' as '' | 'hit' | 'ouch' | 'blocked' | 'perfect', flashAt: -9999, over: false, won: false, taunt: -1 };
+    guard: undefined as Guard | undefined, guardAt: -9999, read: false, windupMs: cfg.windupMs, lock: 0, lastPunch: -9999, punchHand: 'l' as 'l' | 'r', combo: 0, flash: '' as '' | 'hit' | 'ouch' | 'blocked' | 'perfect', flashAt: -9999, over: false, won: false, taunt: -1 };
   const speed = () => Math.max(0.6, 0.93 ** Math.floor(s.n / cfg.pattern.length)); // a ogni giro della sequenza va un po' più svelto
   const flash = (f: typeof s.flash) => { s.flash = f; s.flashAt = s.t; };
   const end = () => { s.over = true; s.won = s.energy <= 0 || (s.falls === 0 && s.landed >= Math.ceil(cfg.rivalEnergy / 2)); };
   return {
     s,
-    /** Schivata o parata: vale per un attimo, poi bisogna rifarla. */
-    evade(g: Guard) { if (s.over || s.t < s.lock || s.phase === 'floor') return; s.guard = g; s.guardAt = s.t; s.lock = s.t + 260; },
+    /** La difesa scelta resta valida per il colpo annunciato. */
+    evade(g: Guard) { if (s.over || s.t < s.lock || s.phase === 'floor') return; s.guard = g; s.guardAt = s.t; s.lock = s.t + 260;
+      if (s.phase === 'windup') s.read = g === ANSWER[s.move]; },
     punch(power = false): 'hit' | 'blocked' | 'none' {
       if (s.over || s.t < s.lock || s.phase === 'floor' || s.t - s.lastPunch < 170) return 'none';
       if (power && s.stars < 1) return 'none';
@@ -41,10 +42,9 @@ export function boxSim(cfg: StageProps['trial']['boxing']) {
       if (s.t < s.until) return;
       if (s.phase === 'rest' || s.phase === 'open' || s.phase === 'hit' || s.phase === 'floor') {
         if (s.phase === 'floor') s.hearts = cfg.hearts;
-        s.move = cfg.pattern[s.n % cfg.pattern.length]; s.n++; s.phase = 'windup'; s.until = s.t + cfg.windupMs * speed(); s.combo = 0;
+        s.move = cfg.pattern[s.n % cfg.pattern.length]; s.n++; s.phase = 'windup'; s.read = false; s.windupMs = cfg.windupMs * speed(); s.until = s.t + s.windupMs; s.combo = 0;
       } else if (s.phase === 'windup') {
-        const fresh = s.t - s.guardAt < 520, ok = fresh && s.guard === ANSWER[s.move];
-        if (ok) {
+        if (s.read) {
           if (s.t - s.guardAt < 230) { s.stars = Math.min(3, s.stars + 1); flash('perfect'); } // schivata all'ultimo: una stella
           s.phase = 'open'; s.until = s.t + cfg.openMs;
         } else {
@@ -61,8 +61,8 @@ export function Boxing({ project, trial, auto, paused, finish }: StageProps) {
   const sim = useRef<ReturnType<typeof boxSim>>(undefined); sim.current ??= boxSim(cfg);
   const done = useRef(false); const rang = useRef(false);
   const s = sim.current.s;
-  const evade = (g: Guard) => { sim.current!.evade(g); sfx('swish'); };
-  const punch = (power = false) => { const r = sim.current!.punch(power); if (r === 'hit') sfx('punch'); else if (r === 'blocked') sfx('click'); };
+  const evade = (g: Guard) => { if (paused || auto) return; sim.current!.evade(g); sfx('swish'); };
+  const punch = (power = false) => { if (paused || auto) return; const r = sim.current!.punch(power); if (r === 'hit') sfx('punch'); else if (r === 'blocked') sfx('click'); };
   usePad((b, down) => {
     if (!down) return;
     if (b === 'left' || b === 'lb' || b === 'lt') evade('left'); else if (b === 'right' || b === 'rb' || b === 'rt') evade('right'); else if (b === 'down' || b === 'b') evade('block');
@@ -86,8 +86,12 @@ export function Boxing({ project, trial, auto, paused, finish }: StageProps) {
   const who = trial.challenger ? project.characters[trial.challenger] : undefined;
   const pose = who ? who.poses[trial.challengerPose ?? ''] ?? who.poses[who.defaultPose] : undefined;
   const P = cfg.sprites;
-  const figure = s.phase === 'windup' ? P[s.move] : s.phase === 'open' ? P.scoperto : s.phase === 'hit' ? P.colpo : s.phase === 'floor' ? P.colpo : P.guardia;
   const recent = (ms: number) => s.t - s.flashAt < ms;
+  const figure = s.phase === 'windup' ? P[s.move]
+    : s.phase === 'open' ? (s.flash === 'hit' && recent(220) ? P.colpito ?? P.scoperto : P.scoperto)
+    : s.phase === 'hit' || s.phase === 'floor' ? P.colpo : P.guardia;
+  const figureUrl = assetUrl(project, figure);
+  const rivalUrl = figureUrl ?? assetUrl(project, pose);
   const dodging = s.t - s.guardAt < 320 ? s.guard : undefined;
   const cue = s.phase === 'windup' ? ANSWER[s.move] : undefined;
   const left = Math.max(0, cfg.durationSec - s.t / 1000);
@@ -95,20 +99,24 @@ export function Boxing({ project, trial, auto, paused, finish }: StageProps) {
   const bg = assetUrl(project, cfg.background), gloves = assetUrl(project, cfg.gloves);
   return (
     <div className={`boxing phase-${s.phase} ${dodging ? `dodge-${dodging}` : ''} ${recent(220) ? `flash-${s.flash}` : ''}`} data-testid="trial-boxing" data-phase={s.phase} data-move={s.move} data-energy={s.energy} data-hearts={s.hearts}>
-      <div className="ring" style={bg ? { backgroundImage: `url("${bg}")` } : undefined}><i /><i /><i /></div>
+      <div className={bg ? "ring with-art" : "ring"} style={bg ? { backgroundImage: `url("${bg}")` } : undefined}>{!bg && <><i /><i /><i /></>}</div>
       <div className="box-world">
-        <div className={`rival move-${s.phase === 'windup' ? s.move : 'none'}`}>
-          {(assetUrl(project, figure) ?? assetUrl(project, pose)) && <img src={assetUrl(project, figure) ?? assetUrl(project, pose)} alt="" />}
-          {!assetUrl(project, figure) && <><b className="glove l" /><b className="glove r" /></>}
+        <div className={`rival move-${s.phase === 'windup' && !figureUrl ? s.move : 'none'}`}>
+          {rivalUrl && <img src={rivalUrl} alt="" />}
+          {!figureUrl && <><b className="glove l" /><b className="glove r" /></>}
           {s.phase === 'open' && <span className="dizzy">✦ ✦ ✦</span>}
         </div>
       </div>
-      {cue && <div className={`cue cue-${cue}`} key={s.n}><Glyph pad={cue === 'left' ? 'left' : cue === 'right' ? 'right' : 'b'} kbd={cue === 'left' ? '◀' : cue === 'right' ? '▶' : '▼'} /><b>{cue === 'block' ? T.block : T.dodge}</b><i style={{ animationDuration: `${Math.max(0, s.until - s.t)}ms` }} /></div>}
-      {s.phase === 'open' && <div className="cue cue-open" key={`o${s.n}`}><Glyph pad="a" kbd="Spazio" /><b>{T.open}</b></div>}
+      {cue && <button type="button" onClick={() => evade(cue)} className={`cue cue-${cue} ${s.read ? 'defended' : ''}`} key={s.n}>
+        <Glyph pad={cue === 'block' ? 'b' : cue} kbd={cue === 'left' ? '◀' : cue === 'right' ? '▶' : '▼'} />
+        <b>{s.read ? 'Pronto' : cue === 'block' ? T.block : T.dodge}</b>
+        <i style={{ transform: `scaleX(${Math.max(0, (s.until - s.t) / s.windupMs)})` }} />
+      </button>}
+      {s.phase === 'open' && <button type="button" onClick={() => punch()} className="cue cue-open" key={`o${s.n}`}><Glyph pad="a" kbd="Spazio" /><b>{T.open}</b></button>}
       {s.phase === 'floor' && <div className="floor-card"><b>{T.down}</b>{taunt && <span>{taunt}</span>}</div>}
       {recent(500) && s.flash === 'perfect' && <div className="pop star" key={s.flashAt}>★</div>}
-      {recent(350) && s.flash === 'hit' && <div className="pop" key={s.flashAt}>{s.combo > 1 ? `×${s.combo}` : ''}</div>}
-      <div className={`my-gloves ${s.t - s.lastPunch < 140 ? `jab-${s.punchHand}` : ''} ${dodging === 'block' ? 'guard' : ''}`} style={gloves ? { backgroundImage: `url("${gloves}")` } as CSSProperties : undefined}>{!gloves && <><b /><b /></>}</div>
+      {recent(350) && s.flash === 'hit' && <div className="pop" key={s.flashAt}>{s.combo > 1 ? `×${s.combo}` : 'A segno!'}</div>}
+      <div className={`my-gloves ${s.t - s.lastPunch < 140 ? `jab-${s.punchHand}` : ''} ${dodging === 'block' ? 'guard' : ''}`} style={gloves ? { '--glove-art': `url("${gloves}")` } as CSSProperties : undefined}>{gloves ? <><span /><span /></> : <><b /><b /></>}</div>
       <div className="box-hud">
         <div className="side me"><span className="hearts">{Array.from({ length: cfg.hearts }, (_, i) => <i key={i} className={i < s.hearts ? 'on' : ''}>♥</i>)}</span><span className="stars">{[0, 1, 2].map((i) => <i key={i} className={i < s.stars ? 'on' : ''}>★</i>)}</span></div>
         <div className="clock"><small>{T.round}</small><b>{Math.ceil(left)}</b></div>

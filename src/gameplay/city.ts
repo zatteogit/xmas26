@@ -88,10 +88,10 @@ export function buildCity(route: Route, def: CityDef, canvas: { width: number; h
   return { def, width, height, roadWidth, landmarks, areas, main, mainLength, roads, buildings, trees, roadDist };
 }
 
-export const ROAD = 1, WATER = 2, SOLID = 3;
+export const ROAD = 1, WATER = 2, SOLID = 3, CURB = 4;
 /** Legge strade e acqua dai colori della mappa: chiaro e poco colorato è strada, molto più blu che rosso è acqua, i colori elencati sono edifici. Un valore per pixel. */
 export function groundMask(rgba: ArrayLike<number>, w: number, h: number, d: CityDef['detect']): Uint8Array {
-  const road = new Uint8Array(w * h), out = new Uint8Array(w * h);
+  const out = new Uint8Array(w * h), road = d.tolerance ? new Uint8Array(w * h) : out;
   const solid = d.solid.map((c) => [1, 3, 5].map((k) => parseInt(c.slice(k, k + 2), 16)));
   for (let i = 0; i < w * h; i++) {
     const r = rgba[i * 4], g = rgba[i * 4 + 1], b = rgba[i * 4 + 2], lo = Math.min(r, g, b);
@@ -100,7 +100,9 @@ export function groundMask(rgba: ArrayLike<number>, w: number, h: number, d: Cit
     else if (solid.some((c) => Math.abs(c[0] - r) + Math.abs(c[1] - g) + Math.abs(c[2] - b) <= 22)) out[i] = SOLID;
   }
   // Margine: le strade sottili restano guidabili anche con una ruota sul bordo.
-  const t = d.tolerance, row = new Uint8Array(w * h);
+  const t = d.tolerance;
+  if (!t) return out;
+  const row = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let hit = 0; for (let k = Math.max(0, x - t); k <= Math.min(w - 1, x + t) && !hit; k++) hit = road[y * w + k]; row[y * w + x] = hit; }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let hit = 0; for (let k = Math.max(0, y - t); k <= Math.min(h - 1, y + t) && !hit; k++) hit = row[k * w + x]; if (hit) out[y * w + x] = ROAD; }
   return out;

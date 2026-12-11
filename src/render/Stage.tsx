@@ -1,7 +1,7 @@
 /** Palco 1920×1080 condiviso da gioco e Studio. Disegna ciò che evalStage restituisce. */
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import type { Project } from '../../schemas';
-import { evalStage, type Drawn, type Frame } from './stage';
+import { evalStage, type Drawn, type Frame } from './evalStage';
 import { activeTheme, assetUrl, cssColor, themeVars } from './theme';
 
 /** Scala uniforme del canvas logico dentro lo spazio disponibile. */

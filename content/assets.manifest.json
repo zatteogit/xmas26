@@ -1,6 +1,194 @@
 {
   "schemaVersion": 1,
   "assets": {
+    "bg.autoradio-500": {
+      "id": "bg.autoradio-500",
+      "path": "bg/autoradio-500.webp",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/bg.autoradio-500.webp",
+        "hash": "background@1080:e64e7386855b5cf1ff98cf197bf19f595ced45a829a994cde52e8323d0a433aa"
+      },
+      "sha256": "e64e7386855b5cf1ff98cf197bf19f595ced45a829a994cde52e8323d0a433aa"
+    },
+    "outfit.luigi.pose.12.senza-cappello": {
+      "id": "outfit.luigi.pose.12.senza-cappello",
+      "path": "outfit/luigi/pose/12-senza-cappello.webp",
+      "kind": "image",
+      "width": 494,
+      "height": 1440,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.12.senza-cappello.webp",
+        "hash": "pose@1440:2ecec10394357f0489bb3b86b293c0006badb6dd81a1358ed6fdb66ad1960b1a"
+      },
+      "sha256": "2ecec10394357f0489bb3b86b293c0006badb6dd81a1358ed6fdb66ad1960b1a"
+    },
+    "outfit.luigi.pose.13.senza-cappello": {
+      "id": "outfit.luigi.pose.13.senza-cappello",
+      "path": "outfit/luigi/pose/13-senza-cappello.webp",
+      "kind": "image",
+      "width": 487,
+      "height": 1440,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.13.senza-cappello.webp",
+        "hash": "pose@1440:274a5dcb58c6dbc4746be66c0aa2434719ee4caf50d468c075be742b03a19ecb"
+      },
+      "sha256": "274a5dcb58c6dbc4746be66c0aa2434719ee4caf50d468c075be742b03a19ecb"
+    },
+    "outfit.luigi.pose.03.senza-cappello": {
+      "id": "outfit.luigi.pose.03.senza-cappello",
+      "path": "outfit/luigi/pose/03-senza-cappello.webp",
+      "kind": "image",
+      "width": 444,
+      "height": 1440,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.03.senza-cappello.webp",
+        "hash": "pose@1440:0dc0abaa13dc3bdb6c220cbe485aca28f1f40fd0cf046c2025eeae8c538abeb5"
+      },
+      "sha256": "0dc0abaa13dc3bdb6c220cbe485aca28f1f40fd0cf046c2025eeae8c538abeb5"
+    },
+    "outfit.luigi.pose.07.senza-cappello": {
+      "id": "outfit.luigi.pose.07.senza-cappello",
+      "path": "outfit/luigi/pose/07-senza-cappello.webp",
+      "kind": "image",
+      "width": 477,
+      "height": 1440,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.07.senza-cappello.webp",
+        "hash": "pose@1440:447fd2edb3e83952a7c79880ce3ab7e86dfd0b282971f3d2a58a193f5f0b915f"
+      },
+      "sha256": "447fd2edb3e83952a7c79880ce3ab7e86dfd0b282971f3d2a58a193f5f0b915f"
+    },
+    "prop.cappellino-blu": {
+      "id": "prop.cappellino-blu",
+      "path": "prop/cappellino-blu.webp",
+      "kind": "image",
+      "width": 512,
+      "height": 355,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/prop.cappellino-blu.webp",
+        "hash": "prop@512:f4042c5bd439c81026d680078837deeacec41990b10bb16a4690c595f51dc809"
+      },
+      "sha256": "f4042c5bd439c81026d680078837deeacec41990b10bb16a4690c595f51dc809"
+    },
+    "char.luigi.walk-head": {
+      "id": "char.luigi.walk-head",
+      "path": "char/luigi/walk-head.webp",
+      "kind": "image",
+      "width": 256,
+      "height": 256,
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.luigi.walk-head.webp",
+        "hash": "prop@512:f9e6d7d5e3539fadf84359a02432b94a7b50ea11454f0c9d6f40ce12f8ebe51a"
+      },
+      "sha256": "f9e6d7d5e3539fadf84359a02432b94a7b50ea11454f0c9d6f40ce12f8ebe51a"
+    },
+    "music.outrun.magical-sound-shower": {
+      "id": "music.outrun.magical-sound-shower",
+      "path": "music/outrun/magical-sound-shower.m4a",
+      "kind": "audio",
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.outrun.magical-sound-shower.m4a",
+        "hash": "prop@512:df69c49497ce9458344270bbc6f9fc95c180ff1e40f6e10e3f53b7fe54348d1c"
+      },
+      "sha256": "df69c49497ce9458344270bbc6f9fc95c180ff1e40f6e10e3f53b7fe54348d1c"
+    },
+    "music.outrun.passing-breeze": {
+      "id": "music.outrun.passing-breeze",
+      "path": "music/outrun/passing-breeze.m4a",
+      "kind": "audio",
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.outrun.passing-breeze.m4a",
+        "hash": "prop@512:10de10e8cedcf950ac865f248824285b659dd4ee33c8bb986c00e593299b8a4b"
+      },
+      "sha256": "10de10e8cedcf950ac865f248824285b659dd4ee33c8bb986c00e593299b8a4b"
+    },
+    "music.outrun.splash-wave": {
+      "id": "music.outrun.splash-wave",
+      "path": "music/outrun/splash-wave.m4a",
+      "kind": "audio",
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.outrun.splash-wave.m4a",
+        "hash": "prop@512:9bbdfbca660e4b6272a2c3034de420eafa1aa2203a9c24280f08109b12b0f8a2"
+      },
+      "sha256": "9bbdfbca660e4b6272a2c3034de420eafa1aa2203a9c24280f08109b12b0f8a2"
+    },
+    "music.outrun.last-wave": {
+      "id": "music.outrun.last-wave",
+      "path": "music/outrun/last-wave.m4a",
+      "kind": "audio",
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.outrun.last-wave.m4a",
+        "hash": "prop@512:a61fa1f100bab96d71787887f3ddc34fca570bff3618fe14c8e6f2282edc38e4"
+      },
+      "sha256": "a61fa1f100bab96d71787887f3ddc34fca570bff3618fe14c8e6f2282edc38e4"
+    },
+    "music.outrun.cruising-line": {
+      "id": "music.outrun.cruising-line",
+      "path": "music/outrun/cruising-line.m4a",
+      "kind": "audio",
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.outrun.cruising-line.m4a",
+        "hash": "prop@512:9076f3156abcc448ef886426d4d0b21435a161f03dd103e5ec71bc17fbd24d25"
+      },
+      "sha256": "9076f3156abcc448ef886426d4d0b21435a161f03dd103e5ec71bc17fbd24d25"
+    },
+    "music.outrun.camino-a-mi-amor": {
+      "id": "music.outrun.camino-a-mi-amor",
+      "path": "music/outrun/camino-a-mi-amor.m4a",
+      "kind": "audio",
+      "status": "approvato",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/music.outrun.camino-a-mi-amor.m4a",
+        "hash": "prop@512:7fc4184236eca992c27b36746bb16153581f2dd5aae1a64cc609ad6ff2950592"
+      },
+      "sha256": "7fc4184236eca992c27b36746bb16153581f2dd5aae1a64cc609ad6ff2950592"
+    },
+    "bg.ciclabile": {
+      "id": "bg.ciclabile",
+      "path": "bg/ciclabile.webp",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/bg.ciclabile.webp",
+        "hash": "background@1080:c81ce3707de19d517d7a662bfc92d2178031965b19a2962687c612cfe53e7a02"
+      },
+      "sha256": "cc07a589215a73411d3932d918997b978deaaa885378bb664e0485ab191ea8f1"
+    },
     "bg.eur.mappa": {
       "id": "bg.eur.mappa",
       "path": "bg/eur/mappa.webp",
@@ -58,6 +246,42 @@
         "hash": "background@1080:8be60f7a00f7e279062d5c24f6706512b65309009b1087ed0798c9fb1c0ed9ea"
       },
       "sha256": "e9cdd66ca045d71869adf13834f25bc2c71a4ec978d0d975b04bfd4ed2e74c11"
+    },
+    "bg.gran-premio": {
+      "id": "bg.gran-premio",
+      "path": "bg/gran-premio.webp",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/bg.gran-premio.png",
+        "hash": "background@1080:ceb3df1e229da045a53ce0aee69d1bc2c41ca55ab692d3d7d40af768a0184957"
+      },
+      "sha256": "baaf874b9b10e35c1df4af0c0f7fe7dfe283b2aa1ee81008adcc6ddbd4c272cd"
+    },
+    "bg.officina": {
+      "id": "bg.officina",
+      "path": "bg/officina.webp",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/bg.officina.webp",
+        "hash": "background@1080:90727dc81979599ec53de2c10f7a3289b3b753d41a38e81096a5fe6b0dc3be1f"
+      },
+      "sha256": "c85162fae45d997984219a48ad12d76d7ea9c8d629a46e1f41e5a62b46ccf306"
     },
     "bg.poi.analytics": {
       "id": "bg.poi.analytics",
@@ -138,6 +362,24 @@
         "hash": "background@1080:ef478ddf9dda478518608b4bd7d1c6e952765a685c039f3a4a063fb28656d4d2"
       },
       "sha256": "13d04d304105a4fe4f6a0c1e438e50790183cc78ed8a9b7007515dc729942841"
+    },
+    "bg.ring": {
+      "id": "bg.ring",
+      "path": "bg/ring.webp",
+      "kind": "image",
+      "width": 1920,
+      "height": 1080,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/bg.ring.webp",
+        "hash": "background@1080:1a59c56c6878721934f2debca734c2be51599dcbe608dd07b8b7422209c88d20"
+      },
+      "sha256": "6b0428d7428ef7df53b13618609508d4e4bfba0903e9c5c1fd7c7618ab753b7b"
     },
     "bg.tributo": {
       "id": "bg.tributo",
@@ -576,6 +818,150 @@
         "hash": "avatar@512:eb34b38782a597d0a0f9869b59b87c01f884f536049a1e828089d20587b0b60d"
       },
       "sha256": "5ca921d792645f6e9b216edd62406b1d69f1df658bf6034a055fa9f6d3b4c869"
+    },
+    "char.daniele.bici": {
+      "id": "char.daniele.bici",
+      "path": "char/daniele/bici.webp",
+      "kind": "image",
+      "width": 1000,
+      "height": 800,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.daniele.bici.png",
+        "hash": "sprite@1440:8cd50b389accce11a7f21139d0bb259ce6c9f88cb3d3fb347c8fcb45bc3fca7a"
+      },
+      "sha256": "a53e5c67531020e2271effb01799ef970dd2763a9107c28d4fc0911156b6b1e6"
+    },
+    "char.daniele.box.colpito": {
+      "id": "char.daniele.box.colpito",
+      "path": "char/daniele/box/colpito.webp",
+      "kind": "image",
+      "width": 900,
+      "height": 1400,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.daniele.box.colpito.png",
+        "hash": "sprite@1440:3abd9b6daa254c7d7772225c97e89fa09e4837f57d8b5e30a08df09e68abbe04"
+      },
+      "sha256": "3dbdff0b2d219e03db4f32a6b06b12d5fe25428e5997800598ebb31519ef3b3a"
+    },
+    "char.daniele.box.colpo": {
+      "id": "char.daniele.box.colpo",
+      "path": "char/daniele/box/colpo.webp",
+      "kind": "image",
+      "width": 900,
+      "height": 1400,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.daniele.box.colpo.png",
+        "hash": "sprite@1440:b9c63b19e7edc4c74408b104b72fbd8676dc4a08699bc188fac248ae340bfbd3"
+      },
+      "sha256": "428e93ba59dd34433544da38e07635124f2c658e614356140a7234321e7cd62f"
+    },
+    "char.daniele.box.destro": {
+      "id": "char.daniele.box.destro",
+      "path": "char/daniele/box/destro.webp",
+      "kind": "image",
+      "width": 900,
+      "height": 1400,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.daniele.box.destro.png",
+        "hash": "sprite@1440:a6fb8edd158ec5e73c4c1f0abc80a39dd9439ffa03b32f83494f852bcd0f9dbd"
+      },
+      "sha256": "a5647d8a17d6bb3a7de8a891c4db98518f69f4b730978ddfe9d64a49b6181ba3"
+    },
+    "char.daniele.box.guardia": {
+      "id": "char.daniele.box.guardia",
+      "path": "char/daniele/box/guardia.webp",
+      "kind": "image",
+      "width": 900,
+      "height": 1400,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.daniele.box.guardia.png",
+        "hash": "sprite@1440:2d66589aa2a513c2f831f4a9f8ab287d3eabc6b53d4a97c802eb3e197a93a829"
+      },
+      "sha256": "4e9d953e4779c214834c0a2a6c7d6791b733faaa33aecbda3ace00095b658304"
+    },
+    "char.daniele.box.montante": {
+      "id": "char.daniele.box.montante",
+      "path": "char/daniele/box/montante.webp",
+      "kind": "image",
+      "width": 900,
+      "height": 1400,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.daniele.box.montante.png",
+        "hash": "sprite@1440:d91c4b52beedcbcc3f79d07fb6fc25d74a4790a2c08f614f6801239667fef463"
+      },
+      "sha256": "ddb5fbe26b3f0b77eef3461941f249a412380fb981bad8d5e4fa98782b7f1f2a"
+    },
+    "char.daniele.box.scoperto": {
+      "id": "char.daniele.box.scoperto",
+      "path": "char/daniele/box/scoperto.webp",
+      "kind": "image",
+      "width": 900,
+      "height": 1400,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.daniele.box.scoperto.png",
+        "hash": "sprite@1440:419eb3a9db661bc27bb24aa46b9503530135b28b7ef5f6e52e252b3a55b48a2f"
+      },
+      "sha256": "889c7ae526d2a3446224d2a0e8ec386e00b389e2815b924e8c784f97b7d783e0"
+    },
+    "char.daniele.box.sinistro": {
+      "id": "char.daniele.box.sinistro",
+      "path": "char/daniele/box/sinistro.webp",
+      "kind": "image",
+      "width": 900,
+      "height": 1400,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.daniele.box.sinistro.png",
+        "hash": "sprite@1440:32f4c45914f8a9bccab402365e872892f9bb6d2e7e26f333013c9db14604c255"
+      },
+      "sha256": "92978b5318c23864b49ec0cad37092e2bad182b550de8855149ef6db87371903"
     },
     "char.daniele.pose.braccia-incrociate": {
       "id": "char.daniele.pose.braccia-incrociate",
@@ -1296,6 +1682,24 @@
         "hash": "avatar@512:77800b297587d863c6043dca5ac175c80476bbb00d338b5d3221f4024b7f9785"
       },
       "sha256": "3081a998b0b773a721d9e31fc85e2849fe097286e9f27aeb01f63952b4cf3dcf"
+    },
+    "char.luigi.bici": {
+      "id": "char.luigi.bici",
+      "path": "char/luigi/bici.webp",
+      "kind": "image",
+      "width": 1000,
+      "height": 800,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/char.luigi.bici.png",
+        "hash": "sprite@1440:94c5b7399e261d13c4a829991dd440b36f9b0efbcdf21a47ffeb0c67099cac1a"
+      },
+      "sha256": "5d85b844f3cdfa6a2eda03feee8c7af42b1c02f117b5521c14fbd261ee4c2014"
     },
     "char.luigi.pose.posa-1": {
       "id": "char.luigi.pose.posa-1",
@@ -2379,39 +2783,39 @@
     },
     "item.alettone": {
       "id": "item.alettone",
-      "path": "item/alettone.svg",
+      "path": "item/alettone.webp",
       "kind": "image",
-      "width": 256,
-      "height": 256,
+      "width": 216,
+      "height": 118,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop@512:fefda9cfaca303c31130bf343809322db39b2d54ebd6cc10abc1355bfcd9dee7"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/item.alettone.png",
+        "hash": "prop@512:c33b6dcc8f2f0b3f154f69be5ce67230c216baf432eda577a8668a53069f7dac"
       },
-      "sha256": "fefda9cfaca303c31130bf343809322db39b2d54ebd6cc10abc1355bfcd9dee7"
+      "sha256": "58a69ea46fadd3b3d509b3b07fb43ce94bfcbb17f0830e1b5c8816184503a455"
     },
     "item.ammortizzatori": {
       "id": "item.ammortizzatori",
-      "path": "item/ammortizzatori.svg",
+      "path": "item/ammortizzatori.webp",
       "kind": "image",
-      "width": 256,
-      "height": 256,
+      "width": 396,
+      "height": 435,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop@512:4720a02af205fdd6b7989f97cd8daa6d4e6f0e846365e2480bdb972729d71ead"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/item.ammortizzatori.png",
+        "hash": "prop@512:71b8b4da37ffd88faae02f3b14e4f38266c5a2cdddfdcd0740044a54cefd0b1b"
       },
-      "sha256": "4720a02af205fdd6b7989f97cd8daa6d4e6f0e846365e2480bdb972729d71ead"
+      "sha256": "244facdaf2fa03bfc13919d3f079593c756e9257d99bac88ac86d030b00cc135"
     },
     "item.caffe": {
       "id": "item.caffe",
@@ -2451,75 +2855,75 @@
     },
     "item.candele": {
       "id": "item.candele",
-      "path": "item/candele.svg",
+      "path": "item/candele.webp",
       "kind": "image",
-      "width": 256,
-      "height": 256,
+      "width": 186,
+      "height": 218,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop@512:bb680563053b6aea2986f25e5747668f1a90170c96a65cf41a4cd13a7a0c5d0d"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/item.candele.png",
+        "hash": "prop@512:f7f3f54256fa009d2fda807f1c98c4c35f7970300bee52f21e00a0da8742f9b8"
       },
-      "sha256": "bb680563053b6aea2986f25e5747668f1a90170c96a65cf41a4cd13a7a0c5d0d"
+      "sha256": "68c9aa8b40818d4d2f8d9fc4066feab6d017cbb8bbe1a7b7e7e93d27176380d1"
     },
     "item.carburatore": {
       "id": "item.carburatore",
-      "path": "item/carburatore.svg",
+      "path": "item/carburatore.webp",
       "kind": "image",
-      "width": 256,
-      "height": 256,
+      "width": 216,
+      "height": 217,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop@512:277dbcbd232a4646f02c185fb92d4dbdede4233164b0065691f143a4b19e067e"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/item.carburatore.png",
+        "hash": "prop@512:8d15e3b63640b4b0528e08465b6b5cb519fd2129b1999af19eed75195dc487d5"
       },
-      "sha256": "277dbcbd232a4646f02c185fb92d4dbdede4233164b0065691f143a4b19e067e"
+      "sha256": "70dd52d27e04995f77984f5618a396736580257322040b2c801e769289d7d7e2"
     },
     "item.casa": {
       "id": "item.casa",
-      "path": "item/casa.svg",
+      "path": "item/casa.webp",
       "kind": "image",
-      "width": 256,
-      "height": 256,
+      "width": 430,
+      "height": 404,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop@512:f23c6ccb057b4811dd1a861b408b6c027f4aaa65c714f49ddd2f2485baca4c31"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/item.casa.png",
+        "hash": "prop@512:75544c022deacff76027f384efbff4db536ea8b7d6f591f8ae7bbb1df02d743e"
       },
-      "sha256": "f23c6ccb057b4811dd1a861b408b6c027f4aaa65c714f49ddd2f2485baca4c31"
+      "sha256": "972cf9fd2e50d6589c468d748505d9f430e0496faef6dcc2e3f48d521a42b8c5"
     },
     "item.gomme": {
       "id": "item.gomme",
-      "path": "item/gomme.svg",
+      "path": "item/gomme.webp",
       "kind": "image",
-      "width": 256,
-      "height": 256,
+      "width": 268,
+      "height": 435,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop@512:d3f63f8af6379d92b542a8832802827bdfdec5af49e7e8b84257aca26ba171c4"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/item.gomme.png",
+        "hash": "prop@512:b7951937cf315b028cca422c79948bec4af95eb2fedf732f069f0c4626c48bad"
       },
-      "sha256": "d3f63f8af6379d92b542a8832802827bdfdec5af49e7e8b84257aca26ba171c4"
+      "sha256": "a161a663d5f565c42b1de8e9b71448f8db07c2b20ae9d995e2ce0dbb652e4226"
     },
     "item.grafico": {
       "id": "item.grafico",
@@ -2559,21 +2963,21 @@
     },
     "item.marmitta": {
       "id": "item.marmitta",
-      "path": "item/marmitta.svg",
+      "path": "item/marmitta.webp",
       "kind": "image",
-      "width": 256,
-      "height": 256,
+      "width": 430,
+      "height": 356,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop@512:8a9a52b49f85c6c3c1b2d2348db42299247c8ec63abc4b681c1b0f7aac5886f9"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/item.marmitta.png",
+        "hash": "prop@512:d13f54bda60a342f80c6a6ff725d896f27dcfea3efdd537cfd031d28086d9935"
       },
-      "sha256": "8a9a52b49f85c6c3c1b2d2348db42299247c8ec63abc4b681c1b0f7aac5886f9"
+      "sha256": "992e9d83d7a1d5e7af9bc1767ee5960b17196464e264a77aa05409739e831a20"
     },
     "item.penna-rossa": {
       "id": "item.penna-rossa",
@@ -2595,21 +2999,21 @@
     },
     "item.portapacchi": {
       "id": "item.portapacchi",
-      "path": "item/portapacchi.svg",
+      "path": "item/portapacchi.webp",
       "kind": "image",
-      "width": 256,
-      "height": 256,
+      "width": 430,
+      "height": 265,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop@512:5a2a9160f6d1908ae626154bb269c93648e33283f70fb7035e0f1b3f95bb659b"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/item.portapacchi.png",
+        "hash": "prop@512:7247623d04e842e52040f406508949af17a11ed427d2c461c0a7ce4191c0850f"
       },
-      "sha256": "5a2a9160f6d1908ae626154bb269c93648e33283f70fb7035e0f1b3f95bb659b"
+      "sha256": "bf6129489cc8d6c46985e2b2073ac71fa959e80629b64dec14bc8851e5f880ba"
     },
     "item.righello": {
       "id": "item.righello",
@@ -2631,57 +3035,57 @@
     },
     "item.trombe": {
       "id": "item.trombe",
-      "path": "item/trombe.svg",
+      "path": "item/trombe.webp",
       "kind": "image",
-      "width": 256,
-      "height": 256,
+      "width": 430,
+      "height": 360,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop@512:04bab4286538465d026bff9a9f72153e9c2aa24b5a7cb8f6e1dec64dcef9dc47"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/item.trombe.png",
+        "hash": "prop@512:8e894d8d0f04fb007c27150e18a7a7d86a80693ee2838bbd0d4314dcd7623b1d"
       },
-      "sha256": "04bab4286538465d026bff9a9f72153e9c2aa24b5a7cb8f6e1dec64dcef9dc47"
+      "sha256": "a8bd7f69af5b13f9f87589552ec2c121d511966dee47ec79b234046352944698"
     },
     "item.turbo": {
       "id": "item.turbo",
-      "path": "item/turbo.svg",
+      "path": "item/turbo.webp",
       "kind": "image",
-      "width": 256,
-      "height": 256,
+      "width": 216,
+      "height": 193,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop@512:2b8d8d8993ed054927d9c8e258c719a882aaca0a3a03b63f1f66cc405d91f4f7"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/item.turbo.png",
+        "hash": "prop@512:a8757dcc8cb863560b3d0393b2d01a7f29f38ed2807a3e7273853bea1ba30065"
       },
-      "sha256": "2b8d8d8993ed054927d9c8e258c719a882aaca0a3a03b63f1f66cc405d91f4f7"
+      "sha256": "fbe57d5777698aaa571ec0bbed4509c6eed0086766c7282700833504f68daceb"
     },
     "item.vernice": {
       "id": "item.vernice",
-      "path": "item/vernice.svg",
+      "path": "item/vernice.webp",
       "kind": "image",
-      "width": 256,
-      "height": 256,
+      "width": 430,
+      "height": 432,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop@512:b33293c3ed8d42575b01410bbfec282bf53d29bce79d443c782519202e6010b3"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/item.vernice.png",
+        "hash": "prop@512:04edefd426ff29ca84557c27c322759e2c4635ee7cec7f9c08a3584693a5dd81"
       },
-      "sha256": "b33293c3ed8d42575b01410bbfec282bf53d29bce79d443c782519202e6010b3"
+      "sha256": "2c39f2c155ecb8df07d33da12ec33543dee8a1adc21750e9ef8c772c83adc155"
     },
     "item.vocabolario": {
       "id": "item.vocabolario",
@@ -2705,7 +3109,7 @@
       "id": "outfit.luigi.pose.01",
       "path": "outfit/luigi/pose/01.webp",
       "kind": "image",
-      "width": 516,
+      "width": 517,
       "height": 1440,
       "anchor": {
         "x": 0.5,
@@ -2715,16 +3119,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.01.png",
-        "hash": "pose@1440:8d0bbff01899b9a497b8887357e2ecede4194e582c31f345a93e9bdbde7f3a7a"
+        "hash": "pose@1440:3fad9f814d9a69c24b70ee9fe770fca3a48245a2b4297ae347ed388e01e2c486"
       },
-      "sha256": "bd4e02c59a8126032530d8b0d6bac5a7dd4354459cc723d01fab32d6d5e6a625"
+      "sha256": "bfbef6caf5e50db85bd71e61223362a5bcf9f05c10a6b37f884ff9d53588ce2e"
     },
     "outfit.luigi.pose.02": {
       "id": "outfit.luigi.pose.02",
       "path": "outfit/luigi/pose/02.webp",
       "kind": "image",
-      "width": 203,
-      "height": 610,
+      "width": 479,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2733,16 +3137,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.02.png",
-        "hash": "pose@1440:27084264867cd4dc7be164dba4ae323965959352220844dc54b5affec511259c"
+        "hash": "pose@1440:1749c49fa4bc72f65a84d1c0cad5a5a5e3cff6949398c0b90997d16ee96213cb"
       },
-      "sha256": "94992e6b6771f7a1022224804e99bdbd0b5ae9f8c67de31ae18c24fcd18b4517"
+      "sha256": "57fa81fed5a0044b0e7022373c77173470607c5fbacad8bcc5f9dedc05c414d2"
     },
     "outfit.luigi.pose.03": {
       "id": "outfit.luigi.pose.03",
       "path": "outfit/luigi/pose/03.webp",
       "kind": "image",
-      "width": 179,
-      "height": 616,
+      "width": 418,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2751,16 +3155,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.03.png",
-        "hash": "pose@1440:32159b5f4a1daace8365d3ca8fe905f24ada0b8678b0554f7360c7439063e2f7"
+        "hash": "pose@1440:f2bf0cb139534ddf1b8ad4166e55a64c9cb0d0a0da39020f0b95256b975abe9a"
       },
-      "sha256": "bda3c07aa2247600953f61731a12a07beb7d3cfc861b93dea8306ee1c3b5acf6"
+      "sha256": "fec4fc9aab63445a3d24ad8b306248e4edbaee20e137e738b53a37b1d801366e"
     },
     "outfit.luigi.pose.04": {
       "id": "outfit.luigi.pose.04",
       "path": "outfit/luigi/pose/04.webp",
       "kind": "image",
-      "width": 216,
-      "height": 608,
+      "width": 506,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2769,16 +3173,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.04.png",
-        "hash": "pose@1440:797fbea044cc12f1bffef1a8dde63614d09b5bb30d5bd3baa2414645fe0cb8f6"
+        "hash": "pose@1440:cb65a9352fd40bf2786a05e11107e72d782587df54d32723a71a9512d2a64eab"
       },
-      "sha256": "63df2b9a8e6ad119739cc1fd075d96bce82ce7bb4efbb777a777af86f070ccfd"
+      "sha256": "fb7e0052e5949d3c429a9af651df3c447ed443407bf2b040c8d46461f8bf285e"
     },
     "outfit.luigi.pose.05": {
       "id": "outfit.luigi.pose.05",
       "path": "outfit/luigi/pose/05.webp",
       "kind": "image",
-      "width": 201,
-      "height": 612,
+      "width": 483,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2787,16 +3191,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.05.png",
-        "hash": "pose@1440:900830279cd828fc0b377c2a95dd7bb42e04d4f189240c9bfb0f257cec7e4b2d"
+        "hash": "pose@1440:2a6a9771a80e457b9b90a0b1217cf6ab622faea7066beca356e212240c1e4cb8"
       },
-      "sha256": "2e92b9c1703a87059d929185c16ca132f9969a13602d61e4155783be2b9e1ed5"
+      "sha256": "dbbd75be393a71f5b9a0fe86aaca3bd9552bcd92cdb2f9be23cfd12555a62f7a"
     },
     "outfit.luigi.pose.06": {
       "id": "outfit.luigi.pose.06",
       "path": "outfit/luigi/pose/06.webp",
       "kind": "image",
-      "width": 157,
-      "height": 509,
+      "width": 444,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2805,16 +3209,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.06.png",
-        "hash": "pose@1440:94e4f9af66da43446759f9aff227e4ea2ede5d27823a340bdb90e0dd78c2d257"
+        "hash": "pose@1440:e757889ac05904fe057a053e992409ad581580f082e6b89e6654fd2820087e78"
       },
-      "sha256": "36242935130d0efba38ff9f6fd8898d9b1c48e282ec886c3a680c9d69116e1c5"
+      "sha256": "48461bbddbc3b655a49e08df7ec9f28d4dd4026df787a6e1fd21c21341543099"
     },
     "outfit.luigi.pose.07": {
       "id": "outfit.luigi.pose.07",
       "path": "outfit/luigi/pose/07.webp",
       "kind": "image",
-      "width": 160,
-      "height": 501,
+      "width": 460,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2823,16 +3227,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.07.png",
-        "hash": "pose@1440:0ad8b31ef52a18128e7676375a8ccf5da608dbd61760bfbd26e917c56fe650e4"
+        "hash": "pose@1440:b19985b55926fb2d19a8bb0b10233fcf155d81cfb77722fcae37646c7d491997"
       },
-      "sha256": "e7c2d41314f047498050e3727436be059a84bfbaea7e98187c0e21235dc0a4fd"
+      "sha256": "f3780f5c411cd53b5e334b2f4eb42bafe2d6017758eca7bd0f13257a94e8388e"
     },
     "outfit.luigi.pose.08": {
       "id": "outfit.luigi.pose.08",
       "path": "outfit/luigi/pose/08.webp",
       "kind": "image",
-      "width": 151,
-      "height": 501,
+      "width": 434,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2841,16 +3245,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.08.png",
-        "hash": "pose@1440:169650410f6060e87c8519cd3a5a940a3285a08d59b6e1ba10715b7e4b6f5086"
+        "hash": "pose@1440:06488556bbcbbe64c2268837cd0ad9f13e71684b36f79f7f2022dde595b84b40"
       },
-      "sha256": "ca853fbf2e6646c0bfd3d3ed133f043e5042a815b29414c7e9bfc627f1a00a8e"
+      "sha256": "d292ac7bc488cf6ca72dc215bacceb6e638301ef434f35cb30cd092f97c6a538"
     },
     "outfit.luigi.pose.09": {
       "id": "outfit.luigi.pose.09",
       "path": "outfit/luigi/pose/09.webp",
       "kind": "image",
-      "width": 165,
-      "height": 502,
+      "width": 472,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2859,16 +3263,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.09.png",
-        "hash": "pose@1440:f0e2c5fa6080dd546b04919b37e1488a648309e5f3b83de1154749af35f8f726"
+        "hash": "pose@1440:c05aa53f0b0a6b8e265ee8e77eef6c1978580de58887384598434b9089724d2d"
       },
-      "sha256": "82fbc439ac731764b9ab32210bdb37635b3fca05ce7f5c6ae25cb6f9008657b4"
+      "sha256": "65894bdba706eeb814bdd86d4182224c8a0da1aa49abe03a72c249770d918105"
     },
     "outfit.luigi.pose.10": {
       "id": "outfit.luigi.pose.10",
       "path": "outfit/luigi/pose/10.webp",
       "kind": "image",
-      "width": 158,
-      "height": 503,
+      "width": 452,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2877,16 +3281,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.10.png",
-        "hash": "pose@1440:f04954481360b3ef0e944af55b11c6948b5aa8a82f9471fc283359355fea7d96"
+        "hash": "pose@1440:f50165aa459d0bd4dea8409dfc7009899060eb7040f2e21f8eb4d8d069dab588"
       },
-      "sha256": "75a891936c254d980c27e5750e299ba39d04bb2b1fcfc83a176f859eb3c825ab"
+      "sha256": "d80888b5442540ab07931995d1cae7f854d4ea6a76c533e3358121a393a732c7"
     },
     "outfit.luigi.pose.11": {
       "id": "outfit.luigi.pose.11",
       "path": "outfit/luigi/pose/11.webp",
       "kind": "image",
-      "width": 245,
-      "height": 597,
+      "width": 591,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2895,16 +3299,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.11.png",
-        "hash": "pose@1440:c66401822001de83fa9399560c268758e3994ecce176d1df496c9e095ae5501d"
+        "hash": "pose@1440:e5e9c721a125113f30f36bc18c1419211c88e9f787aad0dc6cc0538ef98db978"
       },
-      "sha256": "8cbd05cd67f221ef125f9299a1c8204192729814229fc4e718c6f80ce69be5d0"
+      "sha256": "c7ec965b700905f4e33bb344f2db01b6c8aa3bf97ae57f738009541be2608e3c"
     },
     "outfit.luigi.pose.12": {
       "id": "outfit.luigi.pose.12",
       "path": "outfit/luigi/pose/12.webp",
       "kind": "image",
-      "width": 205,
-      "height": 598,
+      "width": 494,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2913,16 +3317,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.12.png",
-        "hash": "pose@1440:03f928fc0815a90d813becc25765500f49cf26b6ed02ef82a9080d2042301ddb"
+        "hash": "pose@1440:dcabf2da81ca4c7b24d12d47b1874cd41ebbb77d2a0d83868249842da49057ca"
       },
-      "sha256": "1e3b1763701bb0fe2b6fa2c1961934f81146d7fab0a94179d3f46ca385fac052"
+      "sha256": "d93eccc72183dcc475cbca8b55ea989148625128071e27d297bf337caa8e9c34"
     },
     "outfit.luigi.pose.13": {
       "id": "outfit.luigi.pose.13",
       "path": "outfit/luigi/pose/13.webp",
       "kind": "image",
-      "width": 201,
-      "height": 597,
+      "width": 485,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2931,16 +3335,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.13.png",
-        "hash": "pose@1440:846fe14a35b1c525535ddb77bb4018fea231f06acb546f3fe566aea677e10d87"
+        "hash": "pose@1440:7eeee7a22d79f10631efec6f16b576f42b33564bf8cffe7cb17c6a27357d85bf"
       },
-      "sha256": "3cd1a7e0f15b90af9158e6d29305df746db62d794f17583250b9e9754c37cbf1"
+      "sha256": "e99e3e8ade368ed95d34dac1a3f39011cb0d9c257e844e7cd0b2c5728c79cf80"
     },
     "outfit.luigi.pose.14": {
       "id": "outfit.luigi.pose.14",
       "path": "outfit/luigi/pose/14.webp",
       "kind": "image",
-      "width": 277,
-      "height": 596,
+      "width": 689,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2949,16 +3353,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.14.png",
-        "hash": "pose@1440:97281f9cb4f93f6b6f4b54297df8fdd2c5dc7b50cb87917198cf39c6a3eb6b7b"
+        "hash": "pose@1440:2d27682ec38a2bf96ca36af6a9f125319d2021d09b1a62c58b0ba9686995db0c"
       },
-      "sha256": "14b8e3f1f904f319287340b4dda8297f54695dab7cffe24682e594c3d43589ce"
+      "sha256": "fb6762aafe4288d6301aaa028e6eab3beb1f25266aed45269a04091eebe9b7de"
     },
     "outfit.luigi.pose.15": {
       "id": "outfit.luigi.pose.15",
       "path": "outfit/luigi/pose/15.webp",
       "kind": "image",
-      "width": 198,
-      "height": 600,
+      "width": 475,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2967,16 +3371,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.15.png",
-        "hash": "pose@1440:ca5a406e327a5603a09caac0e314b003e79981e017b02bde41fca5d094f09819"
+        "hash": "pose@1440:590b6a354acdf4663dd0272a4d5dbfcacefd55d4a757586603def0c86a5548a4"
       },
-      "sha256": "2e9e461c5394613bb1090fa369c099ed0c8fedfa1b7b40b46ee2598bc3fbd41d"
+      "sha256": "9b516ca1dc76d2511bc408c2a3f7ea6ab41a9bcaf400e3bd872c51e95cb36648"
     },
     "outfit.luigi.pose.16": {
       "id": "outfit.luigi.pose.16",
       "path": "outfit/luigi/pose/16.webp",
       "kind": "image",
-      "width": 196,
-      "height": 594,
+      "width": 483,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -2985,16 +3389,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.16.png",
-        "hash": "pose@1440:a2a98758822e278dbde7446c6f8527a6190b07631f62c6029b31830a782a16a6"
+        "hash": "pose@1440:41b6e6f7aecc06c9b6e403e25f231f15babed8d3cfe7ba33a516124aefe1c843"
       },
-      "sha256": "b5bb45fc080539dfd76b0e9c93771cbddb1712151fc560bd430dc882bfe94bf4"
+      "sha256": "08d027a6feb53ec03c08a74cae64b491c43ed33b0cab04dea66af16d08e3cbda"
     },
     "outfit.luigi.pose.17": {
       "id": "outfit.luigi.pose.17",
       "path": "outfit/luigi/pose/17.webp",
       "kind": "image",
-      "width": 182,
-      "height": 600,
+      "width": 442,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -3003,16 +3407,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.17.png",
-        "hash": "pose@1440:3a8e33e395e1878c68763b9b4fae1e5e07567e811e2ad3870dbf94469c433a75"
+        "hash": "pose@1440:e88c3571185272a089dd8f49f2ea1c7951a29ce8c169b9e873f6eb753c16becb"
       },
-      "sha256": "cd3939f199486197398634c77bbc4df8bfe4b01550a8f081bf2c237cbbd9315c"
+      "sha256": "c28daf094b4cbaf3d4a097c1ef821312f98d08c5a66828a2e99fa5a2b04b550f"
     },
     "outfit.luigi.pose.18": {
       "id": "outfit.luigi.pose.18",
       "path": "outfit/luigi/pose/18.webp",
       "kind": "image",
-      "width": 223,
-      "height": 601,
+      "width": 534,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -3021,16 +3425,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.18.png",
-        "hash": "pose@1440:87b1606a9893b1d7cbf841cf243bc8ec495aa636e947dfd1aca8d3b1bb28915b"
+        "hash": "pose@1440:8d73825c4ca4e3dca43bba346fa4c10d7b08aa0ad5a4fc17c08c785fb796f827"
       },
-      "sha256": "d0bed96700103d64970b8765d91f32663b96a2aedbb24b9b6239253756481a7b"
+      "sha256": "5628816b3d985e7827f8b443f391024951b162d774ec2c22749b438f48a7cbfb"
     },
     "outfit.luigi.pose.19": {
       "id": "outfit.luigi.pose.19",
       "path": "outfit/luigi/pose/19.webp",
       "kind": "image",
-      "width": 160,
-      "height": 484,
+      "width": 476,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -3039,16 +3443,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.19.png",
-        "hash": "pose@1440:16c02cb88a8f778f7976f70b762a06cfd1df3d51b9a58e35785d0b7cbc44a720"
+        "hash": "pose@1440:2d2462997ca8a1bbda9e3da50799c8053320b88e7e7035abfe06b3af5065bcbd"
       },
-      "sha256": "09fe0ec9166f4d67447a6751da5d6d5a71ed6cbac11e589631f06ba5af242eb2"
+      "sha256": "f640e405b9a53fe3cf58ca27b647fc3d8c82166313a74fefd3349c46bca884cc"
     },
     "outfit.luigi.pose.20": {
       "id": "outfit.luigi.pose.20",
       "path": "outfit/luigi/pose/20.webp",
       "kind": "image",
-      "width": 147,
-      "height": 481,
+      "width": 440,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -3057,16 +3461,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.20.png",
-        "hash": "pose@1440:2abafaadc25b751c1e4544c88fdbf29107eafe229df116578fffecbd37c56ec2"
+        "hash": "pose@1440:a8e558b4f07a3cff65874b744833b415a4e027ae8327f899bf64e97b0f119f91"
       },
-      "sha256": "2e452ab090c59aaca206a89f14059a78e6d90e8348e2ffa047bc82834d5341b8"
+      "sha256": "a9a9b203249cbf67737d769db4b80c059a570abad93b5812b57d7987b7615bfa"
     },
     "outfit.luigi.pose.21": {
       "id": "outfit.luigi.pose.21",
       "path": "outfit/luigi/pose/21.webp",
       "kind": "image",
-      "width": 156,
-      "height": 483,
+      "width": 465,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -3075,16 +3479,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.21.png",
-        "hash": "pose@1440:ecc5f184cf9b0ad3c718fcd503ca75638e3a6428679231e3dd0008f0876edbac"
+        "hash": "pose@1440:cc8c207f926336683573d5e0682e9bb904452407c7e6a59e7cd6256496973d7c"
       },
-      "sha256": "83977e0e1fca624b03306dabc2ffd9ae605b28f6613d4410e63f4e0661505bf8"
+      "sha256": "ffb9ff0ca2b35e24865b3af3af330ce66f5fff52833b96a16202a7c84652b35e"
     },
     "outfit.luigi.pose.22": {
       "id": "outfit.luigi.pose.22",
       "path": "outfit/luigi/pose/22.webp",
       "kind": "image",
-      "width": 152,
-      "height": 481,
+      "width": 468,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -3093,16 +3497,16 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.22.png",
-        "hash": "pose@1440:98053ac72aa463207fbcbb9851de6c9890f70e0c9fdb1207a98d0e85dd93c41d"
+        "hash": "pose@1440:a426471e0d5cf040e98cd1d00ee6102bbf163857ed881a0fd5ff0db985d0929f"
       },
-      "sha256": "8ce11ad295e557e636336827e1100a708961630b7bc88d4418f1ea8bfc8487db"
+      "sha256": "88588033765ad51f2226759e1234099c79f1e8bf2ecdc2aa83aeda1bb28314f8"
     },
     "outfit.luigi.pose.23": {
       "id": "outfit.luigi.pose.23",
       "path": "outfit/luigi/pose/23.webp",
       "kind": "image",
-      "width": 164,
-      "height": 482,
+      "width": 490,
+      "height": 1440,
       "anchor": {
         "x": 0.5,
         "y": 1
@@ -3111,27 +3515,27 @@
       "source": {
         "type": "local",
         "origin": "assets/sorgenti-gioco/inbox/outfit.luigi.pose.23.png",
-        "hash": "pose@1440:71fb81ef7ce0a9ebd6cda6720edd67b8b34cb6ec21b232ad4d32046637c208fd"
+        "hash": "pose@1440:7f265fb6e4a5fd44c62f0d8a14704dac7deb47a1e58d1cfef0ca42fc7dd0e056"
       },
-      "sha256": "43c1bebe19666e13d1a1e0649c08ecf29112cf0256ddecb623b3ee7d6f7bd594"
+      "sha256": "91b10d3c1aaacc3578f4b8d6781e40d274316d4c2edefb41afe7ef25d5dd7201"
     },
     "prop.cappello-natale": {
       "id": "prop.cappello-natale",
-      "path": "prop/cappello-natale.svg",
+      "path": "prop/cappello-natale.webp",
       "kind": "image",
-      "width": 480,
-      "height": 400,
+      "width": 609,
+      "height": 512,
       "anchor": {
         "x": 0.5,
         "y": 0.5
       },
-      "status": "placeholder",
+      "status": "da-sistemare",
       "source": {
-        "type": "generated",
-        "origin": "scripts/make-placeholders.mjs",
-        "hash": "prop@512:c267b5eaec39c30e8a3318cc0b99464c1f5fb671c5418065ca294fe73cfa37cb"
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/prop.cappello-natale.png",
+        "hash": "prop@512:3c4936a997667316f98512da2a392edb6832df7b65b0192e2ce266700638e0a8"
       },
-      "sha256": "c267b5eaec39c30e8a3318cc0b99464c1f5fb671c5418065ca294fe73cfa37cb"
+      "sha256": "0b7b8075535588ba5ee17062db1fdca262e09496d255280d80a28d2b0a407947"
     },
     "prop.credito": {
       "id": "prop.credito",
@@ -3150,6 +3554,24 @@
         "hash": "prop@512:dcd81764d3966002a6ff40b95625d985e42d13689ee1d4963981826038b5dbaa"
       },
       "sha256": "dcd81764d3966002a6ff40b95625d985e42d13689ee1d4963981826038b5dbaa"
+    },
+    "prop.guantoni": {
+      "id": "prop.guantoni",
+      "path": "prop/guantoni.webp",
+      "kind": "image",
+      "width": 1800,
+      "height": 840,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/prop.guantoni.png",
+        "hash": "sprite@1440:653b4c01cab77cd98488369504e4bff287c3be140c87aaef31db9f0cca9192d2"
+      },
+      "sha256": "f4d9ce4d91595b8af8efd84d7aaf1ac923485eec336d0bab408950bb89889463"
     },
     "prop.petalo": {
       "id": "prop.petalo",
@@ -3384,6 +3806,60 @@
         "hash": "prop@512:06636792ea480dcdd89c55f56c0489dd4187e3f13aa720b485116ec97ee6b03f"
       },
       "sha256": "06636792ea480dcdd89c55f56c0489dd4187e3f13aa720b485116ec97ee6b03f"
+    },
+    "vehicle.gp-david": {
+      "id": "vehicle.gp-david",
+      "path": "vehicle/gp-david.webp",
+      "kind": "image",
+      "width": 128,
+      "height": 64,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/vehicle.gp-david.png",
+        "hash": "sprite@1440:6da518b1399591f6ad677964852ab3f7f655986fb7d1bcab1e2d179d9ea02f24"
+      },
+      "sha256": "f6155a51875eface5061c9807d5bdbc89550ab55e6fe1c689811be9b95fbace3"
+    },
+    "vehicle.gp-gianni": {
+      "id": "vehicle.gp-gianni",
+      "path": "vehicle/gp-gianni.webp",
+      "kind": "image",
+      "width": 128,
+      "height": 64,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/vehicle.gp-gianni.png",
+        "hash": "sprite@1440:e63a2da974d99b12c0fcd8e0414bad5ebdd700a17100db4ab21bdd572bb19ab7"
+      },
+      "sha256": "48d22c4e409c9ca5a521e6afa75556f0fbdd7d05bae3cec2eda2e0596ed6dad1"
+    },
+    "vehicle.gp-manolo": {
+      "id": "vehicle.gp-manolo",
+      "path": "vehicle/gp-manolo.webp",
+      "kind": "image",
+      "width": 128,
+      "height": 64,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      },
+      "status": "da-sistemare",
+      "source": {
+        "type": "local",
+        "origin": "assets/sorgenti-gioco/inbox/vehicle.gp-manolo.png",
+        "hash": "sprite@1440:008c2aae0bfee681f8a64670c77222112e921a0275fd6606cfe852247b3b7f0c"
+      },
+      "sha256": "b5db226b87f129bdf9dd2f714f9969f88568414e04afcc81f62723618b1579b7"
     }
   }
 }

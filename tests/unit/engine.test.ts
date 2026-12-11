@@ -9,7 +9,7 @@ import { galleryDurationSec } from '../../src/gameplay/Gallery';
 import { isSolved, shuffled } from '../../src/gameplay/Puzzle';
 import { poseOnRoute, sampleRoute } from '../../src/gameplay/route';
 import { buildCity, groundMask, hitRect, nearestIndex, ROAD, WATER } from '../../src/gameplay/city';
-import { evalStage } from '../../src/render/stage';
+import { evalStage } from '../../src/render/evalStage';
 import { readContent } from '../helpers';
 
 const load = () => buildProject(readContent());
@@ -99,6 +99,21 @@ describe('StoryRunner', () => {
     r.goToCheckpoint(0);
     expect(r.node.id).toBe('copy-shop'); expect(r.state.game.xp).toBe(0);
   });
+  it('la stazione passa alla guida e torna ai valori del checkpoint', () => {
+    const { project } = load();
+    const r = new StoryRunner(project, { from: 'autoradio' });
+    const first = project.game.audio.radio[0].music;
+    const second = project.game.audio.radio[1].music;
+    r.setRadio(second);
+    r.complete();
+    expect(r.state.game.radio).toBe(second);
+    expect(r.node.id).toBe('copy-guida');
+    r.setRadio(first);
+    r.restartNode();
+    expect(r.state.game.radio).toBe(second);
+    r.goToCheckpoint(0);
+    expect(r.state.game.radio).toBeUndefined();
+  });
   it('non salta le scene protette', () => {
     const { project } = load(); project.nodes.prologo.skippable = false;
     const r = new StoryRunner(project);
@@ -106,7 +121,7 @@ describe('StoryRunner', () => {
   });
   it('salta una scena quando le condizioni skipIf sono vere', () => {
     const { project } = load(); project.nodes['copy-guida'].skipIf = [{ type: 'creditsGte', amount: 0 }];
-    const r = new StoryRunner(project); r.complete();
+    const r = new StoryRunner(project, { from: 'autoradio' }); r.complete();
     expect(r.node.id).toBe('copy-dialogo');
   });
 });
@@ -148,7 +163,7 @@ describe('tributo', () => {
     expect(project.nodes.tributo.timeoutSec).toBeUndefined();
     expect(galleryDurationSec(project.galleries.tributo)).toBe(project.nodes.tributo.targetDurationSec);
   });
-  it('il percorso nominale è esattamente il budget: 60 + 4×75 + 120 + 60', () => {
+  it('il percorso nominale e il massimo rientrano nel budget con la scena dell’autoradio', () => {
     const { project } = load(); expect(pathDurations(project)).toMatchObject({ nominal: 540, max: 600 });
   });
 });

@@ -5,6 +5,7 @@
   "icon": "prop.cappello-natale",
   "kind": "vestito",
   "slot": "Testa",
+  "walkHat": "santa",
   "overlay": "prop.cappello-natale",
   "fit": {
     "scale": 1.4,

@@ -11,6 +11,7 @@
   "theme": "default",
   "sequence": [
     "prologo",
+    "autoradio",
     "copy-guida",
     "copy-dialogo",
     "copy-quiz",
@@ -77,10 +78,18 @@
     "musicVolume": 0.7,
     "sfxVolume": 1,
     "voices": true,
-    "title": "alba",
+    "title": "sigla",
+    "radio": [
+      { "label": "Radio Aò!", "frequency": "87.6", "music": "outrun-magical-sound-shower" },
+      { "label": "Raccordo e Rallento", "frequency": "91.1", "music": "outrun-passing-breeze" },
+      { "label": "Coatto Stereo", "frequency": "95.4", "music": "outrun-splash-wave" },
+      { "label": "Ultimo Clacson", "frequency": "99.0", "music": "outrun-last-wave" },
+      { "label": "Doppia Fila FM", "frequency": "103.2", "music": "outrun-cruising-line" },
+      { "label": "Me So’ Perso", "frequency": "106.5", "music": "outrun-camino-a-mi-amor" }
+    ],
     "scenes": {
       "cutscene": "alba",
-      "drive": "guida",
+      "drive": "outrun-magical-sound-shower",
       "dialogue": "chiacchiera",
       "quiz": "chiacchiera",
       "puzzle": "chiacchiera",
@@ -89,7 +98,7 @@
       "reward": "chiacchiera",
       "gallery": "tributo",
       "end": "alba",
-      "trial": "guida"
+      "trial": "sfida"
     }
   },
   "player": "luigi"

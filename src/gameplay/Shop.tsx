@@ -53,7 +53,7 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
   /** Ricambi e vestiti si «mettono» in un posto: cambia solo l'effetto. */
   const put = (item: Item) => (item.kind === 'vestito' ? { type: 'wear' as const, slot: item.slot!, item: item.id } : { type: 'installPart' as const, slot: item.slot!, item: item.id });
   const fits = (item?: Item) => !!item && (item.kind === 'ricambio' || item.kind === 'vestito') && !!item.slot;
-  const missing = shop.required.filter((id) => !Object.values(game.wear ?? {}).includes(id));
+  const missing = shop.required.filter((id) => !game.inventory[id] && !fitted(id));
   const leave = () => { if (missing.length) { sfx('ko'); setTab(groupOf(project.items[missing[0]])); setCursor(missing[0]); return say([], shop.requiredText || T.must); } complete(); };
   const deal = discounts(project, game, shop);
   const wallet = useCount(game.credits);
@@ -71,6 +71,11 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
     setBought({ ...bought, [itemId]: n + 1 }); setStamp({ id: itemId, n: tx.current }); sfx('buy'); say(part ? shop.lines.install.length ? shop.lines.install : shop.lines.buy : shop.lines.buy);
   };
   const fit = (item: Item) => { if (!item.slot) return; runner.apply(`fit:${item.id}:${tx.current++}`, [put(item)]); setStamp({ id: item.id, n: tx.current }); sfx('click'); say(shop.lines.install); };
+  const takeOff = (item: Item) => {
+    if (!item.slot) return;
+    runner.apply(`take-off:${item.id}:${tx.current++}`, [{type:'unwear',slot:item.slot,item:item.id}]);
+    sfx('click');
+  };
   const sell = (itemId: string) => {
     const e = shop.entries.find((x) => x.item === itemId); if (!e || !game.inventory[itemId] || fitted(itemId)) return;
     runner.apply(`sell:${itemId}:${tx.current++}`, [{ type: 'removeItem', item: itemId }, { type: 'addCredits', amount: resaleOf(shop, e) }]); sfx('buy'); say(shop.lines.sell);
@@ -80,17 +85,18 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
     const e = shop.entries.find((x) => x.item === itemId)!, item = project.items[itemId];
     const left = e.stock - (bought[itemId] ?? 0), price = priceOf(project, game, shop, e), open = unlocked(project, game, e);
     const have = game.inventory[itemId] ?? 0, on = fitted(itemId), part = fits(item), dress = item.kind === 'vestito';
+    const canTakeOff = on && dress && !!item.overlay;
     const canFit = part && have > 0 && !on, canSell = shop.buyback > 0 && have > 0 && !on;
-    return { e, item, left, price, open, have, on, part, dress, must: shop.required.includes(itemId), canFit, canSell, poor: open && left > 0 && game.credits < price, resale: resaleOf(shop, e) };
+    return { e, item, left, price, open, have, on, part, dress, must: shop.required.includes(itemId), canFit, canSell, canTakeOff, poor: open && left > 0 && game.credits < price, resale: resaleOf(shop, e) };
   };
-  const act = (id?: string) => { if (!id) return; const v = view(id); if (v.on) return; if (v.canFit) fit(v.item); else buy(id); };
+  const act = (id?: string) => { if (!id) return; const v = view(id); if (v.canTakeOff) return takeOff(v.item); if (v.on) return; if (v.canFit) fit(v.item); else buy(id); };
   const COLS = 5;
   const move = (d: number) => { const i = shelf.findIndex((e) => e.item === cursor), n = shelf[Math.max(0, Math.min(shelf.length - 1, i + d))]; if (n && n.item !== cursor) { setCursor(n.item); sfx('click'); } };
   const hop = (d: number) => { if (groups.length < 2) return; sfx('click'); setTab(groups[(groups.indexOf(tab) + d + groups.length) % groups.length]); };
 
   const t = useClock(paused, 'shop');
   useAfter(t, node.targetDurationSec * 400, auto, () => { const e = shop.entries.find((x) => missing.includes(x.item)) ?? shop.entries.find((x) => unlocked(project, game, x) && priceOf(project, game, shop, x) <= game.credits && x.stock > 0); if (e) { setTab(groupOf(project.items[e.item])); setCursor(e.item); buy(e.item); } });
-  useAfter(t, node.targetDurationSec * 1000, auto, () => { if (missing.length) runner.apply(`must:${tx.current++}`, missing.map((id) => put(project.items[id])).filter((e) => e.slot)); complete(); });
+  useAfter(t, node.targetDurationSec * 1000, auto, () => { if (missing.length) runner.apply(`must:${tx.current++}`, missing.flatMap((id): Effect[] => [{type:'addItem',item:id}, ...(project.items[id]?.slot ? [put(project.items[id])] : [])])); complete(); });
   usePad((b, down) => {
     if (!down) return;
     if (b === 'up') move(boutique ? -COLS : -1); else if (b === 'down') move(boutique ? COLS : 1); else if (b === 'lb' || (b === 'left' && !boutique)) hop(-1); else if (b === 'rb' || (b === 'right' && !boutique)) hop(1);
@@ -113,7 +119,7 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
   const trying = eyed?.part && !eyed.dress && eyed.item.slot && !eyed.on ? eyed.item : undefined;
   // Boutique: il manichino prova l'abito sotto il cursore prima ancora di comprarlo.
   const model = project.characters[shop.model ?? project.game.player ?? ''];
-  const dressed = boutique ? figureOf(project, eyed?.dress && eyed.item.slot && eyed.open ? { ...game.wear, [eyed.item.slot]: eyed.item.id } : game.wear, model) : undefined;
+  const dressed = boutique ? figureOf(project, eyed?.dress && eyed.item.look && eyed.item.slot && eyed.open ? { ...game.wear, [eyed.item.slot]: eyed.item.id } : game.wear, model) : undefined;
   const wornIn = eyed?.dress && eyed.item.slot ? project.items[game.wear?.[eyed.item.slot] ?? ''] : undefined;
   const thumb = (i: Item) => assetUrl(project, i.look ?? i.overlay ?? i.icon);
   const after = trying ? carMods(project, { car: { ...game.car, [trying.slot!]: trying.id } }) : now;
@@ -152,10 +158,10 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
           {boutique ? (
             <div className="rack" style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
               {shelf.map((e) => { const v = view(e.item); return (
-                <button key={e.item} ref={cursor === e.item ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined} className={`hanger ${cursor === e.item ? 'cur' : ''} ${v.on ? 'fitted' : ''} ${v.open ? '' : 'locked'} ${v.must && !v.on ? 'must' : ''} ${v.item.look ? '' : 'small'}`} onPointerEnter={() => setCursor(e.item)} onClick={() => { setCursor(e.item); act(e.item); }} data-testid={`buy-${e.item}`}>
+                <button key={e.item} ref={cursor === e.item ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined} className={`hanger ${cursor === e.item ? 'cur' : ''} ${v.on ? 'fitted' : ''} ${v.open ? '' : 'locked'} ${v.must && !v.have && !v.on ? 'must' : ''} ${v.item.look ? '' : 'small'}`} onPointerEnter={() => setCursor(e.item)} onClick={() => { setCursor(e.item); act(e.item); }} data-testid={`buy-${e.item}`}>
                   <img src={thumb(v.item)} alt="" />
-                  <em>{v.on ? `✓ ${T.worn}` : v.have > 0 ? T.wear : v.price ? v.price : T.free}</em>
-                  {v.must && !v.on && <i>{T.must}</i>}
+                  <em>{v.canTakeOff ? T.unwear : v.on ? `✓ ${T.worn}` : v.have > 0 ? T.wear : v.price ? v.price : T.free}</em>
+                  {v.must && !v.have && !v.on && <i>{T.must}</i>}
                   {stamp?.id === e.item && <span className="stamp" key={stamp.n}>✓</span>}
                 </button>
               ); })}
@@ -166,7 +172,8 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
                 <img src={assetUrl(project, v.item.icon)} alt="" />
                 <div className="what">{v.part && <small>{v.item.slot}</small>}<b>{v.item.name}</b><span className="chips">{chips(v.item)}</span></div>
                 {v.have > 0 && !v.part && <em className="have">{T.owned} {v.have}</em>}
-                {v.on ? <span className="state">✓ {v.dress ? T.worn : T.fitted}</span>
+                {v.canTakeOff ? <button className="tag fit" onClick={(ev)=>{ev.stopPropagation();takeOff(v.item);}}>{T.unwear}</button>
+                  : v.on ? <span className="state">✓ {v.dress ? T.worn : T.fitted}</span>
                   : v.canFit ? <button className="tag fit" onClick={(ev) => { ev.stopPropagation(); fit(v.item); }} data-testid={`fit-${e.item}`}>{v.dress ? T.wear : T.fit}</button>
                   : <button className={`tag ${v.poor ? 'poor' : ''}`} disabled={v.open && (v.left <= 0 || v.poor)} onClick={(ev) => { ev.stopPropagation(); setCursor(e.item); buy(e.item); }} data-testid={`buy-${e.item}`}>
                     {!v.open ? <>🔒 {T.locked}</> : v.left <= 0 ? T.soldOut : <><small>{v.dress ? T.buyWear : v.part ? T.buyFit : T.buy}</small>{v.price !== e.price && <s>{e.price}</s>}<b>{v.price}</b> <span>{T.credits}</span></>}
@@ -191,7 +198,7 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
         </aside>
 
         <Prompts items={[
-          { pad: 'a', kbd: 'Invio', label: !eyed || eyed.on || !eyed.open || (eyed.left <= 0 && !eyed.canFit) ? '' : eyed.dress ? (eyed.canFit ? T.wear : T.buyWear) : eyed.canFit ? T.fit : eyed.part ? T.buyFit : T.buy },
+          { pad: 'a', kbd: 'Invio', label: eyed?.canTakeOff ? T.unwear : !eyed || eyed.on || !eyed.open || (eyed.left <= 0 && !eyed.canFit) ? '' : eyed.dress ? (eyed.canFit ? T.wear : T.buyWear) : eyed.canFit ? T.fit : eyed.part ? T.buyFit : T.buy },
           { pad: 'x', kbd: 'X', label: eyed?.canSell ? `${T.sell} +${eyed.resale}` : '' },
           { pad: 'lb', kbd: boutique ? 'Tab' : '◀ ▶', label: groups.length > 1 ? T.aisle : '' },
         ]} />

@@ -3,6 +3,7 @@ import { Fragment, useEffect, useMemo, useState, type ComponentType } from 'reac
 import { startPad } from './pad';
 import { useStore } from 'zustand';
 import type { NodeType, Project } from '../../schemas';
+import { radioMusic } from '../engine/radio';
 import { StoryRunner, type Mode } from '../engine/runner';
 import { time } from '../engine/time';
 import { carScore, type GameState } from '../engine/state';
@@ -10,6 +11,7 @@ import { Cutscene } from '../gameplay/Cutscene';
 import { Dialogue } from '../gameplay/Dialogue';
 import { Choice } from '../gameplay/Choice';
 import { Drive } from '../gameplay/Drive';
+import { Radio } from '../gameplay/Radio';
 import { Gallery } from '../gameplay/Gallery';
 import { Puzzle } from '../gameplay/Puzzle';
 import { Quiz } from '../gameplay/Quiz';
@@ -25,7 +27,7 @@ import { assetUrl } from '../render/theme';
 
 /** Registro dei moduli: un tipo di scena = un componente. */
 export const MODULES: Record<Exclude<NodeType, 'end'>, ComponentType<ModuleProps>> = {
-  cutscene: Cutscene, drive: Drive, dialogue: Dialogue, quiz: Quiz, puzzle: Puzzle, choice: Choice, shop: Shop, reward: Reward, gallery: Gallery, trial: Trial,
+  cutscene: Cutscene, radio: Radio, drive: Drive, dialogue: Dialogue, quiz: Quiz, puzzle: Puzzle, choice: Choice, shop: Shop, reward: Reward, gallery: Gallery, trial: Trial,
 };
 
 function Scene({ runner }: { runner: StoryRunner }) {
@@ -43,7 +45,7 @@ function Scene({ runner }: { runner: StoryRunner }) {
   return (
     <Fragment key={`${node.id}#${visit}`}>
       <Module project={project} node={node} runner={runner} complete={complete} auto={s.mode === 'autoplay'} paused={s.paused} autopilot={s.autopilot} muted={s.muted} />
-      {node.timeoutSec !== undefined && s.mode !== 'play' && <Timeout ms={node.timeoutSec * 1000} paused={s.paused} fire={() => complete(node.fallback)} />}
+      {node.timeoutSec !== undefined && s.mode !== 'play' && node.type !== 'radio' && <Timeout ms={node.timeoutSec * 1000} paused={s.paused} fire={() => complete(node.fallback)} />}
     </Fragment>
   );
 }
@@ -56,6 +58,7 @@ function Timeout({ ms, paused, fire }: { ms: number; paused: boolean; fire: () =
 
 function Hud({ runner }: { runner: StoryRunner }) {
   const g = useStore(runner.store, (s) => s.game);
+  if (runner.node?.type === 'radio') return null;
   const mission = runner.project.game.missions.find((m) => m.id === runner.node?.mission);
   const items = Object.values(g.inventory).reduce((a, b) => a + b, 0);
   const p = runner.project, score = carScore(p, g), homes = Object.keys(g.inventory).filter((id) => p.items[id]?.kind === 'casa');
@@ -89,7 +92,8 @@ function MissionBanner({ runner }: { runner: StoryRunner }) {
 function Soundtrack({ runner }: { runner: StoryRunner }) {
   const s = useStore(runner.store);
   const project = runner.project; const a = project.game.audio; const node = runner.node;
-  const id = s.ended ? a.scenes.end : node ? node.music ?? a.scenes[node.type] : undefined;
+  const sceneMusic = s.ended ? a.scenes.end : node ? node.music ?? a.scenes[node.type] : undefined;
+  const id = !s.ended && node && (node.type === 'drive' || node.type === 'radio') ? radioMusic(project, node, s.game.radio) : sceneMusic;
   useEffect(() => setLevels(a.musicVolume, a.sfxVolume), [a.musicVolume, a.sfxVolume]);
   useEffect(() => setMuted(s.muted), [s.muted]);
   useEffect(() => duckMusic(s.paused), [s.paused]);

@@ -31,6 +31,10 @@ export function validateProject(p: Project): Issue[] {
   has('game.json', 'music', p.game.audio.title, 'Musica iniziale');
   has('game.json', 'layouts', p.game.titleLayout, 'Layout iniziale');
   for (const [type, id] of Object.entries(p.game.audio.scenes)) has('game.json', 'music', id, `Musica delle scene «${type}»`);
+  for (const station of p.game.audio.radio) has('game.json', 'music', station.music, `Musica di «${station.label}»`);
+  for (const city of Object.values(p.cities)) {
+    for (const cameo of city.street.cameos) has(fileOf('cities', city.id), 'characters', cameo.character, 'Avatar nel traffico');
+  }
   for (const n of Object.values(p.nodes)) has(fileOf('nodes', n.id), 'music', n.music, 'Musica');
   for (const m of Object.values(p.music)) asset(fileOf('music', m.id), m.asset, 'File audio');
   const seen = new Set<string>();

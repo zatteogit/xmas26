@@ -9,13 +9,14 @@
   "required": [
     "cappello-natale"
   ],
-  "requiredText": "Senza cappello non si esce. È una policy. L’hai scritta tu.",
+  "requiredText": "Prima di uscire prendi il cappello. È gratis. Poi decidi tu quando metterlo.",
   "entries": [
     {
       "item": "cappello-natale",
       "price": 0,
       "stock": 1
     },
+    { "item": "cappellino-blu", "price": 0, "stock": 1 },
     {
       "item": "outfit-01",
       "price": 0,

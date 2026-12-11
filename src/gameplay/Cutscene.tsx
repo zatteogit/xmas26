@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Stage } from '../render/Stage';
-import { evalStage } from '../render/stage';
+import { evalStage } from '../render/evalStage';
 import { assetUrl } from '../render/theme';
 import type { ModuleProps } from './types';
 import { useAfter, useClock } from './useClock';

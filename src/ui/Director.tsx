@@ -39,6 +39,7 @@ export function Director({ runner }: { runner: StoryRunner }) {
           <select value={s.checkpoints.length - 1} onChange={(e) => runner.goToCheckpoint(Number(e.target.value))} title="Checkpoint" data-testid="dir-checkpoint">
             {s.checkpoints.map((c, i) => <option key={i} value={i}>{i + 1}. {runner.project.nodes[c.currentNode]?.title ?? c.currentNode}</option>)}
           </select>
+          {'eur' in runner.project.cities && <a className="director-credit" href={`${import.meta.env.BASE_URL}licenses/eur.html`} target="_blank" rel="noreferrer">Crediti EUR</a>}
           <span className={`timer ${s.game.elapsedSec > budget.nominalSec ? 'late' : ''}`} data-testid="dir-timer">{fmt(s.game.elapsedSec)} / {fmt(budget.nominalSec)}</span>
         </div>
       )}

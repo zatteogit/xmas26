@@ -2,13 +2,20 @@
   "id": "outfit-13",
   "name": "Maglietta Florida, tuta rossa",
   "description": "Tramonto sul petto, banda rossa sulla gamba.",
-  "icon": "outfit.luigi.pose.13",
+  "icon": "outfit.luigi.pose.13.senza-cappello",
   "kind": "vestito",
   "slot": "Outfit",
-  "look": "outfit.luigi.pose.13",
+  "look": "outfit.luigi.pose.13.senza-cappello",
   "head": {
-    "x": 0.485,
+    "x": 0.487,
     "y": 0,
-    "w": 0.333
+    "w": 0.324
+  },
+  "walkLook": {
+    "top": "#dadbd7",
+    "trousers": "#8d2530",
+    "trim": "#d34762",
+    "pattern": "plain",
+    "glasses": true
   }
 }

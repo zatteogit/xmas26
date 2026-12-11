@@ -16,6 +16,7 @@ export const ROLES = {
   avatar: { maxHeight: 512, trim: false, anchor: { x: 0.5, y: 0.5 } },
   background: { maxHeight: 1080, trim: false, anchor: { x: 0.5, y: 0.5 } },
   map: { maxHeight: 5400, trim: false, anchor: { x: 0.5, y: 0.5 } }, // mappe della guida: si vedono ingrandite
+  sprite: { maxHeight: 1440, trim: false, anchor: { x: 0.5, y: 1 } },
   prop: { maxHeight: 512, trim: true, anchor: { x: 0.5, y: 0.5 } },
 };
 

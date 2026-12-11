@@ -56,7 +56,7 @@ describe('Guardaroba', () => {
   it('abito e cappello valgono solo per chi gioca; il cappello resta dentro la figura, sopra la testa', () => {
     const wear = { Testa: 'cappello-natale', Outfit: 'outfit-03' }, luigi = project.characters.luigi;
     const f = figureOf(project, wear, luigi);
-    expect(f.asset).toBe('outfit.luigi.pose.03'); expect(f.hat).toBeDefined();
+    expect(f.asset).toBe('outfit.luigi.pose.03.senza-cappello'); expect(f.hat).toBeDefined();
     for (const pose of Object.keys(luigi.poses)) { const g = figureOf(project, { Testa: 'cappello-natale' }, luigi, pose); expect(g.hat, pose).toBeDefined(); expect(parseFloat(String(g.hat!.style.top))).toBeLessThan(12); }
     const other = figureOf(project, wear, project.characters.gianni);
     expect(other.hat).toBeUndefined(); expect(other.asset).toBe(project.characters.gianni.poses[project.characters.gianni.defaultPose]);

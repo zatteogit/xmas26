@@ -194,31 +194,46 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
   const ch = s.ch, q = ch?.def.question, since = s.t - m.lightsOut;
   const sprite = assetUrl(project, cfg.vehicle), bg = assetUrl(project, cfg.background);
   const line = s.t - said.current.at < 1800 ? said.current.text : '';
+  const safeSpeed = Math.min(m.top, m.track.limitAhead(me.d, me.speed * .60));
+  const needsBrake = me.speed > safeSpeed * 1.04;
   const gates = cfg.challenges.filter((c) => c.lap === s.lap);
   return (
     <div className={`race ${cfg.night ? 'night' : ''}`} data-testid="trial-race" data-place={s.place} data-lap={s.lap} data-phase={s.phase}>
       <svg viewBox="0 0 1920 1080" className="circuit" aria-hidden>
         <defs>
           <radialGradient id="lamp"><stop offset="0" stopColor="#ffd98a" stopOpacity=".95" /><stop offset=".25" stopColor="#ffb84d" stopOpacity=".4" /><stop offset="1" stopColor="#ffb84d" stopOpacity="0" /></radialGradient>
-          <linearGradient id="beam" x1="0" x2="1"><stop offset="0" stopColor="#fff6cf" stopOpacity=".75" /><stop offset="1" stopColor="#fff6cf" stopOpacity="0" /></linearGradient>
+          <radialGradient id="beam" cx=".2" cy=".5" r=".8">
+            <stop offset="0" stopColor="#fff0cc" stopOpacity=".52" />
+            <stop offset=".46" stopColor="#ffde9e" stopOpacity=".17" />
+            <stop offset="1" stopColor="#ffde9e" stopOpacity="0" />
+          </radialGradient>
+          <mask id="lit-tarmac"><path d={m.track.path} fill="none" stroke="white" strokeWidth="168" strokeLinejoin="round" /></mask>
           <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           <pattern id="flag" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#fff" /><rect width="12" height="12" fill="#111" /><rect x="12" y="12" width="12" height="12" fill="#111" /></pattern>
         </defs>
         {bg && <image href={bg} width="1920" height="1080" preserveAspectRatio="xMidYMid slice" />}
         <path d={m.track.path} className="kerb" /><path d={m.track.path} className="kerb alt" /><path d={m.track.path} className="road" /><path d={m.track.path} className="wet" /><path d={m.track.path} className="mid" />
         <g transform={`translate(${start.x} ${start.y}) rotate(${(start.a * 180) / Math.PI})`}><rect x="-12" y={-LANE * 2.4} width="24" height={LANE * 4.8} fill="url(#flag)" /></g>
-        {cfg.night && lamps.map((l, i) => <circle key={i} cx={l.x} cy={l.y} r="150" fill="url(#lamp)" className="lamp" />)}
+        {cfg.night && <>
+          <g mask="url(#lit-tarmac)">{lamps.map((l, i) => <ellipse key={i} cx={l.x} cy={l.y} rx="185" ry="125" fill="url(#lamp)" className="lamp-reflection" />)}</g>
+          {lamps.map((l, i) => <g key={i}><circle cx={l.x} cy={l.y} r="104" fill="url(#lamp)" className="lamp" /><circle cx={l.x} cy={l.y} r="5" fill="#fff2cf" /></g>)}
+        </>}
         {gates.map((g) => { const p = m.track.at(g.at * m.track.length, -3.6); const passed = me.d > (g.lap - 1 + g.at) * m.track.length; return (
-          <g key={g.id} className={`gate ${passed ? 'done' : ''} kind-${g.kind}`} transform={`translate(${p.x} ${p.y})`}><rect x="-150" y="-30" width="300" height="60" rx="10" /><text y="11">{g.label || (g.kind === 'pit' ? T.pit : g.kind === 'chicane' ? T.chicane : '?')}</text></g>
+          <g key={g.id} className={`gate ${passed ? 'done' : ''} kind-${g.kind}`} transform={`translate(${p.x} ${p.y})`}>
+            <rect x="-24" y="-24" width="48" height="48" rx="10" />
+            <text y="10">{g.kind === 'pit' ? 'P' : g.kind === 'domanda' ? '?' : '↝'}</text>
+          </g>
         ); })}
-        {m.cars.map((c, i) => { const p = m.track.at(c.d, c.shownLane); const mine = c === me; const col = mine ? car.paint ?? '#9fc4dc' : c.color; return (
+        {m.cars.map((c, i) => { const p = m.track.at(c.d, c.shownLane); const mine = c === me; const col = mine ? car.paint ?? '#9fc4dc' : c.color;
+          const rivalSprite = assetUrl(project, cfg.rivals[i]?.vehicle); return (
           <g key={c.id} className={`racer ${mine ? 'me' : ''} ${c.boost > 0 ? 'boost' : ''}`} transform={`translate(${p.x} ${p.y}) rotate(${(p.a * 180) / Math.PI})`}>
-            {cfg.night && <path d={`M${CAR / 2 - 4} -12 L${CAR / 2 + 230} -74 L${CAR / 2 + 230} 74 L${CAR / 2 - 4} 12Z`} fill="url(#beam)" className="beam" />}
+            {cfg.night && <g className="beam">{[-12, 12].map(y => <ellipse key={y} cx={CAR / 2 + 84} cy={y} rx="96" ry="24" fill="url(#beam)" />)}</g>}
             {c.boost > 0 && <path d={`M${-CAR / 2} -8 L${-CAR / 2 - 70} 0 L${-CAR / 2} 8Z`} className="flame" />}
             {mine && sprite ? <g transform="rotate(90)"><image href={sprite} x="-21" y={-CAR / 2} width="42" height={CAR} />{car.paint && <rect x="-21" y={-CAR / 2} width="42" height={CAR} rx="15" fill={car.paint} style={{ mixBlendMode: 'multiply' }} />}</g>
+              : rivalSprite ? <image href={rivalSprite} x={-CAR / 2} y={-CAR / 4} width={CAR} height={CAR / 2} />
               : <><rect x={-CAR / 2} y="-20" width={CAR} height="40" rx="14" fill={col} stroke="#0b0b12" strokeWidth="4" /><rect x="2" y="-14" width="14" height="28" rx="5" fill="#0b0b12" opacity=".7" /></>}
             <rect x={-CAR / 2 - 2} y="-17" width="5" height="9" fill="#ff2b2b" filter="url(#glow)" /><rect x={-CAR / 2 - 2} y="8" width="5" height="9" fill="#ff2b2b" filter="url(#glow)" />
-            <g transform={`rotate(${(-p.a * 180) / Math.PI})`} className="plate"><rect x="-74" y="-78" width="148" height="38" rx="8" fill={mine ? '#fff' : col} /><text y="-50">{names[i]}</text></g>
+            {mine && <g transform={`rotate(${(-p.a * 180) / Math.PI})`}><path className="racer-marker" d="M-12 -51 H12 L0 -34Z" /></g>}
           </g>
         ); })}
       </svg>
@@ -230,7 +245,13 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
         <div className="dash">
           <div className="speed"><b>{Math.round(me.speed * 0.42)}</b><small>km/h</small></div>
           <div className={`slip ${me.slip > 0.25 ? 'ready' : ''}`}><small>{T.slip}</small><div className="bar"><i style={{ width: `${me.slip * 100}%` }} /></div></div>
-          <div className={`limit ${me.speed > m.track.limitAhead(me.d, me.speed * 0.45) * 1.05 ? 'hot' : ''}`}>{T.brake}!</div>
+          <div className={`race-speed-guide ${needsBrake ? 'hot' : ''}`}>
+            <small>{needsBrake ? T.brake : 'Velocità in curva'}</small>
+            <div className="race-speed-meter">
+              <i style={{ width: `${Math.min(100, 100 * me.speed / m.top)}%` }} />
+              <b style={{ left: `${100 * safeSpeed / m.top}%` }} />
+            </div>
+          </div>
         </div>
       </div>
       {line && <div className="race-line" key={line}>{line}</div>}

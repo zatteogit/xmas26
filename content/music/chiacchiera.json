@@ -1,29 +1,28 @@
 {
   "id": "chiacchiera",
-  "name": "Due chiacchiere",
-  "volume": 0.8,
-  "bpm": 92,
-  "swing": 0.08,
-  "root": 48,
+  "name": "Due chiacchiere · Bassline",
+  "bpm": 104,
+  "volume": 0.36,
+  "swing": 0.06,
+  "root": 38,
   "scale": [
     0,
     2,
-    4,
+    3,
     5,
     7,
-    9,
-    11
+    8,
+    10
   ],
-  "kick": "x.....x.x.....x.",
-  "snare": "..o..o....o..o..",
-  "hat": "x.x.x.x.x.x.x.x.",
-  "bass": "0.....4.0.....4.|5.....9.5.....9.|1.....5.1.....5.|4.....8.4.....8.",
-  "lead": "",
+  "kick": "o.........o.....",
+  "snare": "....o.......o...",
+  "hat": "..o.......o....o",
+  "bass": "0---..0.....4-..|5---..5.....6-..",
+  "lead": "................",
+  "leadWave": "triangle",
   "chords": [
-    "0 2 4 6",
-    "5 7 9 11",
-    "1 3 5 7",
-    "4 6 8 10"
+    "0 2",
+    "5 7"
   ],
-  "chordRhythm": "x..x..x...x.x..."
+  "chordRhythm": "..x-..........x."
 }

@@ -1,0 +1,28 @@
+{
+  "id": "radio-malibu",
+  "name": "Malibù di notte · Giostra al laghetto",
+  "bpm": 154,
+  "volume": 0.57,
+  "swing": 0.015,
+  "root": 41,
+  "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+  ],
+  "kick": "x...x...x...x...|x...x...x...x..o",
+  "snare": "....x.......x...",
+  "hat": "..xo..xo..xo..xo",
+  "bass": ".0.7.0.7.0.7.0.7|.6.6.6.6.1.1.1.1",
+  "lead": "....7.7.0.7.1.7.|....6.6.2.1..1..|7.7.....0.7.1.7.|6.6.....2.1.0...",
+  "leadWave": "square",
+  "chords": [
+    "0 4",
+    "6 10"
+  ],
+  "chordRhythm": "..x.......x....."
+}

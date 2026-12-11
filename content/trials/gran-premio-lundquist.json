@@ -56,19 +56,22 @@
         "id": "r1",
         "character": "gianni",
         "color": "#ff3d81",
-        "pace": 0.93
+        "pace": 0.93,
+        "vehicle": "vehicle.gp-gianni"
       },
       {
         "id": "r2",
         "character": "manolo",
         "color": "#3ddc97",
-        "pace": 0.9
+        "pace": 0.9,
+        "vehicle": "vehicle.gp-manolo"
       },
       {
         "id": "r3",
         "character": "david",
         "color": "#ffd23f",
-        "pace": 0.87
+        "pace": 0.87,
+        "vehicle": "vehicle.gp-david"
       }
     ],
     "challenges": [
@@ -148,7 +151,8 @@
       ],
       "lastLap": "Ultimo giro!"
     },
-    "vehicle": "vehicle.auto"
+    "vehicle": "vehicle.auto",
+    "background": "bg.gran-premio"
   },
   "successFeedback": "Primo. L’unico piazzamento che fa classifica.",
   "failFeedback": "Non primo. Cioè: come non aver corso.",

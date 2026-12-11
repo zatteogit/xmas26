@@ -156,6 +156,7 @@
     }
   ],
   "destinationLabel": "Laghetto",
+  "walkIn": { "label": "Passeggiata del Laghetto", "toward": { "x": 618, "y": 747 } },
   "pickups": [
     {
       "id": "c1",

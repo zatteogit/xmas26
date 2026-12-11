@@ -2,6 +2,6 @@
   "id": "finale",
   "title": "Fine",
   "type": "end",
-  "targetDurationSec": 15,
+  "targetDurationSec": 5,
   "layout": "finale"
 }

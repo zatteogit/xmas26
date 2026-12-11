@@ -96,6 +96,7 @@
     }
   ],
   "destinationLabel": "Palazzo dello Sport",
+  "walkIn": { "label": "Ingresso del Palazzo dello Sport", "toward": { "x": 652, "y": 1050 } },
   "pickups": [
     {
       "id": "c1",

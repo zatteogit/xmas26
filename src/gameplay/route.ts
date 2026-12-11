@@ -30,3 +30,26 @@ export function poseOnRoute(samples: Pt[], p: number, lateral = 0) {
   const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
   return { x: a.x + dx * k + (-dy / l) * lateral, y: a.y + dy * k + (dx / l) * lateral, angle: Math.atan2(dy, dx) };
 }
+
+export type RouteTurn = { index: number; direction: 'left' | 'right'; angle: number };
+
+/** Raggruppa i campioni della stessa manovra e ne conserva il punto di massima curvatura. */
+export function routeTurns(path: Pt[], span = 8): RouteTurn[] {
+  const turns: RouteTurn[] = [];
+  let active: RouteTurn | undefined;
+  for (let index = span; index < path.length - span; index++) {
+    const a = path[index - span], b = path[index], c = path[index + span];
+    const heading = Math.atan2(b.y - a.y, b.x - a.x);
+    const next = Math.atan2(c.y - b.y, c.x - b.x);
+    const delta = Math.atan2(Math.sin(next - heading), Math.cos(next - heading));
+    const direction = delta < 0 ? 'left' : 'right';
+    const angle = Math.abs(delta);
+    if (angle < Math.PI / 6 || (active && active.direction !== direction)) {
+      if (active) turns.push(active);
+      active = undefined;
+    }
+    if (angle >= Math.PI / 6 && (!active || angle > active.angle)) active = { index, direction, angle };
+  }
+  if (active) turns.push(active);
+  return turns;
+}

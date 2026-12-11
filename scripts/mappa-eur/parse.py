@@ -4,7 +4,7 @@ for ev,el in ET.iterparse('map.osm'):
     if el.tag=='node':
         nodes[el.get('id')]=(float(el.get('lon')),float(el.get('lat')))
         t={x.get('k'):x.get('v') for x in el.findall('tag')}
-        if 'name' in t: pois.append((t,nodes[el.get('id')]))
+        if 'name' in t or t.get('highway') == 'crossing': pois.append((t,nodes[el.get('id')]))
         el.clear()
     elif el.tag=='way':
         t={x.get('k'):x.get('v') for x in el.findall('tag')}

@@ -5,7 +5,7 @@ import { MODULES } from '../ui/Player';
 import type { Element, Layout, Project, Route } from '../../schemas';
 import { sampleRoute } from '../gameplay/route';
 import { FitBox, Stage } from '../render/Stage';
-import type { Drawn } from '../render/stage';
+import type { Drawn } from '../render/evalStage';
 import { assetUrl } from '../render/theme';
 import { snap, startDrag } from './drag';
 import { setDoc, useStudio } from './store';
@@ -67,7 +67,7 @@ export function StageEditor({ project, nodeId }: { project: Project; nodeId: str
           }}>
           {guides && <div className="guides"><div className="safe" /></div>}
         </Stage>
-        {Ghost && node.content && <div className="module-ghost" data-testid="module-ghost"><Ghost project={project} node={node} runner={ghostRunner} complete={() => {}} auto={false} paused autopilot={false} muted /></div>}
+        {Ghost && (node.content || node.type === 'radio') && <div className="module-ghost" data-testid="module-ghost"><Ghost project={project} node={node} runner={ghostRunner} complete={() => {}} auto={false} paused autopilot={false} muted /></div>}
       </FitBox>
       <label className="guides-toggle"><input type="checkbox" checked={guides} onChange={(e) => setGuides(e.target.checked)} /> Guide e area sicura</label>
     </div>

@@ -11,8 +11,8 @@ import type { StageProps } from './types';
 const DRAFT = 14; // metri dietro l'avversario in cui si sente la scia
 
 /** Chi pedala a mano: chi gioca e, nelle sfide dal vivo, anche l'avversario. */
-type Legs = { speed: number; breath: number; cadence: number; lastSide: '' | 'l' | 'r'; lastStroke: number; drafting: boolean; sprinting: boolean; slip: number };
-const legs = (): Legs => ({ speed: 0, breath: 100, cadence: 0, lastSide: '', lastStroke: -9999, drafting: false, sprinting: false, slip: 0 });
+type Legs = { speed: number; breath: number; cadence: number; lastSide: '' | 'l' | 'r'; lastStroke: number; drafting: boolean; sprinting: boolean; slip: number; streak: number; timing: 'early' | 'late' | 'good' | '' };
+const legs = (): Legs => ({ speed: 0, breath: 100, cadence: 0, lastSide: '', lastStroke: -9999, drafting: false, sprinting: false, slip: 0, streak: 0, timing: '' });
 
 /** Regole della gara, senza disegno: così si provano da sole. Con `live` l'avversario pedala con le stesse regole di chi gioca. */
 export function bikeSim(cfg: StageProps['trial']['bike'], live = false) {
@@ -26,7 +26,8 @@ export function bikeSim(cfg: StageProps['trial']['bike'], live = false) {
     const hill = hillAt(at), gapM = other - at;
     r.drafting = gapM > 0.5 && gapM < DRAFT;
     r.sprinting = sprint && r.breath > 0 && r.cadence > 0.5;
-    const top = cfg.rivalSpeed * 1.1 * (hill ? 0.8 : 1) * (r.drafting ? 1.07 : 1) * (r.sprinting ? 1.32 : 1) * (r.breath <= 0 ? 0.8 : 1);
+    const rhythmBoost = 1 + .025 * Math.min(4, r.streak);
+    const top = rhythmBoost * cfg.rivalSpeed * 1.1 * (hill ? 0.8 : 1) * (r.drafting ? 1.07 : 1) * (r.sprinting ? 1.32 : 1) * (r.breath <= 0 ? 0.8 : 1);
     r.speed += (top * eff - r.speed) * Math.min(1, 2.4 * sec);
     r.breath = Math.max(0, Math.min(100, r.breath + ((r.drafting ? 20 : 5) - (r.sprinting ? 34 : 0) - (ratio > 1.3 ? 14 : 0)) * sec));
     return r.speed * sec;
@@ -38,8 +39,14 @@ export function bikeSim(cfg: StageProps['trial']['bike'], live = false) {
       const r: Legs = player ? s.p2 : s;
       if (s.over) return false;
       if (side === r.lastSide) { r.slip = s.t; return false; }
-      const gap = s.t - r.lastStroke; r.lastSide = side; r.lastStroke = s.t;
-      if (gap < 2000) r.cadence += (1000 / gap - r.cadence) * 0.5; else r.cadence = Math.max(r.cadence, 1);
+      const gap = s.t - r.lastStroke;
+      const beat = 1000 / cfg.cadence;
+      r.timing = r.lastSide === '' ? '' : gap < beat * .68 ? 'early' : gap > beat * 1.35 ? 'late' : 'good';
+      r.streak = r.timing === 'good' ? r.streak + 1 : 0;
+      r.lastSide = side;
+      r.lastStroke = s.t;
+      if (gap < 2000) r.cadence += (1000 / Math.max(50, gap) - r.cadence) * 0.5;
+      else r.cadence = Math.max(r.cadence, 1);
       return true;
     },
     step(dt: number, sprint: boolean, sprint2 = false) {
@@ -80,17 +87,19 @@ export function Bike({ project, trial, auto, paused, live, finish }: StageProps)
   const sim = useRef<ReturnType<typeof bikeSim>>(undefined); sim.current ??= bikeSim(cfg, live);
   const keys = useRef({ sprint: false, sprint2: false }); const done = useRef(false); const said = useRef('');
   const s = sim.current.s;
-  const stroke = (side: 'l' | 'r') => { if (sim.current!.stroke(side)) sfx('pedal'); };
+  const stroke = (side: 'l' | 'r') => { if (!paused && !auto && sim.current!.stroke(side)) sfx('pedal'); };
+  const pedal = () => stroke(s.lastSide === 'l' ? 'r' : 'l');
   usePad((b, down) => {
     if (b === 'a') { keys.current.sprint = down; return true; }
     if (!down) return;
+    if (b === 'x') { pedal(); return true; }
     if (b === 'lt' || b === 'lb' || b === 'left') { stroke('l'); return true; }
     if (b === 'rt' || b === 'rb' || b === 'right') { stroke('r'); return true; }
   });
   // Lo sfidante in sala: secondo joypad con gli stessi tasti, oppure J e L per pedalare e K per lo scatto.
-  usePad((b, down) => { if (!live) return; if (b === 'a') { keys.current.sprint2 = down; return true; } if (!down) return; if (b === 'lt' || b === 'lb' || b === 'left') sim.current!.stroke('l', 1); else if (b === 'rt' || b === 'rb' || b === 'right') sim.current!.stroke('r', 1); }, 1);
-  useKey((e) => { if (!live || e.repeat) return; const k = e.key.toLowerCase(); if (k === 'j') sim.current!.stroke('l', 1); else if (k === 'l') sim.current!.stroke('r', 1); else if (k === 'k') { keys.current.sprint2 = true; setTimeout(() => { keys.current.sprint2 = false; }, 600); } });
-  useKey((e) => { if (e.repeat) return; if (e.key === 'ArrowLeft' || e.key === 'a') stroke('l'); else if (e.key === 'ArrowRight' || e.key === 'd') stroke('r'); else if (e.key === ' ' || e.key === 'ArrowUp') { e.preventDefault(); keys.current.sprint = true; setTimeout(() => { keys.current.sprint = false; }, 600); } });
+  usePad((b, down) => { if (!live || (paused && down)) return; if (b === 'a') { keys.current.sprint2 = down; return true; } if (!down) return; if (b === 'lt' || b === 'lb' || b === 'left') sim.current!.stroke('l', 1); else if (b === 'rt' || b === 'rb' || b === 'right') sim.current!.stroke('r', 1); }, 1);
+  useKey((e) => { if (!live || paused || e.repeat) return; const k = e.key.toLowerCase(); if (k === 'j') sim.current!.stroke('l', 1); else if (k === 'l') sim.current!.stroke('r', 1); else if (k === 'k') { keys.current.sprint2 = true; setTimeout(() => { keys.current.sprint2 = false; }, 600); } });
+  useKey((e) => { if (e.repeat) return; if (e.key === ' ') { e.preventDefault(); pedal(); } else if (e.key === 'ArrowLeft' || e.key === 'a') stroke('l'); else if (e.key === 'ArrowRight' || e.key === 'd') stroke('r'); else if (e.key === 'ArrowUp') { e.preventDefault(); keys.current.sprint = true; setTimeout(() => { keys.current.sprint = false; }, 600); } });
   useFrame(paused, (dt) => {
     const m = sim.current!;
     if (auto && !m.s.over) { // pedala da solo, al ritmo giusto, e scatta sul finale
@@ -103,12 +112,17 @@ export function Bike({ project, trial, auto, paused, live, finish }: StageProps)
   });
 
   const who = trial.challenger ? project.characters[trial.challenger] : undefined, me = trial.player ? project.characters[trial.player] : undefined;
-  const ratio = Math.min(1.6, s.cadence / cfg.cadence), spin = s.me * 12;
+  const beat = 1000 / cfg.cadence;
+  const elapsed = s.t - s.lastStroke;
+  const beatProgress = s.lastSide ? Math.min(1.55, elapsed / beat) / 1.55 : 0;
+  const timing = elapsed < beat && s.timing;
+  const gap = Math.round(s.me - s.rival);
+  const spin = s.me * 12;
   const gapPx = Math.max(-560, Math.min(560, (s.rival - s.me) * 16));
   const bg = assetUrl(project, cfg.background);
   return (
-    <div className={`bike ${s.hill ? 'hill' : ''}`} data-testid="trial-bike" data-me={Math.round(s.me)} data-rival={Math.round(s.rival)} style={{ '--scroll': `${-s.me * 16}px` } as CSSProperties}>
-      <div className="bike-sky" style={bg ? { backgroundImage: `url("${bg}")` } : undefined} /><div className="bike-far" /><div className="bike-road" />
+    <div className={`bike ${bg ? 'with-art' : ''} ${s.hill ? 'hill' : ''}`} data-testid="trial-bike" data-me={Math.round(s.me)} data-rival={Math.round(s.rival)} style={{ '--scroll': `${-s.me * 16}px` } as CSSProperties}>
+      <div className="bike-sky" style={bg ? { backgroundImage: `url("${bg}")` } : undefined} />{!bg && <div className="bike-far" />}<div className="bike-road" />
       {s.hill && <div className="bike-sign">{T.hill}</div>}
       <div className="bike-finish" style={{ transform: `translateX(${(cfg.distance - s.me) * 16}px)` }}>{T.finish}</div>
       <div className="lane rival" style={{ transform: `translateX(${gapPx}px)` }}><Rider src={assetUrl(project, who?.avatar)} sprite={assetUrl(project, cfg.rivalSprite)} lean={0} spin={s.rival * 12} tag={who?.name ?? ''} />{s.surge >= 0 && said.current && s.rival / cfg.distance < cfg.surges[s.surge].at + 0.12 && <em className="shout">{said.current}</em>}</div>
@@ -116,15 +130,20 @@ export function Bike({ project, trial, auto, paused, live, finish }: StageProps)
       <div className="bike-hud">
         <div className="track"><i className="r" style={{ left: `${Math.min(100, (s.rival / cfg.distance) * 100)}%` }} /><i className="m" style={{ left: `${Math.min(100, (s.me / cfg.distance) * 100)}%` }} /></div>
         <div className="gauges">
-          <div className="gauge cadence"><small>{T.cadence}</small><div className="dial"><b className="zone" /><i style={{ left: `${(ratio / 1.6) * 100}%` }} /></div></div>
+          <div className="bike-position"><b>{gap > 0 ? '+' : ''}{gap} m</b><small>{gap > 0 ? 'In testa' : gap < 0 ? 'Dal primo' : 'Alla pari'}</small></div>
           <div className={`gauge breath ${s.breath < 20 ? 'low' : ''}`}><small>{T.breath}</small><div className="bar"><i style={{ width: `${s.breath}%` }} /></div></div>
-          <div className="speed"><b>{Math.round(s.speed * 1.8)}</b><small>km/h</small></div>
+          <div className="speed"><b>{Math.round(s.speed * 3.6)}</b><small>km/h</small></div>
         </div>
         {s.drafting && <div className="draft-tag">{T.draft}</div>}
       </div>
       {live && <div className="p2-strip"><b>{T.liveP2} · {who?.name}</b><span><Glyph pad="lt" kbd="J" player={1} /><Glyph pad="rt" kbd="L" player={1} /> {T.pedal}</span><span><Glyph pad="a" kbd="K" player={1} /> {T.sprint}</span><div className="bar"><i style={{ width: `${s.p2.breath}%` }} /></div></div>}
-      <div className="pedals"><span className={s.lastSide === 'l' ? 'on' : ''}><Glyph pad="lt" kbd="◀" /></span><span className={s.lastSide === 'r' ? 'on' : ''}><Glyph pad="rt" kbd="▶" /></span></div>
-      <Prompts items={[{ pad: 'lt', kbd: '◀', label: '' }, { pad: 'rt', kbd: '◀ ▶', label: T.pedal }, { pad: 'a', kbd: 'Spazio', label: T.sprint }]} />
+      <div className="cadence-control">
+        <button type="button" className="beat-button" onClick={pedal} disabled={paused || auto}><Glyph pad="x" kbd="Spazio" /> Pedala</button>
+        <div className="beat-meter"><i style={{ left: `${beatProgress * 100}%` }} /></div>
+        <strong className={timing || ''}>{timing === 'good' ? `A ritmo ×${s.streak}` : timing === 'early' ? 'Troppo presto' : timing === 'late' ? 'Troppo tardi' : 'Premi nella zona verde'}</strong>
+      </div>
+      <Prompts items={[{ pad: 'lt', kbd: '◀ ▶', label: 'Pedali alternati' }, { pad: 'a', kbd: '▲', label: T.sprint }]} />
+
     </div>
   );
 }

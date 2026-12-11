@@ -15,6 +15,8 @@ export type GameState = {
   car: Record<string, string>;
   /** Capi indossati: dove (Outfit, Testa…) → oggetto. */
   wear: Record<string, string>;
+  /** Stazione memorizzata. Null rappresenta la radio spenta. */
+  radio?: string | null;
   elapsedSec: number;
   appliedTx: string[];
 };
@@ -38,6 +40,12 @@ export function applyEffect(s: GameState, e: Effect): GameState {
     case 'setFlag': return { ...s, flags: { ...s.flags, [e.flag]: e.value } };
     case 'installPart': return { ...s, car: { ...s.car, [e.slot]: e.item } };
     case 'wear': return { ...s, wear: { ...s.wear, [e.slot]: e.item } };
+    case 'unwear': {
+      if (s.wear?.[e.slot] !== e.item) return s;
+      const wear = { ...s.wear };
+      delete wear[e.slot];
+      return { ...s, wear };
+    }
     case 'completeMission': return s.completedMissions.includes(e.mission) ? s : { ...s, completedMissions: [...s.completedMissions, e.mission] };
   }
 }

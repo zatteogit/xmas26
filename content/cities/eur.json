@@ -1918,15 +1918,17 @@
   ],
   "credit": "Mappa © OpenStreetMap contributors",
   "look": {
-    "tint": "#8f8fd6",
-    "shadow": 3,
-    "shadowOpacity": 0.5,
-    "zoom": 2.7,
+    "tint": "#ffffff",
+    "shadow": 12,
+    "shadowOpacity": 0.72,
+    "zoom": 4.9,
     "headlights": true,
-    "vignette": 0.55,
+    "vignette": 0.35,
     "lamps": 110,
     "lampColor": "#ffc56b",
-    "glow": 0.6
+    "glow": 0.43,
+    "relief": 0.94,
+    "vectorMap": true
   },
   "street": {
     "onFoot": true,
@@ -1937,13 +1939,28 @@
     "doubleParked": 5,
     "potholes": 6,
     "wardens": 1,
+    "pedestrians": 17,
     "hints": {
       "exit": "Scendi",
       "enter": "Sali",
       "steal": "Prendi in prestito",
       "horn": "Clacson"
     },
+    "cameos": [
+      { "character": "daniele", "line": "Aò, ma che cazzo fai? La freccia ce l’hai pe’ figura?" },
+      { "character": "gaetano", "line": "A fenomeno, hai preso la patente coi punti der supermercato?" },
+      { "character": "riccardo", "line": "Mannaggia a te e a chi t’ha dato le chiavi!" },
+      { "character": "serena", "line": "Aò, spòstate! Stai guidando come ’n carrello co’ ’na rota storta." },
+      { "character": "gianni", "line": "Ammazza che manovra de merda. Ce volevi pure er pubblico?" },
+      { "character": "paola", "line": "A bello, la strada è de tutti. Pure de quelli che sanno guidà." }
+    ],
     "lines": {
+      "pedestrian": [
+        "Aò, l’ultimo pezzo te conviene fallo a piedi.",
+        "Segui er segnale azzurro e ce sei.",
+        "Co’ la macchina lì dentro? Aò, mejo a piedi.",
+        "Occhio ar passaggio, de qua corrono tutti."
+      ],
       "pothole": [
         "Buca!",
         "Era una buca o un cratere?",
@@ -1967,6 +1984,11 @@
       "warden": [
         "Fiiii! Con calma, dottore.",
         "Fiiii! Patente e libretto."
+      ],
+      "traffic": [
+        "Aò, guarda dove vai!",
+        "E questa da dove esce?",
+        "La freccia, la prossima volta!"
       ],
       "carjack": [
         "Aò! Ma che stai a fa’?!",

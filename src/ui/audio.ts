@@ -1,5 +1,5 @@
 /**
- * Audio del gioco, tutto sintetizzato (WebAudio): nessun file, nessuna licenza, funziona offline.
+ * Audio del gioco in Web Audio, con sintesi e campioni locali per la guida.
  * Le musiche sono contenuti (content/music): qui c'è solo lo strumento che le suona.
  * Se una musica ha un file audio, suona quello al posto della base sintetizzata.
  */
@@ -72,6 +72,16 @@ const SOUNDS = {
   whoosh: (b, t) => hiss(b, b.sfx, t, 'bandpass', 900, { d: 0.4, gain: 0.12 }, 0.7),
   arrive: (b, t) => { tone(b, b.sfx, 659, t, 'triangle', { d: 0.14, gain: 0.1 }); tone(b, b.sfx, 988, t + 0.12, 'triangle', { d: 0.4, gain: 0.1 }); },
   horn: (b, t) => { for (const f of [392, 494]) { tone(b, b.sfx, f, t, 'square', { a: 0.01, d: 0.16, gain: 0.07 }, undefined, 1600); tone(b, b.sfx, f, t + 0.2, 'square', { a: 0.01, d: 0.34, gain: 0.07 }, undefined, 1600); } },
+  driverHorn: (b, t) => {
+    for (const f of [299, 397]) {
+      tone(b, b.sfx, f, t, 'triangle', { d: .11, gain: .09 }, undefined, 1500);
+      tone(b, b.sfx, f, t + .18, 'triangle', { d: .19, gain: .10 }, undefined, 1500);
+    }
+  },
+  siren: (b, t) => {
+    tone(b, b.sfx, 630, t, 'triangle', { a: .09, d: .4, gain: .052 }, 980, 1900);
+    tone(b, b.sfx, 980, t + .42, 'triangle', { a: .06, d: .6, gain: .045 }, 630, 1900);
+  },
   whistle: (b, t) => { tone(b, b.sfx, 2300, t, 'sine', { a: 0.01, d: 0.12, gain: 0.09 }, 2700); tone(b, b.sfx, 2500, t + 0.16, 'sine', { a: 0.01, d: 0.4, gain: 0.09 }, 2100); },
   door: (b, t) => { tone(b, b.sfx, 150, t, 'sine', { d: 0.09, gain: 0.25 }, 70); hiss(b, b.sfx, t, 'lowpass', 1400, { d: 0.06, gain: 0.18 }); },
   punch: (b, t) => { tone(b, b.sfx, 170, t, 'sine', { d: 0.1, gain: 0.3 }, 60); hiss(b, b.sfx, t, 'lowpass', 2200, { d: 0.07, gain: 0.28 }); },
@@ -95,8 +105,41 @@ export function voice(pitch: number) {
 /** Altezza della voce di un personaggio: quella scritta nei contenuti, altrimenti una stabile ricavata dall'ID. */
 export const voicePitch = (id: string, declared?: number) => declared ?? 150 + ([...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % 9) * 22;
 
-/* ---------- motore dell'auto ---------- */
-export function engine() {
+/* ---------- audio della guida EUR ---------- */
+const driveSamples = ['engine', 'skid', 'horn', 'impact'] as const;
+type DriveSample = typeof driveSamples[number];
+const driveBuffers = new Map<DriveSample, Promise<AudioBuffer | undefined>>();
+const decodedDriveBuffers = new Map<DriveSample, AudioBuffer>();
+
+function loadDriveSample(b: Bus, name: DriveSample) {
+  const cached = driveBuffers.get(name);
+  if (cached) return cached;
+  const loading = fetch(`${import.meta.env.BASE_URL}eur/${name}.wav`).then(async (response) => {
+    if (!response.ok) return;
+    const buffer = await b.ctx.decodeAudioData(await response.arrayBuffer());
+    decodedDriveBuffers.set(name, buffer);
+    return buffer;
+  }).catch(() => undefined);
+  driveBuffers.set(name, loading);
+  return loading;
+}
+
+export function driveSound(name: 'horn' | 'bump' | 'door' | 'whistle' | 'siren' | 'driverHorn') {
+  if (audio.muted) return;
+  if (name === 'door' || name === 'whistle' || name === 'siren' || name === 'driverHorn') return sfx(name);
+  const buffer = decodedDriveBuffers.get(name === 'bump' ? 'impact' : 'horn');
+  const b = get();
+  if (!b || !buffer) return sfx(name);
+  const src = b.ctx.createBufferSource(), gain = b.ctx.createGain();
+  src.buffer = buffer;
+  gain.gain.value = name === 'bump' ? .34 : .26;
+  src.connect(gain).connect(b.sfx);
+  src.onended = () => { src.disconnect(); gain.disconnect(); };
+  src.start();
+}
+
+
+export function engine(sampled = false) {
   const b = get(); if (!b) return { set: () => {}, stop: () => {} };
   const t = b.ctx.currentTime; const out = b.ctx.createGain(); out.gain.value = 0; out.connect(b.sfx);
   const lp = b.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; lp.connect(out);
@@ -104,15 +147,50 @@ export function engine() {
   o1.connect(lp); o2.connect(g2).connect(lp); o1.start(t); o2.start(t);
   const skidSrc = b.ctx.createBufferSource(); skidSrc.buffer = b.noise; skidSrc.loop = true; const sf = b.ctx.createBiquadFilter(); sf.type = 'bandpass'; sf.frequency.value = 1500; sf.Q.value = 2.5;
   const sg = b.ctx.createGain(); sg.gain.value = 0; skidSrc.connect(sf).connect(sg).connect(b.sfx); skidSrc.start(t);
+  let stopped = false;
+  const layers: Partial<Record<'engine' | 'skid', { src: AudioBufferSourceNode; gain: GainNode }>> = {};
+  if (sampled) {
+    for (const name of driveSamples) {
+      void loadDriveSample(b, name).then((buffer) => {
+        if (stopped || !buffer || (name !== 'engine' && name !== 'skid')) return;
+        const src = b.ctx.createBufferSource(), gain = b.ctx.createGain();
+        gain.gain.value = 0;
+        src.buffer = buffer;
+        src.loop = true;
+        src.connect(gain).connect(b.sfx);
+        src.start();
+        layers[name] = { src, gain };
+      });
+    }
+  }
   return {
-    /** Marce finte: il regime sale, scala, risale. */
-    set(kmh: number, skid: boolean, on: boolean) {
+    /** Il regime sale in ogni marcia e scende al cambio. */
+    set(kmh: number, slip: number, on: boolean) {
       const now = b.ctx.currentTime, gear = kmh / 34, rev = gear % 1, f = 46 + Math.floor(gear) * 9 + rev * 52;
-      o1.frequency.setTargetAtTime(f, now, 0.06); o2.frequency.setTargetAtTime(f / 2, now, 0.06); lp.frequency.setTargetAtTime(380 + kmh * 9, now, 0.1);
-      out.gain.setTargetAtTime(on ? 0.035 + Math.min(0.045, kmh / 2600) : 0, now, 0.12);
-      sg.gain.setTargetAtTime(on && skid ? 0.05 : 0, now, 0.05);
+      const motor = layers.engine, tyres = layers.skid;
+      const skid = Math.min(1, Math.max(0, (slip - .4) / .55));
+      o1.frequency.setTargetAtTime(f, now, .06); o2.frequency.setTargetAtTime(f / 2, now, .06);
+      lp.frequency.setTargetAtTime(380 + kmh * 9, now, .1);
+      const volume = .035 + Math.min(.045, kmh / 2600);
+      out.gain.setTargetAtTime(on ? volume * (motor ? .38 : 1) : 0, now, .12);
+      sg.gain.setTargetAtTime(on ? skid * (tyres ? .012 : .05) : 0, now, .05);
+      motor?.src.playbackRate.setTargetAtTime(.57 + Math.min(.3, Math.floor(gear) * .075) + rev * .45, now, .12);
+      motor?.gain.gain.setTargetAtTime(on ? .08 + Math.min(.12, kmh / 680) : 0, now, .12);
+      tyres?.gain.gain.setTargetAtTime(on ? skid * .16 : 0, now, .07);
     },
-    stop() { const now = b.ctx.currentTime; out.gain.setTargetAtTime(0, now, 0.08); sg.gain.setTargetAtTime(0, now, 0.05); for (const n of [o1, o2, skidSrc]) n.stop(now + 0.5); },
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      const now = b.ctx.currentTime;
+      for (const gain of [out, sg]) gain.gain.setTargetAtTime(0, now, .06);
+      for (const src of [o1, o2, skidSrc]) src.stop(now + .35);
+      skidSrc.onended = () => { out.disconnect(); sg.disconnect(); };
+      for (const { gain, src } of Object.values(layers)) {
+        gain.gain.setTargetAtTime(0, now, .06);
+        src.onended = () => { src.disconnect(); gain.disconnect(); };
+        src.stop(now + .35);
+      }
+    },
   };
 }
 
@@ -124,15 +202,38 @@ const hz = (m: Music, deg: number, octave: number) => { const n = m.scale.length
 /** Durata in passi di una nota: si allunga sui «-» che la seguono. */
 const held = (p: string, i: number) => { let n = 1; while (n < p.length && p[(i + n) % p.length] === '-') n++; return n; };
 
-type Playing = { id: string; stop: () => void };
+type Playing = { id: string; source?: string; stop: () => void };
 let playing: Playing | undefined;
 
-function playFile(b: Bus, m: Music, url: string): Playing {
-  const el = new Audio(url); el.loop = true; el.volume = 0;
-  const fade = (to: number, then?: () => void) => { const from = el.volume, t0 = performance.now(); const step = () => { const k = Math.min(1, (performance.now() - t0) / 700); el.volume = Math.max(0, Math.min(1, (from + (to - from) * k))); k < 1 ? requestAnimationFrame(step) : then?.(); }; step(); };
-  const sync = setInterval(() => { el.muted = audio.muted; }, 200);
-  void b; el.play().catch(() => {}); fade(m.volume * levels.music);
-  return { id: m.id, stop: () => { clearInterval(sync); fade(0, () => el.pause()); } };
+function playFile(m: Music, url: string): Playing {
+  const el = new Audio(url);
+  el.loop = true;
+  el.volume = 0;
+  let fadingOut = false;
+  const attempt = () => { if (!fadingOut && el.paused) void el.play().catch(() => {}); };
+  attempt();
+  window.addEventListener('keydown', attempt);
+  window.addEventListener('pointerdown', attempt);
+  const mix = setInterval(() => {
+    el.muted = audio.muted;
+    const target = fadingOut ? 0 : m.volume * levels.music * (ducked ? .3 : 1);
+    el.volume += (target - el.volume) * .28;
+    if (fadingOut && el.volume < .005) {
+      clearInterval(mix);
+      el.pause();
+      el.removeAttribute('src');
+      el.load();
+    }
+  }, 50);
+  return {
+    id: m.id,
+    source: url,
+    stop() {
+      fadingOut = true;
+      window.removeEventListener('keydown', attempt);
+      window.removeEventListener('pointerdown', attempt);
+    },
+  };
 }
 
 function playSynth(b: Bus, m: Music): Playing {
@@ -164,8 +265,8 @@ function playSynth(b: Bus, m: Music): Playing {
 
 /** Cambia musica con una dissolvenza. La stessa musica su scene consecutive non riparte. */
 export function setMusic(m: Music | undefined, fileUrl?: string) {
-  if (playing?.id === m?.id) return;
+  if (playing?.id === m?.id && playing?.source === fileUrl) return;
   playing?.stop(); playing = undefined;
   const b = get(); if (!b || !m) return;
-  try { playing = m.asset && fileUrl ? playFile(b, m, fileUrl) : playSynth(b, m); } catch { /* muto */ }
+  try { playing = m.asset && fileUrl ? playFile(m, fileUrl) : playSynth(b, m); } catch { /* muto */ }
 }
