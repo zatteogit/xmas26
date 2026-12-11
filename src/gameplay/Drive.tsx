@@ -12,10 +12,10 @@ import { drawEurMaterials, drawEurVector, eurPaintAt, eurRadarRoads, eurTerrain,
 import { channels, fillText, resolvePalette, tint } from './drivePalette';
 /** Guida libera in città, vista dall'alto (Phaser). Il GPS indica la strada; se serve prende il volante: l'arrivo è garantito. */
 import Phaser from 'phaser';
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { time } from '../engine/time';
 import { driveSound, engine, sfx } from '../ui/audio';
-import type { CarStat, Item, Project, Route } from '../../schemas';
+import type { CarStat, City, Item, Project, Route } from '../../schemas';
 import { carMods, carPaint, perk } from '../engine/state';
 import { activeTheme, assetUrl, hexToNumber, tokenColor } from '../render/theme';
 import { buildCity, groundMask, hitRect, nearestIndex, rng, CURB, ROAD, SOLID, WATER, type World } from './city';
@@ -58,11 +58,17 @@ function footprint(img: Phaser.GameObjects.Image, x: number, y: number, heading:
 /** Come arriva l'auto dal garage: prestazioni dei ricambi montati, colore, crediti in più dagli oggetti posseduti. */
 type Tune = { mods: Record<CarStat, number>; paint?: string; bonus: number };
 
-function createScene(project: Project, route: Route, city: World, controls: Controls, hooks: Hooks, tune: Tune) {
+export type DriveSample = { zoom: number; kmh: number; cars: number; trafficTotal: number; nearby: number; averageKmh: number; bumps: number; lastImpactKmh?: number };
+export type DriveDiagnostics = {
+  camera?: City['camera']; trafficPace: number; traffic: boolean; collisions: boolean; sample: (data: DriveSample) => void;
+};
+
+function createScene(project: Project, route: Route, city: World, controls: Controls, hooks: Hooks, tune: Tune,
+  diagnostics?: RefObject<DriveDiagnostics | undefined>) {
   const theme = activeTheme(project);
   // Scritte, colori e regia arrivano dai contenuti della città; i token del tema sono già risolti in #hex.
   const P = resolvePalette(city.def.palette, theme);
-  const { ui: UI, camera: CAM, trafficTuning: TT, sizes: SZ, police: PO, guidance: GD, textures: TX, monuments: MONUMENTS } = city.def;
+  const { ui: UI, trafficTuning: TT, sizes: SZ, police: PO, guidance: GD, textures: TX, monuments: MONUMENTS } = city.def;
   const mapStyle: EurMapStyle = { palette: P, monuments: MONUMENTS, curb: city.def.roads.curb, textures: TX };
   const { main, roadWidth } = city; const last = main.length - 1; const end = main[last];
   const K = city.def.vehicleScale, V = K * city.def.speedScale, ground = city.def.ground, S = city.def.worldScale;
@@ -141,6 +147,11 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
     onFoot = false; ride!: Ride; parked: Ride[] = []; walker!: Phaser.GameObjects.Image; actionSeen = controls.action; hornSeen = controls.horn; prompt = ''; said = 0;
     quests: { x: number; y: number; outcome: string; label: string }[] = []; nearQuest: string | undefined; questDone = false;
     holes: { x: number; y: number; hit: number }[] = []; wardens: { x: number; y: number; last: number }[] = [];
+    debugInk?: Phaser.GameObjects.Graphics;
+    debugLastSample = 0;
+    debugBumps = 0;
+    debugImpact?: number;
+    get cameraTuning() { return diagnostics?.current?.camera ?? city.def.camera; }
 
     preload() {
       for (const id of new Set([...(vector ? [TX.asphalt, TX.grass, TX.stone] : []), TX.walkHead, route.vehicle, route.pickupAsset, ...route.quests.flatMap((q) => { const c = project.characters[q.character]; return c ? [c.avatar] : []; }), ...(ground ? [city.def.background] : []), ...city.landmarks.flatMap((l) => (l.image ? [l.image] : []))])) {
@@ -534,6 +545,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
 
     /** Allarga prima nelle manovre e conserva una vista più ampia vicino alle svolte. */
     eurZoom(kmh: number, turnNear = false) {
+      const CAM = this.cameraTuning;
       if (this.onFoot) return L.zoom * CAM.footZoom;
       const length = this.ride.rot === 0 ? this.car.displayWidth : this.car.displayHeight;
       const focus = Phaser.Math.Clamp(Math.sqrt(SZ.player.length * worldPerMetre / length), .67, 1.12);
@@ -721,6 +733,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       if (this.combo) { this.combo = 0; hooks.onPickup(0, this.total, 0); }
       if (impact < (vector ? 19 : 140) * V || this.clock - this.lastBump < 0.5) return;
       this.lastBump = this.clock;
+      if (diagnostics) { this.debugBumps++; this.debugImpact = toKmh(impact); }
       this.cameras.main.shake(140, Math.min(0.014, 0.004 + impact / V / 65000));
       hooks.onBump();
       const text = lines.length ? lines[Math.floor(this.clock * 7) % lines.length] : '';
@@ -919,7 +932,61 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       return { kind: 'turn', direction: turn.direction, meters: toMeters(distance), brake: toKmh(speed) > (turn.angle > 1 ? GD.sharpBrakeKmh : GD.brakeKmh) };
     }
 
+    drawDiagnostics(now: number) {
+      const options = diagnostics?.current;
+      if (!options) return;
+      const cam = this.cameras.main;
+      if (options.traffic || options.collisions) this.debugInk ??= this.add.graphics().setDepth(100);
+      const pen = this.debugInk?.clear();
+      const inView = (x: number, y: number) => cam.worldView.contains(x, y);
+      const traffic = this.npcs.filter(n => n.img.visible && inView(n.x, n.y));
+      if (pen && options.collisions) {
+        pen.lineStyle(2 / cam.zoom, 0xffae6d, .95);
+        const box = ({ x, y, heading, length, width }: ReturnType<typeof footprint>) => {
+          const c = Math.cos(heading), s = Math.sin(heading);
+          const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => new Phaser.Math.Vector2(
+            x + c * u * length / 2 - s * v * width / 2, y + s * u * length / 2 + c * v * width / 2,
+          ));
+          pen.strokePoints(corners, true);
+        };
+        if (!this.onFoot) box(footprint(this.car, this.x, this.y, this.heading, this.ride.rot !== 0));
+        for (const n of traffic) box(footprint(n.img, n.x, n.y, n.heading ?? n.img.rotation));
+        for (const r of this.parked) if (inView(r.x, r.y)) {
+          if (vector) box(footprint(r.img, r.x, r.y, r.heading, r.rot !== 0));
+          else pen.strokeCircle(r.x, r.y, 46 * K);
+        }
+        const view = cam.worldView;
+        for (const b of city.buildings) if (b.x < view.right && b.x + b.w > view.x && b.y < view.bottom && b.y + b.h > view.y) pen.strokeRect(b.x, b.y, b.w, b.h);
+        for (const l of city.landmarks) if (l.shape === 'circle' && !(vector && monumentPosition(l.id, MONUMENTS)) && inView(l.x, l.y)) pen.strokeCircle(l.x, l.y, Math.min(l.w, l.h) / 2);
+        if (this.mask) {
+          const gx = Math.floor(this.x / S), gy = Math.floor(this.y / S);
+          for (let dy = -9; dy <= 9; dy++) for (let dx = -9; dx <= 9; dx++) {
+            const x = (gx + dx) * S, y = (gy + dy) * S, cell = this.under(x + S / 2, y + S / 2);
+            if (cell === SOLID || cell === WATER) pen.fillStyle(cell === WATER ? 0x54a7ff : 0xff7777, .38).fillRect(x, y, S, S);
+          }
+        }
+      }
+      if (pen && options.traffic) {
+        pen.lineStyle(2 / cam.zoom, 0x60edcf, .95);
+        for (const n of traffic) {
+          const length = Math.max(12 / cam.zoom, n.speed * .34);
+          const h = n.heading ?? n.img.rotation, x = n.x + Math.cos(h) * length, y = n.y + Math.sin(h) * length;
+          pen.lineBetween(n.x, n.y, x, y);
+          pen.fillStyle(0x60edcf, 1).fillCircle(x, y, 3 / cam.zoom);
+        }
+      }
+      if (now - this.debugLastSample < 120) return;
+      this.debugLastSample = now;
+      const visible = this.npcs.filter(n => n.img.visible);
+      options.sample({ zoom: cam.zoom, kmh: toKmh(Math.hypot(this.vx, this.vy)), cars: visible.filter(n => n.kind === 'auto').length,
+        trafficTotal: visible.length, nearby: traffic.length,
+        averageKmh: traffic.length ? traffic.reduce((sum, n) => sum + toKmh(n.speed), 0) / traffic.length : 0,
+        bumps: this.debugBumps, lastImpactKmh: this.debugImpact });
+    }
+
     update() {
+      const CAM = this.cameraTuning;
+      const trafficPace = diagnostics?.current?.trafficPace ?? 1;
       this.showMapTiles?.(this.cameras.main);
       if (vector && this.dayApplied !== controls.day) {
         for (const lamp of this.nightLights) lamp.setVisible(!controls.day);
@@ -932,6 +999,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
       }
       // Orologio reale, non il delta di Phaser: a frame rate basso Phaser lo appiattisce e la guida sforerebbe il budget.
       const now = performance.now(); const real = this.tick ? (now - this.tick) / 1000 : 0; this.tick = now;
+      if (diagnostics) this.drawDiagnostics(now);
       if (this.arrived) { // arrivo: la camera stringe un attimo sull'auto, poi la scena passa oltre
         if (!controls.paused) this.arriveT += Math.min(0.25, real) * time.scale;
         const cam = this.cameras.main;
@@ -1073,7 +1141,7 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
         const before = poseOnRoute(r, n.d / n.len, 0);
         const ahead = poseOnRoute(r, (n.d + n.dir * Math.max(vector ? 10 : 35, n.speed * .7)) / n.len, 0);
         const angle = Phaser.Math.Angle.Wrap(ahead.angle - before.angle);
-        const bendSpeed = n.cruise * (activePolice ? PO.pursuitBoost : 1) / (1 + 1.5 * Math.abs(angle));
+        const bendSpeed = n.cruise * (activePolice ? PO.pursuitBoost : trafficPace) / (1 + 1.5 * Math.abs(angle));
         const forwardX = Math.cos(before.angle) * n.dir, forwardY = Math.sin(before.angle) * n.dir;
         const atEnd = (n.dir > 0 ? n.len - n.d : n.d);
         const deceleration = vector ? 28 : 185;
@@ -1338,7 +1406,10 @@ function createScene(project: Project, route: Route, city: World, controls: Cont
   };
 }
 
-export function Drive({ project, node, runner, complete, paused, autopilot, auto }: ModuleProps) {
+export function Drive({ project, node, runner, complete, paused, autopilot, auto, diagnostics }: ModuleProps & { diagnostics?: DriveDiagnostics }) {
+  const diagnosticsRef = useRef(diagnostics);
+  diagnosticsRef.current = diagnostics;
+  const sandbox = diagnostics !== undefined;
   // Le sfide di strada compaiono solo se c'è ancora tempo per farle senza sforare la presentazione.
   const route = useMemo(() => { const r = project.routes[node.content!], t = runner.state.game.elapsedSec; return { ...r, quests: r.quests.filter((q) => detourFits(project, t, node.id, q.outcome)) }; }, [project, node]);
   const city = useMemo(() => {
@@ -1356,13 +1427,13 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   const toggleLight = () => {
     const url = new URL(location.href);
     url.searchParams.set('light', day ? 'night' : 'day');
-    history.replaceState(history.state, '', url);
+    if (!sandbox) history.replaceState(history.state, '', url);
     setDay(!day);
   };
   const radioChoice = useStore(runner.store, state => state.game.radio);
   const coachSeen = useStore(runner.store, state => state.driveCoachSeen);
   const [coachReplay, setCoachReplay] = useState(0);
-  const [coachOpen, setCoachOpen] = useState(!runner.state.driveCoachSeen && runner.state.mode !== 'autoplay');
+  const [coachOpen, setCoachOpen] = useState(!sandbox && !runner.state.driveCoachSeen && runner.state.mode !== 'autoplay');
   const stations = project.game.audio.radio;
   const stationMusic = radioMusic(project, node, radioChoice);
   const stationLabel = stations.find(station => station.music === stationMusic)?.label
@@ -1423,10 +1494,10 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
     let total = 0, shown = 0, starred = 0, game: Phaser.Game | null = null, gone = false;
     const inEur = city.def.id === 'eur';
     const sounds = city.def.sounds, law = city.def.police;
-    const motor = engine(inEur && { urls: { engine: assetUrl(project, sounds.engine), skid: assetUrl(project, sounds.skid), horn: assetUrl(project, sounds.horn), impact: assetUrl(project, sounds.impact) },
+    const motor = sandbox ? null : engine(inEur && { urls: { engine: assetUrl(project, sounds.engine), skid: assetUrl(project, sounds.skid), horn: assetUrl(project, sounds.horn), impact: assetUrl(project, sounds.impact) },
       engine: sounds.engineVolume, engineRev: sounds.engineRevVolume, skid: sounds.skidVolume });
     driveAudio.current = motor;
-    const playVehicleSound: typeof driveSound = inEur
+    const playVehicleSound: typeof driveSound = sandbox ? () => {} : inEur
       ? (name) => driveSound(name, name === 'bump' ? sounds.impactVolume : name === 'horn' ? sounds.hornVolume : undefined) : sfx;
     // Il font dei titoli deve essere pronto prima che Phaser disegni le scritte.
     const fonts = document.fonts?.load(`40px ${activeTheme(project).fonts.heading ?? activeTheme(project).fonts.body}`).catch(() => []) ?? Promise.resolve([]);
@@ -1435,8 +1506,8 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
       backgroundColor: resolvePalette(city.def.palette, activeTheme(project)).hud.backdrop, banner: false, audio: { noAudio: true },
       scale: { mode: Phaser.Scale.NONE }, input: { keyboard: false, mouse: false, touch: false },
       scene: createScene(project, route, city, controls.current, {
-        onPickup: (gain, t, c) => { total = t; setCredits(t); setCombo(c); if (gain) sfx('pickup'); },
-        onMove: (t) => { const now = performance.now(); if (t.progress === 1 || now - shown > 90) { shown = now; setTel(t); motor.set(t.onFoot ? 0 : t.kmh, t.onFoot ? 0 : t.slip, !controls.current.paused && !t.onFoot); } },
+        onPickup: (gain, t, c) => { total = t; setCredits(t); setCombo(c); if (gain && !sandbox) sfx('pickup'); },
+        onMove: (t) => { const now = performance.now(); if (t.progress === 1 || now - shown > 90) { shown = now; setTel(t); motor?.set(t.onFoot ? 0 : t.kmh, t.onFoot ? 0 : t.slip, !controls.current.paused && !t.onFoot); } },
         onSpeechPosition: (point) => {
           const anchor = speechAnchor.current;
           if (!anchor) return;
@@ -1449,11 +1520,14 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
         onBump: () => { playVehicleSound('bump'); const now = performance.now(); if (now - starred > law.bumpStarSec * 1000) { starred = now; setStars((n) => Math.min(law.maxStars, n + 1)); } }, // una stella per urto, non per ogni rimbalzo
         onCrime: () => { setStars((n) => Math.min(law.maxStars, n + 1)); },
         onSound: playVehicleSound,
-        onQuest: (outcome) => { sfx('whoosh'); done.current(outcome, total ? [{ type: 'addCredits', amount: total }] : []); },
-        onArrive: () => { sfx('arrive'); done.current('arrived', total ? [{ type: 'addCredits', amount: total }] : []); },
-      }, { mods: carMods(project, runner.state.game), paint: carPaint(project, runner.state.game), bonus: perk(project, runner.state.game, 'pickupBonus') }),
+        onQuest: (outcome) => { if (!sandbox) sfx('whoosh'); done.current(outcome, total ? [{ type: 'addCredits', amount: total }] : []); },
+        onArrive: () => { if (!sandbox) sfx('arrive'); done.current('arrived', total ? [{ type: 'addCredits', amount: total }] : []); },
+      }, { mods: carMods(project, runner.state.game), paint: carPaint(project, runner.state.game), bonus: perk(project, runner.state.game, 'pickupBonus') }, sandbox ? diagnosticsRef : undefined),
     }); });
     const key = (down: boolean) => (e: KeyboardEvent) => {
+      const inEditorControl = sandbox && (e.ctrlKey || e.metaKey || e.altKey
+        || (e.target instanceof Element && !!e.target.closest('input, select, textarea, button, summary, dialog, [role=separator]')));
+      if (down && inEditorControl) return;
       const c = controls.current;
       if (e.key === 'ArrowLeft' || e.key === 'a') c.left = down;
       else if (e.key === 'ArrowRight' || e.key === 'd') c.right = down;
@@ -1465,7 +1539,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
       else if (e.key === 'c') { if (down && !e.repeat) c.horn++; }
       else return;
       if (down && e.isTrusted) c.device = 'keyboard';
-      e.preventDefault();
+      if (!inEditorControl) e.preventDefault();
     };
     const kd = key(true), ku = key(false);
     const release = () => Object.assign(controls.current, { left: false, right: false, gas: false, brake: false, handbrake: false });
@@ -1478,10 +1552,10 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
       window.removeEventListener('blur', release);
       gone = true;
       driveAudio.current = null;
-      motor.stop();
+      motor?.stop();
       game?.destroy(true);
     };
-  }, [route, city]);
+  }, [route, city, sandbox]);
   useEffect(() => { if (paused) driveAudio.current?.set(0, 0, false); }, [paused]);
 
   useEffect(() => {

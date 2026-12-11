@@ -295,7 +295,7 @@ const NODE_BASE = ['title', 'type', 'mission', 'layout', 'timeline', 'content', 
 const NODE_ALL = Object.keys(jsonSchemaOf(NodeSchema).properties);
 
 /** Ispettore: in alto la ricerca (per nome del campo o per testo contenuto) e «chiudi/apri tutto», sotto i form. */
-export function Inspector(props: { project: Project; issues: Issue[] }) {
+export function Inspector(props: { project: Project; issues: Issue[]; timeline?: boolean }) {
   const { sel } = useStudio();
   const [filter, setFilter] = useState(''); const [fold, setFold] = useState({ n: 0, open: true });
   // I documenti molto grandi (gioco, città, tema) si aprono come un indice di sezioni chiuse.
@@ -354,7 +354,7 @@ function focusSection(id: string) {
   heading?.scrollIntoView({ block: 'nearest' });
 }
 
-function InspectorBody({ project, issues }: { project: Project; issues: Issue[] }) {
+function InspectorBody({ project, issues, timeline }: { project: Project; issues: Issue[]; timeline?: boolean }) {
   const { sel, commit, select } = useStudio();
   if (sel.assetId) return <AssetInspector project={project} id={sel.assetId} />;
   const node = sel.nodeId ? project.nodes[sel.nodeId] : undefined;
@@ -443,7 +443,7 @@ function InspectorBody({ project, issues }: { project: Project; issues: Issue[] 
           if (rules instanceof HTMLDetailsElement) rules.open = true;
           focusSection('scene-rules-heading');
         }}>Percorso e regole</button>
-        {tl && <button onClick={() => focusSection('scene-timeline')}>Timeline <small>{tl.tracks.length}</small></button>}
+        {tl && timeline && <button onClick={() => focusSection('scene-timeline')}>Timeline <small>{tl.tracks.length}</small></button>}
       </nav>
       <Issues issues={issues} files={[fileOf('nodes', node.id)]} />
       <SchemaForm schema={NodeSchema} value={node} ctx={{ ...ctx, hide: [...NODE_ALL.filter((k) => !NODE_BASE.includes(k)), ...(coll ? [] : ['content'])], overrides: { content: coll ? { ref: coll, title: `Contenuto: ${COLLECTIONS[coll].label.toLowerCase()}` } : {} } }}

@@ -66,6 +66,10 @@ Fuori scaletta, raggiunte solo per diramazione: le sfide di strada (Matteo sul n
 
 ### Come è fatto lo Studio
 
+- **Grafo** segue le scene in entrata e in uscita. «Tutto il gioco» mostra la scaletta, gli esiti, i salti e i varchi nello stesso canvas. I collegamenti si modificano in «Percorso e regole».
+- **Prova di guida** apre il percorso selezionato. Camera e ritmo del traffico si provano in tempo reale. Per cambiare il numero di auto si riparte dall’inizio. I livelli Traffico e Collisioni mostrano direzioni, ingombri e celle solide. «Modifica città nell’ispettore» apre i valori del progetto.
+- Trascina i bordi dei pannelli laterali e della timeline per dare più spazio al canvas o all’ispettore. Si possono usare anche le frecce. Un doppio clic ripristina la misura iniziale.
+
 - **A sinistra** quattro schede: *Scene* (la scaletta, con ricerca), *Prove*, *Asset*, *Contenuti* (tutte le altre raccolte, con ricerca). **⚙ Gioco** e **🎨 Tema**, in alto a destra, aprono le impostazioni generali; **?** apre la guida rapida con i tasti.
 - **Al centro** la scena: gli elementi si trascinano, si ridimensionano, si ruotano. **In basso** la timeline.
 - **A destra** l'ispettore. La casella in cima cerca un campo per nome *o per testo contenuto* (scrivi «Gioca» e trovi il pulsante che dice «Gioca»). Ogni gruppo e ogni voce di elenco si apre e si chiude; ⊟ e ⊞ chiudono o aprono tutto. I documenti grandi (gioco, città, tema) si aprono come indice di sezioni. Di una scena si vedono prima i campi di tutti i giorni; diramazioni, varco e regole stanno sotto «Percorso e regole».

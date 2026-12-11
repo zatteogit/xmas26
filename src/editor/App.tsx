@@ -12,6 +12,9 @@ import { StageEditor, patchElement } from './StageEditor';
 import { patchClip } from './TimelinePanel';
 import { TimelinePanel } from './TimelinePanel';
 import { ProjectSearch } from './ProjectSearch';
+import { StoryGraph } from './StoryGraph';
+import { DriveWorkbench } from './DriveWorkbench';
+import { Workspace } from './Workspace';
 import { diffFiles, issuesOf, setDoc, useStudio, type Selection } from './store';
 
 type Tab = 'scene' | 'prove' | 'asset' | 'contenuti';
@@ -76,10 +79,10 @@ function Help({ onClose }: { onClose: () => void }) {
       <div className="dialog help" onClick={(e) => e.stopPropagation()} data-testid="help">
         <h2>Come si usa lo Studio</h2>
         <div className="help-grid">
-          <section><h4>1 · Scegli</h4><p>A sinistra la <b>scaletta</b>: clic su una scena per aprirla. Le altre schede portano a prove, asset e a tutti gli altri contenuti. In alto, <b>⚙ Gioco</b> e <b>🎨 Tema</b> aprono le impostazioni generali.</p></section>
+          <section><h4>1 · Scegli</h4><p>Apri una scena dalla <b>scaletta</b> o segui le sue entrate e uscite in <b>Grafo</b>. In alto, <b>⚙ Gioco</b> e <b>🎨 Tema</b> aprono le impostazioni generali.</p></section>
           <section><h4>2 · Modifica</h4><p>Al centro la scena: gli elementi si <b>trascinano</b>, si ridimensionano dagli angoli e si ruotano dal pallino in alto. A destra l’<b>ispettore</b> con tutti i campi: la ricerca in cima trova un campo per nome o per testo.</p></section>
-          <section><h4>3 · Anima</h4><p>In basso la <b>timeline</b>: i clip si spostano trascinandoli e si allungano dai bordi. «+» su una traccia aggiunge un clip nel punto della testina.</p></section>
-          <section><h4>4 · Prova e salva</h4><p><b>▶ Gioca da qui</b> fa partire il gioco dalla scena scelta. <b>Salva</b> mostra prima che cosa cambia, file per file. Finché non salvi, una bozza resta nel browser.</p></section>
+          <section><h4>3 · Anima</h4><p>Sposta i clip nella <b>timeline</b> e trascinane i bordi per cambiarne la durata. Trascina i divisori per ridimensionare i pannelli. Un doppio clic ripristina la misura iniziale.</p></section>
+          <section><h4>4 · Prova e salva</h4><p>Usa <b>Prova di guida</b> per osservare zoom, traffico e collisioni mentre guidi. <b>▶ Gioca da qui</b> avvia la partita dalla scena scelta. <b>Salva</b> mostra le modifiche, file per file.</p></section>
         </div>
         <h4>Tasti</h4>
         <div className="keys">
@@ -99,6 +102,7 @@ export function App() {
   const [showIssues, setShowIssues] = useState(false);
   const [help, setHelp] = useState(false);
   const [search, setSearch] = useState(false);
+  const [view, setView] = useState<'scene' | 'graph' | 'drive'>('scene');
   const [fixtureCredits, setFixtureCredits] = useState<number | ''>('');
   useEffect(() => { s.load(); }, []);
   const project = s.project;
@@ -115,9 +119,10 @@ export function App() {
       if (mod && k === 'y') { e.preventDefault(); st.redo(); return; }
       if (mod && k === 's') { e.preventDefault(); setSaving(true); return; }
       if (e.key === 'Escape') { setHelp(false); setShowIssues(false); if (!typing && !st.preview && (st.sel.elementId || st.sel.clipId)) st.select({ nodeId: st.sel.nodeId }); return; }
-      if (typing || st.preview || !st.project) return;
+      if (typing || st.preview || !st.project || view === 'graph') return;
       if (e.key === '?') { setHelp(true); return; }
       const p = st.project; const node = st.sel.nodeId ? p.nodes[st.sel.nodeId] : undefined;
+      if (view === 'drive' && node?.type === 'drive') return;
       const layout = node?.layout ? p.layouts[node.layout] : undefined; const tl = node?.timeline ? p.timelines[node.timeline] : undefined;
       if (e.key === ' ' && !(e.target instanceof Element && e.target.closest('button, summary'))) { e.preventDefault(); st.set({ playing: !st.playing }); return; }
       const el = layout?.elements.find((x) => x.id === st.sel.elementId);
@@ -128,11 +133,14 @@ export function App() {
       }
     };
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
-  }, []);
+  }, [view]);
   useEffect(() => { const warn = (e: BeforeUnloadEvent) => { if (dirty) e.preventDefault(); }; window.addEventListener('beforeunload', warn); return () => window.removeEventListener('beforeunload', warn); }, [dirty]);
 
   if (!project) return <div className="loading">Carico i contenuti…</div>;
-  const nodeId = s.sel.nodeId && project.nodes[s.sel.nodeId] ? s.sel.nodeId : project.game.sequence[0];
+  const nodeId = s.sel.nodeId && project.nodes[s.sel.nodeId] ? s.sel.nodeId : project.game.sequence[0] ?? '';
+  const node = project.nodes[nodeId];
+  const workspace = view === 'drive' && node?.type !== 'drive' ? 'scene' : view;
+  const showTimeline = !s.preview && workspace === 'scene';
   const errors = issues.filter((i) => i.level === 'error').length;
   const d = pathDurations(project);
   const fixture = fixtureCredits === '' ? undefined : { ...initialState(project, nodeId), credits: fixtureCredits };
@@ -145,8 +153,13 @@ export function App() {
     s.select({ nodeId, ...target });
     setSearch(false);
   };
+  const switchView = (next: typeof view) => {
+    setView(next);
+    s.set({ playing: false, preview: false, tryTrial: undefined });
+    if (next !== 'scene') s.select({ nodeId });
+  };
   return (
-    <div className="studio">
+    <Workspace timeline={showTimeline}>
       <header className="topbar">
         <b>{project.game.title} · Studio</b>
         <button className="project-search-open" data-testid="project-search-open" onClick={() => setSearch(true)} title="Cerca nel progetto (Ctrl/⌘+K)">Vai a… <kbd>{/Mac/i.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
@@ -182,13 +195,13 @@ export function App() {
             }}>Ripristina versione di prova</button>}
           </div>
         </details>
-        <button className="primary" onClick={() => s.set({ preview: !s.preview, tryTrial: undefined, playing: false })} data-testid="preview">{s.preview ? '■ Torna a modificare' : '▶ Gioca da qui'}</button>
+        <button className="primary" onClick={() => { setView('scene'); s.set({ preview: !s.preview, tryTrial: undefined, playing: false }); }} data-testid="preview">{s.preview ? '■ Torna a modificare' : '▶ Gioca da qui'}</button>
       </header>
       {s.draft && <div className="banner">C'è una bozza non salvata di una sessione precedente. <button onClick={s.restoreDraft} data-testid="draft-restore">Ripristina</button><button onClick={s.discardDraft}>Scarta</button></div>}
       {showIssues && <IssuesPanel issues={issues} project={project} onClose={() => setShowIssues(false)} />}
       {help && <Help onClose={() => setHelp(false)} />}
       {search && <ProjectSearch project={project} onClose={() => setSearch(false)} onSelect={goTo} />}
-      <aside className="pane-left">
+      <aside className="pane-left" id="studio-left">
         <nav className="tabs">{(['scene', 'prove', 'asset', 'contenuti'] as Tab[]).map((t) => <button key={t} className={tab === t ? 'on' : ''} title={TAB_HINT[t]} onClick={() => setTab(t)} data-testid={`tab-${t}`}>{TAB_LABEL[t]}</button>)}</nav>
         {tab === 'scene' && <SceneList project={project} />}
         {tab === 'prove' && <TrialBrowser project={project} />}
@@ -196,13 +209,24 @@ export function App() {
         {tab === 'contenuti' && <ContentBrowser project={project} />}
       </aside>
       <main className="pane-center">
+        {!s.preview && <nav className="workspace-modes" aria-label="Area di lavoro">
+          <button aria-pressed={workspace === 'scene'} onClick={() => switchView('scene')}>Scena</button>
+          <button aria-pressed={workspace === 'graph'} onClick={() => switchView('graph')}>Grafo</button>
+          {node?.type === 'drive' && <button aria-pressed={workspace === 'drive'} onClick={() => switchView('drive')}>Prova di guida</button>}
+        </nav>}
+        <div className="workspace-canvas">
         {s.preview
           ? (errors ? <div className="empty">Correggi gli errori per provare il gioco.</div> : s.tryTrial && project.trials[s.tryTrial] ? <Player key={`try-${s.tryTrial}`} project={tryProject(project, s.tryTrial)} mode="play" director={false} /> : <Player key={nodeId} project={project} from={nodeId} state={fixture} mode="play" />)
-          : <StageEditor project={project} nodeId={nodeId} />}
+          : workspace === 'graph' ? <StoryGraph project={project} currentId={nodeId}
+            select={id => { s.select({ nodeId: id }); s.set({ t: 0 }); }} edit={() => switchView('scene')} />
+            : workspace === 'drive' ? <DriveWorkbench key={nodeId} project={project} node={node}
+              openCity={id => s.select({ nodeId, doc: { collection: 'cities', id } })} />
+              : node ? <StageEditor project={project} nodeId={nodeId} /> : <div className="empty">Seleziona una scena.</div>}
+        </div>
       </main>
-      <aside className="pane-right"><Inspector project={project} issues={issues} /></aside>
-      <footer className="pane-bottom" id="scene-timeline" tabIndex={-1} aria-label="Timeline della scena"><TimelinePanel project={project} nodeId={nodeId} /></footer>
+      <aside className="pane-right" id="studio-right"><Inspector project={project} issues={issues} timeline={showTimeline} /></aside>
+      {showTimeline && node && <footer className="pane-bottom" id="scene-timeline" tabIndex={-1} aria-label="Timeline della scena"><TimelinePanel project={project} nodeId={nodeId} /></footer>}
       {saving && dirty > 0 && <SaveDialog onClose={() => setSaving(false)} />}
-    </div>
+    </Workspace>
   );
 }
