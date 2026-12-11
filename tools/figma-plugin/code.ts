@@ -113,7 +113,7 @@ async function scanContent(out: L, log: string[]) {
 const fitted = (x: number, y: number, w: number, h: number, ratio: number): number[] => { if (!ratio) return [x, y, w, h]; const fh = Math.min(h, w / ratio), fw = fh * ratio; return [x + (w - fw) / 2, y + (h - fh) / 2, fw, fh]; };
 /** Proporzioni vere dell'immagine di una variante (larghezza / altezza); 0 se non si riesce a leggerle. */
 async function aspectOf(component: L): Promise<number> {
-  try { const paint = component.fills.find((p: L) => p.type === 'IMAGE'), size = await figma.getImageByHash(paint.imageHash).getSizeAsync(); return size.width / size.height; } catch { return 0; }
+  try { const paint = component.fills.find((p: L) => p.type === 'IMAGE'), image = figma.getImageByHash(paint.imageHash); if (!image) return 0; const size = await image.getSizeAsync(); return size.width / size.height; } catch { return 0; }
 }
 
 async function scanScenes(out: L, log: string[]) {
