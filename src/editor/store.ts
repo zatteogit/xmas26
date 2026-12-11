@@ -36,7 +36,9 @@ export const useStudio = create<Studio>((set, get) => ({
     const disk = projectToFiles(project);
     let draft: Record<string, string> | null = null;
     try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null'); if (d && JSON.stringify(d) !== JSON.stringify(disk)) draft = d; } catch { /* nessuna bozza */ }
-    const keep = get().sel.nodeId && project.nodes[get().sel.nodeId!] ? get().sel : { nodeId: project.game.sequence[0] };
+    const requested = new URLSearchParams(location.search).get('scene');
+    const keep = get().sel.nodeId && project.nodes[get().sel.nodeId!] ? get().sel
+      : { nodeId: requested && project.nodes[requested] ? requested : project.game.sequence[0] };
     set({ project, disk, past: [], future: [], draft, sel: keep, status: '', where: storage(), remote: false });
     if (!watching) { watching = true; void watchShared((apply) => {
       const s = get(); if (!s.project) return;

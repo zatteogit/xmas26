@@ -1,6 +1,7 @@
 /** Xmas26 Studio: sinistra scene/asset/contenuti, centro canvas o anteprima, destra ispettore, in basso timeline. */
-import { useEffect, useMemo, useState } from 'react';
-import { DEMO, resetDemo, sure } from './backend';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { DEMO, FIGMA_STUDIO, resetDemo, sure } from './backend';
+import { downloadChanges, importChanges } from './transfer';
 import { pathDurations } from '../content/validate';
 import { initialState } from '../engine/state';
 import { projectToFiles } from '../content/project';
@@ -36,8 +37,12 @@ function SaveDialog({ onClose }: { onClose: () => void }) {
             <pre>{d.minus.map((l) => `- ${l.trim()}`).join('\n')}{d.minus.length ? '\n' : ''}{d.plus.map((l) => `+ ${l.trim()}`).join('\n')}</pre></details>
         ); })}
         {remove.map((f) => <p key={f}><code>content/{f}</code> eliminato</p>)}
-        <p className="hint">{useStudio.getState().where === 'disk' ? <>Prima di scrivere, le versioni attuali vengono copiate in <code>.studio/backups/</code>.</> : useStudio.getState().where === 'github' ? 'Si salva come commit su GitHub: lo vedono tutti, persone e agenti, e resta nella cronologia del repository.' : useStudio.getState().where === 'shared' ? 'Si salva nell’archivio condiviso: chi ha lo Studio aperto vede subito le modifiche.' : 'Si salva solo in questo browser.'}</p>
-        <div className="row end"><button onClick={onClose}>Annulla</button><button className="primary" data-testid="save-confirm" onClick={async () => { await save(); onClose(); }}>Salva {Object.keys(write).length + remove.length} file</button></div>
+        <p className="hint">{FIGMA_STUDIO ? 'Scarica le modifiche, poi importale nello Studio collegato a GitHub per pubblicarle.' : useStudio.getState().where === 'disk' ? <>Prima di scrivere, le versioni attuali vengono copiate in <code>.studio/backups/</code>.</> : useStudio.getState().where === 'github' ? 'Si salva come commit su GitHub: lo vedono tutti, persone e agenti, e resta nella cronologia del repository.' : useStudio.getState().where === 'shared' ? 'Si salva nell’archivio condiviso: chi ha lo Studio aperto vede subito le modifiche.' : 'Si salva solo in questo browser.'}</p>
+        <div className="row end"><button onClick={onClose}>Annulla</button><button className="primary" data-testid="save-confirm" onClick={async () => {
+          if (FIGMA_STUDIO) downloadChanges(disk, project!);
+          else await save();
+          onClose();
+        }}>{FIGMA_STUDIO ? 'Scarica modifiche' : `Salva ${Object.keys(write).length + remove.length} file`}</button></div>
       </div>
     </div>
   );
@@ -104,6 +109,7 @@ export function App() {
   const [search, setSearch] = useState(false);
   const [view, setView] = useState<'scene' | 'graph' | 'drive'>('scene');
   const [fixtureCredits, setFixtureCredits] = useState<number | ''>('');
+  const transferInput = useRef<HTMLInputElement>(null);
   useEffect(() => { s.load(); }, []);
   const project = s.project;
   const issues = useMemo(() => (project ? issuesOf(project) : []), [project]);
@@ -166,11 +172,11 @@ export function App() {
         <span className="group">
         <button onClick={s.undo} disabled={!s.past.length} title="Annulla (Ctrl+Z)" data-testid="undo">↶ Annulla</button>
         <button onClick={s.redo} disabled={!s.future.length} title="Ripeti (Ctrl+Shift+Z)" data-testid="redo">↷ Ripeti</button>
-        <button className={dirty ? 'primary' : ''} disabled={!dirty || errors > 0} onClick={() => setSaving(true)} title={errors ? 'Correggi gli errori prima di salvare' : 'Salva (Ctrl+S)'} data-testid="save">{dirty ? `Salva (${dirty})` : 'Salvato'}</button>
+        <button className={dirty ? 'primary' : ''} disabled={!dirty || errors > 0} onClick={() => setSaving(true)} title={errors ? 'Correggi gli errori prima di salvare' : 'Salva (Ctrl+S)'} data-testid="save">{dirty ? `${FIGMA_STUDIO ? 'Esporta' : 'Salva'} (${dirty})` : FIGMA_STUDIO ? 'Esporta' : 'Salvato'}</button>
         </span>
         <span className={`budget ${d.nominal > project.game.budget.nominalSec ? 'late' : ''}`} title={`Durata del gioco. Percorso normale: ${d.nominal}s su ${project.game.budget.nominalSec}s previsti. Percorso più lungo possibile: ${d.max}s su ${project.game.budget.maxSec}s al massimo.`} data-testid="budget">⏱ {d.nominal}s / {project.game.budget.nominalSec}s · max {d.max}s / {project.game.budget.maxSec}s</span>
         <button className={`issues-btn ${errors ? 'ko' : issues.length ? 'warn' : 'ok'}`} onClick={() => setShowIssues(!showIssues)} title="Problemi trovati nei contenuti: clic per l’elenco, poi clic su una voce per andarci" data-testid="issues">{errors ? `✖ ${errors} errori` : issues.length ? `⚠ ${issues.length} avvisi` : '✔ Valido'}</button>
-        <span className={`where ${s.where}`} data-testid="where" title={s.where === 'github' ? 'Ogni salvataggio è un commit su GitHub: lo vedono tutti, persone e agenti' : s.where === 'shared' ? 'Ciò che salvi e carichi lo vedono tutti quelli che aprono lo Studio' : s.where === 'disk' ? 'Si scrive nei file del repository' : 'Archivio condiviso non raggiungibile: le modifiche restano in questo browser'}>{s.where === 'github' ? '● GitHub' : s.where === 'shared' ? '● Condiviso' : s.where === 'disk' ? '● File locali' : '○ Solo questo browser'}</span>
+        <span className={`where ${s.where}`} data-testid="where" title={FIGMA_STUDIO ? 'Sessione dello Studio in Figma' : s.where === 'github' ? 'Ogni salvataggio è un commit su GitHub: lo vedono tutti, persone e agenti' : s.where === 'shared' ? 'Ciò che salvi e carichi lo vedono tutti quelli che aprono lo Studio' : s.where === 'disk' ? 'Si scrive nei file del repository' : 'Archivio condiviso non raggiungibile: le modifiche restano in questo browser'}>{FIGMA_STUDIO ? '● Figma' : s.where === 'github' ? '● GitHub' : s.where === 'shared' ? '● Condiviso' : s.where === 'disk' ? '● File locali' : '○ Solo questo browser'}</span>
         <span className="status" data-testid="status">{s.status}</span>
         <span className="spacer" />
         <span className="group">
@@ -181,6 +187,21 @@ export function App() {
         <details className="studio-options">
           <summary>Altre opzioni</summary>
           <div className="studio-options-body">
+            <input ref={transferInput} type="file" accept=".json,application/json" hidden onChange={async event => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = '';
+              if (!file) return;
+              try {
+                const text = await file.text();
+                const current = useStudio.getState();
+                if (!current.project) return;
+                current.commit(importChanges(text, current.project));
+                current.set({ status: 'Modifiche importate. Controllale prima di salvare.' });
+              } catch (error) {
+                useStudio.getState().set({ status: error instanceof Error ? error.message : 'Importazione non riuscita.' });
+              }
+            }} />
+            <button type="button" onClick={() => transferInput.current?.click()} data-testid="transfer-import">Importa modifiche</button>
             <label className="fixture" title="Con quanti crediti parte «Gioca da qui». Vuoto conserva i crediti stimati per la scena.">Crediti per la prova <input type="number" value={fixtureCredits} placeholder="auto" onChange={(e) => setFixtureCredits(e.target.value === '' ? '' : Number(e.target.value))} /></label>
             <button onClick={(event) => {
               if (!dirty || sure('Scartare le modifiche non salvate e rileggere i contenuti salvati?')) {

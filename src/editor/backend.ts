@@ -6,6 +6,7 @@
 import type { Asset } from '../../schemas';
 
 export const DEMO = import.meta.env.MODE === 'demo';
+export const FIGMA_STUDIO = import.meta.env.MODE === 'figma' || import.meta.env.VITE_FIGMA_STUDIO === '1';
 const DEMO_KEY = 'xmas26.studio.demo';
 type Files = Record<string, string>;
 export type Where = 'disk' | 'github' | 'shared' | 'browser';
