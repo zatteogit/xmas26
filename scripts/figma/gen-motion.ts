@@ -7,6 +7,8 @@ const load = (dir: string, schema: any) => Object.fromEntries(readdirSync(`conte
 const layouts = load('layouts', Layout) as Record<string, any>, timelines = load('timelines', Timeline) as Record<string, any>;
 const nodes = readdirSync('content/nodes').map((f) => JSON.parse(readFileSync('content/nodes/' + f, 'utf8'))).filter((n) => n.timeline);
 const r = (v: number, d = 2) => Number(v.toFixed(d));
+const NAMES: Record<string, string> = Object.fromEntries(readdirSync('content/characters').map((f) => JSON.parse(readFileSync('content/characters/' + f, 'utf8'))).map((c) => [c.id, c.name]));
+const who = (id?: string) => (id ? NAMES[id] ?? id : '');
 const out: any[] = [];
 for (const tl of Object.values(timelines)) {
   const node = nodes.find((n) => n.timeline === tl.id); if (!node) continue;
@@ -47,7 +49,7 @@ for (const tl of Object.values(timelines)) {
     put('@camera', 'TRANSLATION_X', C.map(({ t, c }) => [t, -c.x]), 0);
     put('@camera', 'TRANSLATION_Y', C.map(({ t, c }) => [t, -c.y]), 0);
   }
-  const captions = clips.filter((c: any) => c.type === 'caption').map((c: any) => [r(c.startMs / 1000, 3), r((c.startMs + c.durationMs) / 1000, 3), c.speaker ?? '', c.text ?? '']);
+  const captions = clips.filter((c: any) => c.type === 'caption').map((c: any) => [r(c.startMs / 1000, 3), r((c.startMs + c.durationMs) / 1000, 3), who(c.speaker), c.text ?? '']);
   const blur = clips.filter((c: any) => c.to?.blur !== undefined).map((c: any) => c.target);
   out.push({ id: tl.id, title: tl.title, layout: layout.title, d: D / 1000, tracks, captions, blur });
 }
