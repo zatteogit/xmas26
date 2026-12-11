@@ -3,7 +3,7 @@
   "title": "Gran Premio Lundquist",
   "topic": "sport",
   "kind": "gran-premio",
-  "challenger": "manolo",
+  "challenger": "antonella",
   "player": "luigi",
   "intro": "Regolamento breve: il secondo è il primo degli ultimi.",
   "live": true,
@@ -54,10 +54,10 @@
     "rivals": [
       {
         "id": "r1",
-        "character": "manolo",
+        "character": "antonella",
         "color": "#ffd23f",
         "pace": 0.93,
-        "sprite": "vehicle.gp-manolo"
+        "sprite": "vehicle.gp-gianni"
       },
       {
         "id": "r2",
@@ -68,10 +68,10 @@
       },
       {
         "id": "r3",
-        "character": "antonella",
+        "character": "manolo",
         "color": "#ff3d81",
         "pace": 0.87,
-        "sprite": "vehicle.gp-gianni"
+        "sprite": "vehicle.gp-manolo"
       }
     ],
     "challenges": [

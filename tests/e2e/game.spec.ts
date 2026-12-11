@@ -322,13 +322,13 @@ test('Sfida di strada e prova a domande, tutto da joypad', async ({ page }) => {
   expect(await node(page)).toBe('copy-garage'); // dopo la sfida si riprende la tappa
   expect((await game(page)).credits).toBe(before + 40);
 
-  // Sfidante scelto con la croce: destra passa al secondo della gang; le domande restano quelle della prova.
+  // Sfidante scelto con la croce: destra passa al secondo dell'elenco, l'ospite, che porta le sue domande (fisica).
   await page.goto('/?mode=play&from=social-sfida'); await expect(page.getByTestId('trial-roster')).toBeVisible();
   await expect(page.getByTestId('trial-challenger')).toHaveText('Fabio');
   await press('right');
-  await expect(page.getByTestId('trial-challenger')).toHaveText('Andrea S');
+  await expect(page.getByTestId('trial-challenger')).toHaveText('Gianluca');
   await press('a');
-  await expect(page.getByTestId('trial-question')).toBeVisible();
+  await expect(page.getByTestId('trial-question')).toContainText('luce del Sole');
 
   // Bottega da joypad: giù sul secondo scaffale, A compra, B esce.
   await stage(page, { id: 'prova-bottega', type: 'shop', layout: 'obelisco', content: 'copy-bottega', next: 'copy-premio' }); await expect(page.getByTestId('shop')).toBeVisible();
@@ -395,7 +395,7 @@ test('Gran Premio Lundquist: in scaletta Gigi vince comunque; la gara vera a due
   const problems = watch(page);
   // In scaletta la vittoria è garantita («Vittoria garantita» sulla scheda della prova): anche a mani ferme si arriva primi.
   await page.goto('/?mode=play&from=copy-gp&speed=4');
-  await expect(page.getByTestId('trial-challenger')).toHaveText('Manolo');
+  await expect(page.getByTestId('trial-challenger')).toHaveText('Antonella');
   await page.getByTestId('trial-start').click();
   await expect(page.getByTestId('trial-race')).toBeVisible();
   await expect(page.getByTestId('trial-result')).toHaveAttribute('data-passed', 'true', { timeout: 40_000 });

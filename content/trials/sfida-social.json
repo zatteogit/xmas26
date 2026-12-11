@@ -15,6 +15,12 @@
       "character": "fabio",
       "pose": "braccia-incrociate",
       "intro": "Ai commenti rispondiamo in un’ora. Tu hai otto secondi."
+    },
+    {
+      "id": "gianluca",
+      "character": "gianluca",
+      "intro": "Dici sempre che sei un fisico. Vediamo.",
+      "from": "fisica"
     }
   ],
   "ask": 2,

@@ -40,10 +40,10 @@ describe('sfidanti a scelta', () => {
     expect(questionsOf(project, t)).toBe(project.trials.lavoro.questions); // le domande arrivano dall’elenco «lavoro»
     const fabio = withOpponent(project, t, roster.find((r) => r.character === 'fabio'));
     expect(fabio.challenger).toBe('fabio'); expect(fabio.questions).toBe(project.trials.lavoro.questions);
-    for (const r of roster) expect(project.characters[r.character].group).toBe('social');
-    // Uno sfidante può portare le domande di un'altra prova (qui: quelle di fisica).
-    const guest = withOpponent(project, t, { id: 'ospite', character: 'gianluca', intro: 'Vediamo.', from: 'fisica' } as (typeof roster)[number]);
-    expect(guest.challenger).toBe('gianluca'); expect(guest.questions).toBe(project.trials.fisica.questions); expect(guest.topic).toBe('fisica');
+    // Un ospite di un'altra gang può stare in elenco e portare le domande di un'altra prova (qui: fisica).
+    const gianluca = withOpponent(project, t, roster.find((r) => r.character === 'gianluca'));
+    expect(gianluca.challenger).toBe('gianluca'); expect(gianluca.questions).toBe(project.trials.fisica.questions); expect(gianluca.topic).toBe('fisica');
+    expect(gianluca.intro).toContain('fisico');
   });
   it('la validazione ferma gruppi inesistenti e prove senza domande', () => {
     expect(errors({ ...project, trials: { ...project.trials, bilancio: { ...project.trials.bilancio, rosterGroup: 'boh' } } })).toMatch(/Gruppo degli sfidanti/);
