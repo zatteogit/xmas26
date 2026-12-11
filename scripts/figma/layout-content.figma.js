@@ -64,4 +64,9 @@ how.paddingLeft = how.paddingRight = how.paddingTop = how.paddingBottom = PAD; h
 how.resize(W, 100); how.primaryAxisSizingMode = 'AUTO'; how.counterAxisSizingMode = 'FIXED'; how.x = 200; how.y = 120; page.insertChild(0, how);
 how.appendChild(await text('Contenuti del gioco · come si modifica', 'Tavole/Titolo tavola', 'accent'));
 for (const [i, line] of HOW.entries()) { const t = await text(`${i + 1}.  ${line}`, 'Tavole/Nota', 'text'); how.appendChild(t); fill(t); t.textAutoResize = 'HEIGHT'; }
-return { boards: out, how: how.id };
+// Impronte dei testi così come sono ora: diff-content.figma.js le usa per trovare ciò che è cambiato da questo momento.
+const fingerprint = (name, t) => { let h = 0x811c9dc5; const s = name + '\u0000' + t; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
+const marks = page.findAllWithCriteria({ types: ['TEXT'] }).filter((t) => t.name.startsWith('@')).map((t) => fingerprint(t.name, t.characters));
+const stale = page.children.find((c) => c.name === 'impronte (non toccare)'); if (stale) stale.remove();
+const base = figma.createText(); base.name = 'impronte (non toccare)'; base.fontSize = 1; base.characters = marks.join(' '); base.x = 200; base.y = 60; base.visible = false; base.locked = true; page.appendChild(base);
+return { boards: out, how: how.id, fingerprints: marks.length };

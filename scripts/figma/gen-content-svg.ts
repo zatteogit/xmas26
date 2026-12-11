@@ -1,22 +1,11 @@
 // Contenuti del gioco → tavole SVG per la pagina «Contenuti» di Figma.
 // Importando l'SVG in Figma, l'id di ogni <text> diventa il nome del livello: è il puntatore al campo (vedi src/figma/contentMap.ts).
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { entries, sequenceText, type Entry } from '../../src/figma/contentMap';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { type Entry } from '../../src/figma/contentMap';
+import { BOARDS, OUT, allEntries } from './lib';
 import { keyLabel } from '../../src/editor/labels';
 
-const OUT = '.studio/figma/'; mkdirSync(OUT, { recursive: true });
-const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
-const coll = (c: string) => readdirSync(`content/${c}`).filter((f) => f.endsWith('.json')).map((f) => read(`content/${c}/${f}`));
-const game = read('content/game.json');
-const BOARDS: [string, string[]][] = [
-  ['Gioco, messaggi e tema', ['game', 'themes']],
-  ['Scaletta e scene', ['@sequence', 'nodes']],
-  ['Dialoghi e scelte', ['dialogues', 'choices']],
-  ['Prove, quiz e puzzle', ['quizzes', 'puzzles', 'trials']],
-  ['Negozi, oggetti e premi', ['shops', 'rewards', 'items']],
-  ['Persone, tributo, musica e luoghi', ['characters', 'galleries', 'music', 'cities', 'routes']],
-  ['Testi delle scene e sottotitoli', ['layouts', 'timelines']],
-];
+mkdirSync(OUT, { recursive: true });
 const NAMES: Record<string, string> = { game: 'Gioco', themes: 'Tema', nodes: 'Scena', dialogues: 'Dialogo', choices: 'Scelta', quizzes: 'Quiz', puzzles: 'Puzzle', trials: 'Prova', shops: 'Negozio', rewards: 'Premio',
   items: 'Oggetto', characters: 'Persona', galleries: 'Galleria', music: 'Musica', cities: 'Città', routes: 'Percorso', layouts: 'Scena · testi', timelines: 'Filmato · sottotitoli' };
 // Etichette in italiano per i campi che l'editor non nomina: sulle tavole si leggono al posto delle chiavi del JSON.
@@ -36,17 +25,9 @@ const label = (e: Entry) => e.path.map((k) => (typeof k === 'number' ? String(k 
 let total = 0;
 BOARDS.forEach(([title, parts], bi) => {
   const cards: { name: string; rows: { label: string; pointer: string; value: string }[] }[] = [];
-  for (const c of parts) {
-    if (c === '@sequence') {
-      const titles = Object.fromEntries(coll('nodes').map((n) => [n.id, n.title]));
-      cards.push({ name: 'Scaletta · una riga per scena, si riordina spostando le righe', rows: [{ label: 'Ordine delle scene', pointer: '@game#sequence', value: sequenceText(game.sequence, titles).replace(/\n/g, ' ↵ ') }] });
-      continue;
-    }
-    const docs = c === 'game' ? [game] : coll(c);
-    for (const d of docs) {
-      const es = entries(c, d.id, d).filter((e) => !(c === 'game' && e.path[0] === 'sequence'));
-      if (es.length) cards.push({ name: `${NAMES[c]} · ${d.title ?? d.name ?? d.id}  (${c === 'game' ? 'game' : c + '/' + d.id})`, rows: es.map((e) => ({ label: label(e), pointer: e.pointer, value: e.value })) });
-    }
+  for (const { collection: c, doc: d, entries: es } of allEntries(parts)) {
+    if (c === '@sequence') cards.push({ name: 'Scaletta · una riga per scena, si riordina spostando le righe', rows: [{ label: 'Ordine delle scene', pointer: es[0].pointer, value: es[0].value }] });
+    else if (es.length) cards.push({ name: `${NAMES[c]} · ${d.title ?? d.name ?? d.id}  (${c === 'game' ? 'game' : c + '/' + d.id})`, rows: es.map((e) => ({ label: label(e), pointer: e.pointer, value: e.value })) });
   }
   let y = 0; const body: string[] = [];
   for (const card of cards) {

@@ -53,3 +53,18 @@ export function apply(doc: any, dotted: string, text: string): { changed: boolea
   parent[last] = next;
   return { changed: true };
 }
+
+/** Come il testo sta in Figma: gli «a capo» sono veri (l'impaginazione delle tavole li converte). */
+export const figmaText = (value: string) => value.split(BREAK).join('\n');
+/** Impronta corta (FNV-1a, 8 cifre esadecimali) di nome del livello + testo: serve a chiedere a Figma solo ciò che è cambiato. */
+export function fingerprint(name: string, text: string): string {
+  let h = 0x811c9dc5; const s = name + '\u0000' + text;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+/** `@collezione/id#percorso` oppure `@game#percorso`. */
+export function parsePointer(name: string): { collection: string; id: string; path: string } | null {
+  const m = name.match(/^@([a-z]+)(?:\/([^#]+))?#(.+)$/);
+  return m ? { collection: m[1], id: m[2] ?? '', path: m[3] } : null;
+}
+export const toHex = (c: { r: number; g: number; b: number }) => '#' + [c.r, c.g, c.b].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
