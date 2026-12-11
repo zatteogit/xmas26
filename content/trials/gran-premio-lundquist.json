@@ -3,7 +3,7 @@
   "title": "Gran Premio Lundquist",
   "topic": "sport",
   "kind": "gran-premio",
-  "challenger": "david",
+  "challenger": "manolo",
   "player": "luigi",
   "intro": "Regolamento breve: il secondo è il primo degli ultimi.",
   "live": true,
@@ -54,17 +54,17 @@
     "rivals": [
       {
         "id": "r1",
-        "character": "david",
+        "character": "manolo",
         "color": "#ffd23f",
         "pace": 0.93,
-        "sprite": "vehicle.gp-david"
+        "sprite": "vehicle.gp-manolo"
       },
       {
         "id": "r2",
         "character": "paola",
         "color": "#3ddc97",
         "pace": 0.9,
-        "sprite": "vehicle.gp-manolo"
+        "sprite": "vehicle.gp-david"
       },
       {
         "id": "r3",

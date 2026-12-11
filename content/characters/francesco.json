@@ -8,5 +8,6 @@
     "rilassata": "char.francesco.pose.rilassata",
     "con-taccuino": "char.francesco.pose.con-taccuino"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "group": "design"
 }

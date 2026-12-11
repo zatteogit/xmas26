@@ -8,5 +8,6 @@
     "braccia-incrociate": "char.fabio.pose.braccia-incrociate",
     "gesto": "char.fabio.pose.gesto"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "group": "social"
 }

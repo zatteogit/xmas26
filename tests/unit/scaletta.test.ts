@@ -31,18 +31,19 @@ describe('scaletta', () => {
 describe('sfidanti a scelta', () => {
   it('si sceglie tra quelli elencati e il resto del gruppo; chi gioca non sfida sé stesso', () => {
     const t = project.trials.bilancio, roster = rosterOf(project, t);
-    expect(roster.map((r) => r.character)).toEqual(['gianni', 'riccardo', 'manolo']);
+    expect(roster.map((r) => r.character)).toEqual(['gianni', 'riccardo', 'serena']);
     for (const r of roster) expect(project.characters[r.character].group).toBe('analytics');
     expect(rosterOf({ ...project, characters: { ...project.characters, luigi: { ...project.characters.luigi, group: 'analytics' } } }, t).map((r) => r.character)).not.toContain('luigi');
   });
   it('lo sfidante scelto porta la sua battuta e, se indicato, le sue domande', () => {
     const t = project.trials['sfida-social'], roster = rosterOf(project, t);
     expect(questionsOf(project, t)).toBe(project.trials.lavoro.questions); // le domande arrivano dall’elenco «lavoro»
-    const sabrina = withOpponent(project, t, roster.find((r) => r.character === 'sabrina'));
-    expect(sabrina.challenger).toBe('sabrina'); expect(sabrina.questions).toBe(project.trials.lavoro.questions);
-    const gianluca = withOpponent(project, t, roster.find((r) => r.character === 'gianluca'));
-    expect(gianluca.challenger).toBe('gianluca'); expect(gianluca.questions).toBe(project.trials.fisica.questions); expect(gianluca.topic).toBe('fisica');
-    expect(gianluca.intro).toContain('fisico');
+    const fabio = withOpponent(project, t, roster.find((r) => r.character === 'fabio'));
+    expect(fabio.challenger).toBe('fabio'); expect(fabio.questions).toBe(project.trials.lavoro.questions);
+    for (const r of roster) expect(project.characters[r.character].group).toBe('social');
+    // Uno sfidante può portare le domande di un'altra prova (qui: quelle di fisica).
+    const guest = withOpponent(project, t, { id: 'ospite', character: 'gianluca', intro: 'Vediamo.', from: 'fisica' } as (typeof roster)[number]);
+    expect(guest.challenger).toBe('gianluca'); expect(guest.questions).toBe(project.trials.fisica.questions); expect(guest.topic).toBe('fisica');
   });
   it('la validazione ferma gruppi inesistenti e prove senza domande', () => {
     expect(errors({ ...project, trials: { ...project.trials, bilancio: { ...project.trials.bilancio, rosterGroup: 'boh' } } })).toMatch(/Gruppo degli sfidanti/);

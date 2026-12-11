@@ -8,5 +8,6 @@
     "rilassata": "char.andrea-m.pose.variante-02",
     "tre-quarti": "char.andrea-m.pose.tre-quarti"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "group": "design"
 }

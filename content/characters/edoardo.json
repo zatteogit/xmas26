@@ -8,5 +8,6 @@
     "rilassata": "char.edoardo.pose.rilassata",
     "polsino": "char.edoardo.pose.polsino"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "group": "social"
 }

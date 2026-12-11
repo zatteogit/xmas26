@@ -8,5 +8,6 @@
     "braccia-incrociate": "char.marina-l.pose.braccia-incrociate",
     "saluto": "char.marina-l.pose.saluto"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "group": "copy"
 }

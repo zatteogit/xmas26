@@ -13,5 +13,6 @@
     "posa-7": "char.matteo.pose.posa-7",
     "variante-01": "char.matteo.pose.variante-01"
   },
-  "defaultPose": "posa-1"
+  "defaultPose": "posa-1",
+  "group": "design"
 }

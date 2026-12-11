@@ -1,10 +1,10 @@
 {
   "id": "copy-incontro",
-  "title": "Gang Copy · David all’Obelisco",
+  "title": "Gang Copy · Manolo all’Obelisco",
   "lines": [
     {
       "id": "l1",
-      "speaker": "david",
+      "speaker": "manolo",
       "pose": "braccia-incrociate",
       "side": "right",
       "text": "Benvenuto al *Circuito Formula P*. La Gang Copy non scrive: sorpassa.",
@@ -23,7 +23,7 @@
     },
     {
       "id": "l3",
-      "speaker": "david",
+      "speaker": "manolo",
       "pose": "saluto",
       "side": "right",
       "text": "Gran Premio Lundquist. Chi vince si prende il Gigi che scrive.",

@@ -8,5 +8,6 @@
     "braccia-incrociate": "char.marta.pose.braccia-incrociate",
     "saluto": "char.marta.pose.saluto"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "group": "copy"
 }
