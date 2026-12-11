@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { entries, sequenceText, BREAK, type Entry } from '../../src/figma/contentMap';
 
 export const OUT = '.studio/figma/';
-export const CONTENT_PAGE = 'Contenuti · GigiGTA';
+export const CONTENT_PAGE = '1 · Contenuti del gioco';
 export const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));
 export const fileOf = (collection: string, id: string) => (collection === 'game' ? 'content/game.json' : `content/${collection}/${id}.json`);
 export const coll = (c: string) => readdirSync(`content/${c}`).filter((f) => f.endsWith('.json')).map((f) => read(`content/${c}/${f}`));

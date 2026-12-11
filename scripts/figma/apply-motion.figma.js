@@ -1,6 +1,6 @@
 // Da eseguire con lo strumento MCP `use_figma` (Plugin API). Prima di questo testo va definita
 //   const T = <una voce di .studio/figma/motion.json>; const SLOT = <indice della riga>;
-// Clona il frame del layout nella pagina «Studio · GigiGTA» e gli applica i fotogrammi chiave della timeline.
+// Clona il frame del layout nella pagina «2 · Scene e filmati» e gli applica i fotogrammi chiave della timeline.
 const page = await figma.getNodeByIdAsync('629:2'); await figma.setCurrentPageAsync(page);
 const NAME = 'Motion · ' + T.title;
 const old = page.children.find((n) => n.name === NAME); if (old) old.remove();

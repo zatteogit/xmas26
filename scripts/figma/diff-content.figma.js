@@ -1,7 +1,7 @@
 // Chiede a Figma solo i testi cambiati da quando le tavole sono state impaginate (più le variabili del tema).
 // Uso (connettore Figma, use_figma): incollare così com'è; salvare il risultato in un file e passarlo a
 // `npm run figma:pull -- --from <file>`. Le impronte di partenza stanno nel livello nascosto «impronte (non toccare)».
-const page = figma.root.children.find((p) => p.name === 'Contenuti · GigiGTA');
+const page = figma.root.children.find((p) => p.name.includes('Contenuti del gioco'));
 await figma.setCurrentPageAsync(page);
 const base = page.children.find((c) => c.name === 'impronte (non toccare)');
 const known = new Set(base ? base.characters.split(' ') : []);
