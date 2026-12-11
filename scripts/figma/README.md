@@ -1,22 +1,52 @@
-# Dal gioco a Figma
+# Il gioco su Figma
 
-Strumenti usati per portare su Figma (file XXXmas26) ciò che vive in `content/` e nel gioco.
-Gli output intermedi finiscono in `.studio/figma/` (non versionata).
+Il file Figma XXXmas26 non è solo la sorgente grafica: ci stanno anche i contenuti, le scene, i filmati e le schermate del gioco.
+Qui ci sono gli strumenti che li portano su Figma e li riportano indietro. La pagina «Inizia qui» del file spiega a chi disegna dove mettere le mani.
 
-| Script | Cosa fa |
-|---|---|
-| `capture.mjs` | Apre il gioco (`npx vite --port 5199`) su ogni scena non filmata e ne salva il DOM come HTML autonomo (`shots.json`): CSS e immagini incorporati, canvas Phaser come immagine. Argomento facoltativo: elenco di nodi separati da virgola (`@titolo` = schermata iniziale). |
-| `build.mjs` | Compone `shots.json` in documenti HTML (`doc-NN.html`, N schermate ciascuno, ogni schermata è un `.shot` 1920×1080) da inviare a Figma con lo strumento MCP `html_to_figma` (`cssSelector: .shot`): diventano frame con testi e livelli modificabili. |
-| `check.mjs` | Riapre un documento generato e ne fotografa alcune schermate, per controllare la fedeltà prima dell'invio. |
-| `gen-motion.ts` | Converte le timeline (`content/timelines`) in fotogrammi chiave per Figma Motion campionando `evalStage`, la stessa funzione che disegna le scene nel gioco. Scrive `motion.json`. |
+## Che cosa c'è su Figma e chi comanda
 
-Uso tipico:
+| Pagina Figma | Che cosa contiene | Torna nel gioco? |
+| --- | --- | --- |
+| 1 · Contenuti del gioco | 7 tavole con tutti i testi e i valori (1212 campi): messaggi, dialoghi, quiz e risposte, prezzi, scaletta, sottotitoli, tema | **Sì**, con `npm run figma:pull` |
+| 2 · Scene e filmati | Le 17 scene a 1920×1080 e i 10 filmati «Motion · …» con la timeline di Figma | Gli asset sì (`npm run sync:figma`); posizioni e fotogrammi chiave no: si regolano nello Studio |
+| 3 · Schermate di gioco | 51 schermate vere del gioco come livelli modificabili, per tappa | No: servono per ridisegnare l'interfaccia, poi si porta nel codice |
+| 4 · Prove interattive | Livelli di codice (il gioco dal repo, l'autoradio) | No |
+| Variabili «Tema · default», stili «Gioco/…» | Colori, misure e caratteri del tema | Colori e misure **sì**, con `figma:pull` |
 
-```
-npx vite --port 5199 &
-node scripts/figma/capture.mjs
-node scripts/figma/build.mjs shots.json 10 doc
-npx tsx scripts/figma/gen-motion.ts
-```
+Aggiungere o togliere domande, oggetti, scene e battute si fa nello Studio; poi si rigenerano le tavole.
 
-L'invio a Figma passa dal connettore MCP di Figma (`html_to_figma`, `use_figma`), non da questi script.
+## Comandi
+
+| Comando | Che cosa fa |
+| --- | --- |
+| `npm run figma:pull` | Figma → gioco. Legge le tavole con `FIGMA_TOKEN` (in `.env.local`, mai nel repo) e riporta nei JSON ciò che è cambiato. `-- --dry` mostra soltanto; `-- --from x.json` usa il risultato di `diff-content.figma.js`. Un file viene scritto solo se rispetta ancora lo schema. Poi `npm run validate`. |
+| `npm run figma:push` | Gioco → tavole: scrive `.studio/figma/contenuti-N.svg` (ogni testo ha per nome il puntatore al campo, es. `@quizzes/copy-prova#questions.0.options.1.text`). |
+| `npm run figma:motion` | Timeline → `.studio/figma/motion.json` (fotogrammi chiave campionati dal motore). |
+
+Le variabili del tema via `FIGMA_TOKEN` si leggono solo se il piano Figma espone l'API delle variabili; altrimenti si passa dal connettore (`--from`).
+
+## Script da eseguire in Figma (connettore MCP, `use_figma`)
+
+Caricare in Figma passa dal connettore Figma di Claude o Codex: non serve nessun token nel repo.
+
+| File | Quando |
+| --- | --- |
+| `tokens.figma.js` | Crea o aggiorna variabili e stili di testo dal tema. |
+| `layout-content.figma.js` | Dopo aver caricato i `contenuti-N.svg` (upload_assets) nella pagina dei contenuti: li impagina in schede, lega colori e stili, salva le impronte di partenza. |
+| `diff-content.figma.js` | Restituisce solo i testi cambiati dall'ultima impaginazione e le variabili del tema: è l'ingresso di `figma:pull -- --from`. |
+| `apply-motion.figma.js` | Dopo aver caricato `motion-data.svg` nella pagina delle scene: crea i frame «Motion · …» con timeline e sottotitoli. |
+| `arrange-screens.figma.js` | Dà nome e posto alle schermate importate con `html_to_figma`. |
+
+Di contorno: `capture.mjs` (fotografa le schermate del gioco con Playwright, serve `npm run dev` sulla porta 5199), `build.mjs` (le compone in documenti HTML per `html_to_figma`), `check.mjs` (anteprima locale), `data-svg.mjs` (impacchetta un JSON in un SVG, per dare dati grandi a uno script Figma senza incollarli), `lib.ts` (elenco dei campi esposti; le regole stanno in `src/figma/contentMap.ts`).
+
+## Giro completo dei contenuti
+
+1. In Figma si scrive sulle tavole (testo bianco = contenuto; «sì/no» per le caselle; ∅ per vuoto; la scaletta si riordina spostando le righe).
+2. `npm run figma:pull -- --dry`, si legge l'elenco, poi senza `--dry`; `npm run validate`.
+3. Se nello Studio sono cambiate struttura o testi: `npm run figma:push`, caricare i sette SVG, eseguire `layout-content.figma.js`.
+
+## Limiti noti
+
+- Pricedown e Avenir Next Condensed non sono disponibili al connettore: gli stili «Gioco/…» sono nati con Inter. Su un computer che ha i font basta cambiarli nello stile, una volta.
+- La sfocatura del fondale nel prologo non è stata convertita in motion.
+- I sottotitoli dei frame «Motion · …» sono copie: quelli che tornano nel gioco sono sulla tavola 7.
