@@ -813,20 +813,29 @@ async function layoutStoryboards(onlyCurrent = false): Promise<number> {
   return n;
 }
 /**
- * Quiz: una sola schermata d'anteprima («kind» quiz-preview) che ricopia la domanda selezionata nella lista accanto
- * (o l'ultima selezionata, o la prima). Testi con «mirror» = parte del nome del campo dopo la domanda (es. options.0.text);
- * risposte con «mirror-box»: spariscono se la domanda ne ha meno.
+ * Quiz: schermate d'anteprima («kind» quiz-preview) che ricopiano una domanda della lista. Senza «fixed» seguono la domanda
+ * selezionata (o l'ultima selezionata, o la prima); con «fixed» = 1 (una schermata per domanda) restano sulla loro («at»),
+ * anche se la lista è in un'altra pagina del gioco. Testi con «mirror» = parte del nome del campo dopo la domanda
+ * (es. options.0.text); risposte con «mirror-box»: spariscono se la domanda ne ha meno; «mirror-ok» (es. options.0.correct):
+ * il riquadro verde si vede solo se quel campo dice sì.
  */
 async function syncQuizPreviews(onlyCurrent = false): Promise<number> {
   let n = 0;
   for (const page of onlyCurrent ? [figma.currentPage] : await gamePages()) for (const P of page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.getSharedPluginData('gigigta', 'kind') === 'quiz-preview')) {
-    const list = P.getSharedPluginData('gigigta', 'list');
-    const items = page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.visible && isItem(f) && listName(f.name) === list);
+    const list = P.getSharedPluginData('gigigta', 'list'), fixed = P.getSharedPluginData('gigigta', 'fixed') === '1';
+    const itemsOf = (pg: L) => pg.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.visible && isItem(f) && listName(f.name) === list);
+    let items = itemsOf(page);
+    // schermata fissa con la lista in un'altra pagina (es. domande prese da un'altra prova): la cerca nelle pagine del gioco
+    if (!items.length && fixed) for (const pg of await gamePages()) { items = itemsOf(pg); if (items.length) break; }
     if (!items.length) continue;
-    if (page === figma.currentPage) for (const s of figma.currentPage.selection) { const g = groupsOf(s).find((x: L) => listName(x.name) === list); if (g) { P.setSharedPluginData('gigigta', 'at', g.id); break; } }
-    const at = P.getSharedPluginData('gigigta', 'at'), item = items.find((f: L) => f.id === at) || items[0];
+    // la selezione sposta solo le anteprime non fisse
+    if (!fixed && page === figma.currentPage) for (const s of figma.currentPage.selection) { const g = groupsOf(s).find((x: L) => listName(x.name) === list); if (g) { P.setSharedPluginData('gigigta', 'at', g.id); break; } }
+    const at = P.getSharedPluginData('gigigta', 'at'), item = items.find((f: L) => f.id === at) || (fixed ? null : items[0]);
+    if (!item) continue; // domanda della schermata fissa cancellata: la schermata resta com'è
     const field = (suf: string) => item.findOne((x: L) => x.name === item.name + '.' + suf);
     for (const b of P.findAll((x: L) => !!x.getSharedPluginData('gigigta', 'mirror-box'))) { const show = !!field(b.getSharedPluginData('gigigta', 'mirror-box')); if (b.visible !== show) { b.visible = show; n++; } }
+    // risposta giusta: acceso se il campo «… .correct» dice sì
+    for (const b of P.findAll((x: L) => !!x.getSharedPluginData('gigigta', 'mirror-ok'))) { const f = field(b.getSharedPluginData('gigigta', 'mirror-ok')); const show = !!f && f.type === 'TEXT' && /^s[iì]$/i.test(f.characters.trim()); if (b.visible !== show) { b.visible = show; n++; } }
     for (const t of P.findAllWithCriteria({ types: ['TEXT'] })) {
       const suf = t.getSharedPluginData('gigigta', 'mirror'); if (!suf) continue;
       const f = field(suf), want = f && f.type === 'TEXT' ? f.characters : null;
