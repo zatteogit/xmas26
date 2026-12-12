@@ -15,18 +15,24 @@ const TEXT = new Set(['text', 'name', 'title', 'subtitle', 'description', 'locke
 const VALUE = new Set(['price', 'stock', 'buyback', 'amount', 'targetDurationSec', 'timeoutSec', 'secondsPerQuestion', 'secondsPerEntry', 'passAt', 'durationSec', 'laps', 'credits', 'xp',
   'hearts', 'discount', 'percent', 'nominalSec', 'maxSec', 'correct', 'shuffle', 'skippable', 'durationMs']);
 /** Collezioni in cui si espongono solo i testi (le misure si regolano sul canvas o nello Studio). */
-const TEXT_ONLY = new Set(['layouts', 'timelines', 'cities', 'routes', 'music', 'characters']);
+const TEXT_ONLY = new Set(['layouts', 'timelines', 'cities', 'music', 'characters']);
+/**
+ * Campi che indicano un personaggio e che in Figma si scrivono col nome (es. chi sfida per strada). Gli altri si scelgono
+ * scambiando l'istanza del personaggio (chi parla, chi gestisce un negozio, chi sfida in una prova).
+ */
+export const NAMED_REFS: Record<string, Set<string>> = { routes: new Set(['character']) };
 export const EMPTY = '∅', BREAK = ' ↵ ', YES = 'sì', NO = 'no', SEQ_SEP = ' — ';
 
 const show = (v: unknown) => (typeof v === 'boolean' ? (v ? YES : NO) : v === '' ? EMPTY : String(v).replace(/\n/g, BREAK));
 
-export function entries(collection: string, id: string, doc: unknown): Entry[] {
-  const out: Entry[] = [], base = collection === 'game' ? '@game#' : `@${collection}/${id}#`;
+export function entries(collection: string, id: string, doc: unknown, names: Record<string, string> = {}): Entry[] {
+  const out: Entry[] = [], refs = NAMED_REFS[collection], base = collection === 'game' ? '@game#' : `@${collection}/${id}#`;
   const walk = (x: unknown, path: (string | number)[], key: string, inUi: boolean) => {
     if (Array.isArray(x)) return x.forEach((v, i) => walk(v, [...path, i], key, inUi));
     if (x && typeof x === 'object') return Object.entries(x).forEach(([k, v]) => walk(v, [...path, k], k, inUi || k === 'ui'));
     const isText = typeof x === 'string' && (inUi || TEXT.has(key) || (collection === 'themes' && path[0] !== 'id'));
     const isValue = (typeof x === 'number' || typeof x === 'boolean') && VALUE.has(key) && !TEXT_ONLY.has(collection);
+    if (refs?.has(key) && typeof x === 'string') { out.push({ pointer: base + path.join('.'), path, value: names[x] ?? x }); return; }
     if (isText || isValue) out.push({ pointer: base + path.join('.'), path, value: show(x) });
   };
   walk(doc, [], '', false);
@@ -36,6 +42,13 @@ export function entries(collection: string, id: string, doc: unknown): Entry[] {
 /** La scaletta: una riga per scena, «id — titolo». In Figma si riordinano le righe. */
 export const sequenceText = (sequence: string[], titles: Record<string, string>) => sequence.map((id) => id + SEQ_SEP + (titles[id] ?? '')).join('\n');
 export const parseSequence = (text: string) => text.split(/\n|↵/).map((l) => l.split('—')[0].trim()).filter(Boolean);
+
+/** Da un nome scritto in Figma all'id del personaggio: vale l'id, il nome intero o il solo nome di battesimo, maiuscole a parte. */
+export function characterOf(text: string, characters: Record<string, { id: string; name?: string }>): string | undefined {
+  const t = text.trim().toLowerCase(), all = Object.values(characters);
+  return (all.find((c) => c.id.toLowerCase() === t || (c.name ?? '').toLowerCase() === t)
+    ?? (all.filter((c) => (c.name ?? '').toLowerCase().split(' ')[0] === t).length === 1 ? all.find((c) => (c.name ?? '').toLowerCase().split(' ')[0] === t) : undefined))?.id;
+}
 
 export const get = (doc: any, path: (string | number)[]) => path.reduce((o, k) => (o == null ? undefined : o[k]), doc);
 

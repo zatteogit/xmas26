@@ -155,11 +155,37 @@ describe('rientro da Figma: pose e immagini scelte con le varianti', () => {
     expect(bag.shops['analytics-bottega'].keeperPose).toBe(other);
   });
 
-  it('rifiuta un altro personaggio fuori dalle battute, una posa che non ha e un’immagine su un testo', () => {
+  it('rifiuta un altro personaggio dove non si sceglie chi, una posa che non ha e un’immagine su un testo', () => {
     const bag = loadBag(), text = bag.layouts['viale-europa'].elements.find((e: any) => e.kind === 'text');
-    const r = applyDump(bag, { poses: [['@shops/analytics-bottega#keeperPose', 'saluto', 'david'], [poses[0][0], 'inesistente', 'gianni'], ['@dialogues/nessuno#lines.0.pose', 'saluto', 'gianni']], scenes: text ? [{ layout: 'viale-europa', element: text.id, set: { assetId: 'bg.fungo' } }] : [] }, parse);
+    const r = applyDump(bag, { poses: [['@choices/social-risposta#pose', 'saluto', 'david'], [poses[0][0], 'inesistente', 'gianni'], ['@dialogues/nessuno#lines.0.pose', 'saluto', 'gianni']], scenes: text ? [{ layout: 'viale-europa', element: text.id, set: { assetId: 'bg.fungo' } }] : [] }, parse);
     expect(r.changes).toEqual([]);
     expect(r.problems).toHaveLength(text ? 4 : 3);
+  });
+});
+
+describe('rientro da Figma: chi gestisce, chi sfida e i testi collegati', () => {
+  it('scambiando l’istanza cambia chi gestisce il negozio e il titolo con «{nome}» lo segue', async () => {
+    const { withLinkedNames } = await import('../../src/content/links');
+    const bag = loadBag(), david = bag.characters.david, pose = Object.keys(david.poses)[0];
+    expect(bag.shops.garage.title).toBe('Garage di {nome}');
+    const r = applyDump(bag, { poses: [['@shops/garage#keeperPose', pose, 'david']] }, parse);
+    expect(r.problems).toEqual([]);
+    expect(bag.shops.garage.keeper).toBe('david');
+    expect((withLinkedNames(bag as any) as any).shops.garage.title).toBe(`Garage di ${david.name}`);
+  });
+  it('chi sfida per strada si scrive col nome; un nome sconosciuto non passa', async () => {
+    const bag = loadBag(), ptr = '@routes/eur-copy#quests.0.character';
+    expect(applyDump(bag, { texts: [[ptr, 'daniele']] }, parse).problems).toEqual([]);
+    expect(bag.routes['eur-copy'].quests[0].character).toBe('daniele');
+    const r = applyDump(bag, { texts: [[ptr, 'Nessuno Mai']] }, parse);
+    expect(r.problems).toHaveLength(1);
+    expect(bag.routes['eur-copy'].quests[0].character).toBe('daniele');
+  });
+  it('durata della guida e crediti dei percorsi si cambiano da Figma', () => {
+    const bag = loadBag();
+    expect(applyDump(bag, { texts: [['@routes/eur-copy#durationSec', '21'], ['@routes/eur-copy#pickups.0.credits', '7']] }, parse).problems).toEqual([]);
+    expect(bag.routes['eur-copy'].durationSec).toBe(21);
+    expect(bag.routes['eur-copy'].pickups[0].credits).toBe(7);
   });
 });
 

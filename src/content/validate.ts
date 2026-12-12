@@ -1,4 +1,5 @@
 /** Validazione semantica: riferimenti, grafo, budget. Gli schemi li verifica buildProject. */
+import { nameProblems } from './links';
 import { CAMERA_TARGET, NODE_CONTENT, type Effect, type Project } from '../../schemas';
 import { fileOf, type Issue } from './project';
 import { exitsOf, pathDurations, END } from '../engine/graph';
@@ -11,6 +12,7 @@ export function validateProject(p: Project): Issue[] {
   const err = (file: string, message: string) => issues.push({ level: 'error', file, message });
   const warn = (file: string, message: string) => issues.push({ level: 'warning', file, message });
   if (!p.game) return [{ level: 'error', file: 'game.json', message: 'File mancante o non valido' }];
+  for (const n of nameProblems(p)) err(n.file, n.message);
 
   /** `used`: l'asset compare davvero in scena, quindi lo stato «da sistemare» merita un avviso. */
   const asset = (file: string, id: string | undefined, what: string, used = true) => {

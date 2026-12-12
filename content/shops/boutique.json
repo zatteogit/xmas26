@@ -1,6 +1,6 @@
 {
   "id": "boutique",
-  "title": "Boutique di Pierpaolo",
+  "title": "Boutique di {nome}",
   "keeper": "pierpaolo",
   "keeperPose": "accoglienza",
   "sign": "Outfit del giorno",

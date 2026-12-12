@@ -2,6 +2,7 @@ import { StrictMode, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { buildProject } from './content/project';
 import { validateProject } from './content/validate';
+import { withLinkedNames } from './content/links';
 import { StoryRunner, type Mode } from './engine/runner';
 import { time } from './engine/time';
 import { FitBox } from './render/Stage';
@@ -24,7 +25,9 @@ async function live(): Promise<typeof bundled | null> {
     return built.issues.some((i) => i.level === 'error') ? null : built;
   } catch { return null; }
 }
-const { project, issues } = (import.meta.env.VITE_LIVE === '1' ? await live() : null) ?? bundled;
+const loaded = (import.meta.env.VITE_LIVE === '1' ? await live() : null) ?? bundled;
+// I testi con «{nome}» prendono il nome del personaggio collegato (src/content/links.ts).
+const { issues } = loaded, project = withLinkedNames(loaded.project);
 const errors = [...issues, ...(issues.length ? [] : validateProject(project))].filter((i) => i.level === 'error');
 const params = new URLSearchParams(location.search);
 time.scale = Math.max(0.1, Number(params.get('speed')) || 1);

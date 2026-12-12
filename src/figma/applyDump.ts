@@ -3,7 +3,7 @@
  * o da scripts/figma/diff-content.figma.js): testi e valori delle tavole, variabili del tema, spostamenti nelle scene,
  * tempi dei filmati. Funzione pura sul progetto che riceve: la usano il comando figma:pull, lo Studio e i test.
  */
-import { BREAK, apply, entries, get, figmaText, parsePointer, parseSequence, sequenceText, toHex, type Entry } from './contentMap';
+import { BREAK, NAMED_REFS, apply, characterOf, entries, get, figmaText, parsePointer, parseSequence, sequenceText, toHex, type Entry } from './contentMap';
 import { CAMERA, keyTimes, liveClips, motionOf, warp } from './motion';
 import { poseFields } from './poses';
 import { DIRECTION, directionFields, valueOfLabel } from './direction';
@@ -41,6 +41,15 @@ export type MapMove = {
 };
 export type Change = { collection: string; id: string; notes: string[] };
 export const SEQUENCE = '@game#sequence';
+/** Quale campo «chi» cambia quando in Figma si scambia l'istanza del personaggio di un campo posa (vuoto: non si cambia). */
+export function swapKey(collection: string, path: (string | number)[]): string | undefined {
+  const last = path[path.length - 1];
+  if (collection === 'dialogues' && path.length === 3 && last === 'pose') return 'speaker';
+  if (collection === 'shops' && path.length === 1 && last === 'keeperPose') return 'keeper';
+  if (collection === 'trials' && path.length === 1 && last === 'challengerPose') return 'challenger';
+  if (collection === 'trials' && path.length === 3 && path[0] === 'roster' && last === 'pose') return 'character';
+}
+const SWAP_WORD: Record<string, string> = { speaker: 'parla', keeper: 'gestisce', challenger: 'sfida', character: 'in gara' };
 export const BOARDS: [string, string[]][] = [
   ['Gioco, messaggi e tema', ['game', 'themes']],
   ['Scaletta e scene', ['@sequence', 'nodes']],
@@ -54,11 +63,12 @@ export const BOARDS: [string, string[]][] = [
 /** Tutti i campi esposti sulle tavole, scaletta compresa. */
 export function allEntries(bag: Bag, collections: string[] = BOARDS.flatMap(([, parts]) => parts)): { collection: string; doc: any; entries: Entry[] }[] {
   const out: { collection: string; doc: any; entries: Entry[] }[] = [], sorted = (c: string) => Object.keys(bag[c] ?? {}).sort().map((id) => bag[c][id]);
+  const names = Object.fromEntries(Object.values(bag.characters ?? {}).map((c: any) => [c.id, c.name ?? c.id]));
   for (const c of collections) {
     if (c === '@sequence') {
       const titles = Object.fromEntries(sorted('nodes').map((n) => [n.id, n.title]));
       out.push({ collection: c, doc: bag.game, entries: [{ pointer: SEQUENCE, path: ['sequence'], value: sequenceText(bag.game.sequence, titles).replace(/\n/g, BREAK) }] });
-    } else for (const d of c === 'game' ? [bag.game] : sorted(c)) out.push({ collection: c, doc: d, entries: entries(c, d.id, d).filter((e) => !(c === 'game' && e.path[0] === 'sequence')) });
+    } else for (const d of c === 'game' ? [bag.game] : sorted(c)) out.push({ collection: c, doc: d, entries: entries(c, d.id, d, names).filter((e) => !(c === 'game' && e.path[0] === 'sequence')) });
   }
   return out;
 }
@@ -117,6 +127,14 @@ export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc:
       if (unknown.length) { problems.push(`Scaletta: scene inesistenti → ${unknown.join(', ')}`); continue; }
       bag.game.sequence = next; note('game', '', `scaletta: ${next.length} scene`); continue;
     }
+    const key = p.path.split('.').at(-1)!;
+    if (NAMED_REFS[p.collection]?.has(key)) { // chi sfida, scritto col nome: nel gioco va l'id del personaggio
+      const who = characterOf(text, bag.characters ?? {});
+      if (!who) { problems.push(`${name}: «${text.trim()}» non è un personaggio del gioco (scrivi il nome come nella pagina «Persone»)`); continue; }
+      const parent = get(d, p.path.split('.').slice(0, -1).map((k) => (/^\d+$/.test(k) ? Number(k) : k)));
+      if (parent[key] !== who) { note(p.collection, p.id, `${p.path}: ${current.get(name)} → ${bag.characters[who].name}`); parent[key] = who; }
+      continue;
+    }
     const r = apply(d, p.path, text);
     if (r.error) problems.push(`${name}: ${r.error}`); else if (r.changed) note(p.collection, p.id, `${p.path}: «${short(current.get(name)!)}» → «${short(text)}»`);
   }
@@ -128,12 +146,12 @@ export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc:
       if (!f || !p) { problems.push(`${name}: posa che il gioco non conosce (rinominata o rimasta da una versione vecchia)`); continue; }
       const who = bag.characters[f.character];
       const d = docOf(p.collection, p.id), parent = get(d, f.path.slice(0, -1));
-      // Chi parla in una battuta si cambia scambiando l'istanza con quella di un altro personaggio.
+      // Chi parla, chi gestisce il negozio, chi sfida: si cambia scambiando l'istanza con quella di un altro personaggio.
       if (character !== undefined && character !== f.character) {
-        const swap = bag.characters[character], line = p.collection === 'dialogues' && f.path.length === 3 && f.path[2] === 'pose';
-        if (!line || !swap) { problems.push(`${name}: qui c'è ${who.name}; in Figma è stato messo un altro personaggio. Si cambia chi parla solo nelle battute dei dialoghi`); continue; }
+        const swap = bag.characters[character], who2 = swapKey(p.collection, f.path);
+        if (!who2 || !swap) { problems.push(`${name}: qui c'è ${who.name}; in Figma è stato messo un altro personaggio. Si cambia solo chi parla in una battuta, chi gestisce un negozio e chi sfida in una prova`); continue; }
         if (!swap.poses?.[pose]) { problems.push(`${name}: ${swap.name} non ha la posa «${pose}»`); continue; }
-        parent.speaker = swap.id; parent.pose = pose; note(p.collection, p.id, `${p.path}: parla ${swap.name} (prima ${who.name}), posa «${pose}»`); continue;
+        parent[who2] = swap.id; parent[f.path[f.path.length - 1]] = pose; note(p.collection, p.id, `${p.path}: ${SWAP_WORD[who2]} ${swap.name} (prima ${who.name}), posa «${pose}»`); continue;
       }
       if (!who.poses?.[pose]) { problems.push(`${name}: ${who.name} non ha la posa «${pose}»`); continue; }
       if (f.pose === pose) continue;

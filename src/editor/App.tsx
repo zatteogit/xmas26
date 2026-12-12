@@ -7,6 +7,7 @@ import { projectToFiles } from '../content/project';
 import { COLLECTIONS, COLLECTION_NAMES, type CollectionName, type Project } from '../../schemas';
 import type { Issue } from '../content/project';
 import { Player } from '../ui/Player';
+import { withLinkedNames } from '../content/links';
 import { AssetBrowser, ContentBrowser, Inspector, SceneList, TrialBrowser } from './panels';
 import { StageEditor, patchElement } from './StageEditor';
 import { patchClip } from './TimelinePanel';
@@ -216,7 +217,7 @@ export function App() {
         </nav>}
         <div className="workspace-canvas">
         {s.preview
-          ? (errors ? <div className="empty">Correggi gli errori per provare il gioco.</div> : s.tryTrial && project.trials[s.tryTrial] ? <Player key={`try-${s.tryTrial}`} project={tryProject(project, s.tryTrial)} mode="play" director={false} /> : <Player key={nodeId} project={project} from={nodeId} state={fixture} mode="play" />)
+          ? (errors ? <div className="empty">Correggi gli errori per provare il gioco.</div> : s.tryTrial && project.trials[s.tryTrial] ? <Player key={`try-${s.tryTrial}`} project={withLinkedNames(tryProject(project, s.tryTrial))} mode="play" director={false} /> : <Player key={nodeId} project={withLinkedNames(project)} from={nodeId} state={fixture} mode="play" />)
           : workspace === 'graph' ? <StoryGraph project={project} currentId={nodeId}
             select={id => { s.select({ nodeId: id }); s.set({ t: 0 }); }} edit={() => switchView('scene')} />
             : workspace === 'drive' ? <DriveWorkbench key={nodeId} project={project} node={node}
