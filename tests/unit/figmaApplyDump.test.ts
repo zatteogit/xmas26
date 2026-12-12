@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COLLECTIONS, Game } from '../../schemas';
-import { applyDump } from '../../src/figma/applyDump';
+import { allEntries, applyDump } from '../../src/figma/applyDump';
 import { keyTimes, liveClips, motionOf, warp } from '../../src/figma/motion';
 import { poseFields } from '../../src/figma/poses';
 import { loadBag } from '../../scripts/figma/lib';
@@ -62,6 +62,17 @@ describe('rientro da Figma: scene e filmati', () => {
     expect(w(2)).toBeCloseTo(3);
     expect(w(1)).toBeCloseTo(1.5);
     expect(w(3)).toBeCloseTo(3.5);
+  });
+});
+
+describe('rientro da Figma: quali campi stanno sulle tavole', () => {
+  it('niente schede di testo per i modelli delle schermate né per gli id dei modelli in game.trials.templates', () => {
+    const bag = loadBag(), pointers = allEntries(bag).flatMap((x) => x.entries.map((e) => e.pointer)), models = Object.values(bag.game.trials.templates) as string[];
+    expect(models.length).toBeGreaterThan(0);
+    expect(pointers.filter((p) => models.some((m) => p.startsWith(`@layouts/${m}#`)))).toEqual([]);
+    expect(pointers.filter((p) => p.startsWith('@game#trials.templates'))).toEqual([]);
+    // le altre scene sì
+    expect(pointers).toContain('@layouts/colosseo-quadrato#title');
   });
 });
 

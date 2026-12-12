@@ -64,11 +64,17 @@ export const BOARDS: [string, string[]][] = [
 export function allEntries(bag: Bag, collections: string[] = BOARDS.flatMap(([, parts]) => parts)): { collection: string; doc: any; entries: Entry[] }[] {
   const out: { collection: string; doc: any; entries: Entry[] }[] = [], sorted = (c: string) => Object.keys(bag[c] ?? {}).sort().map((id) => bag[c][id]);
   const names = Object.fromEntries(Object.values(bag.characters ?? {}).map((c: any) => [c.id, c.name ?? c.id]));
+  // I modelli delle schermate (game.trials.templates) si modificano nei loro frame «Modello · …», come le scene: niente scheda di testi.
+  const models = new Set(Object.values(bag.game?.trials?.templates ?? {}) as string[]);
   for (const c of collections) {
     if (c === '@sequence') {
       const titles = Object.fromEntries(sorted('nodes').map((n) => [n.id, n.title]));
       out.push({ collection: c, doc: bag.game, entries: [{ pointer: SEQUENCE, path: ['sequence'], value: sequenceText(bag.game.sequence, titles).replace(/\n/g, BREAK) }] });
-    } else for (const d of c === 'game' ? [bag.game] : sorted(c)) out.push({ collection: c, doc: d, entries: entries(c, d.id, d, names).filter((e) => !(c === 'game' && e.path[0] === 'sequence')) });
+    } else for (const d of c === 'game' ? [bag.game] : sorted(c)) {
+      if (c === 'layouts' && models.has(d.id)) continue;
+      // game.trials.templates sono id di modelli, non testi (la chiave «title» lì è la schermata iniziale)
+      out.push({ collection: c, doc: d, entries: entries(c, d.id, d, names).filter((e) => !(c === 'game' && (e.path[0] === 'sequence' || (e.path[0] === 'trials' && e.path[1] === 'templates')))) });
+    }
   }
   return out;
 }
