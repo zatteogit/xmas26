@@ -7,10 +7,10 @@
       "id": "barra",
       "name": "Barra in alto",
       "kind": "rect",
-      "x": 1820,
+      "x": 1817,
       "y": 24,
-      "width": 766,
-      "height": 57,
+      "width": 763,
+      "height": 60,
       "anchorX": 1,
       "anchorY": 0
     },
