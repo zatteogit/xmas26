@@ -52,6 +52,8 @@ describe('modelli delle schermate VS e quiz', () => {
 describe('modello dell’interfaccia: barra, fumetto, premio, sottotitoli', () => {
   it('con i valori di partenza i pezzi stanno dove li mette il foglio di stile', () => {
     const p = project();
+    // i valori di partenza della barra (il contenuto si può spostare da Figma: qui conta il calcolo, non il contenuto di oggi)
+    Object.assign(p.layouts['modello-interfaccia'].elements.find((e) => e.id === 'barra')!, { x: 1820, y: 24, width: 766, height: 57 });
     expect(uiPlace(p, 'fumetto')).toEqual({ left: 260, width: 1400, bottom: 42 });
     expect(uiPlace(p, 'sottotitoli')).toEqual({ left: 960, bottom: 60, maxWidth: 1500 });
     expect(uiPlace(p, 'premio')).toEqual({ left: 960, top: 540, width: 900 });

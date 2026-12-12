@@ -128,8 +128,13 @@ async function gamePages(): Promise<L[]> {
 }
 /** Una memoria nascosta del file («… (non toccare)»), in qualunque pagina del gioco: { page, node }. */
 function hidden(pages: L[], name: string): L { for (const page of pages) { const node = page.children.find((c: L) => c.name === name && c.type === 'TEXT'); if (node) return { page, node }; } return null; }
-/** I frame di primo livello di tutte le pagine del gioco (scene, filmati). */
-const topFrames = (pages: L[]): L[] => flat(pages, (p: L) => p.children.filter((n: L) => n.type === 'FRAME'));
+/**
+ * Le «schermate» di tutte le pagine del gioco (scene, filmati, modelli, schede): i frame sulla tela o dentro contenitori in
+ * autolayout (la pagina di una tappa è un frame in autolayout con una riga per passo). Non lo sono i frame dentro una scena,
+ * dentro un'istanza o dentro una voce di un elenco (le anteprime delle vignette).
+ */
+const isScreen = (f: L) => { for (let x = f.parent; x && x.type !== 'PAGE'; x = x.parent) if (x.type === 'INSTANCE' || x.type === 'COMPONENT' || (x.type === 'FRAME' && (x.layoutMode === 'NONE' || isItem(x)))) return false; return true; };
+const topFrames = (pages: L[]): L[] => flat(pages, (p: L) => p.findAllWithCriteria({ types: ['FRAME'] }).filter(isScreen));
 /** Le mappe e la loro impronta (quella della pagina in cui stanno). */
 async function mapsWithBase(): Promise<L[]> {
   const out: L[] = [];
@@ -570,7 +575,7 @@ async function syncInterface(): Promise<number> {
   }
   return n;
 }
-const inModel = (n: L) => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) if (x.type === 'FRAME' && x.parent && x.parent.type === 'PAGE' && x.name.startsWith(UI_MODEL)) return true; return false; };
+const inModel = (n: L) => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) if (x.type === 'FRAME' && x.name.startsWith(UI_MODEL) && x.width === 1920 && x.height === 1080 && isScreen(x)) return true; return false; };
 // —— Sequenze a vignette (storyboard): una vignetta per battuta, in un frame in auto-layout ——
 // Il frame delle vignette (dati del plugin: kind = dialogue, config = id della scena di configurazione) tiene le battute in ordine.
 // Ogni vignetta ha un'«anteprima» 1920 × 1080: fondale e personaggi vengono dalla configurazione, chi parla va nel posto del
@@ -854,8 +859,8 @@ async function pullFromGame(): Promise<{ log: string[]; updated: number }> {
 // poi ogni testo che ha ancora Inter o Anton, o uno stile che la nuova famiglia non ha, passa al font del gioco.
 const NOT_GAME = /^(Cast|Grafiche|Foto sorgente|Menu console|Backup)$/;
 const OLD_FONT = /^(Inter|Anton)$/;
-// Le scene sono frame di primo livello grandi quanto lo schermo del gioco (1920 × 1080).
-const inScene = (n: L) => { let top = n; while (top.parent && top.parent.type !== 'PAGE') top = top.parent; return top !== n && top.type === 'FRAME' && top.width === 1920 && top.height === 1080 && top.layoutMode === 'NONE'; };
+// Le scene sono schermate grandi quanto lo schermo del gioco (1920 × 1080), sulla tela o nella colonna di un passo.
+const inScene = (n: L) => { for (let x = n.parent; x && x.type !== 'PAGE'; x = x.parent) if (x.type === 'FRAME' && x.width === 1920 && x.height === 1080 && x.layoutMode === 'NONE' && isScreen(x)) return true; return false; };
 // Le zone coperte dal gioco e gli altri riferimenti nelle scene restano come sono.
 const insideReference = (n: L) => { for (let p = n.parent; p && p.type !== 'PAGE'; p = p.parent) if (/solo riferimento/.test(p.name)) return true; return false; };
 const insideInstance = (n: L) => { for (let p = n.parent; p && p.type !== 'PAGE'; p = p.parent) if (p.type === 'INSTANCE') return true; return false; };
