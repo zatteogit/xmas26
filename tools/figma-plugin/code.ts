@@ -84,6 +84,85 @@ async function scanContent(out: L, log: string[]) {
   for (const o of out.ops) log.push(`   ↕ ${o.pointer.replace(/^@/, '')}: ${describe(o)}`);
 }
 
+// —— Mappa: lettura (la stessa funzione è nel plugin, tools/figma-plugin/code.ts) ——
+// Un frame «Mappa · <città>» in coordinate della mappa del gioco: luoghi «luogo:<id>», percorsi «percorso:<id>» con
+// «partenza», «arrivo», «a piedi verso», crediti «credito:<id>» e incontri «incontro:<id>». Di ogni segnaposto conta il centro
+// del suo «punto». Crediti e incontri si rileggono come avanzamento (at) e scostamento rispetto al «tracciato».
+const MAP_PREFIX = 'Mappa · ', MAP_BASE = 'impronte mappa (non toccare)';
+const mr = (n: number, d: number) => Math.round(n * d) / d;
+function readMap(f: L): L {
+  const o = f.absoluteTransform;
+  const centre = (n: L) => { const d = (n.type === 'GROUP' || n.type === 'FRAME') ? (n.findOne((c: L) => c.name === 'punto') || n) : n, b = d.absoluteBoundingBox; return { x: Math.round(b.x + b.width / 2 - o[0][2]), y: Math.round(b.y + b.height / 2 - o[1][2]) }; };
+  const line = (v: L) => { const t = v.absoluteTransform, nums = (v.vectorPaths[0] ? v.vectorPaths[0].data : '').match(/-?\d*\.?\d+(e-?\d+)?/g) || [], out: L[] = [];
+    for (let i = 0; i + 1 < nums.length; i += 2) { const x = +nums[i], y = +nums[i + 1]; out.push({ x: t[0][0] * x + t[0][1] * y + t[0][2] - o[0][2], y: t[1][0] * x + t[1][1] * y + t[1][2] - o[1][2] }); } return out; };
+  const along = (p: L, path: L[]) => { let best: L = { d: Infinity, at: 0, lat: 0 };
+    for (let i = 0; i < path.length - 1; i++) { const a = path[i], b = path[i + 1], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1, k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)), qx = a.x + dx * k, qy = a.y + dy * k, d = Math.hypot(p.x - qx, p.y - qy);
+      if (d < best.d) best = { d, at: (i + k) / (path.length - 1), lat: ((p.x - a.x) * -dy + (p.y - a.y) * dx) / Math.sqrt(l2) }; }
+    return best; };
+  const lane = Number((f.name.match(/corsia (\d+(?:\.\d+)?)/) || [])[1] || 12);
+  const out: L = { city: f.name.slice(MAP_PREFIX.length).split(' ')[0], landmarks: {}, routes: {} };
+  for (const n of f.findAll((x: L) => x.name.startsWith('luogo:'))) out.landmarks[n.name.slice(6)] = centre(n);
+  for (const r of f.children.filter((x: L) => x.name.startsWith('percorso:'))) {
+    const track = r.findOne((x: L) => x.name === 'tracciato' && x.type === 'VECTOR'), path = track ? line(track) : [], q: L = {};
+    const at = (n: L) => { const b = along(centre(n), path); return { at: mr(b.at, 1000), offset: mr(b.lat / lane, 100) }; };
+    for (const k of ['partenza', 'arrivo', 'a piedi verso']) { const n = r.findOne((x: L) => x.name === k); if (n) q[k === 'a piedi verso' ? 'toward' : k === 'partenza' ? 'start' : 'end'] = centre(n); }
+    q.pickups = {}; q.quests = {};
+    if (path.length > 1) for (const n of r.findAll((x: L) => x.name.startsWith('credito:') || x.name.startsWith('incontro:'))) { const [kind, id] = n.name.split(':'); (kind === 'credito' ? q.pickups : q.quests)[id] = at(n); }
+    out.routes[r.name.slice(9)] = q;
+  }
+  return out;
+}
+
+/** Le pagine del gioco: quelle fra il separatore «——— GIOCO …» e il separatore successivo. */
+async function gamePages(): Promise<L[]> {
+  const out: L[] = []; let on = false;
+  for (const p of figma.root.children) { if (p.name.startsWith('———')) { on = /GIOCO/.test(p.name); continue; } if (on) { await p.loadAsync(); out.push(p); } }
+  return out;
+}
+/** Le mappe e la loro impronta (quella della pagina in cui stanno). */
+async function mapsWithBase(): Promise<L[]> {
+  const out: L[] = [];
+  for (const page of await gamePages()) {
+    const frames = page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.name.startsWith(MAP_PREFIX));
+    if (!frames.length) continue;
+    const base = page.children.find((c: L) => c.name === MAP_BASE && c.type === 'TEXT');
+    let BASE: L = {}; try { BASE = base && base.characters ? JSON.parse(base.characters) : {}; } catch { BASE = {}; }
+    for (const f of frames) out.push({ page, frame: f, base: BASE });
+  }
+  return out;
+}
+const moved = (a: L, b: L) => !b || a.x !== b.x || a.y !== b.y;
+const slid = (a: L, b: L) => !b || Math.abs(a.at - b.at) >= 0.002 || Math.abs(a.offset - b.offset) >= 0.02;
+async function scanMaps(out: L, log: string[]) {
+  out.maps = [];
+  for (const { frame, base } of await mapsWithBase()) {
+    const now = readMap(frame), was = base[now.city], m: L = { city: now.city, landmarks: {}, routes: {} }, lines: string[] = [];
+    if (!was) { log.push(`✗ Mappa «${now.city}»: manca l'impronta (rigenerare la pagina con scripts/figma/map.figma.js)`); continue; }
+    for (const [id, p] of Object.entries(now.landmarks) as [string, L][]) if (moved(p, was.landmarks[id])) { m.landmarks[id] = p; lines.push(`   luogo ${id} → ${p.x}, ${p.y}`); }
+    for (const [id, r] of Object.entries(now.routes) as [string, L][]) {
+      const w = was.routes[id] || {}, d: L = {};
+      for (const k of ['start', 'end', 'toward']) if (r[k] && moved(r[k], w[k])) { d[k] = r[k]; lines.push(`   ${id} · ${k === 'start' ? 'partenza' : k === 'end' ? 'arrivo' : 'a piedi verso'} → ${r[k].x}, ${r[k].y}`); }
+      for (const list of ['pickups', 'quests']) for (const [pid, a] of Object.entries(r[list] || {}) as [string, L][]) if (slid(a, (w[list] || {})[pid])) { (d[list] = d[list] || {})[pid] = a; lines.push(`   ${id} · ${list === 'pickups' ? 'credito' : 'incontro'} ${pid} → ${Math.round(a.at * 100)}%`); }
+      if (Object.keys(d).length) m.routes[id] = d;
+    }
+    if (Object.keys(m.landmarks).length || Object.keys(m.routes).length) out.maps.push(m);
+    log.push(lines.length ? `Mappa «${now.city}»: ${lines.length} ${lines.length === 1 ? 'spostamento' : 'spostamenti'}` : `Mappa «${now.city}»: niente spostato`);
+    log.push(...lines.slice(0, 12));
+  }
+}
+/** Dopo l'invio: l'impronta della mappa prende i valori inviati (ciò che è stato spostato dopo resta da inviare). */
+async function realignMaps(maps: L[]) {
+  for (const { page, base } of await mapsWithBase()) {
+    let touched = false;
+    for (const m of maps) {
+      const b = base[m.city]; if (!b) continue; touched = true;
+      Object.assign(b.landmarks, m.landmarks || {});
+      for (const [id, r] of Object.entries(m.routes || {}) as [string, L][]) { const w = b.routes[id] = b.routes[id] || { pickups: {}, quests: {} }; for (const k of ['start', 'end', 'toward']) if (r[k]) w[k] = r[k]; for (const l of ['pickups', 'quests']) Object.assign(w[l] = w[l] || {}, r[l] || {}); }
+    }
+    if (touched) await hiddenText(page, MAP_BASE, JSON.stringify(base));
+  }
+}
+
 /** Dove sta un'immagine di proporzioni `ratio` adattata dentro un riquadro (se `ratio` è 0 è il riquadro stesso). */
 const fitted = (x: number, y: number, w: number, h: number, ratio: number): number[] => { if (!ratio) return [x, y, w, h]; const fh = Math.min(h, w / ratio), fw = fh * ratio; return [x + (w - fw) / 2, y + (h - fh) / 2, fw, fh]; };
 /** Proporzioni vere dell'immagine di una variante (larghezza / altezza); 0 se non si riesce a leggerle. */
@@ -179,7 +258,7 @@ async function scanMotions(out: L, log: string[]) {
   else { log.push(out.motions.length ? `Filmati: ${out.motions.length} con tempi o sottotitoli cambiati` : 'Filmati: nessun tempo cambiato'); for (const m of out.motions) log.push('   ' + m.title); }
 }
 
-const countOf = (d: L): number => (d.texts || []).length + (d.poses || []).length + (d.picks || []).length + (d.ops || []).length + (d.scenes || []).length + (d.motions || []).length;
+const countOf = (d: L): number => (d.texts || []).length + (d.poses || []).length + (d.picks || []).length + (d.ops || []).length + (d.scenes || []).length + (d.motions || []).length + (d.maps || []).reduce((n: number, m: L) => n + Object.keys(m.landmarks || {}).length + Object.keys(m.routes || {}).length, 0);
 
 /** Lascia nel file il pacchetto per l'agente e scrive lo stato in chiaro nella pagina «Inizia qui». */
 async function leavePackage(dump: L, who: string, id?: string) {
@@ -232,6 +311,7 @@ async function realign(dump: L) {
     for (const m of dump.motions) BASE[m.title] = { d: m.d, nodes: m.nodes, captions: m.captions };
     await hiddenText(stage, MOTION_BASE, JSON.stringify(BASE));
   }
+  if ((dump.maps || []).length) await realignMaps(dump.maps);
   await hiddenText(await pageNamed('Inizia qui'), PACKAGE, '');
 }
 
@@ -254,6 +334,7 @@ async function scan(opts: { content: boolean; scenes: boolean; motions: boolean 
   if (opts.content) await scanContent(out, log);
   if (opts.scenes) await scanScenes(out, log);
   if (opts.motions) await scanMotions(out, log);
+  await scanMaps(out, log);
   return { dump: out, log };
 }
 

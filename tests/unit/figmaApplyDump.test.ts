@@ -197,3 +197,17 @@ describe('rientro da Figma: regia delle battute e chi parla', () => {
     expect(lines[1].pose).toBe(otherPose);
   });
 });
+
+describe('rientro da Figma: mappa e guida', () => {
+  it('sposta un luogo, la partenza, un credito e un incontro; rifiuta ciò che non c’è', () => {
+    const bag = loadBag(), route = bag.routes['eur-copy'];
+    const r = applyDump(bag, { maps: [{ city: 'eur', landmarks: { fungo: { x: 470.4, y: 1100 }, nessuno: { x: 1, y: 1 } }, routes: { 'eur-copy': { start: { x: 590, y: 300 }, pickups: { c2: { at: 0.25, offset: -3 } }, quests: { sfida: { at: 0.6, offset: 1.1 } } }, 'eur-nessuno': {} } }] }, parse);
+    expect(bag.cities.eur.landmarks.find((l: any) => l.id === 'fungo')).toMatchObject({ x: 470, y: 1100 });
+    expect(route.points[0]).toEqual({ x: 590, y: 300 });
+    expect(route.pickups.find((p: any) => p.id === 'c2')).toMatchObject({ at: 0.25, offset: -1 });
+    expect(route.quests[0]).toMatchObject({ at: 0.6, offset: 1.1 });
+    expect(r.problems).toHaveLength(2);
+    expect(() => parse('routes', route)).not.toThrow();
+    expect(applyDump(bag, { maps: [{ city: 'eur', routes: { 'eur-copy': { start: { x: 590, y: 300 } } } }] }, parse).changes).toEqual([]);
+  });
+});

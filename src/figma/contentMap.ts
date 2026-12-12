@@ -10,7 +10,7 @@ export type Entry = { pointer: string; path: (string | number)[]; value: string 
 /** Chiavi che contengono testo visibile nel gioco. Tutto ciò che sta sotto `ui` è testo. */
 const TEXT = new Set(['text', 'name', 'title', 'subtitle', 'description', 'lockedText', 'explain', 'source', 'intro', 'outro', 'label', 'successFeedback', 'failFeedback', 'feedback',
   'year', 'caption', 'aisle', 'buy', 'install', 'sell', 'poor', 'reply', 'prompt', 'match', 'greeting', 'wide', 'overtake', 'overtaken', 'line', 'place', 'author', 'sign', 'start',
-  'falseStart', 'rocket', 'lastLap', 'taunts', 'question', 'requiredText', 'role', 'frequency', 'exitLabel', 'welcomeTitle', 'welcomeText']);
+  'falseStart', 'rocket', 'lastLap', 'taunts', 'question', 'requiredText', 'role', 'frequency', 'exitLabel', 'welcomeTitle', 'welcomeText', 'destinationLabel']);
 /** Numeri e interruttori che ha senso cambiare da Figma (prezzi, tempi, risposta giusta). */
 const VALUE = new Set(['price', 'stock', 'buyback', 'amount', 'targetDurationSec', 'timeoutSec', 'secondsPerQuestion', 'secondsPerEntry', 'passAt', 'durationSec', 'laps', 'credits', 'xp',
   'hearts', 'discount', 'percent', 'nominalSec', 'maxSec', 'correct', 'shuffle', 'skippable', 'durationMs']);

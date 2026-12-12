@@ -7,7 +7,7 @@ Qui ci sono gli strumenti che li portano su Figma e li riportano indietro. La pa
 
 | Pagina Figma | Che cosa contiene | Torna nel gioco? |
 | --- | --- | --- |
-| 1 · Contenuti del gioco | 7 tavole con tutti i testi e i valori (1227 campi): messaggi, dialoghi, quiz e risposte, prezzi, scaletta, sottotitoli, tema. Più 31 righe «posa»: un'istanza del personaggio per ogni battuta, risposta, sfidante e negoziante | **Sì**: testi con `npm run figma:pull` o col plugin, pose col plugin |
+| 1 · Contenuti del gioco | 7 tavole con tutti i testi e i valori (1232 campi): messaggi, dialoghi, quiz e risposte, prezzi, scaletta, sottotitoli, tema. Più 31 righe «posa»: un'istanza del personaggio per ogni battuta, risposta, sfidante e negoziante | **Sì**: testi con `npm run figma:pull` o col plugin, pose col plugin |
 | 2 · Scene e filmati | Le 17 scene a 1920×1080 e i 10 filmati «Motion · …» con la timeline di Figma | Asset (`npm run sync:figma`), posizioni, misure, opacità, **posa / fondale / oggetto** (variante dell'istanza), tempi dei fotogrammi chiave e sottotitoli **sì**, col plugin |
 | 3 · Schermate di gioco | 51 schermate vere del gioco come livelli modificabili, per tappa | No: servono per ridisegnare l'interfaccia, poi si porta nel codice |
 | 4 · Prove interattive | Livelli di codice (il gioco dal repo, l'autoradio) | No |
@@ -28,6 +28,15 @@ Ogni immagine del gioco che si può scegliere è una **variante** di un componen
 - Dentro un set tutte le varianti hanno lo stesso riquadro e l'immagine ci sta adattata: così cambiando variante Figma non sposta né ridimensiona nulla. Nel gioco l'elemento è l'immagine, non il riquadro: il plugin calcola larghezza e altezza dalle proporzioni vere dell'immagine scelta.
 - Nelle battute dei dialoghi la riga «Chi parla e posa» decide anche chi parla: scambiare l'istanza con quella di un altro personaggio (Swap instance) cambia chi dice la battuta. Altrove (negozianti, sfidanti) si cambia solo la posa. Una posa che il personaggio non ha viene rifiutata.
 - Ogni scelta del giocatore ha la riga «Posa di chi gioca»: è la posa che prende chi gioca (oggi Gigi) mentre la scelta è evidenziata. Chi gioca resta sempre in scena dal lato libero, anche quando l'altro personaggio parla da solo.
+
+### Mappa e guida
+
+La pagina «Mappa e guida» ha il frame «Mappa · eur (corsia 12)» in coordinate della mappa del gioco (1 px = 1 unità della mappa), con la mappa vera come sfondo. Ci sono i luoghi («luogo:<id>», livello «Luoghi») e un livello per percorso di guida («percorso:<id>») con partenza, arrivo, meta a piedi, crediti («credito:<id>») e sfide per strada («incontro:<id>»). Si trascinano; il plugin confronta con «impronte mappa (non toccare)» e manda al gioco solo ciò che è stato spostato.
+
+- Nel gioco (mappa vettoriale dell'EUR) la strada si calcola sulle vie vere fra partenza e arrivo: i punti intermedi del percorso non contano, per questo in Figma non si toccano. Il «tracciato» colorato è quella strada calcolata, bloccato: serve a rileggere crediti e sfide come avanzamento (0–1) e lato della strada. Sulla mappa lo scostamento laterale è esagerato (1 = una corsia) per vederlo.
+- Dopo aver spostato partenza o arrivo il tracciato in Figma è quello vecchio finché un agente non rilancia `scripts/figma/map.figma.js` (con in testa `const DATA = <npx tsx scripts/figma/map-data.ts>` e il contenuto di `scripts/figma/map-read.js`): rifà il frame tenendo lo sfondo e rifà l'impronta.
+- Nomi dei luoghi, titoli dei percorsi, arrivo e meta a piedi sono variabili «Luoghi/…» e «Percorsi/…» della collezione «Testi del gioco», legate sia alle card sia alle etichette sulla mappa.
+- Le strade del gioco vengono dal rilievo vettoriale (`assets/sorgenti-gioco/eur-vettoriale.json`), non da Figma.
 
 ### Regia delle battute: tendine
 

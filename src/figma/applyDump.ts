@@ -20,6 +20,8 @@ export type Dump = {
   picks?: [string, string][];
   /** Voci aggiunte in fondo a un elenco (copiando la voce `from`) o tolte. `pointer` è l'elenco: «@quizzes/x#questions». */
   ops?: ({ op: 'add'; pointer: string; from: number; to: number } | { op: 'remove'; pointer: string; at: number } | OrderOp)[];
+  /** Mappa: ciò che è stato spostato nel frame «Mappa · <città>» (solo le voci cambiate). Posizioni in coordinate della mappa. */
+  maps?: MapMove[];
   /** Valori già calcolati per un elemento di una scena (assoluti: riapplicarli non cambia nulla). */
   scenes?: { layout: string; element: string; set: Record<string, number | string> }[];
   /** Per ogni frame «Motion · …»: durata, istanti dei fotogrammi chiave per livello, sottotitoli. */
@@ -30,6 +32,13 @@ export type Dump = {
  * `pointer` usa le posizioni nuove degli elenchi che lo contengono; `size` è quante voci aveva l'elenco quando Figma era allineato.
  */
 export type OrderOp = { op: 'order'; pointer: string; order: number[]; size?: number };
+type P2 = { x: number; y: number };
+export type MapMove = {
+  city: string;
+  landmarks?: Record<string, P2>;
+  /** Per percorso: partenza e arrivo (primo e ultimo punto), meta a piedi, e crediti/incontri come avanzamento e scostamento. */
+  routes?: Record<string, { start?: P2; end?: P2; toward?: P2; pickups?: Record<string, { at: number; offset: number }>; quests?: Record<string, { at: number; offset: number }> }>;
+};
 export type Change = { collection: string; id: string; notes: string[] };
 export const SEQUENCE = '@game#sequence';
 export const BOARDS: [string, string[]][] = [
@@ -174,6 +183,35 @@ export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc:
       const old = el[k] ?? (k === 'opacity' ? 1 : k === 'rotation' ? 0 : undefined);
       if (old === v || (typeof v === 'number' && typeof old === 'number' && near(old, v, 0.01))) continue;
       el[k] = v; note('layouts', s.layout, `${el.name} · ${k}: ${typeof old === 'string' ? '«' + short(old) + '»' : old} → ${typeof v === 'string' ? '«' + short(v) + '»' : v}`);
+    }
+  }
+
+  // 3b · mappa e guida: luoghi, partenza/arrivo dei percorsi, meta a piedi, crediti e incontri
+  const xy = (p: any) => p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: Math.round(p.x), y: Math.round(p.y) } : undefined;
+  const same = (a: any, b: any) => a && b && a.x === b.x && a.y === b.y;
+  for (const m of dump.maps ?? []) {
+    const city = bag.cities?.[m.city];
+    if (!city) { problems.push(`Mappa «${m.city}»: nel gioco non c'è questa città`); continue; }
+    for (const [id, p] of Object.entries(m.landmarks ?? {})) {
+      const l = city.landmarks?.find((x: any) => x.id === id), v = xy(p);
+      if (!l || !v) { problems.push(`Mappa: il luogo «${id}» non c'è nel gioco`); continue; }
+      if (l.x === v.x && l.y === v.y) continue;
+      note('cities', city.id, `${l.label || id}: (${l.x}, ${l.y}) → (${v.x}, ${v.y})`); l.x = v.x; l.y = v.y;
+    }
+    for (const [id, r] of Object.entries(m.routes ?? {})) {
+      const route = bag.routes?.[id];
+      if (!route || route.city !== city.id) { problems.push(`Mappa: il percorso «${id}» non c'è nel gioco`); continue; }
+      const ends: [keyof typeof r, number, string][] = [['start', 0, 'partenza'], ['end', route.points.length - 1, 'arrivo']];
+      for (const [k, i, what] of ends) { const v = xy(r[k]); if (v && !same(route.points[i], v)) { note('routes', id, `${what}: (${route.points[i].x}, ${route.points[i].y}) → (${v.x}, ${v.y})`); route.points[i] = v; } }
+      const t = xy(r.toward);
+      if (t && route.walkIn && !same(route.walkIn.toward, t)) { note('routes', id, `a piedi verso: → (${t.x}, ${t.y})`); route.walkIn.toward = t; }
+      for (const [list, what] of [['pickups', 'credito'], ['quests', 'incontro']] as const) for (const [pid, a] of Object.entries(r[list] ?? {})) {
+        const it = route[list]?.find((x: any) => x.id === pid);
+        if (!it || !Number.isFinite(a.at) || !Number.isFinite(a.offset)) { problems.push(`Mappa · ${id}: ${what} «${pid}» non c'è nel gioco`); continue; }
+        const at = Math.max(0, Math.min(1, Math.round(a.at * 1000) / 1000)), lim = list === 'pickups' ? 1 : 2, off = Math.max(-lim, Math.min(lim, Math.round(a.offset * 100) / 100));
+        if (Math.abs(it.at - at) < 0.002 && Math.abs(it.offset - off) < 0.02) continue;
+        note('routes', id, `${what} ${pid}: a ${Math.round(it.at * 100)}% → ${Math.round(at * 100)}%, scostamento ${it.offset} → ${off}`); it.at = at; it.offset = off;
+      }
     }
   }
 
