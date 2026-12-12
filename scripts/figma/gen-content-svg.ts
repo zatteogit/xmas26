@@ -29,7 +29,7 @@ BOARDS.forEach(([title, parts], bi) => {
   const cards: { name: string; rows: { label: string; pointer: string; value: string }[] }[] = [];
   for (const { collection: c, doc: d, entries: es } of allEntries(bag, parts)) {
     if (c === '@sequence') cards.push({ name: 'Scaletta · una riga per scena, si riordina spostando le righe', rows: [{ label: 'Ordine delle scene', pointer: es[0].pointer, value: es[0].value }] });
-    else if (es.length) cards.push({ name: `${NAMES[c]} · ${d.title ?? d.name ?? d.id}  (${c === 'game' ? 'game' : c + '/' + d.id})`, rows: es.map((e) => ({ label: label(e), pointer: e.pointer, value: e.value })) });
+    else if (es.length) cards.push({ name: `${c === 'game' ? NAMES[c] : NAMES[c] + ' · ' + d.id}  (${c === 'game' ? 'game' : c + '/' + d.id})`, rows: es.map((e) => ({ label: label(e), pointer: e.pointer, value: e.value })) });
   }
   let y = 0; const body: string[] = [];
   for (const card of cards) {

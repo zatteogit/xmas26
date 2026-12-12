@@ -1,6 +1,6 @@
 {
   "id": "finale-ingresso",
-  "title": "Finale · Accesso consentito (proposta da approvare)",
+  "title": "Finale · Ingresso (proposta da approvare)",
   "type": "cutscene",
   "targetDurationSec": 20,
   "layout": "viale-europa-finale",

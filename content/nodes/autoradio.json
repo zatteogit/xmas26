@@ -1,6 +1,6 @@
 {
   "id": "autoradio",
-  "title": "Intro · Dentro la 500",
+  "title": "Intro · Autoradio",
   "type": "radio",
   "targetDurationSec": 10,
   "timeoutSec": 10,

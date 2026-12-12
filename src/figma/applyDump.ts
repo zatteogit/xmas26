@@ -16,12 +16,17 @@ export type Dump = {
   /** Pose scelte sulle tavole (variante dell'istanza): puntatore al campo, posa, personaggio del component set. */
   poses?: [string, string, string?][];
   /** Voci aggiunte in fondo a un elenco (copiando la voce `from`) o tolte. `pointer` è l'elenco: «@quizzes/x#questions». */
-  ops?: ({ op: 'add'; pointer: string; from: number; to: number } | { op: 'remove'; pointer: string; at: number })[];
+  ops?: ({ op: 'add'; pointer: string; from: number; to: number } | { op: 'remove'; pointer: string; at: number } | OrderOp)[];
   /** Valori già calcolati per un elemento di una scena (assoluti: riapplicarli non cambia nulla). */
   scenes?: { layout: string; element: string; set: Record<string, number | string> }[];
   /** Per ogni frame «Motion · …»: durata, istanti dei fotogrammi chiave per livello, sottotitoli. */
   motions?: { title: string; d: number; nodes: Record<string, number[]>; captions: [number, number, string][] }[];
 };
+/**
+ * L'elenco com'è adesso in Figma: per ogni posizione, quale voce di prima c'è (la stessa due volte = duplicata, assente = tolta).
+ * `pointer` usa le posizioni nuove degli elenchi che lo contengono; `size` è quante voci aveva l'elenco quando Figma era allineato.
+ */
+export type OrderOp = { op: 'order'; pointer: string; order: number[]; size?: number };
 export type Change = { collection: string; id: string; notes: string[] };
 export const SEQUENCE = '@game#sequence';
 export const BOARDS: [string, string[]][] = [
@@ -62,6 +67,22 @@ export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc:
   const depthOf = (p: string) => p.split('#')[1]?.split('.').length ?? 0;
   const listOf = (pointer: string) => { const p = parsePointer(pointer), d = p && docOf(p.collection, p.id), list = d && get(d, p!.path.split('.').map((k) => (/^\d+$/.test(k) ? Number(k) : k))); return Array.isArray(list) ? { p: p!, list } : undefined; };
   const ops = dump.ops ?? [];
+  // voci riordinate, duplicate o tolte (l'ordine dei gruppi in Figma): prima gli elenchi esterni, così i puntatori interni sono già giusti
+  for (const o of ops.filter((x): x is OrderOp => x.op === 'order').sort((a, b) => depthOf(a.pointer) - depthOf(b.pointer))) {
+    const t = listOf(o.pointer);
+    if (!t) { problems.push(`${o.pointer}: non è un elenco del gioco`); continue; }
+    if ((o.size !== undefined && o.size !== t.list.length) || o.order.some((i) => !Number.isInteger(i) || t.list[i] === undefined)) { problems.push(`${o.pointer}: l'elenco nel gioco ha ${t.list.length} voci, in Figma ne risultavano ${o.size ?? '?'}: il file Figma va riallineato`); continue; }
+    if (o.order.length === t.list.length && o.order.every((i, k) => i === k)) continue;
+    const used = new Set<number>(), ids = new Set(t.list.map((x: any) => x?.id));
+    const next = o.order.map((i) => {
+      const copy = structuredClone(t.list[i]);
+      if (used.has(i) && copy && typeof copy === 'object' && typeof copy.id === 'string') { let k = 2; while (ids.has(`${copy.id}-${k}`)) k++; copy.id = `${copy.id}-${k}`; ids.add(copy.id); }
+      used.add(i); return copy;
+    });
+    const gone = t.list.map((_: unknown, i: number) => i).filter((i: number) => !used.has(i)), twice = o.order.filter((i, k) => o.order.indexOf(i) !== k);
+    t.list.splice(0, t.list.length, ...next);
+    note(t.p.collection, t.p.id, `${t.p.path}: ${[gone.length ? `tolte le voci ${gone.map((i: number) => i + 1).join(', ')}` : '', twice.length ? `duplicate le voci ${twice.map((i) => i + 1).join(', ')}` : '', `ordine ${o.order.map((i) => i + 1).join(' · ')}`].filter(Boolean).join('; ')}`);
+  }
   for (const o of ops.filter((x) => x.op === 'add').sort((a: any, b: any) => depthOf(a.pointer) - depthOf(b.pointer) || a.to - b.to) as { pointer: string; from: number; to: number }[]) {
     const t = listOf(o.pointer);
     if (!t) { problems.push(`${o.pointer}: non è un elenco del gioco`); continue; }

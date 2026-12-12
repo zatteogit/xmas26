@@ -9,8 +9,6 @@
     p { margin: 0; font-size: 11px; line-height: 16px; color: var(--figma-color-text-secondary); }
     #log { margin: 8px 0 0; padding: 8px; max-height: 300px; overflow: auto; white-space: pre-wrap; word-break: break-word; font: 11px/16px var(--font-family, Inter, sans-serif); color: var(--figma-color-text); background: var(--figma-color-bg-secondary); border-radius: 6px; }
     #log:empty { display: none; }
-    #items { margin-top: 10px; display: grid; gap: 6px; } #items:empty { display: none; }
-    #items .item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--figma-color-text); } #items .item span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #box { padding: 12px 16px; }
     #more { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
     #wait { margin-top: 10px; padding: 10px; border-radius: 6px; background: var(--figma-color-bg-secondary); }
@@ -27,8 +25,8 @@
     <fig-content>
       <div id="box">
         <p>Controlla che cosa è cambiato in questo file rispetto al gioco (testi, voci degli elenchi, colori del tema, posizioni nelle scene, tempi dei filmati) e invialo: si apre una pagina del sito che lo scrive nel gioco.</p>
-        <p style="margin-top:6px">Per aggiungere o togliere una domanda, una risposta, una battuta o una voce di negozio: seleziona un suo testo sulle tavole.</p>
-        <div id="items"></div>
+        <p style="margin-top:6px">Battute, risposte, domande, voci di negozio: ognuna è un gruppo. Trascinalo per cambiare l’ordine, duplicalo (⌘D) o cancellalo: l’ordine in Figma è l’ordine nel gioco.</p>
+        <div id="fontsrow" style="margin-top:10px"><fig-button id="fonts" variant="secondary">Applica i font del gioco</fig-button></div>
         <div id="log"></div>
         <div id="wait" hidden>
           <p>Aspetto la conferma dal sito… <a id="open" target="_blank" rel="noopener">Riapri la pagina di invio</a></p>
@@ -82,6 +80,7 @@
 
     $('scan').addEventListener('click', () => { able('send', false); post({ type: 'scan' }); });
     $('send').addEventListener('click', () => { if (!$('send').hasAttribute('disabled')) { able('send', false); post({ type: 'send' }); } });
+    $('fonts').addEventListener('click', () => post({ type: 'fonts' }));
     $('leave').addEventListener('click', () => post({ type: 'leave' }));
     $('copy').addEventListener('click', () => { $('status').textContent = copyText($('copy').dataset.json || '') ? 'Pacchetto copiato' : 'Copia non riuscita'; });
     $('confirm').addEventListener('click', () => post({ type: 'code', code: $('code').value }));
@@ -111,15 +110,6 @@
       if (m.type === 'done') { stopWaiting(); $('log').textContent = ''; $('more').hidden = true; $('status').textContent = '✓ Nel gioco: ' + m.count + (m.count === 1 ? ' modifica' : ' modifiche'); }
       if (m.type === 'idle') { stopWaiting(); $('status').textContent = m.text; }
       if (m.type === 'note') { $('status').textContent = m.text; able('send', false); $('more').hidden = true; }
-      if (m.type === 'items') {
-        const box = $('items'); box.textContent = '';
-        for (const it of m.items) {
-          const row = document.createElement('div'); row.className = 'item';
-          const name = document.createElement('span'); name.textContent = it.label; row.appendChild(name);
-          for (const [type, text] of [['dup', 'Duplica'], ['del', 'Togli']]) { const b = document.createElement('fig-button'); b.setAttribute('variant', 'secondary'); b.textContent = text; b.addEventListener('click', () => post({ type: type, array: it.array, index: it.index })); row.appendChild(b); }
-          box.appendChild(row);
-        }
-      }
       if (m.type === 'left') { $('more').hidden = true; able('send', false); $('status').textContent = 'Lasciato nella pagina «Inizia qui»'; }
       if (m.type === 'error') $('status').textContent = 'Errore: ' + m.text;
     };

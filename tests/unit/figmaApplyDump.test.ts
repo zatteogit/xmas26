@@ -87,6 +87,37 @@ describe('rientro da Figma: voci aggiunte e tolte', () => {
   });
 });
 
+describe('rientro da Figma: l’ordine dei gruppi è l’ordine nel gioco', () => {
+  it('riordina le battute, ne duplica una e cambia il testo della copia; le risposte interne seguono le posizioni nuove', () => {
+    const bag = loadBag(), lines = bag.dialogues['analytics-incontro'].lines, n = lines.length, [a, b] = [lines[0].text, lines[1].text];
+    const answers = lines[0].options?.length ?? 0;
+    const r = applyDump(bag, {
+      ops: [
+        { op: 'order', pointer: '@dialogues/analytics-incontro#lines', order: [1, 0, 0, ...lines.slice(2).map((_: unknown, i: number) => i + 2)], size: n },
+        ...(answers > 1 ? [{ op: 'order' as const, pointer: '@dialogues/analytics-incontro#lines.1.options', order: [1, 0, ...Array.from({ length: answers - 2 }, (_, i) => i + 2)], size: answers }] : []),
+      ],
+      texts: [['@dialogues/analytics-incontro#lines.2.text', 'Battuta copiata e cambiata']],
+    }, parse);
+    expect(r.problems).toEqual([]);
+    expect(lines).toHaveLength(n + 1);
+    expect(lines[0].text).toBe(b);
+    expect(lines[1].text).toBe(a);
+    expect(lines[2].text).toBe('Battuta copiata e cambiata');
+    expect(() => parse('dialogues', bag.dialogues['analytics-incontro'])).not.toThrow();
+  });
+
+  it('toglie una voce; rifiuta un elenco cambiato nel frattempo', () => {
+    const bag = loadBag(), list = bag.trials.bilancio.questions, n = list.length, last = list[n - 1].text;
+    const ok = applyDump(bag, { ops: [{ op: 'order', pointer: '@trials/bilancio#questions', order: list.slice(1).map((_: unknown, i: number) => i + 1), size: n }] }, parse);
+    expect(ok.problems).toEqual([]);
+    expect(list).toHaveLength(n - 1);
+    expect(list[n - 2].text).toBe(last);
+    const stale = applyDump(bag, { ops: [{ op: 'order', pointer: '@trials/bilancio#questions', order: [0], size: n + 5 }] }, parse);
+    expect(stale.problems).toHaveLength(1);
+    expect(list).toHaveLength(n - 1);
+  });
+});
+
 describe('rientro da Figma: pose e immagini scelte con le varianti', () => {
   // gli stessi pacchetti che il plugin ha prodotto sul file Figma cambiando variante a un'istanza
   const poses: [string, string, string?][] = [['@dialogues/analytics-incontro#lines.1.pose', 'rilassata', 'gianni']];

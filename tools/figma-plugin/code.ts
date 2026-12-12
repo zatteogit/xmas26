@@ -8,96 +8,64 @@ const pageNamed = async (part: string): Promise<L> => { const p = figma.root.chi
 const turn = (a: number) => Math.abs(((a % 180) + 180) % 180) < 0.5 || Math.abs(((a % 180) + 180) % 180 - 180) < 0.5; // 0° o 180°: il riquadro coincide con l'elemento
 
 
-// —— Voci di un elenco (domande, risposte, battute, oggetti in vendita…) ——
-// Il nome di un livello è «@collezione/id#percorso»: i numeri nel percorso sono le posizioni negli elenchi.
-const plain = (name: string) => name.replace(/(\d+)<\d+/g, '$1');
-// Un campo è un testo oppure un'istanza della libreria (la posa di un personaggio: il valore è la variante scelta).
+// —— Voci degli elenchi (battute, risposte, domande, oggetti in vendita…) ——
+// Ogni voce è un frame «@collezione/id#elenco.N» con dentro i suoi campi: l'ordine dei frame è l'ordine nel gioco.
+// Si sposta, si duplica (⌘D) e si cancella come qualunque livello. N è la posizione all'ultimo allineamento: serve a
+// riconoscere la voce, non dice dove sta. Il nome «di adesso» di un campo usa invece le posizioni attuali.
 const FIELD = ['TEXT', 'INSTANCE'];
-const fieldsOf = (page: L): L[] => page.findAllWithCriteria({ types: FIELD }).filter((t: L) => t.name.startsWith('@'));
-const valueOf = (t: L): string => { if (t.type === 'TEXT') return t.characters; const props = t.componentProperties || {}; for (const k of Object.keys(props)) if (props[k].type === 'VARIANT') return String(props[k].value); return ''; };
-const rowOf = (t: L): L => (t.parent && t.parent.name === 'riga' ? t.parent : t);
-const gone = (t: L): boolean => !t.visible || !rowOf(t).visible;
-function levelsOf(name: string): L[] {
-  const cut = name.indexOf('#'), head = name.slice(0, cut + 1), segs = name.slice(cut + 1).split('.'), out: L[] = [];
-  segs.forEach((seg: string, i: number) => { const m = /^(\d+)(?:<(\d+))?$/.exec(seg); if (m && i > 0) out.push({ array: plain(head + segs.slice(0, i).join('.')), index: Number(m[1]), from: m[2] === undefined ? undefined : Number(m[2]), depth: i }); });
+const ITEM = /\.(\d+)$/;
+const isItem = (n: L) => n.type === 'FRAME' && n.name.startsWith('@') && ITEM.test(n.name);
+const listName = (name: string) => name.replace(ITEM, '');
+const shown = (n: L) => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) if (!x.visible) return false; return true; };
+// La scaletta è un frame con una riga per tappa del gioco («tappa:<id>»): l'ordine delle righe è l'ordine nel gioco.
+const SEQUENCE = '@game#sequence';
+const fieldsOf = (page: L): L[] => [...page.findAllWithCriteria({ types: FIELD }).filter((t: L) => t.name.startsWith('@')), ...page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.name === SEQUENCE)];
+const stepsOf = (f: L): string => f.children.filter((c: L) => c.visible && c.name.startsWith('tappa:')).map((c: L) => { const t = c.findOne((x: L) => x.type === 'TEXT' && x.name === 'titolo'); return c.name.slice(6) + ' — ' + (t ? t.characters : ''); }).join('\n');
+const itemsOf = (page: L): L[] => page.findAllWithCriteria({ types: ['FRAME'] }).filter(isItem);
+const valueOf = (t: L): string => { if (t.type === 'TEXT') return t.characters; if (t.type === 'FRAME') return stepsOf(t); const props = t.componentProperties || {}; for (const k of Object.keys(props)) if (props[k].type === 'VARIANT') return String(props[k].value); return ''; };
+const siblingsOf = (g: L): L[] => g.parent.children.filter((c: L) => c.visible && isItem(c) && listName(c.name) === listName(g.name));
+const groupsOf = (n: L): L[] => { const out: L[] = []; for (let x = isItem(n) ? n : n.parent; x && x.type !== 'PAGE'; x = x.parent) if (isItem(x)) out.unshift(x); return out; };
+function nowName(n: L): string {
+  const name = n.name, cut = name.indexOf('#'), segs = name.slice(cut + 1).split('.');
+  for (const g of groupsOf(n)) { const d = g.name.slice(g.name.indexOf('#') + 1).split('.').length; segs[d - 1] = String(siblingsOf(g).indexOf(g)); }
+  return name.slice(0, cut + 1) + segs.join('.');
+}
+const identity = (order: number[], size?: number) => (size === undefined || order.length === size) && order.every((i, k) => i === k);
+/** Gli elenchi che non sono più come all'ultimo allineamento: ordine, copie, voci tolte. `lengths`: quante voci avevano. */
+function orderOps(page: L, lengths: Map<string, number>): L[] {
+  const done = new Set<string>(), out: L[] = [], items = itemsOf(page).filter(shown), live = new Set(items.map((g: L) => listName(g.name)));
+  for (const g of items) {
+    const key = g.parent.id + ' ' + listName(g.name);
+    if (done.has(key)) continue;
+    done.add(key);
+    const order = siblingsOf(g).map((x: L) => Number(ITEM.exec(x.name)![1])), size = lengths.get(listName(g.name));
+    if (!identity(order, size)) out.push({ op: 'order', pointer: listName(nowName(g)), order, size });
+  }
+  for (const [origin, size] of lengths) { // elenchi rimasti senza voci
+    if (!size || live.has(origin)) continue;
+    const m = /^(.*\.\d+)(\.[^.]+)$/.exec(origin);
+    if (!m) out.push({ op: 'order', pointer: origin, order: [], size });
+    else for (const p of items.filter((g: L) => g.name === m[1])) out.push({ op: 'order', pointer: nowName(p) + m[2], order: [], size });
+  }
   return out;
 }
-const membersOf = (layers: L[], array: string, index: number): L[] => layers.filter((t: L) => { const n = plain(t.name); return n === `${array}.${index}` || n.startsWith(`${array}.${index}.`); });
-const sizeOf = (layers: L[], array: string): number => layers.reduce((n: number, t: L) => { const p = plain(t.name); return p.startsWith(array + '.') ? Math.max(n, Number(p.slice(array.length + 1).split('.')[0]) + 1) : n; }, 0);
-async function contentLayers(): Promise<L[]> {
-  const page = await pageNamed('Contenuti del gioco');
-  return page ? fieldsOf(page) : [];
-}
-/** Copia tutte le righe di una voce in fondo al suo elenco; i testi si cambiano poi a mano. */
-async function duplicateItem(array: string, index: number) {
-  const layers = (await contentLayers()).filter((t: L) => !gone(t)), size = sizeOf(await contentLayers(), array), src = membersOf(layers, array, index);
-  if (!src.length) throw new Error('Non trovo le righe di questa voce');
-  const depth = array.slice(array.indexOf('#') + 1).split('.').length, tail = membersOf(await contentLayers(), array, size - 1);
-  const anchor = rowOf(tail[tail.length - 1]), parent = anchor.parent;
-  let at = parent.children.indexOf(anchor) + 1;
-  const made: L[] = [];
-  for (const t of src) {
-    const row = rowOf(t), copy = row.clone();
-    parent.insertChild(at++, copy);
-    const value = copy.name === t.name ? copy : copy.findOne((n: L) => FIELD.includes(n.type) && n.name === t.name);
-    const cut = t.name.indexOf('#'), segs = t.name.slice(cut + 1).split('.');
-    segs[depth] = `${size}<${index}`;
-    value.name = t.name.slice(0, cut + 1) + segs.join('.');
-    made.push(copy);
-  }
-  return { made, index: size };
-}
-/** Dopo che la voce `at` di un elenco è sparita, le successive scalano di uno (e così chi era copia di una di loro). */
-function shiftDown(layers: L[], array: string, at: number, heir?: number) {
-  const depth = array.slice(array.indexOf('#') + 1).split('.').length;
-  for (const t of layers) {
-    const cut = t.name.indexOf('#'), segs = t.name.slice(cut + 1).split('.');
-    if (plain(t.name.slice(0, cut + 1) + segs.slice(0, depth).join('.')) !== array) continue;
-    const m = /^(\d+)(?:<(\d+))?$/.exec(segs[depth] || '');
-    if (!m) continue;
-    const i = Number(m[1]), from = m[2] === undefined ? undefined : Number(m[2]);
-    const src = from === undefined ? undefined : from === at && heir !== undefined ? heir : from > at ? from - 1 : from;
-    const next = (i > at ? i - 1 : i) + (src === undefined ? '' : '<' + src);
-    if (next !== segs[depth]) { segs[depth] = next; t.name = t.name.slice(0, cut + 1) + segs.join('.'); }
-  }
-}
-/** Toglie una voce. Se era nel gioco le sue righe vengono nascoste (non cancellate), così il gioco sa che cosa è stato tolto; se era una copia non ancora inviata sparisce e basta. */
-async function removeItem(array: string, index: number) {
-  const live = (await contentLayers()).filter((t: L) => !gone(t)), mine = membersOf(live, array, index), rows = Array.from(new Set(mine.map(rowOf)));
-  const copy = mine.length ? levelsOf(mine[0].name).find((l: L) => l.array === array && l.index === index) : null;
-  if (copy && copy.from !== undefined) { for (const r of rows) r.remove(); shiftDown(await contentLayers(), array, index, copy.from); }
-  else for (const r of rows) r.visible = false;
-  return rows.length;
-}
-/** Che cosa si può duplicare o togliere a partire dal livello selezionato. */
-async function itemsAt(node: L) {
-  const t = !node ? null : FIELD.includes(node.type) && node.name.startsWith('@') ? node : 'findOne' in node ? node.findOne((n: L) => FIELD.includes(n.type) && n.name.startsWith('@')) : null;
-  if (!t || gone(t)) return [];
-  const live = (await contentLayers()).filter((x: L) => !gone(x));
-  return levelsOf(t.name).map((l: L) => { const size = new Set(live.filter((x: L) => plain(x.name).startsWith(l.array + '.')).map((x: L) => plain(x.name).slice(l.array.length + 1).split('.')[0])).size; return { array: l.array, index: l.index, label: `${l.array.slice(l.array.lastIndexOf('#') + 1).split('.').pop()} · voce ${l.index + 1} (${size} in elenco)` }; });
-}
+const lengthsOf = (tokens: string[]) => new Map(tokens.filter((t) => t.startsWith('len:')).map((t) => { const i = t.lastIndexOf('='); return [t.slice(4, i), Number(t.slice(i + 1))] as [string, number]; }));
+const describe = (o: L) => { const gone = Array.from({ length: o.size ?? 0 }, (_, i) => i).filter((i) => !o.order.includes(i)), twice = o.order.filter((i: number, k: number) => o.order.indexOf(i) !== k); return [gone.length ? `tolte ${gone.map((i) => i + 1).join(', ')}` : '', twice.length ? `duplicate ${twice.map((i: number) => i + 1).join(', ')}` : '', o.order.length ? `ordine ${o.order.map((i: number) => i + 1).join(' · ')}` : 'vuoto'].filter(Boolean).join('; '); };
 
 async function scanContent(out: L, log: string[]) {
   const page = await pageNamed('Contenuti del gioco');
   if (!page) { log.push('✗ Non trovo la pagina «Contenuti del gioco»'); return; }
   const base = page.children.find((c: L) => c.name === 'impronte (non toccare)');
   if (!base || base.type !== 'TEXT') { log.push('✗ Contenuti: manca il livello «impronte (non toccare)»: le tavole vanno rigenerate'); return; }
-  const known = new Set(base.characters.split(' '));
-  const every = fieldsOf(page), layers = every.filter((t: L) => !gone(t)), changed = layers.filter((t: L) => !known.has(fingerprint(t.name, valueOf(t))));
-  out.count = layers.filter((t: L) => t.type === 'TEXT').length;
-  out.texts = changed.filter((t: L) => t.type === 'TEXT').map((t: L) => [plain(t.name), t.characters]);
+  const tokens = base.characters.split(' '), known = new Set(tokens);
+  const layers = fieldsOf(page).filter(shown), changed = layers.filter((t: L) => !known.has(fingerprint(t.name, valueOf(t))));
+  out.count = layers.filter((t: L) => t.type !== 'INSTANCE').length;
+  out.texts = changed.filter((t: L) => t.type !== 'INSTANCE').map((t: L) => [nowName(t), valueOf(t)]);
   // Pose: la variante scelta e il personaggio del component set (se è un altro personaggio il gioco lo rifiuta).
   out.poses = [];
-  for (const t of changed.filter((x: L) => x.type === 'INSTANCE')) { const m = await t.getMainComponentAsync(), set = m && m.parent && m.parent.type === 'COMPONENT_SET' ? m.parent : null; out.poses.push([plain(t.name), valueOf(t), set ? set.description : '']); }
-  // Voci aggiunte (il nome dice da quale sono copiate: «3<1») e voci tolte (righe nascoste): lo stato sta nei livelli, così Annulla funziona.
-  const ops: L = {}, bad = new Set<string>();
-  for (const t of layers) for (const l of levelsOf(t.name)) if (l.from !== undefined) ops[`add ${l.array} ${l.index}`] = { op: 'add', pointer: l.array, from: l.from, to: l.index };
-  for (const t of every.filter(gone)) {
-    const l = levelsOf(t.name).find((x: L) => membersOf(every, x.array, x.index).every(gone));
-    if (l) ops[`remove ${l.array} ${l.index}`] = { op: 'remove', pointer: l.array, at: l.index }; else bad.add(plain(t.name));
-  }
-  out.ops = Object.values(ops);
-  for (const n of bad) log.push(`✗ ${n.replace(/^@/, '')}: riga nascosta a mano. Per togliere una voce usa il plugin, altrimenti rendila di nuovo visibile`);
+  for (const t of changed.filter((x: L) => x.type === 'INSTANCE')) { const m = await t.getMainComponentAsync(), set = m && m.parent && m.parent.type === 'COMPONENT_SET' ? m.parent : null; out.poses.push([nowName(t), valueOf(t), set ? set.description : '']); }
+  // Voci spostate, duplicate o cancellate: lo stato sta nei livelli, così Annulla funziona.
+  out.ops = orderOps(page, lengthsOf(tokens));
   const col = (await figma.variables.getLocalVariableCollectionsAsync()).find((c: L) => c.name === 'Tema · default');
   out.variables = {};
   if (col) for (const v of await figma.variables.getLocalVariablesAsync()) if (v.variableCollectionId === col.id) out.variables[v.name] = v.valuesByMode[col.modes[0].modeId];
@@ -106,7 +74,8 @@ async function scanContent(out: L, log: string[]) {
   if (out.texts.length > 12) log.push(`   … e altri ${out.texts.length - 12}`);
   if (out.poses.length) log.push(`Pose: ${out.poses.length} ${out.poses.length === 1 ? 'cambiata' : 'cambiate'}`);
   for (const [name, pose] of out.poses) log.push('   ' + name.replace(/^@/, '') + ' → ' + pose);
-  for (const o of out.ops) log.push(o.op === 'add' ? `   + ${o.pointer.replace(/^@/, '')}: nuova voce ${o.to + 1} (copia della ${o.from + 1})` : `   − ${o.pointer.replace(/^@/, '')}: tolta la voce ${o.at + 1}`);
+  if (out.ops.length) log.push(`Elenchi: ${out.ops.length} ${out.ops.length === 1 ? 'cambiato' : 'cambiati'}`);
+  for (const o of out.ops) log.push(`   ↕ ${o.pointer.replace(/^@/, '')}: ${describe(o)}`);
 }
 
 /** Dove sta un'immagine di proporzioni `ratio` adattata dentro un riquadro (se `ratio` è 0 è il riquadro stesso). */
@@ -229,18 +198,16 @@ async function readPackage(): Promise<L> {
  */
 async function realign(dump: L) {
   const page = await pageNamed('Contenuti del gioco'), base = page ? page.children.find((c: L) => c.name === CONTENT_BASE) : null;
-  const all = () => fieldsOf(page);
   if (base && base.type === 'TEXT' && ((dump.texts || []).length || (dump.poses || []).length || (dump.ops || []).length)) {
-    const known = new Set(base.characters.split(' ')), sent = new Map<string, string>([...(dump.texts || []), ...(dump.poses || []).map((p: L) => [p[0], p[1]])]), keep = new Map<string, string>();
-    for (const t of all()) { if (gone(t)) continue; const p = plain(t.name), v = sent.get(p); if (v !== undefined) keep.set(t.id, v); else if (known.has(fingerprint(t.name, valueOf(t)))) keep.set(t.id, valueOf(t)); }
-    const depth = (p: string) => p.slice(p.indexOf('#') + 1).split('.').length;
-    for (const o of (dump.ops || []).filter((x: L) => x.op === 'remove').sort((a: L, b: L) => depth(b.pointer) - depth(a.pointer) || b.at - a.at)) {
-      for (const r of Array.from(new Set(membersOf(all().filter(gone), o.pointer, o.at).map(rowOf))) as L[]) r.remove();
-      shiftDown(all(), o.pointer, o.at);
-    }
-    const fps: string[] = [];
-    for (const t of all()) { if (t.name !== plain(t.name)) t.name = plain(t.name); const v = keep.get(t.id); if (v !== undefined) fps.push(fingerprint(t.name, v)); }
-    await hiddenText(page, CONTENT_BASE, fps.join(' '));
+    const tokens = base.characters.split(' '), known = new Set(tokens), sent = new Map<string, string>([...(dump.texts || []), ...(dump.poses || []).map((p: L) => [p[0], p[1]])]);
+    const fields = fieldsOf(page).filter(shown), items = itemsOf(page), next = new Map<L, string>();
+    for (const n of [...items.filter(shown), ...fields]) next.set(n, nowName(n));
+    const fps: string[] = [], lens = new Map<string, number>();
+    for (const t of fields) { const now = next.get(t)!, v = sent.has(now) ? sent.get(now) : known.has(fingerprint(t.name, valueOf(t))) ? valueOf(t) : undefined; if (v !== undefined) fps.push(fingerprint(now, v)); }
+    for (const g of items.filter(shown)) { const k = listName(next.get(g)!); lens.set(k, (lens.get(k) || 0) + 1); }
+    for (const [n, name] of next) if (n.name !== name) n.name = name;
+    for (const g of items) if (!g.removed && !g.visible) g.remove(); // voci nascoste: tolte anche nel gioco
+    await hiddenText(page, CONTENT_BASE, [...fps, ...Array.from(lens, ([k, n]) => `len:${k}=${n}`)].join(' '));
   }
   const stage = await pageNamed('Scene e filmati');
   if (stage && (dump.scenes || []).length) {
@@ -264,8 +231,10 @@ async function realign(dump: L) {
 
 async function setStatus(text: string) {
   const page = await pageNamed('Inizia qui');
-  await figma.loadFontAsync({ family: 'Inter', style: 'Bold' });
   let t: L = page.children.find((c: L) => c.name === STATUS && c.type === 'TEXT');
+  // Usa il font che il testo ha già (sulle tavole è un font del gioco): se qui non c'è, lo stato resta com'era.
+  if (t) { try { for (const seg of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(seg.fontName); } catch { return; } }
+  else await figma.loadFontAsync({ family: 'Inter', style: 'Bold' });
   if (!t) {
     t = figma.createText(); t.name = STATUS; t.fontName = { family: 'Inter', style: 'Bold' }; t.fontSize = 40; page.appendChild(t);
     const boards = page.children.filter((c: L) => c.type === 'FRAME');
@@ -288,14 +257,6 @@ let last: L = null;
 figma.showUI(__html__, { width: PANEL_WIDTH, height: 260 });
 try { figma.root.setRelaunchData({ 'a259b712-9ddb-48f9-9a0f-3e57c21e3b11': 'Controlla che cosa è cambiato e invialo al gioco' }); } catch { /* file in sola lettura */ }
 
-async function tellSelection() {
-  let items: L[] = [];
-  try { items = await itemsAt(figma.currentPage.selection[0]); } catch { items = []; }
-  figma.ui.postMessage({ type: 'items', items });
-}
-figma.on('selectionchange', () => { tellSelection(); });
-tellSelection();
-
 const stamp = () => new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const who = () => (figma.currentUser && figma.currentUser.name ? figma.currentUser.name : 'qualcuno');
 /** Il pacchetto è nel gioco: Figma riparte da lì. */
@@ -309,8 +270,65 @@ async function landed(pack: L) {
 // Se il pannello era stato chiuso durante un invio, si riprende ad aspettarne l'esito.
 readPackage().then((p: L) => { if (p && p.id) figma.ui.postMessage({ type: 'waiting', id: p.id, site: SITE }); }).catch(() => { /* nessun invio in corso */ });
 
+// —— Font del gioco ——
+// Sulle tavole valgono i font del gioco: Pricedown per i titoli, GTA Art Deco per il resto. Sono font installati sul computer
+// di chi apre il file, per questo li applica il plugin (gira lì) e non un agente da remoto.
+// Le variabili «fonts/…» del tema (a cui sono agganciate le schermate e gli stili «Gioco/…») prendono la famiglia giusta;
+// poi ogni testo che ha ancora Inter o Anton, o uno stile che la nuova famiglia non ha, passa al font del gioco.
+const NOT_GAME = /^(Cast|Grafiche|Foto sorgente|Menu console|Backup)$/;
+const OLD_FONT = /^(Inter|Anton)$/;
+const insideInstance = (n: L) => { for (let p = n.parent; p && p.type !== 'PAGE'; p = p.parent) if (p.type === 'INSTANCE') return true; return false; };
+async function applyGameFonts() {
+  const all = (await figma.listAvailableFontsAsync()).map((f: L) => f.fontName);
+  const price = all.filter((f: L) => /pricedown/i.test(f.family)), deco = all.filter((f: L) => /art\s*deco/i.test(f.family));
+  const missing = [price.length ? '' : 'Pricedown', deco.length ? '' : 'GTA Art Deco'].filter(Boolean);
+  if (missing.length) throw new Error(`Su questo computer manca ${missing.join(' e ')}: installalo (cartella «font» del progetto) e riapri Figma`);
+  const pick = (list: L[], strong: boolean) => list.find((f: L) => (strong ? /black|heavy|bold|medium/i : /regular|book|normal/i).test(f.style)) || list[0];
+  const TITLE = pick(price, true), BODY = pick(deco, false), STRONG = pick(deco, true);
+  for (const f of [TITLE, BODY, STRONG]) await figma.loadFontAsync(f);
+  const has = (f: L) => all.some((x: L) => x.family === f.family && x.style === f.style);
+  const strong = (style: string) => /bold|semi|black|medium|heavy/i.test(style);
+  // Il font giusto per un pezzo di testo: titoli in Pricedown, il resto in GTA Art Deco (forte o normale come prima).
+  const target = (name: string, f: L, size: number) => {
+    if (f.family === TITLE.family) return TITLE;
+    if (f.family === BODY.family) return strong(f.style) ? STRONG : BODY;
+    return f.family === 'Anton' || size >= 56 || /^(Titolo|Varco · accesso)/.test(name) ? TITLE : strong(f.style) ? STRONG : BODY;
+  };
+  const wrong = (f: L) => OLD_FONT.test(f.family) || ((f.family === TITLE.family || f.family === BODY.family) && !has(f));
+  let vars = 0, styles = 0, texts = 0, skipped = 0;
+  const col = (await figma.variables.getLocalVariableCollectionsAsync()).find((c: L) => c.name === 'Tema · default');
+  if (col) for (const id of col.variableIds) {
+    const v = await figma.variables.getVariableByIdAsync(id), fam = !v ? '' : v.name === 'fonts/display' ? TITLE.family : /^fonts\/(heading|body)$/.test(v.name) ? BODY.family : '';
+    if (v && fam) for (const m of col.modes) if (v.valuesByMode[m.modeId] !== fam) { v.setValueForMode(m.modeId, fam); vars++; }
+  }
+  for (const s of await figma.getLocalTextStylesAsync()) if (wrong(s.fontName)) { s.fontName = target(s.name.replace(/^.*\//, ''), s.fontName, /Display|Titolo tavola/.test(s.name) ? 99 : 0); styles++; }
+  const loaded = new Set<string>();
+  for (const page of figma.root.children) {
+    if (NOT_GAME.test(page.name) || page.name.startsWith('———')) continue;
+    await page.loadAsync();
+    for (const t of page.findAllWithCriteria({ types: ['TEXT'] }) as L[]) {
+      if (t.name.endsWith('(non toccare)')) continue; // memorie nascoste del file
+      const segs = t.getStyledTextSegments(['fontName', 'fontSize']);
+      if (!segs.some((g: L) => wrong(g.fontName))) continue;
+      if (insideInstance(t)) { skipped++; continue; } // cambia nel component, non nell'istanza
+      for (const g of segs) { const k = g.fontName.family + '/' + g.fontName.style; if (!loaded.has(k) && has(g.fontName)) { await figma.loadFontAsync(g.fontName); loaded.add(k); } }
+      // Nelle scene conta la larghezza (il gioco la conosce): il testo va a capo invece di allargarsi.
+      if (page.name.includes('Scene e filmati') && t.textAutoResize === 'WIDTH_AND_HEIGHT') t.textAutoResize = 'HEIGHT';
+      for (const g of segs) if (wrong(g.fontName)) t.setRangeFontName(g.start, g.end, target(t.name, g.fontName, g.fontSize));
+      texts++;
+    }
+  }
+  return { vars, styles, texts, skipped, title: TITLE.family + ' ' + TITLE.style, body: BODY.family };
+}
+
 figma.ui.onmessage = async (message: L) => {
   try {
+    if (message.type === 'fonts') {
+      figma.ui.postMessage({ type: 'busy', text: 'Applico i font del gioco…' });
+      const r = await applyGameFonts();
+      figma.ui.postMessage({ type: 'note', text: r.texts || r.styles || r.vars ? `Font del gioco su ${r.texts} testi, ${r.styles} stili e ${r.vars} variabili (${r.title} · ${r.body})${r.skipped ? ` · ${r.skipped} dentro istanze lasciati al component` : ''}` : 'Già tutto nei font del gioco' });
+      return;
+    }
     if (message.type === 'resize') { figma.ui.resize(PANEL_WIDTH, Math.max(160, Math.min(720, Math.round(message.height)))); return; }
     if (message.type === 'scan' || message.type === 'send') {
       figma.ui.postMessage({ type: 'busy', text: 'Leggo il file…' });
@@ -323,13 +341,6 @@ figma.ui.onmessage = async (message: L) => {
       while (id.length < 16) id += Math.floor(Math.random() * 36).toString(36);
       await leavePackage(dump, who(), id);
       figma.ui.postMessage({ type: 'go', id, site: SITE, json: JSON.stringify({ id, dump }) });
-      return;
-    }
-    if (message.type === 'dup' || message.type === 'del') {
-      if (message.type === 'dup') { const r = await duplicateItem(message.array, message.index); figma.currentPage.selection = r.made; figma.viewport.scrollAndZoomIntoView(r.made); figma.ui.postMessage({ type: 'note', text: `Aggiunta la voce ${r.index + 1}: ora cambia i testi` }); }
-      else { const n = await removeItem(message.array, message.index); figma.ui.postMessage({ type: 'note', text: n ? `Voce tolta (${n} ${n === 1 ? 'riga' : 'righe'}). Annulla con ⌘Z` : 'Niente da togliere' }); }
-      last = null;
-      await tellSelection();
       return;
     }
     if (message.type === 'applied' || message.type === 'code') {

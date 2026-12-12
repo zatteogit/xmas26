@@ -14,7 +14,11 @@ Qui ci sono gli strumenti che li portano su Figma e li riportano indietro. La pa
 | 6 · Libreria (component e variant) | Un component set per personaggio con la proprietà «Posa» (32 set, 110 pose), più «Fondale» (Luogo, 23) e «Oggetto di scena» (Oggetto, 6) | È da qui che scene e tavole prendono le immagini: non si modifica a mano |
 | Variabili «Tema · default», stili «Gioco/…» | Colori, misure e caratteri del tema | Colori e misure **sì**, con `figma:pull` |
 
-Aggiungere o togliere una voce di un elenco (domanda, risposta, battuta, oggetto in vendita…) si fa dal plugin: seleziona un testo della voce sulle tavole, poi «Duplica» o «Togli». La copia finisce in fondo all'elenco e si riscrive a mano; la voce tolta viene nascosta, non cancellata (⌘Z la riporta). Il rientro le applica ai JSON e rifiuta il pacchetto se l'elenco nel repo nel frattempo è cambiato. Dopo il rientro il riallineamento rinumera da solo le righe.
+Ogni voce di un elenco (battuta, risposta, domanda, effetto, oggetto in vendita…) è un riquadro `@collezione/id#elenco.N` con dentro i suoi campi: si trascina per cambiare l'ordine, si duplica con ⌘D, si cancella. L'ordine dei riquadri è l'ordine nel gioco; le etichette non hanno numeri. Il plugin manda l'ordine come operazione `order` (`src/figma/applyDump.ts`), che il rientro applica ai JSON e rifiuta se nel frattempo l'elenco nel repo ha un numero diverso di voci. Dopo il rientro il plugin rinomina i riquadri con le posizioni nuove. Gli elenchi con voci senza testi da mostrare (gli effetti dei premi) restano piatti: da Figma non si riordinano.
+
+La scaletta (tavola 2) è un frame `@game#sequence` con una riga `tappa:<id>` per ogni tappa (filmati, guide, dialoghi, minigiochi, negozi, premi), senza numeri: l'ordine delle righe è l'ordine del gioco. I titoli delle tappe e dei dialoghi sono variabili della raccolta «Testi del gioco» (`Tappe/<id>`, `Dialoghi/<id>`), agganciate sia alla scaletta sia al campo «Titolo» delle schede: si cambiano una volta. I titoli sono neutri (tappa · tipo): niente persone o luoghi, che possono cambiare.
+
+Le tavole si rigenerano con `layout-content.figma.js`, poi `group-items.figma.js` (riquadri delle voci, nota sulle pose come unica annotazione) e `scaletta-titles.figma.js` (scaletta a righe e variabili dei titoli, con in testa i dati `const DATA = …`).
 
 ### Pose, fondali, oggetti: component e variant
 
@@ -83,7 +87,7 @@ Il sorgente del plugin è in `tools/figma-plugin/` (`code.ts`, `ui.html`): si pu
 
 ## Caratteri
 
-Nella raccolta «Tema · default» ci sono tre variabili di testo: `fonts/display`, `fonts/heading`, `fonts/body`. Vi sono agganciati 695 livelli della pagina «3 · Schermate di gioco» e gli stili «Gioco/…»: cambiando il valore («Pricedown» per display, «GTAArtDeco» per titoli ed etichette: sono i file della cartella `font/`) cambia tutto. Il connettore non ha quei caratteri, quindi i valori nascono su «Inter» e vanno impostati da un computer che li ha installati, con l'app desktop di Figma. Non rientrano nel gioco: i caratteri del gioco stanno in `content/themes/default.json`.
+Nella raccolta «Tema · default» ci sono tre variabili di testo: `fonts/display`, `fonts/heading`, `fonts/body`. Vi sono agganciati 695 livelli della pagina «3 · Schermate di gioco» e gli stili «Gioco/…»: cambiando il valore («Pricedown» per display, «GTAArtDeco» per titoli ed etichette: sono i file della cartella `font/`) cambia tutto. Il connettore non ha quei caratteri: li applica il pulsante «Applica i font del gioco» del plugin, dal computer che li ha installati (variabili, stili e tutti i testi delle pagine del gioco). Dopo, gli agenti da remoto non possono più modificare quei testi: le modifiche si fanno in Figma o rigenerando le tavole. Non rientrano nel gioco: i caratteri del gioco stanno in `content/themes/default.json`.
 
 ## Limiti noti
 

@@ -104,7 +104,7 @@ test('Show: intro, prima tappa a mano con lo sfidante scelto, regia e checkpoint
 
   // Checkpoint: si torna al dialogo con lo stato di allora.
   const checkpoint = page.getByTestId('dir-checkpoint');
-  const gianniCheckpoint = await checkpoint.locator('option').filter({ hasText: '1 Analisi · Gianni e la gang' }).getAttribute('value');
+  const gianniCheckpoint = await checkpoint.locator('option').filter({ hasText: 'Analisi · Dialogo' }).getAttribute('value');
   await checkpoint.selectOption(gianniCheckpoint!);
   expect(await node(page)).toBe('analytics-dialogo');
   expect((await game(page)).completedMissions).toEqual([]);
