@@ -847,7 +847,10 @@ async function syncShopPreviews(onlyCurrent = false): Promise<number> {
   const setText = async (t: L, want: string) => { if (!t || t.characters === want) return; try { for (const sg of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(sg.fontName); t.characters = want; n++; } catch { /* font del gioco non installato qui */ } };
   for (const page of onlyCurrent ? [figma.currentPage] : await gamePages()) for (const P of page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.getSharedPluginData('gigigta', 'kind') === 'shop-preview')) {
     const list = P.getSharedPluginData('gigigta', 'list');
-    const entries = page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => shown(f) && isItem(f) && listName(f.name) === list);
+    // Una schermata per reparto: lo scaffale tiene solo gli oggetti del suo reparto («items»: id separati da virgola).
+    const only = P.getSharedPluginData('gigigta', 'items'), keep = only ? new Set(only.split(',')) : null;
+    const itemOf = (f: L) => { const t = f.findOne((x: L) => x.type === 'TEXT' && x.getSharedPluginData('gigigta', 'item')); return t ? t.getSharedPluginData('gigigta', 'item') : ''; };
+    const entries = page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => shown(f) && isItem(f) && listName(f.name) === list && (!keep || keep.has(itemOf(f))));
     const first = P.children.find((c: L) => c.name === 'riga selezionata (modello)'), other = P.children.find((c: L) => c.name === 'riga (modello)');
     if (!first || !other) continue;
     const step = Number(P.getSharedPluginData('gigigta', 'step')) || 113, used = new Set<string>();
