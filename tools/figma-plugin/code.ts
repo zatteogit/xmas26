@@ -285,7 +285,7 @@ async function applyGameFonts() {
   if (missing.length) throw new Error(`Su questo computer manca ${missing.join(' e ')}: installalo (cartella «font» del progetto) e riapri Figma`);
   const pick = (list: L[], strong: boolean) => list.find((f: L) => (strong ? /black|heavy|bold|medium/i : /regular|book|normal/i).test(f.style)) || list[0];
   const TITLE = pick(price, true), BODY = pick(deco, false), STRONG = pick(deco, true);
-  for (const f of [TITLE, BODY, STRONG]) await figma.loadFontAsync(f);
+  for (const f of [...price, ...deco]) await figma.loadFontAsync(f); // tutti gli stili: le variabili li possono chiedere
   const has = (f: L) => all.some((x: L) => x.family === f.family && x.style === f.style);
   const strong = (style: string) => /bold|semi|black|medium|heavy/i.test(style);
   // Il font giusto per un pezzo di testo: titoli in Pricedown, il resto in GTA Art Deco (forte o normale come prima).
@@ -296,29 +296,32 @@ async function applyGameFonts() {
   };
   const wrong = (f: L) => OLD_FONT.test(f.family) || ((f.family === TITLE.family || f.family === BODY.family) && !has(f));
   let vars = 0, styles = 0, texts = 0, skipped = 0;
+  // Figma cambia una variabile di font solo se i font di tutti i testi agganciati sono caricati: prima si caricano tutti quelli in uso.
+  const pages = figma.root.children.filter((p: L) => !NOT_GAME.test(p.name) && !p.name.startsWith('———'));
+  const loaded = new Set<string>(), failed = new Set<string>();
+  const load = async (f: L) => { const k = f.family + ' ' + f.style; if (loaded.has(k) || failed.has(k)) return; try { await figma.loadFontAsync(f); loaded.add(k); } catch { failed.add(k); } };
+  for (const page of pages) { await page.loadAsync(); for (const t of page.findAllWithCriteria({ types: ['TEXT'] }) as L[]) for (const g of t.getStyledTextSegments(['fontName'])) await load(g.fontName); }
   const col = (await figma.variables.getLocalVariableCollectionsAsync()).find((c: L) => c.name === 'Tema · default');
+  const problems: string[] = [];
   if (col) for (const id of col.variableIds) {
     const v = await figma.variables.getVariableByIdAsync(id), fam = !v ? '' : v.name === 'fonts/display' ? TITLE.family : /^fonts\/(heading|body)$/.test(v.name) ? BODY.family : '';
-    if (v && fam) for (const m of col.modes) if (v.valuesByMode[m.modeId] !== fam) { v.setValueForMode(m.modeId, fam); vars++; }
+    if (v && fam) for (const m of col.modes) if (v.valuesByMode[m.modeId] !== fam) { try { v.setValueForMode(m.modeId, fam); vars++; } catch { problems.push(v.name); } }
   }
   for (const s of await figma.getLocalTextStylesAsync()) if (wrong(s.fontName)) { s.fontName = target(s.name.replace(/^.*\//, ''), s.fontName, /Display|Titolo tavola/.test(s.name) ? 99 : 0); styles++; }
-  const loaded = new Set<string>();
-  for (const page of figma.root.children) {
-    if (NOT_GAME.test(page.name) || page.name.startsWith('———')) continue;
-    await page.loadAsync();
+  for (const page of pages) {
     for (const t of page.findAllWithCriteria({ types: ['TEXT'] }) as L[]) {
       if (t.name.endsWith('(non toccare)')) continue; // memorie nascoste del file
       const segs = t.getStyledTextSegments(['fontName', 'fontSize']);
       if (!segs.some((g: L) => wrong(g.fontName))) continue;
       if (insideInstance(t)) { skipped++; continue; } // cambia nel component, non nell'istanza
-      for (const g of segs) { const k = g.fontName.family + '/' + g.fontName.style; if (!loaded.has(k) && has(g.fontName)) { await figma.loadFontAsync(g.fontName); loaded.add(k); } }
+      if (segs.some((g: L) => failed.has(g.fontName.family + ' ' + g.fontName.style))) { skipped++; continue; } // font non installato qui: non si può toccare
       // Nelle scene conta la larghezza (il gioco la conosce): il testo va a capo invece di allargarsi.
       if (page.name.includes('Scene e filmati') && t.textAutoResize === 'WIDTH_AND_HEIGHT') t.textAutoResize = 'HEIGHT';
       for (const g of segs) if (wrong(g.fontName)) t.setRangeFontName(g.start, g.end, target(t.name, g.fontName, g.fontSize));
       texts++;
     }
   }
-  return { vars, styles, texts, skipped, title: TITLE.family + ' ' + TITLE.style, body: BODY.family };
+  return { vars, styles, texts, skipped, title: TITLE.family + ' ' + TITLE.style, body: BODY.family, missing: Array.from(failed), problems };
 }
 
 figma.ui.onmessage = async (message: L) => {
@@ -326,7 +329,7 @@ figma.ui.onmessage = async (message: L) => {
     if (message.type === 'fonts') {
       figma.ui.postMessage({ type: 'busy', text: 'Applico i font del gioco…' });
       const r = await applyGameFonts();
-      figma.ui.postMessage({ type: 'note', text: r.texts || r.styles || r.vars ? `Font del gioco su ${r.texts} testi, ${r.styles} stili e ${r.vars} variabili (${r.title} · ${r.body})${r.skipped ? ` · ${r.skipped} dentro istanze lasciati al component` : ''}` : 'Già tutto nei font del gioco' });
+      figma.ui.postMessage({ type: 'note', text: r.texts || r.styles || r.vars ? `Font del gioco su ${r.texts} testi, ${r.styles} stili e ${r.vars} variabili (${r.title} · ${r.body})${r.skipped ? ` · ${r.skipped} lasciati com'erano (dentro istanze o con font non installati)` : ''}${r.missing.length ? ` · font mancanti su questo computer: ${r.missing.join(', ')}` : ''}${r.problems.length ? ` · variabili non cambiate: ${r.problems.join(', ')}` : ''}` : 'Già tutto nei font del gioco' });
       return;
     }
     if (message.type === 'resize') { figma.ui.resize(PANEL_WIDTH, Math.max(160, Math.min(720, Math.round(message.height)))); return; }
