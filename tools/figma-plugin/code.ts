@@ -32,21 +32,37 @@ const fieldsOf = (page: L): L[] => [...page.findAllWithCriteria({ types: FIELD }
  */
 const VIGNETTE_FIELDS: [string, string, string][] = [['shot', '', 'Piano'], ['side', '', 'Lato'], ['fx', 'effetto', 'Effetto'], ['emote', 'simbolo', 'Simbolo'], ['tone', 'fumetto', 'Tono']];
 const variantProp = (n: L, prop: string) => { const ps = (n && n.componentProperties) || {}; const v = ps[prop]; return v && v.type === 'VARIANT' ? String(v.value) : null; };
+// Una scelta («…options.N») ha due vignette in colonna: «vignetta» (chi gioca dice la scelta: dà la posa) e «vignetta risposta»
+// (il personaggio risponde: dà replyPose). Piano, lato, effetto, simbolo e tono valgono solo per le battute.
+const isOption = (V: L) => /\.options\.\d+$/.test(V.name);
 function vignetteFields(V: L): L[] {
   const inst = vignetteOf(V); if (!inst) return [];
   const out: L[] = [], kid = (name: string) => inst.children.find((n: L) => n.type === 'INSTANCE' && n.name === name);
-  const fake = (key: string, value: string, main: () => Promise<L>) => ({ type: 'INSTANCE', visible: true, parent: inst, name: V.name + '.' + key, componentProperties: { v: { type: 'VARIANT', value } }, getMainComponentAsync: main });
-  for (const [key, layer, prop] of VIGNETTE_FIELDS) {
+  const fake = (at: L, key: string, value: string, main: () => Promise<L>) => ({ type: 'INSTANCE', visible: true, parent: at, name: V.name + '.' + key, componentProperties: { v: { type: 'VARIANT', value } }, getMainComponentAsync: main });
+  if (!isOption(V)) for (const [key, layer, prop] of VIGNETTE_FIELDS) {
     const v = variantProp(layer ? kid(layer) : inst, prop);
-    if (v !== null) out.push(fake(key, v, async () => ({ parent: { type: 'COMPONENT_SET', description: 'regia:' + key } })));
+    if (v !== null) out.push(fake(inst, key, v, async () => ({ parent: { type: 'COMPONENT_SET', description: 'regia:' + key } })));
   }
-  const group = inst.children.find((n: L) => n.name === 'chi parla'), pose = group && (group.type === 'INSTANCE' ? group : group.findOne((n: L) => n.type === 'INSTANCE' && n.name === 'figura'));
-  const pv = pose && valueOf(pose);
-  if (pv) out.push(fake('pose', pv, () => pose.getMainComponentAsync()));
+  const speakerOf = (at: L) => boundTo(at, 'Chi parla')[0];
+  const poses: [L, string][] = [[inst, 'pose']], answer = isOption(V) ? vignetteOf(V, 'vignetta risposta') : null;
+  if (answer) poses.push([answer, 'replyPose']);
+  for (const [at, key] of poses) { const pose = speakerOf(at), pv = pose && valueOf(pose); if (pv) out.push(fake(at, key, pv, () => pose.getMainComponentAsync())); }
   return out;
 }
-/** Il livello «vignetta» di una voce (dentro la sua «anteprima»), se la battuta usa il componente Vignetta. */
-function vignetteOf(V: L): L { const pre = V.children && V.children.find((n: L) => n.name === 'anteprima'); return pre && pre.children ? pre.children.find((n: L) => n.type === 'INSTANCE' && n.name === 'vignetta') || null : null; }
+/**
+ * I livelli di un'istanza legati a una proprietà di scambio («Chi parla», «Sfondo»…). Si cercano così e non per nome, perché
+ * Figma, quando si scambia un'istanza, può rinominare il livello col nome del nuovo componente.
+ */
+function boundTo(inst: L, prop: string): L[] {
+  const out: L[] = [], walk = (n: L) => { for (const c of n.children || []) { if (c.type !== 'INSTANCE' && !('children' in c)) continue; const ref = c.componentPropertyReferences; if (c.type === 'INSTANCE' && ref && ref.mainComponent && ref.mainComponent.split('#')[0] === prop) out.push(c); else if (c.type !== 'INSTANCE') walk(c); } };
+  walk(inst); return out;
+}
+/** Il livello «vignetta» (o `name`) di una voce, dentro una sua «anteprima…», se la battuta usa il componente Vignetta. */
+function vignetteOf(V: L, name = 'vignetta'): L {
+  // Può stare in un frame impaginato (nelle scelte: «scelta → risposta»), ma non dentro un'altra voce (le scelte di una battuta).
+  const look = (n: L): L => { for (const c of n.children || []) { if (c.type === 'INSTANCE') { if (c.name === name && n.name.startsWith('anteprima')) return c; continue; } if (c.type === 'FRAME' && !isItem(c)) { const f = look(c); if (f) return f; } } return null; };
+  return V.children ? look(V) : null;
+}
 const stepsOf = (f: L): string => f.children.filter((c: L) => c.visible && c.name.startsWith('tappa:')).map((c: L) => { const t = c.findOne((x: L) => x.type === 'TEXT' && x.name === 'titolo'); return c.name.slice(6) + ' — ' + (t ? t.characters : ''); }).join('\n');
 const itemsOf = (page: L): L[] => page.findAllWithCriteria({ types: ['FRAME'] }).filter(isItem);
 const valueOf = (t: L): string => { if (t.type === 'TEXT') return t.characters; if (t.type === 'FRAME') return stepsOf(t); const props = t.componentProperties || {}; for (const k of Object.keys(props)) if (props[k].type === 'VARIANT') return String(props[k].value); return ''; };
@@ -686,7 +702,7 @@ function toneBubble(b: L, tone: string) {
  */
 async function placeOverVignette(V: L, i: number, bubble: L, node: string): Promise<boolean> {
   const pre = V.children.find((n: L) => n.name === 'anteprima'), inst = vignetteOf(V); let changed = false;
-  const bg = inst.findOne((n: L) => n.type === 'INSTANCE' && n.name === 'sfondo');
+  const bg = boundTo(inst, 'Sfondo')[0];
   if (bg) for (const c of bg.children) if (c.visible && /^Posto |^Interfaccia del gioco/.test(c.name)) { c.visible = false; changed = true; }
   const k = bubble.w / 1400, place = (n: L, x: number, y: number) => { if (n && (!near(n.x, x) || !near(n.y, y))) { const was = n.locked; n.locked = false; n.x = x; n.y = y; n.locked = was; changed = true; } };
   const t = pre.children.find((n: L) => n.name === V.name + '.text');
