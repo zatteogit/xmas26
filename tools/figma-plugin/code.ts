@@ -1072,7 +1072,9 @@ async function applyGameFonts() {
       if (t.textStyleId !== '' || t.name.endsWith('(non toccare)') || insideReference(t) || insideInstance(t)) continue;
       if (t.fontName === figma.mixed || t.fontSize === figma.mixed) { unlinked++; continue; }
       if (t.fontName.family !== TITLE.family && t.fontName.family !== BODY.family) continue; // firme, Courier…: restano come sono
-      const x = nearest(roleOf(t.fontName), t.fontSize);
+      // Il segno del font del modello (display, heading, body) vale più del font che il testo ha adesso.
+      const hint = t.getSharedPluginData('gigigta', 'font');
+      const x = nearest(hint === 'display' ? 'Display' : hint === 'heading' ? 'Forte' : hint === 'body' ? 'Testo' : roleOf(t.fontName), t.fontSize);
       if (!x) { unlinked++; continue; }
       try { if (x.size !== t.fontSize) resized++; await t.setTextStyleIdAsync(x.s.id); linked++; } catch { unlinked++; }
     }
