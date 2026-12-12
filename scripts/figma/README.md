@@ -63,7 +63,15 @@ La presentazione della sfida (VS) e le domande del quiz non sono più impaginate
 
 ### Etichette sulle pagine dei capitoli
 
-Sopra ogni elemento dei capitoli c'è una pillola: verde «SI MODIFICA · …» per schede, scene e filmati che tornano nel gioco; grigia «SOLO RIFERIMENTO» per le catture delle schermate (semitrasparenti e bloccate). In cima a ogni pagina c'è la legenda «Come si legge questa pagina». La pagina «Inizia qui» ha l'indice di che cosa si cambia dove e di che cosa serve ancora un agente.
+Sopra ogni elemento dei capitoli c'è una pillola verde «SI MODIFICA · …», allineata a destra sopra il frame così non copre il nome del frame (è un gruppo, quindi non ha un titolo suo). Le catture delle schermate del gioco non stanno più nei capitoli: gli originali restano nella pagina «Catture originali delle schermate», sotto il separatore delle catture. In cima a ogni capitolo c'è la legenda «Come si legge questa pagina». La pagina «Inizia qui» ha l'indice di che cosa si cambia dove e di che cosa serve ancora un agente.
+
+### Zone coperte dal gioco
+
+Dentro ogni scena 1920 × 1080 c'è il gruppo bloccato «Zone coperte dal gioco (solo riferimento)»: riquadri tratteggiati dove il gioco disegna qualcosa sopra la scena. Arancio vuol dire coperto (barra in alto con missione e crediti, sottotitoli, insegna e vetrina del negozio); fucsia vuol dire che lì si clicca (fumetto del dialogo e risposte, pannello del premio, banco del negozio, frecce del tributo, pulsanti). I riquadri sono raggruppati per momento («Sempre», «Dialogo», «Premio», «Negozio», «Filmato», …), perché la stessa scena può fare da sfondo a più passi: si nascondono un gruppo alla volta con l'occhio.
+
+- Le misure vengono dal gioco a 1920 × 1080, con la camera ferma: le ha prese uno script Playwright che apre ogni passo in Autoplay e legge i riquadri di `.hud`, `.mission-banner`, `.vn-dock`, `.caption`, `.panel`, negozio, tributo e autoradio. Se l'interfaccia cambia, le zone vanno rimisurate e ridisegnate da un agente.
+- Le zone non tornano nel gioco: il plugin confronta solo gli elementi della scena, e «Applica i font del gioco» salta tutto ciò che sta in un livello «… solo riferimento».
+- La sigla d'apertura non ha zone: lì il gioco non mostra niente sopra.
 
 ### Regia delle battute: tendine
 

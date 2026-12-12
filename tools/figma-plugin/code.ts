@@ -612,6 +612,8 @@ const NOT_GAME = /^(Cast|Grafiche|Foto sorgente|Menu console|Backup)$/;
 const OLD_FONT = /^(Inter|Anton)$/;
 // Le scene sono frame di primo livello grandi quanto lo schermo del gioco (1920 × 1080).
 const inScene = (n: L) => { let top = n; while (top.parent && top.parent.type !== 'PAGE') top = top.parent; return top !== n && top.type === 'FRAME' && top.width === 1920 && top.height === 1080 && top.layoutMode === 'NONE'; };
+// Le zone coperte dal gioco e gli altri riferimenti nelle scene restano come sono.
+const insideReference = (n: L) => { for (let p = n.parent; p && p.type !== 'PAGE'; p = p.parent) if (/solo riferimento/.test(p.name)) return true; return false; };
 const insideInstance = (n: L) => { for (let p = n.parent; p && p.type !== 'PAGE'; p = p.parent) if (p.type === 'INSTANCE') return true; return false; };
 async function applyGameFonts() {
   const all = (await figma.listAvailableFontsAsync()).map((f: L) => f.fontName);
@@ -645,7 +647,7 @@ async function applyGameFonts() {
   for (const s of await figma.getLocalTextStylesAsync()) if (wrong(s.fontName)) { s.fontName = target(s.name.replace(/^.*\//, ''), s.fontName, /Display|Titolo tavola/.test(s.name) ? 99 : 0); styles++; }
   for (const page of pages) {
     for (const t of page.findAllWithCriteria({ types: ['TEXT'] }) as L[]) {
-      if (t.name.endsWith('(non toccare)')) continue; // memorie nascoste del file
+      if (t.name.endsWith('(non toccare)') || insideReference(t)) continue; // memorie nascoste del file, zone di riferimento
       const segs = t.getStyledTextSegments(['fontName', 'fontSize']);
       if (!segs.some((g: L) => wrong(g.fontName))) continue;
       if (insideInstance(t)) { skipped++; continue; } // cambia nel component, non nell'istanza
