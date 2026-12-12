@@ -90,6 +90,15 @@ I pezzi fissi dell'interfaccia (barra in alto, fumetto del dialogo, pannello del
   - Nelle scene: sottogruppi «Schermata iniziale (titolo, pulsanti, tasti)» e «Fine (il pulsante «Ricomincia»)». Non restano più zone tratteggiate.
 - Nulla di ciò che sta in un livello «… solo riferimento» torna nel gioco, e «Applica i font del gioco» lo salta.
 
+### Sequenze a vignette (pilota: pagina «2 · Analisi»)
+Una tappa si legge come uno storyboard: tappa → sequenza (dialogo, prova, negozio, epilogo) → vignette.
+- **Dialogo**: a sinistra la configurazione, cioè la scena 1920 × 1080 con fondale, personaggi e i due posti di chi parla. A destra il frame in auto-layout «Battute · …» con una vignetta per battuta: si trascinano per cambiare ordine, ⌘D duplica, Canc toglie. Nell'anteprima si scrive la battuta nel fumetto e si scambia il personaggio o la posa; sotto ci sono regia, durata e scelte. Fondale e personaggi delle vignette sono copie bloccate della configurazione: il plugin le ricopia quando la configurazione cambia, mette chi parla nel posto del suo lato e allinea il fumetto a «Modello · Interfaccia».
+- **Prova a domande**: la scheda «Prova · …» resta la configurazione (titolo, tempi, soglia, premi), con accanto il selettore degli sfidanti. Il frame «Domande · …» ha una vignetta per domanda con l'anteprima di «Modello · Quiz»: le risposte sono riquadri in una griglia in auto-layout (riordino e ⌘D come sopra), ciascuno con «giusta? sì/no». La spiegazione sta nel verdetto, la fonte sotto.
+- **Negozio**: la scheda «Negozio · …» è la configurazione. Il frame «… · vetrina e oggetti» mostra l'anteprima di «Modello · Negozio» e la griglia degli oggetti in vendita, con immagine (componenti «Oggetto=item · …» in libreria), nome, prezzo, pezzi ed eventuali condizioni. Il nome si cambia nella scheda dell'oggetto: il plugin lo ricopia.
+- **Epilogo**: «Anteprima del premio · …» mostra la scena finale con il pannello del premio. Titolo e testo si scrivono direttamente sul pannello. Il plugin, dove ci sono i font del gioco, copia il testo nel segnaposto trasparente del componente, così il pannello si allunga come nel gioco. Il filmato resta il frame «Motion · …».
+
+I campi sono gli stessi di prima (stessi nomi `@…`), solo spostati: inviare al gioco funziona come sempre.
+
 ### Regia delle battute: tendine
 
 Ogni battuta ha la riga «Regia» con sei istanze dei component set «Regia / Lato · Piano · Ingresso · Effetto · Simbolo · Tono» (pagina «10 · Libreria», descrizione `regia:<campo>`): si seleziona la pillola e si sceglie il valore nel pannello di destra, come per le pose. «come il gioco» lascia il campo vuoto (vale la regia generale del tema). Sotto c'è «Durata in Autoplay (ms)», un testo normale. Le scene «scelta» hanno la tendina «Piano». Le etichette e il loro significato stanno in `src/figma/direction.ts`.

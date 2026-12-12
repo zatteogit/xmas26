@@ -571,10 +571,92 @@ async function syncInterface(): Promise<number> {
   return n;
 }
 const inModel = (n: L) => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) if (x.type === 'FRAME' && x.parent && x.parent.type === 'PAGE' && x.name.startsWith(UI_MODEL)) return true; return false; };
+// —— Sequenze a vignette (storyboard): una vignetta per battuta, in un frame in auto-layout ——
+// Il frame delle vignette (dati del plugin: kind = dialogue, config = id della scena di configurazione) tiene le battute in ordine.
+// Ogni vignetta ha un'«anteprima» 1920 × 1080: fondale e personaggi vengono dalla configurazione, chi parla va nel posto del
+// suo lato, il fumetto sta dove lo mette «Modello · Interfaccia». Si ridisegna solo quando qualcosa di questo cambia.
+const STORY_REF = 'dalla configurazione (solo riferimento)';
+const near = (a: number, b: number) => Math.abs(a - b) < 0.5;
+async function configSignature(cfg: L): Promise<string> {
+  const out: string[] = [];
+  for (const c of cfg.children) if (c.type === 'INSTANCE' && c.visible) { const m = await c.getMainComponentAsync(); out.push([c.name, m ? m.id : '', Math.round(c.x), Math.round(c.y), Math.round(c.width), Math.round(c.height), Math.round(c.rotation), c.opacity].join(',')); }
+  return out.join(';');
+}
+async function bubbleAt(): Promise<L> {
+  for (const f of topFrames(await gamePages())) if (f.name === UI_MODEL + 'Interfaccia') { const b = f.children.find((c: L) => c.name === 'Fumetto del dialogo'); if (b) return { x: b.x, y: b.y, w: b.width, h: b.height }; }
+  return { x: 260, y: 842, w: 1400, h: 196 };
+}
+/** Impagina una vignetta. Torna true se ha cambiato qualcosa. */
+async function layoutVignette(V: L, cfg: L, sig: string, bubble: L): Promise<boolean> {
+  const pre = V.children.find((n: L) => n.name === 'anteprima'); if (!pre) return false;
+  let changed = false;
+  const ref = pre.children.find((n: L) => n.name === STORY_REF);
+  if (!ref || V.getSharedPluginData('gigigta', 'cfg') !== sig) {
+    if (ref) ref.remove();
+    const clones = cfg.children.filter((c: L) => c.type === 'INSTANCE' && c.visible && !/^Posto /.test(c.name)).map((c: L) => { const k = c.clone(); pre.appendChild(k); k.locked = false; k.x = c.x; k.y = c.y; return k; });
+    if (clones.length) { const g = figma.group(clones, pre, 0); g.name = STORY_REF; g.locked = true; }
+    V.setSharedPluginData('gigigta', 'cfg', sig); changed = true;
+  }
+  const side = V.findOne((n: L) => n.name === V.name + '.side'), right = !!side && /destra|right/i.test(valueOf(side));
+  const posto = cfg.children.find((c: L) => c.name === (right ? 'Posto a destra nel dialogo' : 'Posto a sinistra nel dialogo'));
+  const pose = pre.children.find((n: L) => n.name === V.name + '.pose');
+  if (pose && posto) {
+    const h = posto.height, w = pose.width * (h / pose.height), x = posto.x + (posto.width - w) / 2;
+    if (!near(pose.height, h) || !near(pose.width, w)) { pose.resize(w, h); changed = true; }
+    if (!near(pose.x, x) || !near(pose.y, posto.y)) { pose.x = x; pose.y = posto.y; changed = true; }
+  }
+  const k = bubble.w / 1400, place = (n: L, x: number, y: number) => { if (n && (!near(n.x, x) || !near(n.y, y))) { const was = n.locked; n.locked = false; n.x = x; n.y = y; n.locked = was; changed = true; } };
+  place(pre.children.find((n: L) => n.name.startsWith('fumetto')), bubble.x, bubble.y);
+  const t = pre.children.find((n: L) => n.name === V.name + '.text');
+  if (t && !near(t.width, 1260 * k)) { t.resize(1260 * k, t.height); changed = true; }
+  place(t, bubble.x + 70 * k, bubble.y + 58);
+  const nome = pre.children.find((n: L) => n.name === 'nome');
+  if (nome) place(nome, bubble.x + 44, bubble.y - 32 + (57 - nome.height) / 2);
+  return changed;
+}
+/** Ridisegna le vignette che non sono più allineate alla loro configurazione. Torna quante ne ha toccate. */
+async function layoutStoryboards(onlyCurrent = false): Promise<number> {
+  let n = 0; const bubble = await bubbleAt();
+  for (const page of onlyCurrent ? [figma.currentPage] : await gamePages()) for (const W of page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.getSharedPluginData('gigigta', 'kind') === 'dialogue')) {
+    const cfg = await figma.getNodeByIdAsync(W.getSharedPluginData('gigigta', 'config'));
+    if (!cfg || (cfg as L).removed) continue;
+    const sig = await configSignature(cfg);
+    for (const V of W.children) if (isItem(V) && await layoutVignette(V, cfg, sig, bubble)) n++;
+  }
+  for (const page of onlyCurrent ? [figma.currentPage] : await gamePages()) for (const t of page.findAllWithCriteria({ types: ['TEXT'] })) if (t.name.startsWith('@') && t.getSharedPluginData('gigigta', 'over') && await overlay(t)) n++;
+  // Nel negozio il nome di un oggetto è una copia: segue il campo «@items/<id>#name» della scheda dell'oggetto.
+  let names: Map<string, string> | null = null;
+  for (const page of onlyCurrent ? [figma.currentPage] : await gamePages()) for (const t of page.findAllWithCriteria({ types: ['TEXT'] })) {
+    const id = t.getSharedPluginData('gigigta', 'item'); if (!id) continue;
+    if (!names) { names = new Map(); for (const p of await gamePages()) for (const f of p.findAllWithCriteria({ types: ['TEXT'] })) { const m = /^@items\/([^#]+)#name$/.exec(f.name); if (m) names.set(m[1], f.characters); } }
+    const want = names.get(id);
+    if (want === undefined || t.characters === want) continue;
+    try { for (const s of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(s.fontName); t.characters = want; n++; } catch { /* font non installato qui */ }
+  }
+  return n;
+}
+/**
+ * Un campo scritto sopra un pezzo d'interfaccia (es. titolo e testo del premio sul pannello del modello): il segnaposto
+ * trasparente del componente prende lo stesso testo, così il pannello si allunga come nel gioco, e il campo gli va sopra.
+ */
+async function overlay(t: L): Promise<boolean> {
+  const ph = await figma.getNodeByIdAsync(t.getSharedPluginData('gigigta', 'over'));
+  if (!ph || ph.type !== 'TEXT' || !t.parent) return false;
+  let changed = false;
+  if (ph.characters !== t.characters) {
+    try { for (const s of ph.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(s.fontName); ph.characters = t.characters; changed = true; } catch { return false; /* font del gioco non installato qui: resta com'è */ }
+  }
+  const b = ph.absoluteBoundingBox, o = t.parent.absoluteTransform, x = b.x - o[0][2], y = b.y - o[1][2];
+  if (!near(t.width, b.width)) { t.resize(b.width, t.height); changed = true; }
+  if (!near(t.x, x) || !near(t.y, y)) { t.x = x; t.y = y; changed = true; }
+  return changed;
+}
+let storyTimer: L = 0;
 let uiTimer: L = 0;
 function onPageChange(event: L) {
   const swapped = (event.nodeChanges || []).map((c: L) => c.node).filter((x: L) => x && !x.removed && x.type === 'INSTANCE');
   if (swapped.length) syncNames(swapped).catch(() => { /* niente */ });
+  if ((event.nodeChanges || []).length) { clearTimeout(storyTimer); storyTimer = setTimeout(() => { layoutStoryboards(true).catch(() => { /* niente */ }); }, 700); }
   if ((event.nodeChanges || []).some((c: L) => c.node && !c.node.removed && inModel(c.node))) { clearTimeout(uiTimer); uiTimer = setTimeout(() => { syncInterface().then((k) => { if (k) figma.ui.postMessage({ type: 'info', text: `Interfaccia ricopiata nelle scene: ${k} ${k === 1 ? 'pezzo' : 'pezzi'}` }); }).catch(() => { /* niente */ }); }, 600); }
   if (!(event.nodeChanges || []).some((c: L) => c.node && !c.node.removed && isEnd(c.node))) return;
   clearTimeout(redrawTimer);
@@ -597,6 +679,7 @@ figma.on('currentpagechange', watchPage);
   try { await redrawRoutes(log); } catch (e) { log.push('Strade non ricalcolate: ' + (e instanceof Error ? e.message : String(e))); }
   try { const k = await syncNames(namedCards()); if (k) log.push(`Nomi aggiornati: ${k}`); } catch { /* niente */ }
   try { const k = await syncInterface(); if (k) log.push(`Interfaccia ricopiata nelle scene: ${k}`); } catch { /* niente */ }
+  try { const k = await layoutStoryboards(); if (k) log.push(`Vignette ridisegnate: ${k}`); } catch { /* niente */ }
   // I testi nuovi (scritti da un agente, che non ha i font del gioco) nascono in Inter: all'apertura passano ai font del gioco.
   try { const r = await applyGameFonts(); if (r.texts || r.styles || r.vars) log.push(`Font del gioco applicati a ${r.texts} testi`); } catch { /* font del gioco non installati su questo computer */ }
   if (log.length) figma.ui.postMessage({ type: 'info', text: log.join(' · ') });
@@ -740,6 +823,7 @@ figma.ui.onmessage = async (message: L) => {
       const pre: string[] = [];
       try { const k = await syncNames(flat(await gamePages(), (p: L) => p.findAllWithCriteria({ types: ['TEXT'] }).filter((t: L) => t.name === 'nome' && t.parent).map((t: L) => t.parent.children.filter((c: L) => c.type === 'INSTANCE')).reduce((a: L[], b: L[]) => a.concat(b), []))); if (k) pre.push(`Nomi aggiornati: ${k}`); } catch { /* niente */ }
       try { const k = await syncInterface(); if (k) pre.push(`Interfaccia ricopiata nelle scene: ${k}`); } catch { /* niente */ }
+      try { const k = await layoutStoryboards(); if (k) pre.push(`Vignette ridisegnate: ${k}`); } catch { /* niente */ }
       try { await redrawRoutes(pre); } catch (e) { pre.push(`⚠ Strade non ricalcolate (${e instanceof Error ? e.message : String(e)}): nel gioco la strada si calcola comunque`); }
       const { dump, log } = await scan({ content: true, scenes: true, motions: true });
       log.unshift(...pre);
