@@ -1,0 +1,84 @@
+{
+  "id": "modello-negozio",
+  "title": "Modello · Negozio",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "insegna",
+      "name": "Insegna",
+      "kind": "rect",
+      "x": 0,
+      "y": 96,
+      "width": 600,
+      "height": 126,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    {
+      "id": "portafoglio",
+      "name": "Portafoglio",
+      "kind": "rect",
+      "x": 1840,
+      "y": 104,
+      "width": 240,
+      "height": 120,
+      "anchorX": 1,
+      "anchorY": 0
+    },
+    {
+      "id": "vetrina",
+      "name": "Vetrina",
+      "kind": "rect",
+      "x": 0,
+      "y": 200,
+      "width": 600,
+      "height": 880,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    {
+      "id": "scaffale",
+      "name": "Scaffale",
+      "kind": "rect",
+      "x": 650,
+      "y": 210,
+      "width": 700,
+      "height": 780,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    {
+      "id": "scheda",
+      "name": "Scheda dell’oggetto",
+      "kind": "rect",
+      "x": 1390,
+      "y": 290,
+      "width": 460,
+      "height": 690,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    {
+      "id": "comandi",
+      "name": "Comandi del negozio",
+      "kind": "rect",
+      "x": 650,
+      "y": 1058,
+      "width": 700,
+      "height": 46,
+      "anchorX": 0,
+      "anchorY": 1
+    },
+    {
+      "id": "uscita",
+      "name": "Uscita",
+      "kind": "rect",
+      "x": 1850,
+      "y": 1058,
+      "width": 460,
+      "height": 76,
+      "anchorX": 1,
+      "anchorY": 1
+    }
+  ]
+}

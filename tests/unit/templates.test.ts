@@ -14,7 +14,7 @@ const project = () => buildProject(readContent()).project;
 describe('modelli delle schermate VS e quiz', () => {
   it('il gioco ha i due modelli, con tutti i posti', () => {
     const p = project();
-    for (const kind of ['versus', 'questions', 'interface'] as const) {
+    for (const kind of Object.keys(SLOTS) as (keyof typeof SLOTS)[]) {
       const slots = slotsOf(p, kind)!;
       expect(slots).toBeDefined();
       expect(Object.keys(slots)).toEqual(expect.arrayContaining([...SLOTS[kind]]));
@@ -64,5 +64,35 @@ describe('modello dell’interfaccia: barra, fumetto, premio, sottotitoli', () =
     expect(uiPlace(p, 'fumetto')).toEqual({ left: 100, width: 1000, bottom: 180, opacity: 0.8 });
     p.game.trials.templates.interface = undefined;
     expect(uiPlace(p, 'fumetto')).toBeUndefined();
+  });
+});
+
+describe('modelli di negozio, autoradio e tributo', () => {
+  it('con i valori di partenza i pezzi stanno dove li mette il foglio di stile', () => {
+    const p = project();
+    expect(uiPlace(p, 'insegna', 'shop')).toEqual({ left: 0, top: 96 });
+    expect(uiPlace(p, 'portafoglio', 'shop')).toEqual({ right: 80, top: 104 });
+    expect(uiPlace(p, 'vetrina', 'shop')).toEqual({ left: 0, top: 200, width: 600, height: 880, right: 'auto', bottom: 'auto' });
+    expect(uiPlace(p, 'scaffale', 'shop')).toEqual({ left: 650, top: 210, width: 700, height: 780, right: 'auto', bottom: 'auto' });
+    expect(uiPlace(p, 'scheda', 'shop')).toEqual({ left: 1390, top: 290, width: 460, height: 690, right: 'auto', bottom: 'auto' });
+    expect(uiPlace(p, 'comandi', 'shop')).toEqual({ left: 650, right: 'auto', width: 700, bottom: 22 });
+    expect(uiPlace(p, 'uscita', 'shop')).toEqual({ '--uscita-r': '70px', '--uscita-b': '22px' });
+    expect(uiPlace(p, 'console', 'radio')).toEqual({ left: 960, top: 497, width: 618 });
+    expect(uiPlace(p, 'comandi', 'radio')).toEqual({ left: 960, top: 756, width: 618 });
+    expect(uiPlace(p, 'scheda', 'gallery')).toEqual({ left: 160, top: 160, width: 1600, height: 760, right: 'auto', bottom: 'auto' });
+    expect(uiPlace(p, 'navigazione', 'gallery')).toEqual({ left: 960, bottom: 70 });
+    expect(uiPlace(p, 'avanzamento', 'gallery')).toEqual({ left: 0, top: 1072, width: 1920, height: 8, right: 'auto', bottom: 'auto' });
+  });
+
+  it('da Figma rientra lo spostamento di un pezzo, e il gioco lo segue', () => {
+    const bag = loadBag();
+    const r = applyDump(bag, { scenes: [{ layout: 'modello-negozio', element: 'scheda', set: { x: 1300, y: 250, width: 520 } }] }, parse);
+    expect(r.problems).toEqual([]);
+    const files = readContent() as any, key = Object.keys(files).find((k) => k.endsWith('modello-negozio.json'))!;
+    files[key] = bag.layouts['modello-negozio'];
+    const p = buildProject(files).project;
+    expect(uiPlace(p, 'scheda', 'shop')).toMatchObject({ left: 1300, top: 250, width: 520 });
+    p.game.trials.templates.shop = undefined;
+    expect(uiPlace(p, 'scheda', 'shop')).toBeUndefined();
   });
 });

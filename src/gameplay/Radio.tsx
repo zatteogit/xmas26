@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { Stage } from '../render/Stage';
+import { uiPlace } from '../render/slots';
 import { Glyph, usePad } from '../ui/pad';
 import { sfx } from '../ui/audio';
 import { radioMusic, musicOf, PUBLIC_COPY, stationTitle } from '../engine/radio';
@@ -72,7 +73,7 @@ export function Radio({ project, node, runner, complete, auto, paused }: ModuleP
 
   return (
     <Stage project={project} layoutId={node.layout} className="radio-cabin">
-      <section className="radio-console" aria-labelledby="radio-title" data-testid="radio-scene">
+      <section className="radio-console" style={uiPlace(project, 'console', 'radio')} aria-labelledby="radio-title" data-testid="radio-scene">
         <h1 id="radio-title" className="radio-title">{tuner.title}</h1>
         <div className="radio-face">
           <button className="radio-knob previous" type="button" disabled={paused || stations.length < 2}
@@ -90,7 +91,7 @@ export function Radio({ project, node, runner, complete, auto, paused }: ModuleP
             aria-label={stationTitle(project, preset)} aria-pressed={i === index} onClick={() => tune(i)}>{i + 1}</button>)}
         </div>}
       </section>
-      <footer className="radio-console-footer">
+      <footer className="radio-console-footer" style={uiPlace(project, 'comandi', 'radio')}>
         <span className="radio-key-hint"><Glyph pad="left" kbd={tuner.prevKey} /><Glyph pad="right" kbd={tuner.nextKey} /> {tuner.tune}</span>
         <button className="radio-start" type="button" disabled={paused} onClick={start} data-testid="radio-start">
           <Glyph pad="a" kbd={project.game.ui.pad.enter} />{tuner.start}

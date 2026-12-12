@@ -1,7 +1,7 @@
 /** Joypad e tastiera con le stesse regole in tutto il gioco.
  *  Ogni pressione diventa un evento «pad» con il nome del pulsante: la scena che lo gestisce lo ferma,
  *  altrimenti vale il comportamento comune (croce = sposta la selezione, A = conferma, B = indietro, Start = pausa). */
-import { Fragment, createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Game } from '../../schemas';
 
 export const PAD_BUTTONS = ['a', 'b', 'x', 'y', 'lb', 'rb', 'lt', 'rt', 'select', 'start', 'l3', 'r3', 'up', 'down', 'left', 'right'] as const;
@@ -125,6 +125,6 @@ export function Glyph({ pad, kbd, force, player = 0 }: { pad: PadButton; kbd?: R
   return on || force || kbd === undefined ? <i className={`glyph pad-${pad}`}>{glyphs[pad]}</i> : <kbd className="glyph">{kbd}</kbd>;
 }
 /** Riga di comandi in fondo alla scena: «A Compra · B Esci». */
-export function Prompts({ items }: { items: { pad: PadButton; kbd?: ReactNode; label: string }[] }) {
-  return <div className="prompts">{items.filter((i) => i.label).map((i) => <span key={i.pad + i.label}><Glyph pad={i.pad} kbd={i.kbd} />{i.label}</span>)}</div>;
+export function Prompts({ items, style }: { items: { pad: PadButton; kbd?: ReactNode; label: string }[]; style?: CSSProperties }) {
+  return <div className="prompts" style={style}>{items.filter((i) => i.label).map((i) => <span key={i.pad + i.label}><Glyph pad={i.pad} kbd={i.kbd} />{i.label}</span>)}</div>;
 }

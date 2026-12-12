@@ -102,7 +102,8 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .tile.picked, .tile.paired { border-color: var(--c-accent); background: color-mix(in srgb, var(--c-accent) 25%, transparent); }
 .choice header { display: flex; align-items: center; gap: var(--s-gap); margin-bottom: var(--s-gap); } .choice header h2 { margin: 0; }
 
-.gallery { position: absolute; inset: 0; display: grid; place-items: center; }
+.gallery { position: absolute; inset: 0; }
+.gallery-slot { position: absolute; inset: 0; display: grid; place-items: center; }
 .gallery-card { max-width: 1300px; text-align: center; animation: rise .8s both; } .gallery-card h1 { margin: 0 0 30px; font-family: var(--f-display); font-size: 120px; color: var(--c-accent2); line-height: 1; }
 .gallery-card p { font-size: 44px; line-height: 1.3; margin: 0; } .gallery-card .outro { font-size: 64px; font-family: var(--f-display); }
 .gallery-entry { display: flex; align-items: center; gap: 90px; animation: rise .8s both; }
@@ -291,7 +292,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
    Un solo colore dominante per volta: l'accento segue il cursore, il giallo i crediti. */
 .store { position: absolute; inset: 0; overflow: hidden; }
 .store::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, color-mix(in srgb, var(--c-bg) 35%, transparent) 0 26%, color-mix(in srgb, var(--c-bg) 94%, transparent) 36%); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
-.store::after { content: ''; position: absolute; left: 560px; top: -10%; width: 26px; height: 120%; background: var(--c-accent); transform: skewX(-10deg); box-shadow: 34px 0 0 var(--c-accent2); animation: slamR .4s both; }
+.store::after { content: ''; position: absolute; left: var(--taglio, 560px); top: -10%; width: 26px; height: 120%; background: var(--c-accent); transform: skewX(-10deg); box-shadow: 34px 0 0 var(--c-accent2); animation: slamR .4s both; }
 .store > * { z-index: 1; }
 .store-sign { position: absolute; left: 0; top: 96px; display: grid; justify-items: start; gap: 4px; animation: slamL .4s both; }
 .store-sign small { margin-left: 60px; font: 800 30px var(--f-heading); letter-spacing: 4px; text-transform: uppercase; color: var(--c-accent2); text-shadow: 0 2px 6px #000; }
@@ -356,7 +357,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .card .price { position: absolute; left: 28px; right: 28px; bottom: 20px; display: flex; align-items: baseline; gap: 12px; padding-top: 12px; border-top: 4px solid color-mix(in srgb, var(--c-text) 20%, transparent); }
 .card .price small { margin-right: auto; } .card .price s { font-size: 30px; color: var(--c-muted); } .card .price strong { font: 400 84px/0.85 var(--f-display); color: var(--c-accent2); } .card .price strong.poor { color: var(--c-ko); } .card .price em { font: 800 30px var(--f-heading); font-style: normal; text-transform: uppercase; }
 .store .prompts { left: 650px; right: auto; width: 700px; justify-content: flex-start; padding-left: 26px; }
-.store-exit { position: absolute; right: 70px; bottom: 22px; display: flex; align-items: center; gap: 12px; padding: 8px 26px 8px 12px; border: 0; background: var(--c-bg); color: var(--c-text); font: 800 30px var(--f-heading); letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
+.store-exit { position: absolute; right: var(--uscita-r, 70px); bottom: var(--uscita-b, 22px); display: flex; align-items: center; gap: 12px; padding: 8px 26px 8px 12px; border: 0; background: var(--c-bg); color: var(--c-text); font: 800 30px var(--f-heading); letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
 .store-exit:hover { background: var(--c-accent); }
 
 /* ---------- Comandi: pulsanti del joypad e tasti ---------- */
@@ -881,7 +882,7 @@ body.pad .fitbox [data-pad="focus"] button:focus, .fitbox [data-pad="focus"] but
 .stage-world .mark { opacity: .55; outline: 4px dashed var(--c-accent2); outline-offset: -2px; cursor: move; }
 
 /* ---------- Negozio: uscita in evidenza e benvenuto ---------- */
-.store-exit.go { right: 60px; bottom: 18px; padding: 12px 34px 12px 14px; gap: 14px; background: var(--c-accent); color: #fff; font-size: 36px; transform: skewX(-8deg); box-shadow: 8px 8px 0 #0008; animation: storeGo 1.6s ease-in-out infinite; }
+.store-exit.go { right: calc(var(--uscita-r, 70px) - 10px); bottom: calc(var(--uscita-b, 22px) - 4px); padding: 12px 34px 12px 14px; gap: 14px; background: var(--c-accent); color: #fff; font-size: 36px; transform: skewX(-8deg); box-shadow: 8px 8px 0 #0008; animation: storeGo 1.6s ease-in-out infinite; }
 .store-exit.go:hover { background: var(--c-accent2); color: var(--c-bg); }
 .store-exit.go.held { opacity: 1; animation: none; filter: saturate(.4); }
 @keyframes storeGo { 50% { transform: skewX(-8deg) scale(1.05); } }

@@ -133,7 +133,10 @@
     "templates": {
       "versus": "modello-vs",
       "questions": "modello-quiz",
-      "interface": "modello-interfaccia"
+      "interface": "modello-interfaccia",
+      "shop": "modello-negozio",
+      "radio": "modello-autoradio",
+      "gallery": "modello-tributo"
     }
   }
 }

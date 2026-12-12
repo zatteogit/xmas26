@@ -9,6 +9,12 @@ export const SLOTS = {
   questions: ['intestazione', 'tempo', 'domanda', 'risposte', 'verdetto'],
   // interfaccia: conta dove sta il riquadro (e l'opacità); l'altezza la decide il contenuto, che cresce dal lato agganciato
   interface: ['barra', 'fumetto', 'premio', 'sottotitoli'],
+  // negozio e garage: insegna, portafoglio, le tre colonne (vetrina, scaffale, scheda), comandi e uscita
+  shop: ['insegna', 'portafoglio', 'vetrina', 'scaffale', 'scheda', 'comandi', 'uscita'],
+  // autoradio: la console (manopole, display, tasti) e la riga sotto (sintonizza, metti in moto)
+  radio: ['console', 'comandi'],
+  // tributo: dove sta la scheda dell'avatar (al centro del riquadro), le frecce e la barra di avanzamento
+  gallery: ['scheda', 'navigazione', 'avanzamento'],
 } as const;
 export type TemplateKind = keyof typeof SLOTS;
 export type Slots = Partial<Record<string, Element>>;

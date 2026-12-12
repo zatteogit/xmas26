@@ -550,17 +550,18 @@ async function syncNames(nodes: L[]): Promise<number> {
   return n;
 }
 const namedCards = () => flat(figma.currentPage.findAllWithCriteria({ types: ['TEXT'] }).filter((t: L) => t.name === 'nome' && t.parent), (t: L) => t.parent.children.filter((c: L) => c.type === 'INSTANCE'));
-// —— Interfaccia del gioco nelle scene: le istanze stanno dove le mette il «Modello · Interfaccia» ——
-const UI_MODEL = 'Modello · Interfaccia', UI_GROUP = 'Interfaccia del gioco';
-/** Rimette le istanze dei pezzi dell'interfaccia nelle scene dove stanno nel modello. Torna quante ne ha spostate. */
+// —— Interfaccia del gioco nelle scene: le istanze stanno dove le mettono i modelli («Modello · Interfaccia», «· Negozio», «· Autoradio», «· Tributo») ——
+// Conta solo le istanze dei componenti «UI / …»; nelle scene stanno nel gruppo «Interfaccia del gioco …», anche dentro sottogruppi (un momento per gruppo).
+const UI_MODEL = 'Modello · ', UI_GROUP = 'Interfaccia del gioco', UI_PART = /^UI \/ /;
+const underInstance = (n: L, top: L) => { for (let x = n.parent; x && x !== top; x = x.parent) if (x.type === 'INSTANCE') return true; return false; };
+/** Rimette le istanze dei pezzi dell'interfaccia nelle scene dove stanno nei modelli. Torna quante ne ha spostate. */
 async function syncInterface(): Promise<number> {
-  const pages = await gamePages(), model = topFrames(pages).find((f: L) => f.name === UI_MODEL);
-  if (!model) return 0;
+  const pages = await gamePages(), models = topFrames(pages).filter((f: L) => f.name.startsWith(UI_MODEL));
   const at = new Map<string, number[]>();
-  for (const c of model.children) if (c.type === 'INSTANCE') { const m = await c.getMainComponentAsync(); if (m) at.set(m.id, [c.x, c.y, c.width, c.height]); }
+  for (const model of models) for (const c of model.children) if (c.type === 'INSTANCE') { const m = await c.getMainComponentAsync(); if (m && UI_PART.test(m.name)) at.set(m.id, [c.x, c.y, c.width, c.height]); }
+  if (!at.size) return 0;
   let n = 0;
-  for (const page of pages) for (const g of page.findAll((x: L) => x.type === 'GROUP' && x.name.startsWith(UI_GROUP))) for (const i of g.children) {
-    if (i.type !== 'INSTANCE') continue;
+  for (const page of pages) for (const g of page.findAll((x: L) => x.type === 'GROUP' && x.name.startsWith(UI_GROUP))) for (const i of g.findAll((x: L) => x.type === 'INSTANCE' && !underInstance(x, g))) {
     const m = await i.getMainComponentAsync(), t = m && at.get(m.id); if (!t) continue;
     const [x, y, w, h] = t;
     if (Math.abs(i.x - x) < 0.5 && Math.abs(i.y - y) < 0.5 && Math.abs(i.width - w) < 0.5 && Math.abs(i.height - h) < 0.5) continue;
@@ -569,7 +570,7 @@ async function syncInterface(): Promise<number> {
   }
   return n;
 }
-const inModel = (n: L) => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) if (x.type === 'FRAME' && x.name === UI_MODEL) return true; return false; };
+const inModel = (n: L) => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) if (x.type === 'FRAME' && x.parent && x.parent.type === 'PAGE' && x.name.startsWith(UI_MODEL)) return true; return false; };
 let uiTimer: L = 0;
 function onPageChange(event: L) {
   const swapped = (event.nodeChanges || []).map((c: L) => c.node).filter((x: L) => x && !x.removed && x.type === 'INSTANCE');

@@ -1,0 +1,40 @@
+{
+  "id": "modello-tributo",
+  "title": "Modello · Tributo",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "scheda",
+      "name": "Scheda dell’avatar",
+      "kind": "rect",
+      "x": 960,
+      "y": 540,
+      "width": 1600,
+      "height": 760,
+      "anchorX": 0.5,
+      "anchorY": 0.5
+    },
+    {
+      "id": "navigazione",
+      "name": "Frecce e puntini",
+      "kind": "rect",
+      "x": 960,
+      "y": 1010,
+      "width": 524,
+      "height": 70,
+      "anchorX": 0.5,
+      "anchorY": 1
+    },
+    {
+      "id": "avanzamento",
+      "name": "Barra di avanzamento",
+      "kind": "rect",
+      "x": 0,
+      "y": 1072,
+      "width": 1920,
+      "height": 8,
+      "anchorX": 0,
+      "anchorY": 0
+    }
+  ]
+}

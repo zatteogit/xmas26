@@ -8,6 +8,7 @@ import { CAR_STATS, type CarStat, type Effect, type Item } from '../../schemas';
 import { discounts, priceOf, resaleOf, unlocked } from '../engine/shop';
 import { carMods, carPaint, carScore } from '../engine/state';
 import { Stage } from '../render/Stage';
+import { uiBox, uiPlace, type UiPart } from '../render/slots';
 import { assetUrl } from '../render/theme';
 import { Dressed, figureOf } from '../render/look';
 import { Glyph, Prompts, fill, usePad } from '../ui/pad';
@@ -134,15 +135,18 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
   const car = assetUrl(project, shop.vehicle);
   const chips = (i: Item) => <>{CAR_STATS.filter((k) => i.mods[k]).map((k) => <i key={k} className={i.mods[k] > 0 ? 'up' : 'down'}>{i.mods[k] > 0 ? '+' : ''}{i.mods[k]} {G.stats[k]}</i>)}{i.discount > 0 && <i className="up">{fill(T.discountChip, { n: i.discount, testo: T.discount })}</i>}{i.pickupBonus > 0 && <i className="up">{fill(T.pickupChip, { n: i.pickupBonus, testo: T.pickup })}</i>}</>;
   const inSlot = trying?.slot ? project.items[game.car?.[trying.slot] ?? ''] : undefined;
+  // Modello del negozio (Figma, «Modello · Negozio»): dove stanno i pezzi; il taglio diagonale segue il bordo della vetrina.
+  const at = (part: UiPart<'shop'>) => uiPlace(project, part, 'shop'), shelfBox = uiBox(project, 'vetrina', 'shop');
+  const storeStyle = { ...at('uscita'), ...(shelfBox ? { '--taglio': `${shelfBox.left + shelfBox.width - 40}px` } : {}) } as CSSProperties;
 
   return (
     <Stage project={project} layoutId={node.layout}>
-      <div className={`store ${garage ? 'garage' : ''} ${boutique ? 'boutique' : ''}`} data-testid="shop">
-        <div className="store-sign">{shop.sign && <small>{shop.sign}</small>}<h2>{shop.title}</h2></div>
-        <div className="wallet"><small>{T.wallet}</small><strong className={wallet !== game.credits ? 'moving' : ''} data-testid="shop-credits">{wallet} <em>{T.credits}</em></strong>
+      <div className={`store ${garage ? 'garage' : ''} ${boutique ? 'boutique' : ''}`} data-testid="shop" style={storeStyle}>
+        <div className="store-sign" style={at('insegna')}>{shop.sign && <small>{shop.sign}</small>}<h2>{shop.title}</h2></div>
+        <div className="wallet" style={at('portafoglio')}><small>{T.wallet}</small><strong className={wallet !== game.credits ? 'moving' : ''} data-testid="shop-credits">{wallet} <em>{T.credits}</em></strong>
           {deal.list.map((o) => <span key={o.label} className="offer">{fill(T.offer, { n: o.percent, nome: o.label })}</span>)}</div>
 
-        <aside className="showcase">
+        <aside className="showcase" style={at('vetrina')}>
           {garage ? (
             <div className="bay">
               <div className="turntable"><div className="spot" /><div className="disc" />
@@ -159,7 +163,7 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
           <div className={`bubble ${garage || boutique ? 'small' : ''}`}>{(garage || boutique) && keeper && <img src={assetUrl(project, keeper.avatar)} alt="" />}<div><b>{keeper?.name}</b><p key={said} data-testid="shop-line">{said}</p></div></div>
         </aside>
 
-        <section className="aisle">
+        <section className="aisle" style={at('scaffale')}>
           {groups.length > 1 && <nav className="tabs">{groups.map((g) => <button key={g} className={g === tab ? 'on' : ''} onClick={() => { sfx('click'); setTab(g); }} data-testid={`shop-tab-${g}`}>{g}</button>)}</nav>}
           {boutique ? (
             <div className={`rack ${COLS === 3 ? 'few' : ''}`} style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)` }}>
@@ -191,7 +195,7 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
           </div>}
         </section>
 
-        <aside className="card" key={cursor}>
+        <aside className="card" key={cursor} style={at('scheda')}>
           {eyed && <>
             <div className={`art kind-${eyed.item.kind} ${eyed.open ? '' : 'locked'} ${boutique && !eyed.item.look ? 'small' : ''}`}><img src={boutique ? thumb(eyed.item) : assetUrl(project, eyed.item.icon)} alt="" />{!eyed.open && <span>{T.lock}</span>}</div>
             <h3>{eyed.item.name}</h3>
@@ -203,7 +207,7 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
           </>}
         </aside>
 
-        <Prompts items={[
+        <Prompts style={at('comandi')} items={[
           { pad: 'a', kbd: K.enter, label: eyed?.canTakeOff ? T.unwear : !eyed || eyed.on || !eyed.open || (eyed.left <= 0 && !eyed.canFit) ? '' : eyed.dress ? (eyed.canFit ? T.wear : T.buyWear) : eyed.canFit ? T.fit : eyed.part ? T.buyFit : T.buy },
           { pad: 'x', kbd: T.keySell, label: eyed?.canSell ? fill(T.sellFor, { testo: T.sell, n: eyed.resale }) : '' },
           { pad: 'lb', kbd: boutique ? K.tab : K.leftRight, label: groups.length > 1 ? T.aisle : '' },
