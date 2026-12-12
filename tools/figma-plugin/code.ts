@@ -675,7 +675,7 @@ async function layoutVignette(V: L, all: L[], cfg: L, cfgSig: string, bubble: L,
   const listener = fromPose ? (isPlayer && choosing ? playerPose : fromPose) : playerAny;
   const listenerActive = !!listener && choosing && (listener === playerPose || isPlayer);
   const keyOf = async (n: L) => { const m = n && await n.getMainComponentAsync(); return m ? m.id : ''; };
-  const sig = [cfgSig, shot, side, fx, emote, await keyOf(pose), await keyOf(listener), listenerActive].join('|');
+  const sig = [cfgSig, shot, side, fx, emote, tone, await keyOf(pose), await keyOf(listener), listenerActive].join('|');
   const posto = (s: string) => cfg.children.find((c: L) => c.name === (s === 'right' ? 'Posto a destra nel dialogo' : 'Posto a sinistra nel dialogo'));
   let changed = false;
   if (V.getSharedPluginData('gigigta', 'cfg') !== sig || !pre.children.some((n: L) => n.name === STORY_REF)) {
@@ -746,6 +746,33 @@ async function layoutStoryboards(onlyCurrent = false): Promise<number> {
     if (want === undefined || t.characters === want) continue;
     try { for (const s of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(s.fontName); t.characters = want; n++; } catch { /* font non installato qui */ }
   }
+  n += await syncQuizPreviews(onlyCurrent);
+  return n;
+}
+/**
+ * Quiz: una sola schermata d'anteprima («kind» quiz-preview) che ricopia la domanda selezionata nella lista accanto
+ * (o l'ultima selezionata, o la prima). Testi con «mirror» = parte del nome del campo dopo la domanda (es. options.0.text);
+ * risposte con «mirror-box»: spariscono se la domanda ne ha meno.
+ */
+async function syncQuizPreviews(onlyCurrent = false): Promise<number> {
+  let n = 0;
+  for (const page of onlyCurrent ? [figma.currentPage] : await gamePages()) for (const P of page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.getSharedPluginData('gigigta', 'kind') === 'quiz-preview')) {
+    const list = P.getSharedPluginData('gigigta', 'list');
+    const items = page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.visible && isItem(f) && listName(f.name) === list);
+    if (!items.length) continue;
+    if (page === figma.currentPage) for (const s of figma.currentPage.selection) { const g = groupsOf(s).find((x: L) => listName(x.name) === list); if (g) { P.setSharedPluginData('gigigta', 'at', g.id); break; } }
+    const at = P.getSharedPluginData('gigigta', 'at'), item = items.find((f: L) => f.id === at) || items[0];
+    const field = (suf: string) => item.findOne((x: L) => x.name === item.name + '.' + suf);
+    for (const b of P.findAll((x: L) => !!x.getSharedPluginData('gigigta', 'mirror-box'))) { const show = !!field(b.getSharedPluginData('gigigta', 'mirror-box')); if (b.visible !== show) { b.visible = show; n++; } }
+    for (const t of P.findAllWithCriteria({ types: ['TEXT'] })) {
+      const suf = t.getSharedPluginData('gigigta', 'mirror'); if (!suf) continue;
+      const f = field(suf), want = f && f.type === 'TEXT' ? f.characters : null;
+      if (want === null) { if (t.visible) { t.visible = false; n++; } continue; }
+      if (!t.visible) { t.visible = true; n++; }
+      if (t.characters === want) continue;
+      try { for (const sg of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(sg.fontName); t.characters = want; n++; } catch { /* font del gioco non installato qui */ }
+    }
+  }
   return n;
 }
 /**
@@ -787,6 +814,8 @@ function watchPage() {
 }
 watchPage();
 figma.on('currentpagechange', watchPage);
+// Il quiz mostra nell'anteprima la domanda che si seleziona.
+figma.on('selectionchange', () => { if (figma.currentPage.selection.some((s: L) => groupsOf(s).length)) syncQuizPreviews(true).catch(() => { /* niente */ }); });
 // All'apertura: le partenze e gli arrivi spostati mentre il plugin era chiuso ridisegnano subito la loro strada.
 (async () => {
   const log: string[] = [];
