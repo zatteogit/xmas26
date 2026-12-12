@@ -549,6 +549,12 @@ function watchPage() {
 }
 watchPage();
 figma.on('currentpagechange', watchPage);
+// All'apertura: le partenze e gli arrivi spostati mentre il plugin era chiuso ridisegnano subito la loro strada.
+(async () => {
+  const log: string[] = [];
+  try { await redrawRoutes(log); } catch (e) { log.push('Strade non ricalcolate: ' + (e instanceof Error ? e.message : String(e))); }
+  if (log.length) figma.ui.postMessage({ type: 'info', text: log.join(' · ') });
+})();
 
 // —— Novità dal gioco → Figma ——
 // Quando un testo cambia nel gioco (dallo Studio o da un agente), qui resta quello vecchio: questo lo riporta nelle tavole.
