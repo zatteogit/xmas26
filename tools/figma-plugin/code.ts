@@ -23,7 +23,30 @@ const flat = (list: L[], f: (x: L) => L[]): L[] => ([] as L[]).concat(...list.ma
 const shown = (n: L) => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) if (!x.visible) return false; return true; };
 // La scaletta è un frame con una riga per tappa del gioco («tappa:<id>»): l'ordine delle righe è l'ordine nel gioco.
 const SEQUENCE = '@game#sequence';
-const fieldsOf = (page: L): L[] => [...page.findAllWithCriteria({ types: FIELD }).filter((t: L) => POINTER.test(t.name)), ...page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.name === SEQUENCE)];
+const fieldsOf = (page: L): L[] => [...page.findAllWithCriteria({ types: FIELD }).filter((t: L) => POINTER.test(t.name)), ...page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.name === SEQUENCE), ...flat(itemsOf(page), vignetteFields)];
+/**
+ * La vignetta di una battuta è un'istanza del componente «Vignetta» (livello «vignetta» nella voce): piano e lato sono le sue
+ * varianti, la posa è l'istanza «chi parla», effetto, simbolo e tono sono le istanze annidate «effetto», «simbolo», «fumetto».
+ * Diventano campi «finti» con gli stessi nomi delle vecchie tendine (…lines.N.shot, .side, .fx, .emote, .tone, .pose): impronte,
+ * rientro e gioco non cambiano. `parent` è l'istanza, così il nome si ricalcola quando la voce si sposta.
+ */
+const VIGNETTE_FIELDS: [string, string, string][] = [['shot', '', 'Piano'], ['side', '', 'Lato'], ['fx', 'effetto', 'Effetto'], ['emote', 'simbolo', 'Simbolo'], ['tone', 'fumetto', 'Tono']];
+const variantProp = (n: L, prop: string) => { const ps = (n && n.componentProperties) || {}; const v = ps[prop]; return v && v.type === 'VARIANT' ? String(v.value) : null; };
+function vignetteFields(V: L): L[] {
+  const inst = vignetteOf(V); if (!inst) return [];
+  const out: L[] = [], kid = (name: string) => inst.children.find((n: L) => n.type === 'INSTANCE' && n.name === name);
+  const fake = (key: string, value: string, main: () => Promise<L>) => ({ type: 'INSTANCE', visible: true, parent: inst, name: V.name + '.' + key, componentProperties: { v: { type: 'VARIANT', value } }, getMainComponentAsync: main });
+  for (const [key, layer, prop] of VIGNETTE_FIELDS) {
+    const v = variantProp(layer ? kid(layer) : inst, prop);
+    if (v !== null) out.push(fake(key, v, async () => ({ parent: { type: 'COMPONENT_SET', description: 'regia:' + key } })));
+  }
+  const group = inst.children.find((n: L) => n.name === 'chi parla'), pose = group && (group.type === 'INSTANCE' ? group : group.findOne((n: L) => n.type === 'INSTANCE' && n.name === 'figura'));
+  const pv = pose && valueOf(pose);
+  if (pv) out.push(fake('pose', pv, () => pose.getMainComponentAsync()));
+  return out;
+}
+/** Il livello «vignetta» di una voce (dentro la sua «anteprima»), se la battuta usa il componente Vignetta. */
+function vignetteOf(V: L): L { const pre = V.children && V.children.find((n: L) => n.name === 'anteprima'); return pre && pre.children ? pre.children.find((n: L) => n.type === 'INSTANCE' && n.name === 'vignetta') || null : null; }
 const stepsOf = (f: L): string => f.children.filter((c: L) => c.visible && c.name.startsWith('tappa:')).map((c: L) => { const t = c.findOne((x: L) => x.type === 'TEXT' && x.name === 'titolo'); return c.name.slice(6) + ' — ' + (t ? t.characters : ''); }).join('\n');
 const itemsOf = (page: L): L[] => page.findAllWithCriteria({ types: ['FRAME'] }).filter(isItem);
 const valueOf = (t: L): string => { if (t.type === 'TEXT') return t.characters; if (t.type === 'FRAME') return stepsOf(t); const props = t.componentProperties || {}; for (const k of Object.keys(props)) if (props[k].type === 'VARIANT') return String(props[k].value); return ''; };
@@ -134,7 +157,8 @@ function hidden(pages: L[], name: string): L { for (const page of pages) { const
  * dentro un'istanza o dentro una voce di un elenco (le anteprime delle vignette).
  */
 const isScreen = (f: L) => { for (let x = f.parent; x && x.type !== 'PAGE'; x = x.parent) if (x.type === 'INSTANCE' || x.type === 'COMPONENT' || (x.type === 'FRAME' && (x.layoutMode === 'NONE' || isItem(x)))) return false; return true; };
-const topFrames = (pages: L[]): L[] => flat(pages, (p: L) => p.findAllWithCriteria({ types: ['FRAME'] }).filter(isScreen));
+// Anche un componente può essere una schermata: il «master» di una scena di dialogo (fondale e comparse) è un componente, perché le vignette lo usano come sfondo.
+const topFrames = (pages: L[]): L[] => flat(pages, (p: L) => p.findAllWithCriteria({ types: ['FRAME', 'COMPONENT'] }).filter((f: L) => isScreen(f) && !(f.type === 'COMPONENT' && f.parent.type === 'COMPONENT_SET')));
 /** Le mappe e la loro impronta (quella della pagina in cui stanno). */
 async function mapsWithBase(): Promise<L[]> {
   const out: L[] = [];
@@ -599,7 +623,7 @@ const SHOTS_FIG: L = { 'campo lungo': 'campo-lungo', 'a due': 'a-due', 'primo pi
 const WORLD: L = { 'campo-lungo': [1.02, 1.5, 1], 'a-due': [1.14, 7, .82], 'primo-piano': [1.2996, 11.9, .73], dettaglio: [1.14, 11.2, .5], confronto: [1.14, 11.2, .5] }; // ingrandimento, sfocatura, luce
 const FX_FIG: L = { 'linee di tensione': 'linee', 'velocità': 'velocità', shock: 'shock', cupo: 'cupo', brillio: 'brillio' };
 const variantOf = (n: L) => (n ? valueOf(n) : '');
-const fieldOf = (V: L, k: string) => V.findOne((n: L) => n.name === V.name + '.' + k);
+const fieldOf = (V: L, k: string) => V.findOne((n: L) => n.name === V.name + '.' + k) || vignetteFields(V).find((f: L) => f.name === V.name + '.' + k) || null;
 const sideOf = (V: L): 'left' | 'right' => (/destra|right/i.test(variantOf(fieldOf(V, 'side'))) ? 'right' : 'left');
 /** Dove sta una figura (centro, alto, altezza) nel piano `shot`: `active` = parla o sta scegliendo. */
 function figureAt(shot: string, side: string, active: boolean, posto: L): L {
@@ -656,9 +680,31 @@ function toneBubble(b: L, tone: string) {
   if (tone === 'pensiero') b.fills = [{ type: 'SOLID', color: { r: 1, g: 1, b: 1 }, opacity: .9 }];
   b.locked = was;
 }
+/**
+ * Vignetta fatta col componente: il disegno lo fa Figma (varianti e istanze). Qui si tolgono dallo sfondo i posti del dialogo e
+ * l'interfaccia di riferimento del master, e si mettono nome e testo sul fumetto e il collegamento «prova nel gioco».
+ */
+async function placeOverVignette(V: L, i: number, bubble: L, node: string): Promise<boolean> {
+  const pre = V.children.find((n: L) => n.name === 'anteprima'), inst = vignetteOf(V); let changed = false;
+  const bg = inst.findOne((n: L) => n.type === 'INSTANCE' && n.name === 'sfondo');
+  if (bg) for (const c of bg.children) if (c.visible && /^Posto |^Interfaccia del gioco/.test(c.name)) { c.visible = false; changed = true; }
+  const k = bubble.w / 1400, place = (n: L, x: number, y: number) => { if (n && (!near(n.x, x) || !near(n.y, y))) { const was = n.locked; n.locked = false; n.x = x; n.y = y; n.locked = was; changed = true; } };
+  const t = pre.children.find((n: L) => n.name === V.name + '.text');
+  if (t && !near(t.width, 1260 * k)) { try { t.resize(1260 * k, t.height); changed = true; } catch { /* font del gioco non installato */ } }
+  place(t, bubble.x + 70 * k, bubble.y + 58);
+  const nome = pre.children.find((n: L) => n.name === 'nome');
+  if (nome) place(nome, bubble.x + 44, bubble.y - 32 + (57 - nome.height) / 2);
+  const link = V.children.find((n: L) => n.name === 'prova nel gioco');
+  if (link && node) {
+    const url = `${SITE}/?mode=show&from=${encodeURIComponent(node)}&line=${i + 1}`, now = link.getRangeHyperlink(0, link.characters.length);
+    if (!now || now.value !== url) { try { for (const sg of link.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(sg.fontName); link.setRangeHyperlink(0, link.characters.length, { type: 'URL', value: url }); changed = true; } catch { /* font non installato qui */ } }
+  }
+  return changed;
+}
 /** Impagina una vignetta come la mostra il gioco. `all`: le vignette della sequenza, in ordine. Torna true se ha cambiato qualcosa. */
 async function layoutVignette(V: L, all: L[], cfg: L, cfgSig: string, bubble: L, node: string): Promise<boolean> {
   const pre = V.children.find((n: L) => n.name === 'anteprima'); if (!pre) return false;
+  if (vignetteOf(V)) return placeOverVignette(V, all.indexOf(V), bubble, node);
   const i = all.indexOf(V), side = sideOf(V), other = side === 'left' ? 'right' : 'left';
   const shot = SHOTS_FIG[variantOf(fieldOf(V, 'shot'))] || 'a-due', fx = FX_FIG[variantOf(fieldOf(V, 'fx'))] || '';
   const emote = variantOf(fieldOf(V, 'emote')), tone = variantOf(fieldOf(V, 'tone')) || 'normale';
