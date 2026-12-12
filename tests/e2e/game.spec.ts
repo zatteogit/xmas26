@@ -229,7 +229,10 @@ test('Guida libera: si guida a mano, si urta senza bloccarsi, il GPS porta comun
   const moving = await pos();
   expect(moving.kmh).toBeGreaterThan(7);
   expect(moving.kmh).toBeLessThan(20);
-  expect(Math.hypot(moving.x - start.x, moving.y - start.y)).toBeGreaterThan(1);
+  // In 2 s, partendo da fermo, l'auto fa circa un'unità di mappa: lo spostamento si misura dopo un altro secondo.
+  await page.waitForTimeout(1000);
+  const later = await pos();
+  expect(Math.hypot(later.x - start.x, later.y - start.y)).toBeGreaterThan(1);
   await page.keyboard.down('ArrowRight'); await page.waitForTimeout(4000); await page.keyboard.up('ArrowRight'); await page.keyboard.up('ArrowUp');
   expect(await node(page)).toBe('copy-guida'); // nessun traino in Play: decide chi gioca
   expect((await pos()).x).not.toBe(start.x);

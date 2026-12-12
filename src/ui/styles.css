@@ -666,7 +666,7 @@ body.pad .fitbox [data-pad="focus"] button:focus, .fitbox [data-pad="focus"] but
 .drive-nav.finish { border-color: var(--c-ok); }
 .drive-nav-arrow {
   display: grid; place-items: center; width: 52px; height: 52px; flex: none;
-  color: #ffc56b; font: 800 43px/1 system-ui, sans-serif;
+  color: #ffc56b; font: 800 43px/1 var(--f-heading);
 }
 .drive-nav.finish .drive-nav-arrow { color: var(--c-ok); }
 .drive-nav b, .drive-nav small { display: block; font-family: var(--f-heading); }
@@ -913,3 +913,52 @@ body.pad .fitbox [data-pad="focus"] button:focus, .fitbox [data-pad="focus"] but
 .quizshow.templated .slot { flex-direction: column; align-items: stretch; text-align: left; }
 .quizshow.templated .slot > * { align-self: stretch; }
 .quizshow.templated .slot > h2 { align-self: center; width: 100%; }
+
+/* Bordino nero dei testi e degli indicatori, come nell'HUD dei GTA: colore «outline» e spessore «outline» del tema
+   (0 = niente bordino). Il tratto è doppio perché metà sta sotto il carattere (paint-order): fuori resta lo spessore del tema. */
+.canvas { -webkit-text-stroke: calc(var(--s-outline, 0px) * 2) var(--c-outline, #000); paint-order: stroke fill; }
+.bar, .gauge .dial, .gauge .bar, .dots i, .gallery-progress, .quizshow .timer, .chip { outline: var(--s-outline, 0px) solid var(--c-outline, #000); }
+/* Testi scuri (su fondi chiari: pillole, cartelli, tasti): senza bordino. Elenco preso dalle regole con colore scuro. */
+.paused-badge,
+.tow,
+.nameplate,
+.vn-box.tone-pensiero,
+.vn-choice.on,
+.drive-pad kbd, .drive-prompt kbd,
+.drive-prompt,
+.store-sign h2,
+.wallet .offer,
+.bubble,
+.store .tabs button.on,
+.row.cur .state,
+.row.cur .have,
+.row .tag.fit,
+.glyph,
+.glyph.pad-a,
+.glyph.pad-b,
+.glyph.pad-x,
+.glyph.pad-y,
+.quizshow .streak,
+.answer.ok,
+.answer.ko,
+.bike-sign,
+.lane .shout,
+.draft-tag,
+.cue,
+.hanger.cur.fitted em,
+.hanger i,
+.quizshow .tally.two b.in,
+.answer .who b,
+.race .plate text,
+.race .gate text,
+.race-line,
+.race .lights.go b,
+.qte .arrows i.now,
+.qte .arrows i.hit,
+.qte .opts span.ok,
+.drive-coach kbd,
+.drive-speech b,
+.radio-knob,
+.radio-presets button,
+.radio-presets button[aria-pressed="true"],
+.store-exit.go:hover { -webkit-text-stroke-width: 0; }

@@ -1597,7 +1597,7 @@ export function Drive({ project, node, runner, complete, paused, autopilot, auto
   const coachVisible = !paused && !tel.onFoot && !tel.assisted && !controls.current.autopilot && !urgent && !tel.prompt && !notice && tel.guidance?.kind !== 'park';
   const goal = edge(tel.onFoot && tel.footGoal ? tel.footGoal : dest); const wanted = stars ? def.wantedLines[Math.min(stars, def.wantedLines.length) - 1] : '';
   return (
-    <div className={`stage drive${eur ? ' drive-eur' : ''}`} data-light={eur ? (day ? 'day' : 'night') : undefined} style={{ '--vignette': eur && day ? def.camera.dayVignette : def.look.vignette } as CSSProperties} data-testid="drive" data-x={Math.round(tel.x)} data-y={Math.round(tel.y)} data-kmh={tel.kmh} data-progress={Math.floor(tel.progress * 100)} data-towing={tel.towing} data-foot={tel.onFoot} data-walk-look={outfit?.id ?? 'default'} data-walk-hat={hat?.id ?? 'off'}>
+    <div className={`stage drive${eur ? ' drive-eur' : ''}`} data-light={eur ? (day ? 'day' : 'night') : undefined} style={{ '--vignette': eur && day ? def.camera.dayVignette : def.look.vignette } as CSSProperties} data-testid="drive" data-x={Math.round(tel.x * 10) / 10} data-y={Math.round(tel.y * 10) / 10} data-kmh={tel.kmh} data-progress={Math.floor(tel.progress * 100)} data-towing={tel.towing} data-foot={tel.onFoot} data-walk-look={outfit?.id ?? 'default'} data-walk-hat={hat?.id ?? 'off'}>
       <div ref={host} className="phaser-host" />
       {!eur && <div className="drive-card" key={route.id}><small>{def.title}</small><b>{route.title}</b></div>}
       <div className="drive-hud">

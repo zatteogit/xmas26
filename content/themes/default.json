@@ -21,18 +21,20 @@
     "buildingShade": "#f6f1e6",
     "landmark": "#fffaf0",
     "water": "#6fb7d9",
-    "park": "#6aa86f"
+    "park": "#6aa86f",
+    "outline": "#000000"
   },
   "fonts": {
     "display": "'Pricedown', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif",
     "heading": "'GTAArtDeco', 'Avenir Next Condensed', 'Arial Narrow', 'Helvetica Neue', system-ui, sans-serif",
-    "body": "system-ui, 'Segoe UI', sans-serif"
+    "body": "'GTAArtDeco', 'Avenir Next', 'Helvetica Neue', system-ui, sans-serif"
   },
   "sizes": {
     "radius": 20,
     "gap": 24,
     "text": 36,
     "title": 72,
-    "small": 30
+    "small": 30,
+    "outline": 1.5
   }
 }

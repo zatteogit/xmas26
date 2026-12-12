@@ -597,6 +597,8 @@ figma.on('currentpagechange', watchPage);
   try { await redrawRoutes(log); } catch (e) { log.push('Strade non ricalcolate: ' + (e instanceof Error ? e.message : String(e))); }
   try { const k = await syncNames(namedCards()); if (k) log.push(`Nomi aggiornati: ${k}`); } catch { /* niente */ }
   try { const k = await syncInterface(); if (k) log.push(`Interfaccia ricopiata nelle scene: ${k}`); } catch { /* niente */ }
+  // I testi nuovi (scritti da un agente, che non ha i font del gioco) nascono in Inter: all'apertura passano ai font del gioco.
+  try { const r = await applyGameFonts(); if (r.texts || r.styles || r.vars) log.push(`Font del gioco applicati a ${r.texts} testi`); } catch { /* font del gioco non installati su questo computer */ }
   if (log.length) figma.ui.postMessage({ type: 'info', text: log.join(' · ') });
 })();
 
