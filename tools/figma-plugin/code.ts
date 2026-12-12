@@ -402,11 +402,16 @@ async function applyGameFonts() {
       const segs = t.getStyledTextSegments(['fontName', 'fontSize']);
       if (!segs.some((g: L) => wrong(g.fontName))) continue;
       if (insideInstance(t)) { skipped++; continue; } // cambia nel component, non nell'istanza
-      if (segs.some((g: L) => failed.has(g.fontName.family + ' ' + g.fontName.style))) { skipped++; continue; } // font non installato qui: non si può toccare
-      // Nelle scene conta la larghezza (il gioco la conosce): il testo va a capo invece di allargarsi.
-      if (inScene(t) && t.textAutoResize === 'WIDTH_AND_HEIGHT') t.textAutoResize = 'HEIGHT';
-      for (const g of segs) if (wrong(g.fontName)) t.setRangeFontName(g.start, g.end, target(t.name, g.fontName, g.fontSize));
-      texts++;
+      // Font non installato qui: si tocca solo se è uno stile mancante di una famiglia del gioco (es. Pricedown Regular quando
+      // c'è solo Pricedown Black), che passa allo stile che c'è. Gli altri (Courier New, firme…) restano com'erano.
+      const missingHere = segs.filter((g: L) => failed.has(g.fontName.family + ' ' + g.fontName.style));
+      if (missingHere.some((g: L) => g.fontName.family !== TITLE.family && g.fontName.family !== BODY.family)) { skipped++; continue; }
+      try {
+        // Nelle scene conta la larghezza (il gioco la conosce): il testo va a capo invece di allargarsi.
+        if (!missingHere.length && inScene(t) && t.textAutoResize === 'WIDTH_AND_HEIGHT') t.textAutoResize = 'HEIGHT';
+        for (const g of segs) if (wrong(g.fontName)) t.setRangeFontName(g.start, g.end, target(t.name, g.fontName, g.fontSize));
+        texts++;
+      } catch { skipped++; }
     }
   }
   return { vars, styles, texts, skipped, title: TITLE.family + ' ' + TITLE.style, body: BODY.family, missing: Array.from(failed), problems };
