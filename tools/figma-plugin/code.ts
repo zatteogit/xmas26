@@ -92,17 +92,22 @@ async function scanContent(out: L, log: string[]) {
 // del suo «punto». Crediti e incontri si rileggono come avanzamento (at) e scostamento rispetto al «tracciato».
 const MAP_PREFIX = 'Mappa · ', MAP_BASE = 'impronte mappa (non toccare)';
 const mr = (n: number, d: number) => Math.round(n * d) / d;
+/** Centro del «punto» di un segnaposto, in coordinate della mappa `f`. */
+const mapCentre = (f: L, n: L) => { const o = f.absoluteTransform, d = (n.type === 'GROUP' || n.type === 'FRAME') ? (n.findOne((c: L) => c.name === 'punto') || n) : n, b = d.absoluteBoundingBox; return { x: Math.round(b.x + b.width / 2 - o[0][2]), y: Math.round(b.y + b.height / 2 - o[1][2]) }; };
+/** I punti di un vettore (il «tracciato») in coordinate della mappa `f`. */
+const mapLine = (f: L, v: L) => { const o = f.absoluteTransform, t = v.absoluteTransform, nums = (v.vectorPaths[0] ? v.vectorPaths[0].data : '').match(/-?\d*\.?\d+(e-?\d+)?/g) || [], out: L[] = [];
+  for (let i = 0; i + 1 < nums.length; i += 2) { const x = +nums[i], y = +nums[i + 1]; out.push({ x: t[0][0] * x + t[0][1] * y + t[0][2] - o[0][2], y: t[1][0] * x + t[1][1] * y + t[1][2] - o[1][2] }); } return out; };
+/** Avanzamento (0–1, in campioni) e scostamento laterale di un punto rispetto a un tracciato. */
+const alongPath = (p: L, path: L[]) => { let best: L = { d: Infinity, at: 0, lat: 0 };
+  for (let i = 0; i < path.length - 1; i++) { const a = path[i], b = path[i + 1], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1, k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)), qx = a.x + dx * k, qy = a.y + dy * k, d = Math.hypot(p.x - qx, p.y - qy);
+    if (d < best.d) best = { d, at: (i + k) / (path.length - 1), lat: ((p.x - a.x) * -dy + (p.y - a.y) * dx) / Math.sqrt(l2) }; }
+  return best; };
+const laneOf = (f: L) => Number((f.name.match(/corsia (\d+(?:\.\d+)?)/) || [])[1] || 12);
+const cityOf = (f: L) => f.name.slice(MAP_PREFIX.length).split(' ')[0];
 function readMap(f: L): L {
-  const o = f.absoluteTransform;
-  const centre = (n: L) => { const d = (n.type === 'GROUP' || n.type === 'FRAME') ? (n.findOne((c: L) => c.name === 'punto') || n) : n, b = d.absoluteBoundingBox; return { x: Math.round(b.x + b.width / 2 - o[0][2]), y: Math.round(b.y + b.height / 2 - o[1][2]) }; };
-  const line = (v: L) => { const t = v.absoluteTransform, nums = (v.vectorPaths[0] ? v.vectorPaths[0].data : '').match(/-?\d*\.?\d+(e-?\d+)?/g) || [], out: L[] = [];
-    for (let i = 0; i + 1 < nums.length; i += 2) { const x = +nums[i], y = +nums[i + 1]; out.push({ x: t[0][0] * x + t[0][1] * y + t[0][2] - o[0][2], y: t[1][0] * x + t[1][1] * y + t[1][2] - o[1][2] }); } return out; };
-  const along = (p: L, path: L[]) => { let best: L = { d: Infinity, at: 0, lat: 0 };
-    for (let i = 0; i < path.length - 1; i++) { const a = path[i], b = path[i + 1], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1, k = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)), qx = a.x + dx * k, qy = a.y + dy * k, d = Math.hypot(p.x - qx, p.y - qy);
-      if (d < best.d) best = { d, at: (i + k) / (path.length - 1), lat: ((p.x - a.x) * -dy + (p.y - a.y) * dx) / Math.sqrt(l2) }; }
-    return best; };
-  const lane = Number((f.name.match(/corsia (\d+(?:\.\d+)?)/) || [])[1] || 12);
-  const out: L = { city: f.name.slice(MAP_PREFIX.length).split(' ')[0], landmarks: {}, routes: {} };
+  const centre = (n: L) => mapCentre(f, n), line = (v: L) => mapLine(f, v), along = alongPath;
+  const lane = laneOf(f);
+  const out: L = { city: cityOf(f), landmarks: {}, routes: {} };
   for (const n of f.findAll((x: L) => x.name.startsWith('luogo:'))) out.landmarks[n.name.slice(6)] = centre(n);
   for (const r of f.children.filter((x: L) => x.name.startsWith('percorso:'))) {
     const track = r.findOne((x: L) => x.name === 'tracciato' && x.type === 'VECTOR'), path = track ? line(track) : [], q: L = {};
@@ -336,6 +341,116 @@ async function scan(opts: { content: boolean; scenes: boolean; motions: boolean 
   return { dump: out, log };
 }
 
+// —— Strade: la strada che il gioco guida davvero ——
+// Stessa ricerca di src/gameplay/eurRoads.ts (eurDirections) e stesso campionamento di src/gameplay/route.ts (sampleRoute):
+// tests/unit/pluginRoads.test.ts controlla che diano gli stessi punti. Le strade sono il rilievo vettoriale del repo (pubblico).
+// Coordinate: quelle della mappa del gioco (1 unità = 1 px del frame «Mappa · …»).
+const ROAD_WIDTHS: L = { majorScale: 1.09, majorMin: 10.8, minorScale: 1.15, minorMin: 5.9 }; // = CITY_DEFAULTS.roads (schemas)
+const clampN = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
+function roadNet(roads: L[], widths: L): L {
+  const arcs: L[] = [], exits = new Map<string, L[]>();
+  for (const [w0, pts, major, , , forward, backward, middle, shared] of roads) {
+    const width = Math.max(major ? widths.majorMin : widths.minorMin, w0 * (major ? widths.majorScale : widths.minorScale));
+    const points: L[] = []; for (let i = 0; i + 1 < pts.length; i += 2) points.push({ x: pts[i], y: pts[i + 1] });
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i], length = Math.hypot(b.x - a.x, b.y - a.y);
+      if (length < .03) continue;
+      const dx = (b.x - a.x) / length, dy = (b.y - a.y) / length, segment = { length, shared }, total = forward + backward + middle;
+      // mezzeria della corsia più a destra, come nel gioco
+      const offset = shared ? width * .17 : width * (.5 - .5 / total);
+      const add = (from: L, to: L, dir: number, lanes: number) => {
+        if (!lanes) return;
+        const arc = { segment, from, to, dx: dx * dir, dy: dy * dir, offset }, k = from.x + ':' + from.y, list = exits.get(k);
+        arcs.push(arc); if (list) list.push(arc); else exits.set(k, [arc]);
+      };
+      add(a, b, 1, forward); add(b, a, -1, backward);
+    }
+  }
+  return { arcs, exits };
+}
+const nodeKeyOf = (p: L) => p.x + ':' + p.y;
+const closestArcs = (net: L, p: L) => net.arcs.map((arc: L) => {
+  const d = clampN((p.x - arc.from.x) * arc.dx + (p.y - arc.from.y) * arc.dy, 0, arc.segment.length);
+  return { arc, d, distance: Math.hypot(p.x - arc.from.x - d * arc.dx, p.y - arc.from.y - d * arc.dy) };
+}).sort((a: L, b: L) => a.distance - b.distance);
+const arcPoint = (arc: L, at: number) => ({ x: arc.from.x + arc.dx * at - arc.dy * arc.offset, y: arc.from.y + arc.dy * at + arc.dx * arc.offset });
+function sampleRoute(points: L[], steps: number, corner: number): L[] {
+  if (points.length < 2) return points;
+  const raw: L[] = [points[0]];
+  for (let i = 1; i < points.length - 1; i++) {
+    const a = points[i - 1], b = points[i], c = points[i + 1];
+    const la = Math.hypot(b.x - a.x, b.y - a.y) || 1, lc = Math.hypot(c.x - b.x, c.y - b.y) || 1, r = Math.min(corner, la / 2, lc / 2);
+    const p1 = { x: b.x + ((a.x - b.x) / la) * r, y: b.y + ((a.y - b.y) / la) * r }, p2 = { x: b.x + ((c.x - b.x) / lc) * r, y: b.y + ((c.y - b.y) / lc) * r };
+    for (let k = 0; k <= 8; k++) { const t = k / 8, u = 1 - t; raw.push({ x: u * u * p1.x + 2 * u * t * b.x + t * t * p2.x, y: u * u * p1.y + 2 * u * t * b.y + t * t * p2.y }); }
+  }
+  raw.push(points[points.length - 1]);
+  const len = [0]; for (let i = 1; i < raw.length; i++) len.push(len[i - 1] + Math.hypot(raw[i].x - raw[i - 1].x, raw[i].y - raw[i - 1].y));
+  const total = len[len.length - 1], out: L[] = []; let j = 0;
+  for (let i = 0; i <= steps; i++) {
+    const d = (i / steps) * total; while (j < len.length - 2 && len[j + 1] < d) j++;
+    const k = (d - len[j]) / Math.max(1e-6, len[j + 1] - len[j]);
+    out.push({ x: raw[j].x + (raw[j + 1].x - raw[j].x) * k, y: raw[j].y + (raw[j + 1].y - raw[j].y) * k });
+  }
+  return out;
+}
+function stitchArcs(path: L[], first: number, last: number): L[] {
+  const raw: L[] = [];
+  for (let i = 0; i < path.length; i++) {
+    const arc = path[i], a = i === 0 ? first : 0, b = i === path.length - 1 ? last : arc.segment.length, inset = Math.min(2.6, (b - a) * .28);
+    if (i === 0) raw.push(arcPoint(arc, a));
+    if (b - a > .1) raw.push(arcPoint(arc, a + inset), arcPoint(arc, b - inset));
+    if (i === path.length - 1) raw.push(arcPoint(arc, b));
+  }
+  const sparse = raw.filter((p, i) => i === 0 || Math.hypot(raw[i - 1].x - p.x, raw[i - 1].y - p.y) > .04);
+  const approx = sparse.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - sparse[i].x, p.y - sparse[i].y), 0);
+  return sampleRoute(sparse, Math.ceil(clampN(approx * 1.35, 40, 1200)), 1.9);
+}
+function directedPath(net: L, start: L, goal: L): L[] | undefined {
+  if (start === goal) return [start];
+  const target = nodeKeyOf(goal.from), first = nodeKeyOf(start.to), cost = new Map<string, number>([[first, 0]]), cameFrom = new Map<string, L>(), open = new Set([first]);
+  while (open.size) {
+    let candidate = '', best = Infinity;
+    open.forEach((p) => { const c = cost.get(p)!; if (c < best) { best = c; candidate = p; } });
+    if (candidate === target) {
+      const path = [goal];
+      for (let u = target; u !== first;) { const arc = cameFrom.get(u)!; path.push(arc); u = nodeKeyOf(arc.from); }
+      return [start, ...path.reverse()];
+    }
+    open.delete(candidate);
+    for (const arc of net.exits.get(candidate) || []) {
+      if (nodeKeyOf(arc.to) === nodeKeyOf(start.from) && candidate === first) continue;
+      const next = nodeKeyOf(arc.to), after = best + arc.segment.length + (arc.segment.shared ? 2 : 0);
+      if (after >= (cost.has(next) ? cost.get(next)! : Infinity)) continue;
+      cost.set(next, after); cameFrom.set(next, arc); open.add(next);
+    }
+  }
+  return undefined;
+}
+/** La strada fra due punti, percorsa nel verso giusto: i punti del gioco (campioni a passo costante), o null se non c'è. */
+function roadDirections(net: L, from: L, to: L): L[] | null {
+  const starts = closestArcs(net, from).filter((x: L) => x.distance < 10).slice(0, 4), ends = closestArcs(net, to).filter((x: L) => x.distance < 12).slice(0, 5);
+  let trip: L = null;
+  for (const s of starts) for (const e of ends) {
+    if (s.arc === e.arc && s.d >= e.d) continue;
+    const path = directedPath(net, s.arc, e.arc); if (!path) continue;
+    const points = stitchArcs(path, s.d, e.d), length = points.slice(1).reduce((n: number, p: L, i: number) => n + Math.hypot(p.x - points[i].x, p.y - points[i].y), 0);
+    if (points.length > 1 && (!trip || length < trip.length)) trip = { points, length };
+  }
+  return trip ? trip.points : null;
+}
+/** Come scripts/figma/map-data.ts: un punto ogni `stride` campioni (l'avanzamento resta proporzionale a quello del gioco). */
+function thinRoute(path: L[]): L[] {
+  const stride = Math.max(1, Math.ceil((path.length - 1) / 160)), thin: L[] = [];
+  for (let i = 0; i < path.length - 1; i += stride) thin.push({ x: r1(path[i].x), y: r1(path[i].y) });
+  const tail = path[path.length - 1]; thin.push({ x: r1(tail.x), y: r1(tail.y) });
+  return thin;
+}
+const poseOnRoute = (s: L[], p: number, lateral: number) => {
+  const f = clampN(p, 0, 1) * (s.length - 1), i = Math.min(s.length - 2, Math.floor(f)), k = f - i, a = s[i], b = s[i + 1], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
+  return { x: a.x + dx * k + (-dy / l) * lateral, y: a.y + dy * k + (dx / l) * lateral };
+};
+// —— fine strade ——
+
 // —— Pannello ——
 const PANEL_WIDTH = 340, SITE = 'https://xmas26.zatteo.workers.dev';
 let last: L = null;
@@ -355,6 +470,135 @@ async function landed(pack: L) {
 }
 // Se il pannello era stato chiuso durante un invio, si riprende ad aspettarne l'esito.
 readPackage().then((p: L) => { if (p && p.id) figma.ui.postMessage({ type: 'waiting', id: p.id, site: SITE }); }).catch(() => { /* nessun invio in corso */ });
+
+// —— Dal repo del gioco (pubblico, senza credenziali) ——
+// Il sito scrive i contenuti sul ramo di wrangler.jsonc (GITHUB_BRANCH); se non c'è più, si legge main.
+const REPO = 'zatteogit/xmas26';
+const REPO_BRANCHES = ['claude/friendly-fermat-1u5iy8', 'main'];
+async function getJson(url: string): Promise<L> { const r = await fetch(url); if (!r.ok) throw new Error(`${r.status} su ${url}`); return r.json(); }
+/** L'ultima versione del repo: ramo e commit (con il commit i file non arrivano da una copia vecchia). */
+async function repoHead(): Promise<L> {
+  let last = '';
+  for (const branch of REPO_BRANCHES) { try { const c = await getJson(`https://api.github.com/repos/${REPO}/commits/${encodeURIComponent(branch)}`); return { branch, sha: c.sha }; } catch (e) { last = e instanceof Error ? e.message : String(e); } }
+  throw new Error(`Non raggiungo GitHub (${last}). Serve la rete: il resto del plugin funziona lo stesso.`);
+}
+const rawUrl = (sha: string, path: string) => `https://raw.githubusercontent.com/${REPO}/${sha}/${path}`;
+
+// —— Strade: dal repo, tenute sul computer di chi usa il plugin ——
+let NET: L = null;
+async function roads(): Promise<L> {
+  if (NET) return NET;
+  let saved: L = null; try { saved = await figma.clientStorage.getAsync('strade-eur-v1'); } catch { saved = null; }
+  if (!saved) {
+    const head = await repoHead(), geo = await getJson(rawUrl(head.sha, 'assets/sorgenti-gioco/eur-vettoriale.json'));
+    let city: L = {}; try { city = await getJson(rawUrl(head.sha, 'content/cities/eur.json')); } catch { city = {}; }
+    saved = { roads: geo.roads, widths: Object.assign({}, ROAD_WIDTHS, city.roads || {}) };
+    try { await figma.clientStorage.setAsync('strade-eur-v1', saved); } catch { /* spazio finito: si riscarica la prossima volta */ }
+  }
+  NET = roadNet(saved.roads, saved.widths);
+  return NET;
+}
+/**
+ * Ridisegna il «tracciato» dei percorsi la cui partenza o il cui arrivo sono stati spostati: è la strada che il gioco guiderà.
+ * Crediti e sfide restano allo stesso avanzamento e dallo stesso lato, come nel gioco. Torna quanti percorsi ha ridisegnato.
+ */
+async function redrawRoutes(log: string[]): Promise<number> {
+  let n = 0;
+  for (const { frame, base } of await mapsWithBase()) {
+    const city = cityOf(frame);
+    if (city !== 'eur') continue; // le strade vere ci sono solo per l'EUR
+    for (const r of frame.children.filter((x: L) => x.name.startsWith('percorso:'))) {
+      const id = r.name.slice(9), track = r.findOne((x: L) => x.name === 'tracciato' && x.type === 'VECTOR'), s = r.findOne((x: L) => x.name === 'partenza'), e = r.findOne((x: L) => x.name === 'arrivo');
+      if (!track || !s || !e) continue;
+      const start = mapCentre(frame, s), end = mapCentre(frame, e);
+      let ref: L = null; try { ref = JSON.parse(track.getSharedPluginData('gigigta', 'ends') || 'null'); } catch { ref = null; }
+      ref = ref || (base[city] && base[city].routes[id]) || {};
+      if (ref.start && ref.end && !moved(start, ref.start) && !moved(end, ref.end)) continue;
+      const points = roadDirections(await roads(), start, end);
+      if (!points) { log.push(`⚠ ${id}: partenza o arrivo troppo lontani da una strada (avvicinali al bordo di una via)`); continue; }
+      const old = mapLine(frame, track), marks = r.findAll((x: L) => x.name.startsWith('credito:') || x.name.startsWith('incontro:')).map((m: L) => { const a = alongPath(mapCentre(frame, m), old); return { m, at: a.at, lat: a.lat }; });
+      const thin = thinRoute(points), o = r.absoluteTransform, fo = frame.absoluteTransform, ox = o[0][2] - fo[0][2], oy = o[1][2] - fo[1][2];
+      track.relativeTransform = [[1, 0, 0], [0, 1, 0]];
+      track.vectorPaths = [{ windingRule: 'NONE', data: thin.map((p: L, k: number) => `${k ? 'L' : 'M'} ${r1(p.x - ox)} ${r1(p.y - oy)}`).join(' ') }];
+      for (const { m, at, lat } of marks) { const p = poseOnRoute(thin, at, lat), c = mapCentre(frame, m); m.x += p.x - c.x; m.y += p.y - c.y; }
+      track.setSharedPluginData('gigigta', 'ends', JSON.stringify({ start, end }));
+      n++; log.push(`Strada ricalcolata: ${id}`);
+    }
+  }
+  return n;
+}
+/** Mentre il pannello è aperto: appena si lascia una partenza o un arrivo, la strada si ridisegna. */
+let watched: L = null, redrawTimer: L = 0;
+const isEnd = (n: L) => { for (let x = n, i = 0; x && i < 3; x = x.parent, i++) if (x.name === 'partenza' || x.name === 'arrivo') return true; return false; };
+function onPageChange(event: L) {
+  if (!(event.nodeChanges || []).some((c: L) => c.node && !c.node.removed && isEnd(c.node))) return;
+  clearTimeout(redrawTimer);
+  redrawTimer = setTimeout(async () => {
+    const log: string[] = [];
+    try { if (await redrawRoutes(log)) figma.ui.postMessage({ type: 'info', text: log.join(' · ') }); else if (log.length) figma.ui.postMessage({ type: 'info', text: log.join(' · ') }); }
+    catch (e) { figma.ui.postMessage({ type: 'info', text: 'Strada non ricalcolata: ' + (e instanceof Error ? e.message : String(e)) }); }
+  }, 600);
+}
+function watchPage() {
+  try { if (watched) watched.off('nodechange', onPageChange); } catch { /* pagina chiusa */ }
+  watched = figma.currentPage;
+  try { (watched as L).on('nodechange', onPageChange); } catch { watched = null; }
+}
+watchPage();
+figma.on('currentpagechange', watchPage);
+
+// —— Novità dal gioco → Figma ——
+// Quando un testo cambia nel gioco (dallo Studio o da un agente), qui resta quello vecchio: questo lo riporta nelle tavole.
+// Tocca solo i campi che in Figma nessuno ha cambiato dopo l'ultimo allineamento; gli altri li elenca (li decide chi lavora).
+const NAMED: L = { routes: ['character'] }; // = NAMED_REFS di src/figma/contentMap.ts: in Figma il nome del personaggio
+async function gameContent(): Promise<L> {
+  const head = await repoHead(), tree = await getJson(`https://api.github.com/repos/${REPO}/git/trees/${head.sha}?recursive=1`);
+  const files = tree.tree.filter((t: L) => t.type === 'blob' && /^content\/.+\.json$/.test(t.path)).map((t: L) => t.path), bag: L = { game: null };
+  for (let i = 0; i < files.length; i += 12) await Promise.all(files.slice(i, i + 12).map(async (path: string) => {
+    const d = await getJson(rawUrl(head.sha, path)), parts = path.split('/');
+    if (parts.length === 2) { if (parts[1] === 'game.json') bag.game = d; } else (bag[parts[1]] = bag[parts[1]] || {})[d.id] = d;
+  }));
+  return { bag, head };
+}
+/** Il valore di un campo nel gioco come si scrive in Figma (sì/no, ∅ per vuoto, a capo veri), o undefined. */
+function gameValue(bag: L, pointer: string): string | undefined {
+  const m = /^@([a-z]+)(?:\/([^#]+))?#(.+)$/.exec(pointer); if (!m) return undefined;
+  const doc = m[1] === 'game' ? bag.game : (bag[m[1]] || {})[m[2]], path = m[3].split('.');
+  let v: L = doc; for (const k of path) v = v == null ? undefined : v[/^\d+$/.test(k) ? Number(k) : k];
+  if (v === undefined || v === null || typeof v === 'object') return undefined;
+  if ((NAMED[m[1]] || []).includes(path[path.length - 1]) && bag.characters && bag.characters[v]) return bag.characters[v].name || v;
+  return typeof v === 'boolean' ? (v ? 'sì' : 'no') : v === '' ? '∅' : String(v);
+}
+async function pullFromGame(): Promise<{ log: string[]; updated: number }> {
+  const log: string[] = [], { bag, head } = await gameContent(), pages = await gamePages(), found = hidden(pages, CONTENT_BASE);
+  if (!found) throw new Error('Manca il livello «impronte (non toccare)»');
+  const tokens = new Set<string>(found.node.characters.split(' ')), texts = flat(pages, fieldsOf).filter((t: L) => t.type === 'TEXT');
+  const conflicts: string[] = [], missing: string[] = [], col = (await figma.variables.getLocalVariableCollectionsAsync()).find((c: L) => c.name === 'Testi del gioco');
+  let updated = 0;
+  for (const t of texts) {
+    if (nowName(t) !== t.name) continue; // voce spostata e non ancora inviata: prima si invia
+    const now = gameValue(bag, t.name), was = t.characters;
+    if (now === undefined) { missing.push(t.name); continue; }
+    if (was === now) { tokens.add(fingerprint(t.name, now)); continue; }
+    if (!tokens.has(fingerprint(t.name, was))) { conflicts.push(`${t.name.replace(/^@/, '')}: in Figma «${was.slice(0, 40)}», nel gioco «${now.slice(0, 40)}»`); continue; }
+    try {
+      for (const seg of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(seg.fontName);
+      const bound = t.boundVariables && t.boundVariables.characters;
+      if (bound && col) { const v = await figma.variables.getVariableByIdAsync(bound.id); if (v) v.setValueForMode(col.modes[0].modeId, now); else t.characters = now; }
+      else t.characters = now;
+      tokens.delete(fingerprint(t.name, was)); tokens.add(fingerprint(t.name, now)); updated++;
+      if (updated <= 12) log.push(`   ${t.name.replace(/^@/, '')} → ${now.replace(/\n/g, ' ↵ ').slice(0, 60)}`);
+    } catch (e) { conflicts.push(`${t.name.replace(/^@/, '')}: non riesco a scriverlo (${e instanceof Error ? e.message : String(e)})`); }
+  }
+  // i testi legati alla stessa variabile si sono aggiornati insieme: anche la loro impronta
+  for (const t of texts) { const now = gameValue(bag, t.name); if (now !== undefined && t.characters === now) tokens.add(fingerprint(t.name, now)); }
+  await hiddenText(found.page, CONTENT_BASE, Array.from(tokens).join(' '));
+  log.unshift(`Dal gioco (${head.branch} · ${head.sha.slice(0, 7)}): ${updated ? `${updated} ${updated === 1 ? 'testo aggiornato' : 'testi aggiornati'}` : 'Figma era già allineato'}`);
+  if (updated > 12) log.push(`   … e altri ${updated - 12}`);
+  if (conflicts.length) { log.push(`Cambiati sia qui sia nel gioco (lasciati come sono in Figma: decidi tu, poi invia): ${conflicts.length}`); log.push(...conflicts.slice(0, 10).map((c) => '   ' + c)); }
+  if (missing.length) log.push(`${missing.length} campi di Figma non ci sono più nel gioco (voci tolte o rinominate): chiedi a un agente di sistemare le tavole`);
+  return { log, updated };
+}
 
 // —— Font del gioco ——
 // Sulle tavole valgono i font del gioco: Pricedown per i titoli, GTA Art Deco per il resto. Sono font installati sul computer
@@ -425,10 +669,19 @@ figma.ui.onmessage = async (message: L) => {
       figma.ui.postMessage({ type: 'note', text: r.texts || r.styles || r.vars ? `Font del gioco su ${r.texts} testi, ${r.styles} stili e ${r.vars} variabili (${r.title} · ${r.body})${r.skipped ? ` · ${r.skipped} lasciati com'erano (dentro istanze o con font non installati)` : ''}${r.missing.length ? ` · font mancanti su questo computer: ${r.missing.join(', ')}` : ''}${r.problems.length ? ` · variabili non cambiate: ${r.problems.join(', ')}` : ''}` : 'Già tutto nei font del gioco' });
       return;
     }
+    if (message.type === 'pull') {
+      figma.ui.postMessage({ type: 'busy', text: 'Leggo il gioco…' });
+      const r = await pullFromGame();
+      figma.ui.postMessage({ type: 'pulled', log: r.log, text: r.updated ? `${r.updated} ${r.updated === 1 ? 'testo aggiornato' : 'testi aggiornati'} dal gioco` : 'Figma è allineato al gioco' });
+      return;
+    }
     if (message.type === 'resize') { figma.ui.resize(PANEL_WIDTH, Math.max(160, Math.min(720, Math.round(message.height)))); return; }
     if (message.type === 'scan' || message.type === 'send') {
       figma.ui.postMessage({ type: 'busy', text: 'Leggo il file…' });
+      const pre: string[] = [];
+      try { await redrawRoutes(pre); } catch (e) { pre.push(`⚠ Strade non ricalcolate (${e instanceof Error ? e.message : String(e)}): nel gioco la strada si calcola comunque`); }
       const { dump, log } = await scan({ content: true, scenes: true, motions: true });
+      log.unshift(...pre);
       const count = countOf(dump), blocked = log.some((l: string) => l.startsWith('✗'));
       last = dump;
       figma.ui.postMessage({ type: 'scanned', log, count, blocked, json: JSON.stringify(dump) });

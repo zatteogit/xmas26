@@ -26,7 +26,8 @@
       <div id="box">
         <p>Controlla che cosa è cambiato in questo file rispetto al gioco (testi, voci degli elenchi, colori del tema, posizioni nelle scene, tempi dei filmati) e invialo: si apre una pagina del sito che lo scrive nel gioco.</p>
         <p style="margin-top:6px">Battute, risposte, domande, voci di negozio: ognuna è un gruppo. Trascinalo per cambiare l’ordine, duplicalo (⌘D) o cancellalo: l’ordine in Figma è l’ordine nel gioco.</p>
-        <div id="fontsrow" style="margin-top:10px"><fig-button id="fonts" variant="secondary">Applica i font del gioco</fig-button></div>
+        <p style="margin-top:6px">Mappa: con questo pannello aperto, quando lasci una partenza o un arrivo la strada si ridisegna da sola (serve la rete la prima volta).</p>
+        <div id="fontsrow" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px"><fig-button id="pull" variant="secondary">Prendi le novità dal gioco</fig-button><fig-button id="fonts" variant="secondary">Applica i font del gioco</fig-button></div>
         <div id="log"></div>
         <div id="wait" hidden>
           <p>Aspetto la conferma dal sito… <a id="open" target="_blank" rel="noopener">Riapri la pagina di invio</a></p>
@@ -81,6 +82,7 @@
     $('scan').addEventListener('click', () => { able('send', false); post({ type: 'scan' }); });
     $('send').addEventListener('click', () => { if (!$('send').hasAttribute('disabled')) { able('send', false); post({ type: 'send' }); } });
     $('fonts').addEventListener('click', () => post({ type: 'fonts' }));
+    $('pull').addEventListener('click', () => post({ type: 'pull' }));
     $('leave').addEventListener('click', () => post({ type: 'leave' }));
     $('copy').addEventListener('click', () => { $('status').textContent = copyText($('copy').dataset.json || '') ? 'Pacchetto copiato' : 'Copia non riuscita'; });
     $('confirm').addEventListener('click', () => post({ type: 'code', code: $('code').value }));
@@ -112,6 +114,8 @@
       if (m.type === 'note') { $('status').textContent = m.text; able('send', false); $('more').hidden = true; }
       if (m.type === 'left') { $('more').hidden = true; able('send', false); $('status').textContent = 'Lasciato nella pagina «Inizia qui»'; }
       if (m.type === 'error') $('status').textContent = 'Errore: ' + m.text;
+      if (m.type === 'info') $('status').textContent = m.text;
+      if (m.type === 'pulled') { $('log').textContent = m.log.join('\n'); $('status').textContent = m.text; $('more').hidden = true; able('send', false); }
     };
   </script>
 </body>
