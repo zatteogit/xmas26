@@ -106,5 +106,6 @@
     }
   ],
   "keeperPose": "braccia-incrociate",
-  "sign": "Elaborazioni dal 1957"
+  "sign": "Elaborazioni dal 1957",
+  "exitLabel": "Inizia a correre"
 }

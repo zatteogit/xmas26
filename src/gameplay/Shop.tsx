@@ -36,6 +36,8 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
   const garage = shop.kind === 'garage', boutique = shop.kind === 'boutique';
   const [bought, setBought] = useState<Record<string, number>>({});
   const [said, setSaid] = useState(shop.greeting);
+  const [welcome, setWelcome] = useState(!!(shop.welcomeTitle || shop.welcomeText));
+  const enter = () => { if (!welcome) return; setWelcome(false); sfx('click'); };
   const [stamp, setStamp] = useState<{ id: string; n: number }>();
   const tx = useRef(0), turn = useRef(0);
   const say = (lines: string[], fallback?: string) => { const l = lines.length ? lines[turn.current++ % lines.length] : fallback; if (l) setSaid(l); };
@@ -96,16 +98,19 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
   const hop = (d: number) => { if (groups.length < 2) return; sfx('click'); setTab(groups[(groups.indexOf(tab) + d + groups.length) % groups.length]); };
 
   const t = useClock(paused, 'shop');
+  useAfter(t, node.targetDurationSec * 150, auto, () => setWelcome(false));
   useAfter(t, node.targetDurationSec * 400, auto, () => { const e = shop.entries.find((x) => missing.includes(x.item)) ?? shop.entries.find((x) => unlocked(project, game, x) && priceOf(project, game, shop, x) <= game.credits && x.stock > 0); if (e) { setTab(groupOf(project.items[e.item])); setCursor(e.item); buy(e.item); } });
   useAfter(t, node.targetDurationSec * 1000, auto, () => { if (missing.length) runner.apply(`must:${tx.current++}`, missing.flatMap((id): Effect[] => [{type:'addItem',item:id}, ...(project.items[id]?.slot ? [put(project.items[id])] : [])])); complete(); });
   usePad((b, down) => {
     if (!down) return;
+    if (welcome) { if (b === 'a' || b === 'b') { enter(); return true; } return; }
     if (b === 'up') move(boutique ? -COLS : -1); else if (b === 'down') move(boutique ? COLS : 1); else if (b === 'lb' || (b === 'left' && !boutique)) hop(-1); else if (b === 'rb' || (b === 'right' && !boutique)) hop(1);
     else if (b === 'left') move(-1); else if (b === 'right') move(1);
     else if (b === 'a') act(cursor); else if (b === 'x') cursor && sell(cursor); else if (b === 'b') leave(); else return;
     return true;
   });
   useKey((e) => {
+    if (welcome) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); enter(); } return; }
     if (e.key === 'ArrowUp') move(boutique ? -COLS : -1); else if (e.key === 'ArrowDown') move(boutique ? COLS : 1); else if (e.key === 'ArrowLeft') boutique ? move(-1) : hop(-1); else if (e.key === 'ArrowRight') boutique ? move(1) : hop(1);
     else if (e.key === 'Tab' && boutique) hop(e.shiftKey ? -1 : 1);
     else if (e.key === 'Enter' || e.key === ' ') act(cursor); else if (e.key.toLowerCase() === 'x') cursor && sell(cursor); else if (e.key === 'Escape') leave(); else return;
@@ -203,7 +208,18 @@ export function Shop({ project, node, runner, complete, auto, paused }: ModulePr
           { pad: 'x', kbd: T.keySell, label: eyed?.canSell ? fill(T.sellFor, { testo: T.sell, n: eyed.resale }) : '' },
           { pad: 'lb', kbd: boutique ? K.tab : K.leftRight, label: groups.length > 1 ? T.aisle : '' },
         ]} />
-        <button className={`store-exit ${missing.length ? 'held' : ''}`} onClick={leave} data-testid="shop-exit"><Glyph pad="b" kbd={K.esc} />{T.exit}</button>
+        <button className={`store-exit ${shop.exitLabel ? 'go' : ''} ${missing.length ? 'held' : ''}`} onClick={leave} data-testid="shop-exit"><Glyph pad="b" kbd={K.esc} />{shop.exitLabel || T.exit}</button>
+        {welcome && (
+          <div className="store-welcome" data-testid="shop-welcome" onClick={enter}>
+            {keeperArt && <img className="welcome-keeper" src={keeperArt} alt="" />}
+            <div className="welcome-copy">
+              {shop.sign && <small>{shop.sign}</small>}
+              {shop.welcomeTitle && <h2>{shop.welcomeTitle}</h2>}
+              {shop.welcomeText && <p>{shop.welcomeText}</p>}
+              <button className="welcome-go" onClick={(ev) => { ev.stopPropagation(); enter(); }} data-testid="shop-enter"><Glyph pad="a" kbd={K.enter} />{T.enter}</button>
+            </div>
+          </div>
+        )}
       </div>
     </Stage>
   );

@@ -2010,7 +2010,7 @@
   "street": {
     "onFoot": true,
     "carjack": true,
-    "walkSpeed": 1,
+    "walkSpeed": 1.6,
     "scooters": 8,
     "buses": 2,
     "doubleParked": 5,
@@ -2085,5 +2085,12 @@
         "Parcheggiato in doppia fila. Come tutti."
       ]
     }
+  },
+  "police": {
+    "wantedStars": 1,
+    "starDecaySec": 14,
+    "pursuitKmh": 60,
+    "pursuitBoost": 1.85,
+    "dispatchSec": 2
   }
 }

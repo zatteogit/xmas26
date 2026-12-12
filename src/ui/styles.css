@@ -518,12 +518,12 @@ body.pad .fitbox [data-pad="focus"] button:focus, .fitbox [data-pad="focus"] but
 /* ---------- Gran premio ---------- */
 .race { position: absolute; inset: 0; background: #3f7d4f; overflow: hidden; } .race.night { background: radial-gradient(ellipse at 50% 40%, #1c2750, #070a18 80%); }
 .race .circuit { position: absolute; inset: 0; width: 100%; height: 100%; }
+.race .circuit.cars { pointer-events: none; }
 .race .kerb { fill: none; stroke: #fff; stroke-width: 196; stroke-linejoin: round; } .race .kerb.alt { stroke: #e2273a; stroke-dasharray: 44 44; }
 .race .road { fill: none; stroke: #3a3d4c; stroke-width: 168; stroke-linejoin: round; } .race.night .road { stroke: #20243a; }
 .race .wet { fill: none; stroke: #8fb4ff; stroke-width: 150; stroke-linejoin: round; opacity: 0; } .race.night .wet { opacity: .07; }
 .race .mid { fill: none; stroke: #fff; stroke-width: 5; stroke-dasharray: 26 34; opacity: .55; }
-.race .lamp { mix-blend-mode: screen; } .race .beam { mix-blend-mode: screen; } .race .flame { fill: #ffb020; filter: url(#glow); }
-.race .racer.me rect, .race .racer.me image { filter: drop-shadow(0 0 10px #fff); }
+.race .lamp { mix-blend-mode: screen; } .race .flame { fill: #ffb020; opacity: .9; }
 .race .plate text { fill: #0b0b12; font: 800 28px var(--f-heading); text-anchor: middle; text-transform: uppercase; } .race .plate rect { stroke: #0b0b12; stroke-width: 4; }
 .race .gate rect { fill: var(--c-accent2); stroke: #0b0b12; stroke-width: 5; } .race .gate text { fill: #0b0b12; font: 800 30px var(--f-heading); text-anchor: middle; text-transform: uppercase; } .race .gate.done { opacity: .3; } .race .gate.kind-pit rect { fill: #4da3ff; } .race .gate.kind-domanda rect { fill: #3ddc97; }
 .race-hud { position: absolute; inset: 0; pointer-events: none; }
@@ -639,7 +639,6 @@ body.pad .fitbox [data-pad="focus"] button:focus, .fitbox [data-pad="focus"] but
 .race.night .wet { stroke: #8e9bcd; opacity: .14; }
 .race .lamp-reflection { mix-blend-mode: screen; opacity: .48; }
 .race .beam { opacity: .9; }
-.race .racer.me image { filter: drop-shadow(0 1px 5px #ffe2a685); }
 .race-speed-guide { display: grid; gap: 6px; width: 250px; }
 .race-speed-guide small { font: 800 24px var(--f-heading); }
 .race-speed-meter { height: 15px; position: relative; border-radius: 999px; background: #ffffff2b; }
@@ -880,3 +879,18 @@ body.pad .fitbox [data-pad="focus"] button:focus, .fitbox [data-pad="focus"] but
 .stage.vn.shot-campo-lungo .actor.right { left: var(--mark-x, 70%); }
 .stage.vn.shot-campo-lungo .actor::before { content: ''; position: absolute; left: 50%; bottom: -3%; width: calc(var(--mark-h, 640px) * .46); height: calc(var(--mark-h, 640px) * .07); translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, #000a, #0005 55%, transparent); filter: blur(3px); }
 .stage-world .mark { opacity: .55; outline: 4px dashed var(--c-accent2); outline-offset: -2px; cursor: move; }
+
+/* ---------- Negozio: uscita in evidenza e benvenuto ---------- */
+.store-exit.go { right: 60px; bottom: 18px; padding: 12px 34px 12px 14px; gap: 14px; background: var(--c-accent); color: #fff; font-size: 36px; transform: skewX(-8deg); box-shadow: 8px 8px 0 #0008; animation: storeGo 1.6s ease-in-out infinite; }
+.store-exit.go:hover { background: var(--c-accent2); color: var(--c-bg); }
+.store-exit.go.held { opacity: 1; animation: none; filter: saturate(.4); }
+@keyframes storeGo { 50% { transform: skewX(-8deg) scale(1.05); } }
+.store-welcome { position: absolute; inset: 0; z-index: 30; display: grid; grid-template-columns: 46% 1fr; align-items: end; background: radial-gradient(ellipse 60% 80% at 24% 70%, color-mix(in srgb, var(--c-accent) 38%, var(--c-bg)) 0, var(--c-bg) 70%); backdrop-filter: blur(6px); cursor: pointer; animation: fadeWelcome .35s both; }
+.store-welcome .welcome-keeper { justify-self: center; height: 96%; max-width: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 24px 30px #000a); animation: slamL .45s both; }
+.store-welcome .welcome-copy { align-self: center; display: grid; justify-items: start; gap: 22px; padding-right: 110px; }
+.store-welcome small { font: 800 32px var(--f-heading); letter-spacing: 4px; text-transform: uppercase; color: var(--c-accent2); }
+.store-welcome h2 { margin: 0; font: 400 104px/1 var(--f-display); color: var(--c-text); text-shadow: 6px 6px 0 #000; }
+.store-welcome p { margin: 0; max-width: 820px; font: 600 42px/1.25 var(--f-body); color: var(--c-text); }
+.store-welcome .welcome-go { margin-top: 18px; display: flex; align-items: center; gap: 14px; padding: 12px 34px 12px 14px; border: 0; background: var(--c-accent); color: #fff; font: 800 38px var(--f-heading); text-transform: uppercase; transform: skewX(-8deg); box-shadow: 8px 8px 0 #0008; cursor: pointer; }
+@keyframes fadeWelcome { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .store-exit.go, .store-welcome, .store-welcome .welcome-keeper { animation: none; } }

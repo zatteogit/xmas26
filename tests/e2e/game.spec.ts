@@ -362,6 +362,11 @@ test('Daniele: sul ring a mani ferme si perde senza bloccarsi; in bici per strad
 test('Boutique: i cappelli si prendono e si tolgono indipendentemente dagli outfit', async ({ page }) => {
   const problems = watch(page);
   await page.goto('/?mode=play&from=design-boutique'); await expect(page.getByTestId('shop')).toBeVisible();
+  // Prima il benvenuto di Pierpaolo (testo nei contenuti); Invio entra senza comprare nulla.
+  await expect(page.getByTestId('shop-welcome')).toContainText('Benvenuto Gigi');
+  await page.keyboard.press('Enter'); await expect(page.getByTestId('shop-welcome')).toBeHidden();
+  expect((await game(page)).wear.Testa).toBeUndefined();
+  await expect(page.getByTestId('shop-exit')).toContainText('Vai al ring');
   await page.keyboard.press('Escape');
   expect(await node(page)).toBe('design-boutique'); // la porta resta chiusa
   await expect(page.getByTestId('shop-line')).toContainText('cappello');

@@ -205,5 +205,8 @@
       "Indossato. Ferma così, faccio la story.",
       "Outfit approvato."
     ]
-  }
+  },
+  "welcomeTitle": "Benvenuto Gigi",
+  "welcomeText": "alla boutique dello stile Postale.",
+  "exitLabel": "Vai al ring"
 }
