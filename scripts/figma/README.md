@@ -181,13 +181,27 @@ Il sorgente del plugin è in `tools/figma-plugin/` (`code.ts`, `ui.html`): si pu
 
 Nella raccolta «Tema · default» ci sono tre variabili di testo: `fonts/display`, `fonts/heading`, `fonts/body`. Vi sono agganciati 695 livelli delle schermate catturate e gli stili «Gioco/…»: cambiando il valore («Pricedown» per display, «GTAArtDeco» per titoli ed etichette: sono i file della cartella `font/`) cambia tutto. Il connettore non ha quei caratteri: li applica il pulsante «Applica i font del gioco» del plugin, dal computer che li ha installati (variabili, stili e tutti i testi delle pagine del gioco). Dopo, gli agenti da remoto non possono più modificare quei testi: le modifiche si fanno in Figma o rigenerando le tavole. Non rientrano nel gioco: i caratteri del gioco stanno in `content/themes/default.json`. Il plugin lo fa anche da solo ogni volta che si apre (sul computer con i font): i testi nuovi scritti da un agente nascono in Inter e alla prima apertura passano ai font del gioco. Nel gioco anche `fonts.body` è GTAArtDeco: niente più font di sistema.
 
+### Stili di testo (scala «Gioco/…»)
+
+Ogni testo delle pagine del gioco usa uno stile della scala, in tre ruoli e dimensioni fisse (px a 1920×1080):
+
+| Ruolo | Font | Dimensioni |
+| --- | --- | --- |
+| `Gioco/Display/NN` | Pricedown (`fonts/display`) | 22 · 44 · 52 · 64 · 72 · 92 · 110 · 130 · 160 · 220 |
+| `Gioco/Forte/NN` | GTA Art Deco Bold (`fonts/heading`) | 16 · 18 · 22 · 24 · 26 · 28 · 30 · 34 · 36 · 40 · 52 · 64 · 72 · 88 |
+| `Gioco/Testo/NN` | GTA Art Deco Regular (`fonts/body`) | 11 · 13 · 15 · 18 · 20 · 24 · 28 · 30 · 32 · 36 · 40 · 48 · 54 |
+
+`Gioco/Display/72`, `Gioco/Forte/72`, `Gioco/Forte/36`, `Gioco/Testo/36` e `Gioco/Testo/30` hanno anche la dimensione legata alle variabili del tema (`sizes/title`, `sizes/text`, `sizes/small`). Gli stili «Tavole/…» restano per le annotazioni delle tavole.
+
+Come si tiene in ordine: il plugin, sul computer con i font (all'apertura, con «Applica i font del gioco» e prima di ogni invio), mette il font del gioco agli stili e li lega alle variabili `fonts/…`, poi **aggancia ogni testo senza stile allo stile del suo ruolo con la dimensione più vicina** (a pari distanza la più grande). Restano fuori i testi dentro le istanze (si agganciano nel component), le zone «solo riferimento», le memorie nascoste e i testi con più font insieme. Un testo che cambia dimensione per agganciarsi (es. 46 → 44) nelle scene torna nel gioco al prossimo invio, come ogni cambio di corpo. Per cambiare un corpo o un font in tutto il file si cambia lo stile, non i testi. Gli agenti da remoto non hanno Pricedown e GTA Art Deco: creano i testi in Inter (Black = display, Bold = forte, Regular = testo) con una dimensione della scala, e il plugin li aggancia alla prima apertura.
+
 ### Bordino nero (testi e indicatori)
 
 Come nell'HUD dei GTA, testi e indicatori hanno un bordino nero all'esterno. Nel tema: `colors.outline` (colore) e `sizes.outline` (spessore in px, 0 = niente bordino); in Figma sono le variabili `colors/outline` e `sizes/outline`, legate al tratto esterno dei testi e degli indicatori (puntini, barre, manopole) dei componenti «UI / …», e tornano nel gioco col plugin. Nel gioco vale per tutti i testi (`-webkit-text-stroke` con `paint-order: stroke fill`, così il tratto sta fuori dal carattere) e per barre, puntini e pillole della barra in alto (`outline`). I testi scuri su fondo chiaro (pillole gialle, tasti, fumetti bianchi) restano senza: l'elenco in fondo a `src/ui/styles.css` e `src/gameplay/trial/spray.css` è preso dalle regole con colore scuro; una regola nuova con testo scuro va aggiunta lì.
 
 ## Limiti noti
 
-- Pricedown e Avenir Next Condensed non sono disponibili al connettore: gli stili «Gioco/…» sono nati con Inter. Su un computer che ha i font basta cambiarli nello stile, una volta.
+- Pricedown e GTA Art Deco non sono disponibili al connettore: gli stili nuovi della scala nascono in Inter e i testi si agganciano agli stili solo quando il plugin gira sul computer che ha i font.
 - I frame «Motion · …» usano ancora immagini proprie, non istanze: un cambio di posa in una scena non si vede nel suo filmato finché non lo si rigenera.
 - Le cinque tavole dei titoli di apertura sono frame, non istanze: la loro immagine non si cambia con le varianti.
 - La sfocatura del fondale nel prologo non è stata convertita in motion.

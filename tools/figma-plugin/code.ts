@@ -933,7 +933,7 @@ figma.on('selectionchange', () => { if (figma.currentPage.selection.some((s: L) 
   try { const k = await syncInterface(); if (k) log.push(`Interfaccia ricopiata nelle scene: ${k}`); } catch { /* niente */ }
   try { const k = await layoutStoryboards(); if (k) log.push(`Vignette ridisegnate: ${k}`); } catch { /* niente */ }
   // I testi nuovi (scritti da un agente, che non ha i font del gioco) nascono in Inter: all'apertura passano ai font del gioco.
-  try { const r = await applyGameFonts(); if (r.texts || r.styles || r.vars) log.push(`Font del gioco applicati a ${r.texts} testi`); } catch { /* font del gioco non installati su questo computer */ }
+  try { const r = await applyGameFonts(); if (r.texts || r.styles || r.vars) log.push(`Font del gioco applicati a ${r.texts} testi`); if (r.linked) log.push(`Testi agganciati agli stili «Gioco/…»: ${r.linked}${r.resized ? ` (${r.resized} portati alla dimensione della scala)` : ''}`); } catch { /* font del gioco non installati su questo computer */ }
   if (log.length) figma.ui.postMessage({ type: 'info', text: log.join(' · ') });
 })();
 
@@ -1031,7 +1031,15 @@ async function applyGameFonts() {
     const v = await figma.variables.getVariableByIdAsync(id), fam = !v ? '' : v.name === 'fonts/display' ? TITLE.family : /^fonts\/(heading|body)$/.test(v.name) ? BODY.family : '';
     if (v && fam) for (const m of col.modes) if (v.valuesByMode[m.modeId] !== fam) { try { v.setValueForMode(m.modeId, fam); vars++; } catch { problems.push(v.name); } }
   }
-  for (const s of await figma.getLocalTextStylesAsync()) if (wrong(s.fontName)) { s.fontName = target(s.name.replace(/^.*\//, ''), s.fontName, /Display|Titolo tavola/.test(s.name) ? 99 : 0); styles++; }
+  const fontVar: L = {};
+  if (col) for (const id of col.variableIds) { const v = await figma.variables.getVariableByIdAsync(id); if (v && /^fonts\/(display|heading|body)$/.test(v.name)) fontVar[v.name.slice(6)] = v; }
+  for (const s of await figma.getLocalTextStylesAsync()) {
+    // Gli stili della scala dicono quale font del gioco usano (display, heading, body), come i testi dei modelli.
+    const hint = s.getSharedPluginData('gigigta', 'font'), fixedFont = hint === 'display' ? TITLE : hint === 'heading' ? STRONG : hint === 'body' ? BODY : null;
+    if (wrong(s.fontName)) { s.fontName = fixedFont || target(s.name.replace(/^.*\//, ''), s.fontName, /Display|Titolo tavola/.test(s.name) ? 99 : 0); styles++; }
+    // La famiglia segue la variabile del tema «fonts/…»: si cambia lì e cambiano tutti gli stili.
+    if (fixedFont && fontVar[hint] && !(s.boundVariables && s.boundVariables.fontFamily)) { try { s.setBoundVariable('fontFamily', fontVar[hint]); } catch { problems.push(s.name); } }
+  }
   for (const page of pages) {
     for (const t of page.findAllWithCriteria({ types: ['TEXT'] }) as L[]) {
       if (t.name.endsWith('(non toccare)') || insideReference(t)) continue; // memorie nascoste del file, zone di riferimento
@@ -1052,7 +1060,24 @@ async function applyGameFonts() {
       } catch { skipped++; }
     }
   }
-  return { vars, styles, texts, skipped, title: TITLE.family + ' ' + TITLE.style, body: BODY.family, missing: Array.from(failed), problems };
+  // Ogni testo nei font del gioco si aggancia allo stile della scala «Gioco/Display|Forte|Testo/NN» del suo ruolo con la dimensione
+  // più vicina (a pari distanza la più grande): poi si cambia uno stile e cambiano tutti i suoi testi. Restano fuori i testi dentro
+  // le istanze (si agganciano nel component), le zone di riferimento, le memorie nascoste e i testi con più font insieme.
+  const scale = (await figma.getLocalTextStylesAsync()).map((s: L) => { const m = s.name.match(/^Gioco\/(Display|Forte|Testo)\/(\d+)$/); return m ? { s, role: m[1], size: +m[2] } : null; }).filter(Boolean) as L[];
+  const roleOf = (f: L) => (f.family === TITLE.family ? 'Display' : strong(f.style) ? 'Forte' : 'Testo');
+  const nearest = (role: string, size: number) => { let best: L = null; for (const x of scale) if (x.role === role && (!best || Math.abs(x.size - size) < Math.abs(best.size - size) || (Math.abs(x.size - size) === Math.abs(best.size - size) && x.size > best.size))) best = x; return best; };
+  let linked = 0, resized = 0, unlinked = 0;
+  if (scale.length) for (const page of pages) {
+    for (const t of page.findAllWithCriteria({ types: ['TEXT'] }) as L[]) {
+      if (t.textStyleId !== '' || t.name.endsWith('(non toccare)') || insideReference(t) || insideInstance(t)) continue;
+      if (t.fontName === figma.mixed || t.fontSize === figma.mixed) { unlinked++; continue; }
+      if (t.fontName.family !== TITLE.family && t.fontName.family !== BODY.family) continue; // firme, Courier…: restano come sono
+      const x = nearest(roleOf(t.fontName), t.fontSize);
+      if (!x) { unlinked++; continue; }
+      try { if (x.size !== t.fontSize) resized++; await t.setTextStyleIdAsync(x.s.id); linked++; } catch { unlinked++; }
+    }
+  }
+  return { vars, styles, texts, skipped, linked, resized, unlinked, title: TITLE.family + ' ' + TITLE.style, body: BODY.family, missing: Array.from(failed), problems };
 }
 
 figma.ui.onmessage = async (message: L) => {
@@ -1060,7 +1085,7 @@ figma.ui.onmessage = async (message: L) => {
     if (message.type === 'fonts') {
       figma.ui.postMessage({ type: 'busy', text: 'Applico i font del gioco…' });
       const r = await applyGameFonts();
-      figma.ui.postMessage({ type: 'note', text: r.texts || r.styles || r.vars ? `Font del gioco su ${r.texts} testi, ${r.styles} stili e ${r.vars} variabili (${r.title} · ${r.body})${r.skipped ? ` · ${r.skipped} lasciati com'erano (dentro istanze o con font non installati)` : ''}${r.missing.length ? ` · font mancanti su questo computer: ${r.missing.join(', ')}` : ''}${r.problems.length ? ` · variabili non cambiate: ${r.problems.join(', ')}` : ''}` : 'Già tutto nei font del gioco' });
+      figma.ui.postMessage({ type: 'note', text: r.texts || r.styles || r.vars || r.linked ? `Font del gioco su ${r.texts} testi, ${r.styles} stili e ${r.vars} variabili · ${r.linked} testi agganciati agli stili${r.resized ? ` (${r.resized} alla dimensione della scala)` : ''}${r.unlinked ? ` · ${r.unlinked} senza stile (più font nello stesso testo)` : ''} (${r.title} · ${r.body})${r.skipped ? ` · ${r.skipped} lasciati com'erano (dentro istanze o con font non installati)` : ''}${r.missing.length ? ` · font mancanti su questo computer: ${r.missing.join(', ')}` : ''}${r.problems.length ? ` · variabili non cambiate: ${r.problems.join(', ')}` : ''}` : 'Già tutto nei font del gioco' });
       return;
     }
     if (message.type === 'pull') {
