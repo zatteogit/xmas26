@@ -615,7 +615,7 @@ async function syncInterface(): Promise<number> {
   }
   return n;
 }
-const inModel = (n: L) => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) if (x.type === 'FRAME' && x.name.startsWith(UI_MODEL) && x.width === 1920 && x.height === 1080 && isScreen(x)) return true; return false; };
+const inModel = (n: L) => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) if ((x.type === 'FRAME' || x.type === 'COMPONENT') && x.name.startsWith(UI_MODEL) && x.width === 1920 && x.height === 1080 && isScreen(x)) return true; return false; };
 // —— Sequenze a vignette (storyboard): una vignetta per battuta, in un frame in auto-layout ——
 // Il frame delle vignette (dati del plugin: kind = dialogue, config = id della scena di configurazione) tiene le battute in ordine.
 // Ogni vignetta ha un'«anteprima» 1920 × 1080: fondale e personaggi vengono dalla configurazione, chi parla va nel posto del
@@ -830,7 +830,9 @@ async function syncQuizPreviews(onlyCurrent = false): Promise<number> {
     if (!items.length) continue;
     // la selezione sposta solo le anteprime non fisse
     if (!fixed && page === figma.currentPage) for (const s of figma.currentPage.selection) { const g = groupsOf(s).find((x: L) => listName(x.name) === list); if (g) { P.setSharedPluginData('gigigta', 'at', g.id); break; } }
-    const at = P.getSharedPluginData('gigigta', 'at'), item = items.find((f: L) => f.id === at) || (fixed ? null : items[0]);
+    // Schermata dentro la sua voce (la domanda si scrive sulla schermata): vale la voce che la contiene, anche dopo un ⌘D.
+    let own: L = null; for (let x = P.parent; x && x.type !== 'PAGE'; x = x.parent) if (isItem(x) && listName(x.name) === list) { own = x; break; }
+    const at = P.getSharedPluginData('gigigta', 'at'), item = own || items.find((f: L) => f.id === at) || (fixed ? null : items[0]);
     if (!item) continue; // domanda della schermata fissa cancellata: la schermata resta com'è
     const field = (suf: string) => item.findOne((x: L) => x.name === item.name + '.' + suf);
     for (const b of P.findAll((x: L) => !!x.getSharedPluginData('gigigta', 'mirror-box'))) { const show = !!field(b.getSharedPluginData('gigigta', 'mirror-box')); if (b.visible !== show) { b.visible = show; n++; } }
