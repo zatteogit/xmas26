@@ -114,16 +114,20 @@ export function Conversation({ project, layoutId, lines, fallback, counter = tru
   const shot = line.shot ?? cfg.shot, enter = line.enter ?? cfg.enter;
   // Ogni lato mostra chi ha parlato per ultimo da quella parte; chi deve ancora parlare è già in scena.
   const last = (side: Side) => path.map((p) => lines[p]).findLast((l) => l.side === side && l.speaker) ?? lines.find((l) => l.side === side && l.speaker);
-  const poseOf = (l: Line) => (l === line && replying ? option.replyPose ?? l.pose : l.pose);
-  const other = last(line.side === 'left' ? 'right' : 'left');
+  // Chi gioca è sempre in scena: se dall'altro lato non ha ancora parlato nessuno, ascolta da lì. Mentre sceglie prende la posa della scelta.
+  const player = project.game.player, stand: Line | undefined = player && player !== line.speaker ? { ...line, id: '@player', speaker: player, side: line.side === 'left' ? 'right' : 'left', pose: undefined, options: [] } : undefined;
+  const playerPose = choosing ? line.options[cursor]?.pose : replying ? option.pose : undefined;
+  const figure = (side: Side) => last(side) ?? (stand?.side === side ? stand : undefined);
+  const poseOf = (l: Line) => (l === line && replying ? option.replyPose ?? l.pose : l.speaker === player && l !== line && playerPose ? playerPose : l.pose);
+  const other = figure(line.side === 'left' ? 'right' : 'left');
   return (
     <Stage project={project} layoutId={layoutId} className={`closeup vn shot-${shot} speak-${line.side} ${line.fx === 'shock' ? 'shaken' : ''}`}>
       {line.fx !== 'nessuno' && <div key={`fx-${key}`} className={`fx fx-${line.fx}`} style={aura(speaker)} />}
-      {(['left', 'right'] as const).map((side) => { const l = last(side); return l && <Actor key={side} wear={wear} mark={markOf(project, layoutId, side)} project={project} ch={project.characters[l.speaker!]} pose={poseOf(l)} side={side} enter={enter} active={l === line} talking={l === line && !full} emote={l === line && !replying && line.emote !== 'nessuna' ? line.emote : undefined} />; })}
+      {(['left', 'right'] as const).map((side) => { const l = figure(side); return l && <Actor key={side} wear={wear} mark={markOf(project, layoutId, side)} project={project} ch={project.characters[l.speaker!]} pose={poseOf(l)} side={side} enter={enter} active={l === line || (choosing && l.speaker === player)} talking={l === line && !full} emote={l === line && !replying && line.emote !== 'nessuna' ? line.emote : undefined} />; })}
       {shot === 'dettaglio' && <CutIn key={`cut-${key}`} project={project} ch={speaker} pose={poseOf(line)} side={line.side} />}
       {shot === 'confronto' && <div key={`duel-${key}`} className="duel">
         <CutIn project={project} ch={speaker} pose={poseOf(line)} side={line.side} half />
-        {other && <CutIn project={project} ch={project.characters[other.speaker!]} pose={other.pose} side={other.side} half />}
+        {other && <CutIn project={project} ch={project.characters[other.speaker!]} pose={poseOf(other)} side={other.side} half />}
       </div>}
       <div className="vn-dock">
         <button key={`box-${line.side}-${line.tone}`} className={`vn-box ${line.side} tone-${line.tone}`} style={aura(speaker)} onClick={next} data-testid={replying ? 'choice-continue' : 'dialogue-next'}>

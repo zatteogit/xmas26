@@ -172,6 +172,7 @@ export const TONES = ['normale', 'urlo', 'sussurro', 'pensiero'] as const;
 export const DialogueOption = z.object({
   id: Id,
   text: z.string().meta(title('Scelta')),
+  pose: z.string().optional().meta({ title: 'Posa di chi gioca mentre sceglie', widget: 'pose' }),
   reply: z.string().default('').meta(title('Risposta di chi ha chiesto (facoltativa)')),
   replyPose: z.string().optional().meta({ title: 'Posa nella risposta', widget: 'pose' }),
   goto: z.string().optional().meta(title('Poi salta alla battuta (ID; vuoto = la successiva)')),
@@ -385,6 +386,7 @@ export const Choice = z.object({
   options: z.array(z.object({
     id: Id,
     text: z.string().meta(title('Scelta')),
+    pose: z.string().optional().meta({ title: 'Posa di chi gioca mentre sceglie', widget: 'pose' }),
     reply: z.string().default('').meta(title('Reazione')),
     effects: z.array(Effect).default([]).meta(title('Effetti')),
   })).min(2).meta(title('Scelte (l’ID è l’outcome)')),

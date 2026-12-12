@@ -61,9 +61,13 @@ async function scanContent(out: L, log: string[]) {
   const layers = fieldsOf(page).filter(shown), changed = layers.filter((t: L) => !known.has(fingerprint(t.name, valueOf(t))));
   out.count = layers.filter((t: L) => t.type !== 'INSTANCE').length;
   out.texts = changed.filter((t: L) => t.type !== 'INSTANCE').map((t: L) => [nowName(t), valueOf(t)]);
-  // Pose: la variante scelta e il personaggio del component set (se è un altro personaggio il gioco lo rifiuta).
-  out.poses = [];
-  for (const t of changed.filter((x: L) => x.type === 'INSTANCE')) { const m = await t.getMainComponentAsync(), set = m && m.parent && m.parent.type === 'COMPONENT_SET' ? m.parent : null; out.poses.push([nowName(t), valueOf(t), set ? set.description : '']); }
+  // Pose: la variante scelta e il personaggio del component set (in una battuta un altro personaggio vuol dire «parla lui»).
+  // Regia: i component set «Regia / …» (descrizione «regia:…») danno piano, effetto, simbolo, tono, lato della battuta.
+  out.poses = []; out.picks = [];
+  for (const t of changed.filter((x: L) => x.type === 'INSTANCE')) {
+    const m = await t.getMainComponentAsync(), set = m && m.parent && m.parent.type === 'COMPONENT_SET' ? m.parent : null, desc = set ? set.description : '';
+    if (desc.startsWith('regia:')) out.picks.push([nowName(t), valueOf(t)]); else out.poses.push([nowName(t), valueOf(t), desc]);
+  }
   // Voci spostate, duplicate o cancellate: lo stato sta nei livelli, così Annulla funziona.
   out.ops = orderOps(page, lengthsOf(tokens));
   const col = (await figma.variables.getLocalVariableCollectionsAsync()).find((c: L) => c.name === 'Tema · default');
@@ -74,6 +78,8 @@ async function scanContent(out: L, log: string[]) {
   if (out.texts.length > 12) log.push(`   … e altri ${out.texts.length - 12}`);
   if (out.poses.length) log.push(`Pose: ${out.poses.length} ${out.poses.length === 1 ? 'cambiata' : 'cambiate'}`);
   for (const [name, pose] of out.poses) log.push('   ' + name.replace(/^@/, '') + ' → ' + pose);
+  if (out.picks.length) log.push(`Regia: ${out.picks.length} ${out.picks.length === 1 ? 'scelta cambiata' : 'scelte cambiate'}`);
+  for (const [name, v] of out.picks) log.push('   ' + name.replace(/^@/, '') + ' → ' + v);
   if (out.ops.length) log.push(`Elenchi: ${out.ops.length} ${out.ops.length === 1 ? 'cambiato' : 'cambiati'}`);
   for (const o of out.ops) log.push(`   ↕ ${o.pointer.replace(/^@/, '')}: ${describe(o)}`);
 }
@@ -173,7 +179,7 @@ async function scanMotions(out: L, log: string[]) {
   else { log.push(out.motions.length ? `Filmati: ${out.motions.length} con tempi o sottotitoli cambiati` : 'Filmati: nessun tempo cambiato'); for (const m of out.motions) log.push('   ' + m.title); }
 }
 
-const countOf = (d: L): number => (d.texts || []).length + (d.poses || []).length + (d.ops || []).length + (d.scenes || []).length + (d.motions || []).length;
+const countOf = (d: L): number => (d.texts || []).length + (d.poses || []).length + (d.picks || []).length + (d.ops || []).length + (d.scenes || []).length + (d.motions || []).length;
 
 /** Lascia nel file il pacchetto per l'agente e scrive lo stato in chiaro nella pagina «Inizia qui». */
 async function leavePackage(dump: L, who: string, id?: string) {
@@ -198,8 +204,8 @@ async function readPackage(): Promise<L> {
  */
 async function realign(dump: L) {
   const page = await pageNamed('Contenuti del gioco'), base = page ? page.children.find((c: L) => c.name === CONTENT_BASE) : null;
-  if (base && base.type === 'TEXT' && ((dump.texts || []).length || (dump.poses || []).length || (dump.ops || []).length)) {
-    const tokens = base.characters.split(' '), known = new Set(tokens), sent = new Map<string, string>([...(dump.texts || []), ...(dump.poses || []).map((p: L) => [p[0], p[1]])]);
+  if (base && base.type === 'TEXT' && ((dump.texts || []).length || (dump.poses || []).length || (dump.picks || []).length || (dump.ops || []).length)) {
+    const tokens = base.characters.split(' '), known = new Set(tokens), sent = new Map<string, string>([...(dump.texts || []), ...(dump.poses || []).map((p: L) => [p[0], p[1]]), ...(dump.picks || [])]);
     const fields = fieldsOf(page).filter(shown), items = itemsOf(page), next = new Map<L, string>();
     for (const n of [...items.filter(shown), ...fields]) next.set(n, nowName(n));
     const fps: string[] = [], lens = new Map<string, number>();

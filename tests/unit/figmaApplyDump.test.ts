@@ -155,10 +155,45 @@ describe('rientro da Figma: pose e immagini scelte con le varianti', () => {
     expect(bag.shops['analytics-bottega'].keeperPose).toBe(other);
   });
 
-  it('rifiuta un altro personaggio, una posa che non ha e un’immagine su un testo', () => {
+  it('rifiuta un altro personaggio fuori dalle battute, una posa che non ha e un’immagine su un testo', () => {
     const bag = loadBag(), text = bag.layouts['viale-europa'].elements.find((e: any) => e.kind === 'text');
-    const r = applyDump(bag, { poses: [[poses[0][0], 'saluto', 'david'], [poses[0][0], 'inesistente', 'gianni'], ['@dialogues/nessuno#lines.0.pose', 'saluto', 'gianni']], scenes: text ? [{ layout: 'viale-europa', element: text.id, set: { assetId: 'bg.fungo' } }] : [] }, parse);
+    const r = applyDump(bag, { poses: [['@shops/analytics-bottega#keeperPose', 'saluto', 'david'], [poses[0][0], 'inesistente', 'gianni'], ['@dialogues/nessuno#lines.0.pose', 'saluto', 'gianni']], scenes: text ? [{ layout: 'viale-europa', element: text.id, set: { assetId: 'bg.fungo' } }] : [] }, parse);
     expect(r.changes).toEqual([]);
     expect(r.problems).toHaveLength(text ? 4 : 3);
+  });
+});
+
+describe('rientro da Figma: regia delle battute e chi parla', () => {
+  it('le tendine cambiano piano, effetto e lato; «come il gioco» svuota il campo', async () => {
+    const { directionFields } = await import('../../src/figma/direction');
+    const bag = loadBag(), fields = directionFields(bag);
+    expect(fields.find((f) => f.pointer === '@dialogues/analytics-incontro#lines.0.shot')?.label).toBe('campo lungo');
+    const r = applyDump(bag, { picks: [
+      ['@dialogues/analytics-incontro#lines.0.shot', 'come il gioco'],
+      ['@dialogues/analytics-incontro#lines.1.fx', 'velocità'],
+      ['@dialogues/analytics-incontro#lines.1.side', 'sinistra'],
+      ['@dialogues/analytics-incontro#lines.1.tone', 'boh'],
+    ] }, parse);
+    const lines = bag.dialogues['analytics-incontro'].lines;
+    expect('shot' in lines[0]).toBe(false);
+    expect(lines[1].fx).toBe('velocita');
+    expect(lines[1].side).toBe('left');
+    expect(r.problems).toHaveLength(1);
+    expect(() => parse('dialogues', bag.dialogues['analytics-incontro'])).not.toThrow();
+  });
+
+  it('la posa di Gigi per ogni scelta, e chi parla si cambia scambiando il personaggio', () => {
+    const bag = loadBag(), player = bag.game.player, pose = Object.keys(bag.characters[player].poses)[1];
+    expect(poseFields(bag).some((f) => f.pointer === '@dialogues/analytics-incontro#lines.0.options.0.pose' && f.character === player)).toBe(true);
+    const other = Object.keys(bag.characters).find((id) => id !== 'gianni' && Object.keys(bag.characters[id].poses ?? {}).length)!, otherPose = Object.keys(bag.characters[other].poses)[0];
+    const r = applyDump(bag, { poses: [
+      ['@dialogues/analytics-incontro#lines.0.options.0.pose', pose, player],
+      ['@dialogues/analytics-incontro#lines.1.pose', otherPose, other],
+    ] }, parse);
+    expect(r.problems).toEqual([]);
+    const lines = bag.dialogues['analytics-incontro'].lines;
+    expect(lines[0].options[0].pose).toBe(pose);
+    expect(lines[1].speaker).toBe(other);
+    expect(lines[1].pose).toBe(otherPose);
   });
 });

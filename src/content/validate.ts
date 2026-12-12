@@ -92,6 +92,8 @@ export function validateProject(p: Project): Issue[] {
     const f = fileOf('dialogues', d.id); has(f, 'characters', l.speaker, `Battuta «${l.id}»`);
     const ch = p.characters[l.speaker];
     if (ch && l.pose && !ch.poses[l.pose]) warn(f, `Battuta «${l.id}»: ${ch.name} non ha la posa «${l.pose}», verrà usata quella predefinita`);
+    const pc = p.characters[p.game.player ?? ''];
+    for (const o of l.options) if (pc && o.pose && !pc.poses[o.pose]) warn(f, `Battuta «${l.id}», scelta «${o.id}»: ${pc.name} non ha la posa «${o.pose}», verrà usata quella predefinita`);
   }
   for (const q of Object.values(p.quizzes)) {
     const f = fileOf('quizzes', q.id);

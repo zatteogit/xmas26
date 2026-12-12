@@ -15,9 +15,15 @@ export function poseFields(bag: AnyBag): PoseField[] {
   };
   for (const d of sorted('dialogues')) (d.lines ?? []).forEach((l: any, i: number) => {
     add('dialogues', d.id, ['lines', i, 'pose'], l.speaker, l.pose);
-    (l.options ?? []).forEach((o: any, k: number) => { if (o.reply) add('dialogues', d.id, ['lines', i, 'options', k, 'replyPose'], l.speaker, o.replyPose ?? l.pose); });
+    (l.options ?? []).forEach((o: any, k: number) => {
+      if (bag.game?.player && bag.game.player !== l.speaker) add('dialogues', d.id, ['lines', i, 'options', k, 'pose'], bag.game.player, o.pose);
+      if (o.reply) add('dialogues', d.id, ['lines', i, 'options', k, 'replyPose'], l.speaker, o.replyPose ?? l.pose);
+    });
   });
-  for (const c of sorted('choices')) add('choices', c.id, ['pose'], c.speaker, c.pose);
+  for (const c of sorted('choices')) {
+    add('choices', c.id, ['pose'], c.speaker, c.pose);
+    if (bag.game?.player && bag.game.player !== c.speaker) (c.options ?? []).forEach((o: any, k: number) => add('choices', c.id, ['options', k, 'pose'], bag.game.player, o.pose));
+  }
   for (const t of sorted('trials')) {
     add('trials', t.id, ['challengerPose'], t.challenger, t.challengerPose);
     (t.roster ?? []).forEach((r: any, i: number) => add('trials', t.id, ['roster', i, 'pose'], r.character, r.pose ?? (r.character === t.challenger ? t.challengerPose : undefined)));

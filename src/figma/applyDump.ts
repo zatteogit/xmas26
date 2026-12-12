@@ -6,6 +6,7 @@
 import { BREAK, apply, entries, get, figmaText, parsePointer, parseSequence, sequenceText, toHex, type Entry } from './contentMap';
 import { CAMERA, keyTimes, liveClips, motionOf, warp } from './motion';
 import { poseFields } from './poses';
+import { DIRECTION, directionFields, valueOfLabel } from './direction';
 
 /** Il progetto come lo vede il rientro: `game` più una mappa id → documento per ogni collezione. */
 export type Bag = { game: any } & Record<string, Record<string, any>>;
@@ -15,6 +16,8 @@ export type Dump = {
   variables?: Record<string, unknown>;
   /** Pose scelte sulle tavole (variante dell'istanza): puntatore al campo, posa, personaggio del component set. */
   poses?: [string, string, string?][];
+  /** Regia scelta con le tendine (variante dell'istanza «Regia / …»): puntatore al campo, etichetta della variante. */
+  picks?: [string, string][];
   /** Voci aggiunte in fondo a un elenco (copiando la voce `from`) o tolte. `pointer` è l'elenco: «@quizzes/x#questions». */
   ops?: ({ op: 'add'; pointer: string; from: number; to: number } | { op: 'remove'; pointer: string; at: number } | OrderOp)[];
   /** Valori già calcolati per un elemento di una scena (assoluti: riapplicarli non cambia nulla). */
@@ -115,11 +118,31 @@ export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc:
       const f = fields.get(name), p = parsePointer(name);
       if (!f || !p) { problems.push(`${name}: posa che il gioco non conosce (rinominata o rimasta da una versione vecchia)`); continue; }
       const who = bag.characters[f.character];
-      if (character !== undefined && character !== f.character) { problems.push(`${name}: qui c'è ${who.name}; in Figma è stato messo un altro personaggio. Si cambia solo la posa (chi parla lo cambia l’agente)`); continue; }
+      const d = docOf(p.collection, p.id), parent = get(d, f.path.slice(0, -1));
+      // Chi parla in una battuta si cambia scambiando l'istanza con quella di un altro personaggio.
+      if (character !== undefined && character !== f.character) {
+        const swap = bag.characters[character], line = p.collection === 'dialogues' && f.path.length === 3 && f.path[2] === 'pose';
+        if (!line || !swap) { problems.push(`${name}: qui c'è ${who.name}; in Figma è stato messo un altro personaggio. Si cambia chi parla solo nelle battute dei dialoghi`); continue; }
+        if (!swap.poses?.[pose]) { problems.push(`${name}: ${swap.name} non ha la posa «${pose}»`); continue; }
+        parent.speaker = swap.id; parent.pose = pose; note(p.collection, p.id, `${p.path}: parla ${swap.name} (prima ${who.name}), posa «${pose}»`); continue;
+      }
       if (!who.poses?.[pose]) { problems.push(`${name}: ${who.name} non ha la posa «${pose}»`); continue; }
       if (f.pose === pose) continue;
-      const d = docOf(p.collection, p.id), parent = get(d, f.path.slice(0, -1));
       parent[f.path[f.path.length - 1]] = pose; note(p.collection, p.id, `${p.path}: posa «${f.pose}» → «${pose}»`);
+    }
+  }
+  // regia delle battute: le tendine «Regia / …»
+  if (dump.picks?.length) {
+    const fields = new Map(directionFields(bag).map((f) => [f.pointer, f]));
+    for (const [name, label] of dump.picks) {
+      const f = fields.get(name), p = parsePointer(name);
+      if (!f || !p) { problems.push(`${name}: campo di regia che il gioco non conosce (rinominato o rimasto da una versione vecchia)`); continue; }
+      if (f.label === label) continue;
+      const v = valueOfLabel(f.key, label);
+      if (v === undefined) { problems.push(`${name}: «${label}» non è un ${DIRECTION[f.key].prop.toLowerCase()} del gioco`); continue; }
+      const parent = get(docOf(p.collection, p.id), f.path.slice(0, -1));
+      if (v === null) delete parent[f.key]; else parent[f.key] = v;
+      note(p.collection, p.id, `${p.path}: ${DIRECTION[f.key].prop.toLowerCase()} «${f.label}» → «${label}»`);
     }
   }
   // voci tolte: dal fondo, così le posizioni restano valide

@@ -7,7 +7,7 @@ Qui ci sono gli strumenti che li portano su Figma e li riportano indietro. La pa
 
 | Pagina Figma | Che cosa contiene | Torna nel gioco? |
 | --- | --- | --- |
-| 1 · Contenuti del gioco | 7 tavole con tutti i testi e i valori (1212 campi): messaggi, dialoghi, quiz e risposte, prezzi, scaletta, sottotitoli, tema. Più 31 righe «posa»: un'istanza del personaggio per ogni battuta, risposta, sfidante e negoziante | **Sì**: testi con `npm run figma:pull` o col plugin, pose col plugin |
+| 1 · Contenuti del gioco | 7 tavole con tutti i testi e i valori (1227 campi): messaggi, dialoghi, quiz e risposte, prezzi, scaletta, sottotitoli, tema. Più 31 righe «posa»: un'istanza del personaggio per ogni battuta, risposta, sfidante e negoziante | **Sì**: testi con `npm run figma:pull` o col plugin, pose col plugin |
 | 2 · Scene e filmati | Le 17 scene a 1920×1080 e i 10 filmati «Motion · …» con la timeline di Figma | Asset (`npm run sync:figma`), posizioni, misure, opacità, **posa / fondale / oggetto** (variante dell'istanza), tempi dei fotogrammi chiave e sottotitoli **sì**, col plugin |
 | 3 · Schermate di gioco | 51 schermate vere del gioco come livelli modificabili, per tappa | No: servono per ridisegnare l'interfaccia, poi si porta nel codice |
 | 4 · Prove interattive | Livelli di codice (il gioco dal repo, l'autoradio) | No |
@@ -26,7 +26,12 @@ Ogni immagine del gioco che si può scegliere è una **variante** di un componen
 
 - La descrizione di ogni variante è l'ID dell'asset (`char.gianni.pose.saluto`); la descrizione del set è l'ID del personaggio. Sono le chiavi del rientro: non vanno cambiate.
 - Dentro un set tutte le varianti hanno lo stesso riquadro e l'immagine ci sta adattata: così cambiando variante Figma non sposta né ridimensiona nulla. Nel gioco l'elemento è l'immagine, non il riquadro: il plugin calcola larghezza e altezza dalle proporzioni vere dell'immagine scelta.
-- Sulle tavole si cambia solo la posa: mettere un altro personaggio viene rifiutato (chi parla si cambia nei JSON). Una posa che il personaggio non ha viene rifiutata.
+- Nelle battute dei dialoghi la riga «Chi parla e posa» decide anche chi parla: scambiare l'istanza con quella di un altro personaggio (Swap instance) cambia chi dice la battuta. Altrove (negozianti, sfidanti) si cambia solo la posa. Una posa che il personaggio non ha viene rifiutata.
+- Ogni scelta del giocatore ha la riga «Posa di chi gioca»: è la posa che prende chi gioca (oggi Gigi) mentre la scelta è evidenziata. Chi gioca resta sempre in scena dal lato libero, anche quando l'altro personaggio parla da solo.
+
+### Regia delle battute: tendine
+
+Ogni battuta ha la riga «Regia» con sei istanze dei component set «Regia / Lato · Piano · Ingresso · Effetto · Simbolo · Tono» (pagina «6 · Libreria», descrizione `regia:<campo>`): si seleziona la pillola e si sceglie il valore nel pannello di destra, come per le pose. «come il gioco» lascia il campo vuoto (vale la regia generale del tema). Sotto c'è «Durata in Autoplay (ms)», un testo normale. Le scene «scelta» hanno la tendina «Piano». Le etichette e il loro significato stanno in `src/figma/direction.ts`.
 - Un personaggio o una posa nuovi: prima nel gioco (asset e `characters/*.json`), poi `npm run figma:library` e gli script qui sotto.
 
 Restano lavoro da agente nei JSON: nuovi documenti interi (una scena, un negozio, un quiz nuovo), nuovi elementi dentro una scena, nuovi fotogrammi chiave.
@@ -55,6 +60,7 @@ Caricare in Figma passa dal connettore Figma di Claude o Codex: non serve nessun
 | `library.figma.js` | Con `library.json`: crea o aggiorna la pagina «6 · Libreria». Torna le varianti nuove ancora senza immagine: si caricano con `upload_assets` (`nodeIds`, `scaleMode: FIT`) dai file di `library-files.json`; gli SVG vanno prima convertiti in PNG, le immagini oltre 4096 px ridotte. |
 | `scene-instances.figma.js` | Con `scene-assets.json`: trasforma gli elementi immagine delle scene in istanze della libreria e ne annota l'asset nelle impronte. Non tocca i frame «Motion · …». |
 | `pose-rows.figma.js` | Con `poses.json`: aggiunge alle tavole le righe «posa» e le loro impronte. Da rilanciare dopo aver rigenerato le tavole. |
+| `regia.figma.js` | Con in testa `const DATA = <npx tsx scripts/figma/regia-data.ts>`: aggiunge a battute e scelte le tendine di regia, la durata e la posa di chi gioca, con le loro impronte. Rilanciabile: fa solo ciò che manca. I component set «Regia / …» devono già esserci in Libreria. |
 | `arrange-screens.figma.js` | Dà nome e posto alle schermate importate con `html_to_figma`. |
 
 Di contorno: `capture.mjs` (fotografa le schermate del gioco con Playwright, serve `npm run dev` sulla porta 5199), `build.mjs` (le compone in documenti HTML per `html_to_figma`), `check.mjs` (anteprima locale), `data-svg.mjs` (impacchetta un JSON in un SVG, per dare dati grandi a uno script Figma senza incollarli), `lib.ts` (elenco dei campi esposti; le regole stanno in `src/figma/contentMap.ts`).

@@ -13,7 +13,7 @@ const TEXT = new Set(['text', 'name', 'title', 'subtitle', 'description', 'locke
   'falseStart', 'rocket', 'lastLap', 'taunts', 'question', 'requiredText', 'role', 'frequency', 'exitLabel', 'welcomeTitle', 'welcomeText']);
 /** Numeri e interruttori che ha senso cambiare da Figma (prezzi, tempi, risposta giusta). */
 const VALUE = new Set(['price', 'stock', 'buyback', 'amount', 'targetDurationSec', 'timeoutSec', 'secondsPerQuestion', 'secondsPerEntry', 'passAt', 'durationSec', 'laps', 'credits', 'xp',
-  'hearts', 'discount', 'percent', 'nominalSec', 'maxSec', 'correct', 'shuffle', 'skippable']);
+  'hearts', 'discount', 'percent', 'nominalSec', 'maxSec', 'correct', 'shuffle', 'skippable', 'durationMs']);
 /** Collezioni in cui si espongono solo i testi (le misure si regolano sul canvas o nello Studio). */
 const TEXT_ONLY = new Set(['layouts', 'timelines', 'cities', 'routes', 'music', 'characters']);
 export const EMPTY = '∅', BREAK = ' ↵ ', YES = 'sì', NO = 'no', SEQ_SEP = ' — ';
