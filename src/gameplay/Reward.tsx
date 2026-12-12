@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { Effect, Project } from '../../schemas';
 import { Stage } from '../render/Stage';
+import { uiPlace } from '../render/slots';
 import { assetUrl } from '../render/theme';
 import type { ModuleProps } from './types';
 import { useKey } from './useKey';
@@ -34,7 +35,7 @@ export function Reward({ project, node, complete, auto, paused }: ModuleProps) {
   return (
     <Stage project={project} layoutId={node.layout}>
       <div className="confetti" aria-hidden>{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 9) * 0.12}s`, background: `var(--c-${['accent', 'accent2', 'ok', 'text'][i % 4]})`, rotate: `${i * 47}deg` }} />)}</div>
-      <div className="panel reward">
+      <div className="panel reward" style={uiPlace(project, 'premio')}>
         {reward.image && <img className="pop" src={assetUrl(project, reward.image)} alt="" />}
         <h2>{reward.title}</h2><p>{reward.text}</p>
         <ul>{reward.effects.map((e, i) => { const s = describeEffect(project, e); return s && <li key={i}>{s}</li>; })}</ul>

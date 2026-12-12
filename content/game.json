@@ -132,7 +132,8 @@
   "trials": {
     "templates": {
       "versus": "modello-vs",
-      "questions": "modello-quiz"
+      "questions": "modello-quiz",
+      "interface": "modello-interfaccia"
     }
   }
 }

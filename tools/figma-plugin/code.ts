@@ -550,9 +550,31 @@ async function syncNames(nodes: L[]): Promise<number> {
   return n;
 }
 const namedCards = () => flat(figma.currentPage.findAllWithCriteria({ types: ['TEXT'] }).filter((t: L) => t.name === 'nome' && t.parent), (t: L) => t.parent.children.filter((c: L) => c.type === 'INSTANCE'));
+// —— Interfaccia del gioco nelle scene: le istanze stanno dove le mette il «Modello · Interfaccia» ——
+const UI_MODEL = 'Modello · Interfaccia', UI_GROUP = 'Interfaccia del gioco';
+/** Rimette le istanze dei pezzi dell'interfaccia nelle scene dove stanno nel modello. Torna quante ne ha spostate. */
+async function syncInterface(): Promise<number> {
+  const pages = await gamePages(), model = topFrames(pages).find((f: L) => f.name === UI_MODEL);
+  if (!model) return 0;
+  const at = new Map<string, number[]>();
+  for (const c of model.children) if (c.type === 'INSTANCE') { const m = await c.getMainComponentAsync(); if (m) at.set(m.id, [c.x, c.y, c.width, c.height]); }
+  let n = 0;
+  for (const page of pages) for (const g of page.findAll((x: L) => x.type === 'GROUP' && x.name.startsWith(UI_GROUP))) for (const i of g.children) {
+    if (i.type !== 'INSTANCE') continue;
+    const m = await i.getMainComponentAsync(), t = m && at.get(m.id); if (!t) continue;
+    const [x, y, w, h] = t;
+    if (Math.abs(i.x - x) < 0.5 && Math.abs(i.y - y) < 0.5 && Math.abs(i.width - w) < 0.5 && Math.abs(i.height - h) < 0.5) continue;
+    if (Math.abs(i.width - w) >= 0.5 || Math.abs(i.height - h) >= 0.5) i.resize(w, h);
+    i.x = x; i.y = y; n++;
+  }
+  return n;
+}
+const inModel = (n: L) => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) if (x.type === 'FRAME' && x.name === UI_MODEL) return true; return false; };
+let uiTimer: L = 0;
 function onPageChange(event: L) {
   const swapped = (event.nodeChanges || []).map((c: L) => c.node).filter((x: L) => x && !x.removed && x.type === 'INSTANCE');
   if (swapped.length) syncNames(swapped).catch(() => { /* niente */ });
+  if ((event.nodeChanges || []).some((c: L) => c.node && !c.node.removed && inModel(c.node))) { clearTimeout(uiTimer); uiTimer = setTimeout(() => { syncInterface().then((k) => { if (k) figma.ui.postMessage({ type: 'info', text: `Interfaccia ricopiata nelle scene: ${k} ${k === 1 ? 'pezzo' : 'pezzi'}` }); }).catch(() => { /* niente */ }); }, 600); }
   if (!(event.nodeChanges || []).some((c: L) => c.node && !c.node.removed && isEnd(c.node))) return;
   clearTimeout(redrawTimer);
   redrawTimer = setTimeout(async () => {
@@ -573,6 +595,7 @@ figma.on('currentpagechange', watchPage);
   const log: string[] = [];
   try { await redrawRoutes(log); } catch (e) { log.push('Strade non ricalcolate: ' + (e instanceof Error ? e.message : String(e))); }
   try { const k = await syncNames(namedCards()); if (k) log.push(`Nomi aggiornati: ${k}`); } catch { /* niente */ }
+  try { const k = await syncInterface(); if (k) log.push(`Interfaccia ricopiata nelle scene: ${k}`); } catch { /* niente */ }
   if (log.length) figma.ui.postMessage({ type: 'info', text: log.join(' · ') });
 })();
 
@@ -713,6 +736,7 @@ figma.ui.onmessage = async (message: L) => {
       figma.ui.postMessage({ type: 'busy', text: 'Leggo il file…' });
       const pre: string[] = [];
       try { const k = await syncNames(flat(await gamePages(), (p: L) => p.findAllWithCriteria({ types: ['TEXT'] }).filter((t: L) => t.name === 'nome' && t.parent).map((t: L) => t.parent.children.filter((c: L) => c.type === 'INSTANCE')).reduce((a: L[], b: L[]) => a.concat(b), []))); if (k) pre.push(`Nomi aggiornati: ${k}`); } catch { /* niente */ }
+      try { const k = await syncInterface(); if (k) pre.push(`Interfaccia ricopiata nelle scene: ${k}`); } catch { /* niente */ }
       try { await redrawRoutes(pre); } catch (e) { pre.push(`⚠ Strade non ricalcolate (${e instanceof Error ? e.message : String(e)}): nel gioco la strada si calcola comunque`); }
       const { dump, log } = await scan({ content: true, scenes: true, motions: true });
       log.unshift(...pre);

@@ -35,7 +35,7 @@ export function validateProject(p: Project): Issue[] {
   has('game.json', 'themes', p.game.theme, 'Tema');
   has('game.json', 'music', p.game.audio.title, 'Musica iniziale');
   has('game.json', 'layouts', p.game.titleLayout, 'Layout iniziale');
-  for (const kind of ['versus', 'questions'] as const) {
+  for (const kind of ['versus', 'questions', 'interface'] as const) {
     has('game.json', 'layouts', p.game.trials.templates[kind], 'Modello della schermata');
     const missing = missingSlots(p, kind);
     if (missing.length) err(fileOf('layouts', p.game.trials.templates[kind]!), `Modello: mancano i posti ${missing.map((m) => '«' + m + '»').join(', ')} (ID degli elementi)`);

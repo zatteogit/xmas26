@@ -1207,6 +1207,7 @@ export const Game = z.object({
     templates: z.object({
       versus: ref('layouts', 'Modello della presentazione (VS): scena con i posti di figure, nomi, titolo, VS, frase, scelta, pulsante').optional(),
       questions: ref('layouts', 'Modello delle domande: scena con i posti di intestazione, tempo, domanda, risposte, verdetto').optional(),
+      interface: ref('layouts', 'Modello dell’interfaccia: dove stanno barra in alto, fumetto del dialogo, pannello del premio e sottotitoli').optional(),
     }).prefault({}).meta(title('Modelli delle schermate (si modificano in Figma, pagina «Modelli»)')),
     topics: z.object(Object.fromEntries(TOPICS.map((k) => [k, z.string().default(TOPIC_TITLES[k])])) as Record<Topic, z.ZodDefault<z.ZodString>>).prefault({}).meta(title('Nomi degli argomenti')),
     labels: z.object({

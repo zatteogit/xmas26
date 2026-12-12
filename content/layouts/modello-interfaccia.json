@@ -1,0 +1,51 @@
+{
+  "id": "modello-interfaccia",
+  "title": "Modello · Interfaccia",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "barra",
+      "name": "Barra in alto",
+      "kind": "rect",
+      "x": 1820,
+      "y": 24,
+      "width": 766,
+      "height": 57,
+      "anchorX": 1,
+      "anchorY": 0
+    },
+    {
+      "id": "premio",
+      "name": "Pannello del premio",
+      "kind": "rect",
+      "x": 960,
+      "y": 540,
+      "width": 900,
+      "height": 796,
+      "anchorX": 0.5,
+      "anchorY": 0.5
+    },
+    {
+      "id": "fumetto",
+      "name": "Fumetto del dialogo",
+      "kind": "rect",
+      "x": 260,
+      "y": 1038,
+      "width": 1400,
+      "height": 196,
+      "anchorX": 0,
+      "anchorY": 1
+    },
+    {
+      "id": "sottotitoli",
+      "name": "Sottotitoli",
+      "kind": "rect",
+      "x": 960,
+      "y": 1020,
+      "width": 1500,
+      "height": 90,
+      "anchorX": 0.5,
+      "anchorY": 1
+    }
+  ]
+}

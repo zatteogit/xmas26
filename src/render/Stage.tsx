@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, typ
 import type { Project } from '../../schemas';
 import { evalStage, type Drawn, type Frame } from './evalStage';
 import { activeTheme, assetUrl, cssColor, themeVars } from './theme';
+import { uiPlace } from './slots';
 import { PadTextProvider } from '../ui/pad';
 
 /** Scala uniforme del canvas logico dentro lo spazio disponibile. */
@@ -64,7 +65,7 @@ export function Stage({ project, layoutId, timelineId, t = 0, onElementDown, ove
       </div>
       {children}
       {captions && frame.captions.map((c, i) => (
-        <div key={i} className="caption">{c.speaker && <b>{project.characters[c.speaker]?.name ?? c.speaker}</b>}{c.text}</div>
+        <div key={i} className="caption" style={uiPlace(project, 'sottotitoli')}>{c.speaker && <b>{project.characters[c.speaker]?.name ?? c.speaker}</b>}{c.text}</div>
       ))}
     </div>
   );

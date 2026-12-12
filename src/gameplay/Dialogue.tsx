@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Character, DialogueLine, Effect, Project } from '../../schemas';
 import { Stage } from '../render/Stage';
+import { uiPlace } from '../render/slots';
 import { assetUrl } from '../render/theme';
 import { Hat, figureOf, type Wear } from '../render/look';
 import { useStore } from 'zustand';
@@ -129,7 +130,7 @@ export function Conversation({ project, layoutId, lines, fallback, counter = tru
         <CutIn project={project} ch={speaker} pose={poseOf(line)} side={line.side} half />
         {other && <CutIn project={project} ch={project.characters[other.speaker!]} pose={poseOf(other)} side={other.side} half />}
       </div>}
-      <div className="vn-dock">
+      <div className="vn-dock" style={uiPlace(project, 'fumetto')}>
         <button key={`box-${line.side}-${line.tone}`} className={`vn-box ${line.side} tone-${line.tone}`} style={aura(speaker)} onClick={next} data-testid={replying ? 'choice-continue' : 'dialogue-next'}>
           {speaker && <b className="nameplate">{speaker.name}{speaker.role && <small>{speaker.role}</small>}</b>}
           <span className="vn-text" data-testid={replying ? 'choice-reply' : 'dialogue-line'}>

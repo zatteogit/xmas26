@@ -52,7 +52,7 @@ In Figma lo sfidante e il negoziante si cambiano con Swap instance sulla riga de
 
 ### Modelli delle schermate: VS e quiz
 
-La presentazione della sfida (VS) e le domande del quiz non sono più impaginate solo dal CSS: seguono due layout-modello, `content/layouts/modello-vs.json` e `content/layouts/modello-quiz.json`, indicati in `content/game.json` → `trials.templates.versus` / `.questions`. In Figma sono i frame «Modello · VS» e «Modello · Quiz» della pagina «Modelli · VS e quiz», e tornano nel gioco come le scene (stessa impronta «impronte scene (non toccare)»).
+La presentazione della sfida (VS) e le domande del quiz non sono più impaginate solo dal CSS: seguono due layout-modello, `content/layouts/modello-vs.json` e `content/layouts/modello-quiz.json`, indicati in `content/game.json` → `trials.templates.versus` / `.questions`. In Figma sono i frame «Modello · VS» e «Modello · Quiz» della pagina «Modelli · VS, quiz e interfaccia», e tornano nel gioco come le scene (stessa impronta «impronte scene (non toccare)»).
 
 - Ogni elemento del modello è un **posto**: l'id è fisso (l'elenco è `SLOTS` in `src/content/templates.ts`), il contenuto lo mette il gioco sfida per sfida. VS: `chi-gioca`, `nome-chi-gioca`, `sfidante`, `nome-sfidante`, `argomento`, `titolo`, `vs`, `frase`, `scelta`, `via`, `dal-vivo`. Quiz: `intestazione`, `tempo`, `domanda`, `risposte`, `verdetto`. I testi nel frame sono esempi: le parole vere restano nelle schede delle sfide.
 - Di ogni posto tornano nel gioco posizione, larghezza, altezza (nei testi a riquadro fisso), rotazione, opacità e corpo del testo (`fontSize`). I colori sono le variabili del tema. Le figure sono istanze della libreria: conta dove poggiano i piedi.
@@ -73,13 +73,14 @@ Il testo «nome» sotto l'avatar non è un campo: lo riscrive il plugin (all'ape
 
 Sopra ogni elemento dei capitoli c'è una pillola verde «SI MODIFICA · …», allineata a destra sopra il frame così non copre il nome del frame (è un gruppo, quindi non ha un titolo suo). Le catture delle schermate del gioco sono state tolte dal file. In cima a ogni capitolo c'è la legenda «Come si legge questa pagina». La pagina «Inizia qui» ha l'indice di che cosa si cambia dove e di che cosa serve ancora un agente.
 
-### Zone coperte dal gioco
+### Interfaccia del gioco: modello e componenti
 
-Dentro ogni scena 1920 × 1080 c'è il gruppo bloccato «Zone coperte dal gioco (solo riferimento)»: riquadri tratteggiati dove il gioco disegna qualcosa sopra la scena. Arancio vuol dire coperto (barra in alto con missione e crediti, sottotitoli, insegna e vetrina del negozio); fucsia vuol dire che lì si clicca (fumetto del dialogo e risposte, pannello del premio, banco del negozio, frecce del tributo, pulsanti). I riquadri sono raggruppati per momento («Sempre», «Dialogo», «Premio», «Negozio», «Filmato», …), perché la stessa scena può fare da sfondo a più passi: si nascondono un gruppo alla volta con l'occhio.
+I pezzi fissi dell'interfaccia (barra in alto, fumetto del dialogo, pannello del premio, sottotitoli) sono componenti Figma nella pagina dei modelli, frame «Componenti dell'interfaccia»: «UI / Barra in alto», «UI / Fumetto del dialogo», «UI / Pannello del premio», «UI / Sottotitoli». I colori sono legati alle variabili «Tema · default» (`colors/bg`, `surface`, `text`, `muted`, `accent`, `accent2`), che tornano nel gioco; i testi sono di prova (nel gioco arrivano dai contenuti) e hanno il suggerimento di font per «Applica i font del gioco».
 
-- Le misure vengono dal gioco a 1920 × 1080, con la camera ferma: le ha prese uno script Playwright che apre ogni passo in Autoplay e legge i riquadri di `.hud`, `.mission-banner`, `.vn-dock`, `.caption`, `.panel`, negozio, tributo e autoradio. Se l'interfaccia cambia, le zone vanno rimisurate e ridisegnate da un agente.
-- Le zone non tornano nel gioco: il plugin confronta solo gli elementi della scena, e «Applica i font del gioco» salta tutto ciò che sta in un livello «… solo riferimento».
-- La sigla d'apertura non ha zone: lì il gioco non mostra niente sopra.
+- **Dove stanno, per tutto il gioco**: frame «Modello · Interfaccia» (layout `content/layouts/modello-interfaccia.json`, in `content/game.json` → `trials.templates.interface`). Le istanze «Barra in alto», «Fumetto del dialogo», «Pannello del premio», «Sottotitoli» tornano nel gioco come gli elementi di una scena (stessa impronta «impronte scene (non toccare)»). Conta: barra → angolo in alto a destra; fumetto → bordo sinistro, bordo basso e larghezza (cresce verso l'alto); premio → centro e larghezza; sottotitoli → centro orizzontale, bordo basso e larghezza massima. L'altezza la decide il contenuto. Codice: `uiPlace` in `src/render/slots.tsx`, test in `tests/unit/templates.test.ts` (con i valori di partenza i pezzi stanno esattamente dove li metteva il CSS).
+- **Nelle scene**: il gruppo bloccato «Interfaccia del gioco (solo riferimento …)» ha un'istanza per ogni pezzo che compare in quella scena: la barra sempre accesa, poi un solo momento acceso (fumetto, sottotitoli o premio) e gli altri spenti: si vedono con l'occhio. Il plugin le rimette dove sono nel modello (all'apertura, quando si sposta un pezzo del modello con il pannello aperto, prima di «Controlla le modifiche»); i colori seguono i componenti.
+- **Il resto** (negozio, autoradio, tributo, schermata iniziale, «Ricomincia») è ancora a riquadri tratteggiati nel gruppo «Altre zone coperte (solo riferimento)»: arancio coperto, fucsia si clicca. Misure prese dal gioco a 1920 × 1080 con Playwright; se l'interfaccia cambia vanno rimisurate da un agente.
+- Nulla di ciò che sta in un livello «… solo riferimento» torna nel gioco, e «Applica i font del gioco» lo salta.
 
 ### Regia delle battute: tendine
 

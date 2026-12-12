@@ -7,6 +7,8 @@ import type { Element, Project } from '../../schemas';
 export const SLOTS = {
   versus: ['chi-gioca', 'nome-chi-gioca', 'sfidante', 'nome-sfidante', 'argomento', 'titolo', 'vs', 'frase', 'scelta', 'via', 'dal-vivo'],
   questions: ['intestazione', 'tempo', 'domanda', 'risposte', 'verdetto'],
+  // interfaccia: conta dove sta il riquadro (e l'opacità); l'altezza la decide il contenuto, che cresce dal lato agganciato
+  interface: ['barra', 'fumetto', 'premio', 'sottotitoli'],
 } as const;
 export type TemplateKind = keyof typeof SLOTS;
 export type Slots = Partial<Record<string, Element>>;

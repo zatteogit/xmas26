@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { COLLECTIONS, Game } from '../../schemas';
 import { applyDump } from '../../src/figma/applyDump';
 import { missingSlots, SLOTS, slotsOf } from '../../src/content/templates';
-import { slotStyle } from '../../src/render/slots';
+import { slotStyle, uiPlace } from '../../src/render/slots';
 import { loadBag } from '../../scripts/figma/lib';
 import { buildProject } from '../../src/content/project';
 import { validateProject } from '../../src/content/validate';
@@ -14,7 +14,7 @@ const project = () => buildProject(readContent()).project;
 describe('modelli delle schermate VS e quiz', () => {
   it('il gioco ha i due modelli, con tutti i posti', () => {
     const p = project();
-    for (const kind of ['versus', 'questions'] as const) {
+    for (const kind of ['versus', 'questions', 'interface'] as const) {
       const slots = slotsOf(p, kind)!;
       expect(slots).toBeDefined();
       expect(Object.keys(slots)).toEqual(expect.arrayContaining([...SLOTS[kind]]));
@@ -46,5 +46,23 @@ describe('modelli delle schermate VS e quiz', () => {
     expect(r.problems).toEqual([]);
     expect([el.y, el.height, el.fontSize]).toEqual([300, 140, 110]);
     expect(() => parse('layouts', bag.layouts['modello-vs'])).not.toThrow();
+  });
+});
+
+describe('modello dell’interfaccia: barra, fumetto, premio, sottotitoli', () => {
+  it('con i valori di partenza i pezzi stanno dove li mette il foglio di stile', () => {
+    const p = project();
+    expect(uiPlace(p, 'fumetto')).toEqual({ left: 260, width: 1400, bottom: 42 });
+    expect(uiPlace(p, 'sottotitoli')).toEqual({ left: 960, bottom: 60, maxWidth: 1500 });
+    expect(uiPlace(p, 'premio')).toEqual({ left: 960, top: 540, width: 900 });
+    expect(uiPlace(p, 'barra')).toEqual({ right: 100, top: 24 });
+  });
+
+  it('spostare o allargare il posto in Figma sposta il pezzo nel gioco; senza modello vale il foglio di stile', () => {
+    const p = project(), el = p.layouts['modello-interfaccia'].elements.find((e) => e.id === 'fumetto')!;
+    Object.assign(el, { x: 100, y: 900, width: 1000, opacity: 0.8 });
+    expect(uiPlace(p, 'fumetto')).toEqual({ left: 100, width: 1000, bottom: 180, opacity: 0.8 });
+    p.game.trials.templates.interface = undefined;
+    expect(uiPlace(p, 'fumetto')).toBeUndefined();
   });
 });
