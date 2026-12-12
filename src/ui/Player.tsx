@@ -38,7 +38,7 @@ function Scene({ runner }: { runner: StoryRunner }) {
   if (!node) return <div className="panel">{fill(project.game.ui.player.missing, { scena: s.game.currentNode })}</div>;
   if (s.ended || node.type === 'end') return (
     <Stage project={project} layoutId={node.layout}>
-      <div className="end-actions"><button className="btn" data-testid="restart" onClick={() => runner.restartGame()}>{project.game.ui.player.restart}</button></div>
+      <div className="end-actions" style={uiPlace(project, 'ricomincia', 'end')}><button className="btn" data-testid="restart" onClick={() => runner.restartGame()}>{project.game.ui.player.restart}</button></div>
     </Stage>
   );
   const Module = MODULES[node.type];

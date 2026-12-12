@@ -1211,6 +1211,8 @@ export const Game = z.object({
       shop: ref('layouts', 'Modello del negozio: dove stanno insegna, portafoglio, vetrina, scaffale, scheda, comandi e uscita').optional(),
       radio: ref('layouts', 'Modello dell’autoradio: dove stanno la console e la riga dei comandi').optional(),
       gallery: ref('layouts', 'Modello del tributo: dove stanno la scheda dell’avatar, le frecce e la barra di avanzamento').optional(),
+      title: ref('layouts', 'Modello della schermata iniziale: dove stanno titolo, sottotitolo, pulsanti e riga dei tasti').optional(),
+      end: ref('layouts', 'Modello della fine: dove sta il pulsante «Ricomincia»').optional(),
     }).prefault({}).meta(title('Modelli delle schermate (si modificano in Figma, pagina «Modelli»)')),
     topics: z.object(Object.fromEntries(TOPICS.map((k) => [k, z.string().default(TOPIC_TITLES[k])])) as Record<Topic, z.ZodDefault<z.ZodString>>).prefault({}).meta(title('Nomi degli argomenti')),
     labels: z.object({

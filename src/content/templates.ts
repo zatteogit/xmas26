@@ -15,6 +15,10 @@ export const SLOTS = {
   radio: ['console', 'comandi'],
   // tributo: dove sta la scheda dell'avatar (al centro del riquadro), le frecce e la barra di avanzamento
   gallery: ['scheda', 'navigazione', 'avanzamento'],
+  // schermata iniziale: titolo, sottotitolo e pulsanti centrati nel loro riquadro; la riga dei tasti è una pillola centrata
+  title: ['titolo', 'sottotitolo', 'pulsanti', 'tasti'],
+  // fine: il pulsante «Ricomincia», centrato nel riquadro e agganciato al bordo basso
+  end: ['ricomincia'],
 } as const;
 export type TemplateKind = keyof typeof SLOTS;
 export type Slots = Partial<Record<string, Element>>;

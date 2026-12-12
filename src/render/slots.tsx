@@ -25,7 +25,7 @@ export function Slot({ at, children }: { at?: Element; children: ReactNode }) {
   );
 }
 
-/** Pezzi dell'interfaccia (modelli «interface», «shop», «radio», «gallery»): dove si aggancia il pezzo.
+/** Pezzi dell'interfaccia (modelli «interface», «shop», «radio», «gallery», «title», «end»): dove si aggancia il pezzo.
  *  Le misure che contano dipendono dal pezzo: alcuni hanno un riquadro fisso (le colonne del negozio, la barra del tributo),
  *  altri crescono con il contenuto dal lato agganciato (il fumetto e i sottotitoli verso l'alto dal bordo basso,
  *  il premio resta centrato, la barra parte dall'angolo in alto a destra). */
@@ -65,6 +65,12 @@ const RULES: { [K in UiKind]: Record<UiPart<K>, (b: Box) => CSSProperties> } = {
     navigazione: (b) => ({ left: b.cx, bottom: b.bottom }),
     avanzamento: box,
   },
+  // schermata iniziale: il testo si centra nel riquadro (se è più lungo va a capo); la riga dei tasti è una pillola centrata
+  title: {
+    titolo: topLeftWidth, sottotitolo: topLeftWidth, pulsanti: topLeftWidth,
+    tasti: (b) => ({ left: b.cx, top: b.top, width: 'max-content', maxWidth: b.width, transform: 'translateX(-50%)' }),
+  },
+  end: { ricomincia: (b) => ({ left: b.left, right: 'auto', width: b.width, bottom: b.bottom }) },
 };
 
 /** Lo stile che mette il pezzo dove sta nel modello; undefined senza modello (vale il foglio di stile). */

@@ -136,7 +136,9 @@
       "interface": "modello-interfaccia",
       "shop": "modello-negozio",
       "radio": "modello-autoradio",
-      "gallery": "modello-tributo"
+      "gallery": "modello-tributo",
+      "title": "modello-inizio",
+      "end": "modello-fine"
     }
   }
 }

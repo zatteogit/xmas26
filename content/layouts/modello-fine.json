@@ -1,0 +1,18 @@
+{
+  "id": "modello-fine",
+  "title": "Modello · Fine",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "ricomincia",
+      "name": "Pulsante «Ricomincia»",
+      "kind": "rect",
+      "x": 660,
+      "y": 864,
+      "width": 600,
+      "height": 76,
+      "anchorX": 0,
+      "anchorY": 0
+    }
+  ]
+}

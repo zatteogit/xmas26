@@ -67,7 +67,7 @@ describe('modello dell’interfaccia: barra, fumetto, premio, sottotitoli', () =
   });
 });
 
-describe('modelli di negozio, autoradio e tributo', () => {
+describe('modelli di negozio, autoradio, tributo, schermata iniziale e fine', () => {
   it('con i valori di partenza i pezzi stanno dove li mette il foglio di stile', () => {
     const p = project();
     expect(uiPlace(p, 'insegna', 'shop')).toEqual({ left: 0, top: 96 });
@@ -81,7 +81,11 @@ describe('modelli di negozio, autoradio e tributo', () => {
     expect(uiPlace(p, 'comandi', 'radio')).toEqual({ left: 960, top: 756, width: 618 });
     expect(uiPlace(p, 'scheda', 'gallery')).toEqual({ left: 160, top: 160, width: 1600, height: 760, right: 'auto', bottom: 'auto' });
     expect(uiPlace(p, 'navigazione', 'gallery')).toEqual({ left: 960, bottom: 70 });
-    expect(uiPlace(p, 'avanzamento', 'gallery')).toEqual({ left: 0, top: 1072, width: 1920, height: 8, right: 'auto', bottom: 'auto' });
+    expect(uiPlace(p, 'avanzamento', 'gallery')).toEqual({ left: 0, top: 1072, width: 1920, height: 8, right: 'auto', bottom: 'auto' });    expect(uiPlace(p, 'titolo', 'title')).toEqual({ left: 160, top: 254, width: 1600 });
+    expect(uiPlace(p, 'sottotitolo', 'title')).toEqual({ left: 160, top: 505, width: 1600 });
+    expect(uiPlace(p, 'pulsanti', 'title')).toEqual({ left: 160, top: 612, width: 1600 });
+    expect(uiPlace(p, 'tasti', 'title')).toEqual({ left: 960, top: 744, width: 'max-content', maxWidth: 1600, transform: 'translateX(-50%)' });
+    expect(uiPlace(p, 'ricomincia', 'end')).toEqual({ left: 660, right: 'auto', width: 600, bottom: 140 });
   });
 
   it('da Figma rientra lo spostamento di un pezzo, e il gioco lo segue', () => {

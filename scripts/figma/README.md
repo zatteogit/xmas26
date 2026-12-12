@@ -84,7 +84,10 @@ I pezzi fissi dell'interfaccia (barra in alto, fumetto del dialogo, pannello del
   - «Modello · Autoradio» (`modello-autoradio.json`, `trials.templates.radio`): console e riga dei comandi → angolo in alto a sinistra e larghezza. I colori della plancia non sono del tema (sono quelli del disegno dell'abitacolo).
   - «Modello · Tributo» (`modello-tributo.json`, `trials.templates.gallery`): la scheda di ogni avatar (e introduzione e chiusura) sta al centro del riquadro «Scheda dell'avatar»; frecce → centro orizzontale e bordo basso; barra di avanzamento → riquadro intero.
   - Nelle scene i pezzi stanno in un sottogruppo del gruppo «Interfaccia del gioco» («Negozio (durante il negozio)», «Autoradio (prima di partire)», «Tributo (le schede degli avatar)»); il plugin li rimette dove sono nei modelli anche dentro i sottogruppi. Misure di partenza prese dal gioco a 1920 × 1080 con Playwright: con i valori di partenza le posizioni restano quelle di prima (test in `tests/unit/templates.test.ts`).
-- **Ancora tratteggiati**: schermata iniziale e «Ricomincia», nel gruppo «Altre zone coperte (solo riferimento)»: arancio coperto, fucsia si clicca.
+- **Schermata iniziale e fine**: componenti nel frame «Componenti della schermata iniziale e della fine» («UI / Inizio · titolo», «· sottotitolo», «· pulsanti», «· tasti», «UI / Fine · ricomincia»); i testi sono segnaposto, quelli veri arrivano dai contenuti (titolo, sottotitolo, `ui.title`, `ui.player.restart`).
+  - «Modello · Schermata iniziale» (`modello-inizio.json`, `trials.templates.title`): titolo, sottotitolo e pulsanti → angolo in alto a sinistra e larghezza, il testo si centra nel riquadro (se è più lungo va a capo); riga dei tasti → pillola centrata nel riquadro, larga al massimo quanto il riquadro. Con il modello i pezzi non si centrano più in colonna da soli: sta dove li metti. I personaggi nel modello sono solo riferimento (bloccati).
+  - «Modello · Fine» (`modello-fine.json`, `trials.templates.end`): il pulsante «Ricomincia» si centra nel riquadro, agganciato al bordo basso.
+  - Nelle scene: sottogruppi «Schermata iniziale (titolo, pulsanti, tasti)» e «Fine (il pulsante «Ricomincia»)». Non restano più zone tratteggiate.
 - Nulla di ciò che sta in un livello «… solo riferimento» torna nel gioco, e «Applica i font del gioco» lo salta.
 
 ### Regia delle battute: tendine

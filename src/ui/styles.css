@@ -26,6 +26,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .title-screen { display: grid; place-content: center; justify-items: center; gap: 40px; }
 .title-screen h1 { margin: 0; font-family: var(--f-display); font-size: 200px; color: var(--c-accent); letter-spacing: -4px; }
 .title-actions { display: flex; gap: var(--s-gap); }
+.title-screen.placed > * { position: absolute; margin: 0; text-align: center; } .title-screen.placed .title-actions { justify-content: center; }
 .muted { color: var(--c-muted); font-size: var(--s-small); }
 .end-actions { position: absolute; left: 0; right: 0; bottom: 140px; display: grid; place-items: center; }
 
