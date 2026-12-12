@@ -273,6 +273,19 @@ test('Guida libera: si guida a mano, si urta senza bloccarsi, il GPS porta comun
   expect(problems).toEqual([]);
 });
 
+test('Anteprima di una vignetta: il gioco parte dalla battuta scelta, con Gigi già in scena dall\'altro lato', async ({ page }) => {
+  await page.goto('/?mode=show&from=analytics-dialogo&line=l3');
+  await expect(page.locator('.vn-box')).toContainText('Chi sbaglia rifà il report');
+  // In primo piano chi ascolta esce di campo, ma è in scena: Gigi a sinistra, Gianni a destra.
+  await expect(page.getByTestId('actor-left').locator('img').first()).toHaveAttribute('src', /luigi/);
+  await expect(page.getByTestId('actor-right').locator('img').first()).toBeVisible();
+  await page.getByTestId('dialogue-next').click(); await page.getByTestId('dialogue-next').click();
+  await expect.poll(() => node(page)).not.toBe('analytics-dialogo');
+  // Il link delle vignette usa il numero della battuta.
+  await page.goto('/?mode=show&from=analytics-dialogo&line=2');
+  await expect(page.locator('.vn-box')).toContainText('Chi sbaglia rifà il report');
+});
+
 test('Audio: la musica della scena suona, non satura e il muto la spegne', async ({ page }) => {
   await page.goto('/?mode=show&from=analytics-dialogo');
   await page.mouse.click(8, 8); // i browser sbloccano l'audio al primo gesto

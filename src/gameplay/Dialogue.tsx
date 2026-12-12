@@ -52,14 +52,17 @@ function CutIn({ project, ch, pose, side, half }: { project: Project; ch?: Chara
 
 type Props = Pick<ModuleProps, 'project' | 'auto' | 'paused'> & {
   layoutId?: string; lines: Line[]; fallback?: string; counter?: boolean; wear?: Wear;
+  /** Battuta da cui partire (per l'anteprima di una vignetta: «?from=<scena>&line=<id>»). */
+  start?: number;
   onPick?: (optionId: string) => void;
   onDone: (outcome: string | undefined, effects: Effect[]) => void;
 };
 
 /** Conversazione a battute con regia per battuta (piano, cambio di posa, effetto) e scelte del giocatore. */
-export function Conversation({ project, layoutId, lines, fallback, counter = true, auto, paused, onPick, onDone, wear }: Props) {
+export function Conversation({ project, layoutId, lines, fallback, counter = true, auto, paused, onPick, onDone, wear, start = 0 }: Props) {
   const cfg = project.game.dialogue, T = project.game.ui.dialogue;
-  const [path, setPath] = useState([0]);
+  // Partendo da una battuta, la strada fin lì è quella in ordine: ogni lato mostra chi ci ha parlato per ultimo.
+  const [path, setPath] = useState(() => Array.from({ length: start + 1 }, (_, k) => k));
   const i = path.at(-1)!, line = lines[i];
   const [picked, setPicked] = useState<string>();
   const [cursor, setCursor] = useState(0);
@@ -150,7 +153,19 @@ export function Conversation({ project, layoutId, lines, fallback, counter = tru
   );
 }
 
+// L'anteprima di una vignetta da Figma apre il gioco su quella battuta («?from=<scena>&line=<id o numero>»): vale solo per la prima visita della scena.
+let previewUsed = false;
+function previewStart(nodeId: string, lines: Line[]): number {
+  const q = new URLSearchParams(location.search), id = q.get('line');
+  if (previewUsed || !id || q.get('from') !== nodeId) return 0;
+  previewUsed = true;
+  // «line» è l'id della battuta o il suo numero (1 = la prima), come lo scrive il link della vignetta in Figma.
+  const at = /^\d+$/.test(id) ? Number(id) - 1 : lines.findIndex((l) => l.id === id);
+  return at >= 0 && at < lines.length ? at : 0;
+}
+
 export function Dialogue({ project, node, runner, complete, auto, paused }: ModuleProps) {
-  const wear = useStore(runner.store, (s) => s.game.wear);
-  return <Conversation wear={wear} project={project} layoutId={node.layout} lines={project.dialogues[node.content!].lines} fallback={node.fallback} auto={auto} paused={paused} onDone={(outcome, effects) => complete(outcome, effects)} />;
+  const wear = useStore(runner.store, (s) => s.game.wear), lines = project.dialogues[node.content!].lines;
+  const [start] = useState(() => previewStart(node.id, lines));
+  return <Conversation wear={wear} project={project} layoutId={node.layout} lines={lines} start={start} fallback={node.fallback} auto={auto} paused={paused} onDone={(outcome, effects) => complete(outcome, effects)} />;
 }

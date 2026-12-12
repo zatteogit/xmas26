@@ -574,7 +574,8 @@ const inModel = (n: L) => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent
 // —— Sequenze a vignette (storyboard): una vignetta per battuta, in un frame in auto-layout ——
 // Il frame delle vignette (dati del plugin: kind = dialogue, config = id della scena di configurazione) tiene le battute in ordine.
 // Ogni vignetta ha un'«anteprima» 1920 × 1080: fondale e personaggi vengono dalla configurazione, chi parla va nel posto del
-// suo lato, il fumetto sta dove lo mette «Modello · Interfaccia». Si ridisegna solo quando qualcosa di questo cambia.
+// suo lato, chi ascolta (o chi gioca) dall'altro, il fumetto sta dove lo mette «Modello · Interfaccia»; piano, effetto di fondo,
+// simbolo e tono come nel gioco. Si ridisegna solo quando qualcosa di questo cambia. node = scena del gioco, per «Prova nel gioco».
 const STORY_REF = 'dalla configurazione (solo riferimento)';
 const near = (a: number, b: number) => Math.abs(a - b) < 0.5;
 async function configSignature(cfg: L): Promise<string> {
@@ -586,24 +587,124 @@ async function bubbleAt(): Promise<L> {
   for (const f of topFrames(await gamePages())) if (f.name === UI_MODEL + 'Interfaccia') { const b = f.children.find((c: L) => c.name === 'Fumetto del dialogo'); if (b) return { x: b.x, y: b.y, w: b.width, h: b.height }; }
   return { x: 260, y: 842, w: 1400, h: 196 };
 }
-/** Impagina una vignetta. Torna true se ha cambiato qualcosa. */
-async function layoutVignette(V: L, cfg: L, sig: string, bubble: L): Promise<boolean> {
+// Regia della battuta come la fa il gioco (src/gameplay/Dialogue.tsx e src/ui/styles.css). Le misure sono prese dal gioco
+// su 1920 × 1080 con l'inquadratura predefinita (game.shot): sfondo ingrandito attorno a (960, 669.6) e spostato di 26 px verso
+// chi parla; figure alte 1500 px che escono di 540 px dal basso; chi ascolta più piccolo (0,9), più scuro e spostato di 70 px.
+const SHOTS_FIG: L = { 'campo lungo': 'campo-lungo', 'a due': 'a-due', 'primo piano': 'primo-piano', 'dettaglio sul viso': 'dettaglio', confronto: 'confronto' };
+const WORLD: L = { 'campo-lungo': [1.02, 1.5, 1], 'a-due': [1.14, 7, .82], 'primo-piano': [1.2996, 11.9, .73], dettaglio: [1.14, 11.2, .5], confronto: [1.14, 11.2, .5] }; // ingrandimento, sfocatura, luce
+const FX_FIG: L = { 'linee di tensione': 'linee', 'velocità': 'velocità', shock: 'shock', cupo: 'cupo', brillio: 'brillio' };
+const variantOf = (n: L) => (n ? valueOf(n) : '');
+const fieldOf = (V: L, k: string) => V.findOne((n: L) => n.name === V.name + '.' + k);
+const sideOf = (V: L): 'left' | 'right' => (/destra|right/i.test(variantOf(fieldOf(V, 'side'))) ? 'right' : 'left');
+/** Dove sta una figura (centro, alto, altezza) nel piano `shot`: `active` = parla o sta scegliendo. */
+function figureAt(shot: string, side: string, active: boolean, posto: L): L {
+  const dir = side === 'left' ? -1 : 1;
+  if (shot === 'campo-lungo' && posto) return { cx: posto.x + posto.width / 2 + (active ? 0 : dir * 70), top: posto.y, h: posto.height, light: active ? 1 : .9, blur: 0, show: true };
+  if (shot === 'primo-piano' && active) return { cx: side === 'left' ? 787 : 1133, top: 3, h: 2130, light: 1, blur: 0, show: true };
+  const cx = side === 'left' ? 150 : 1382, dark = shot === 'dettaglio' || shot === 'confronto';
+  const f = active ? { cx, top: 120, h: 1500 } : { cx: cx + dir * 70, top: 225, h: 1350 };
+  return { ...f, light: dark ? .32 : active ? 1 : .58, blur: dark ? 5 : active ? 0 : 3, show: !(shot === 'primo-piano' && !active) };
+}
+/** Mette un'istanza di posa alta `h` col centro in `cx` e il bordo alto in `top`. */
+function placeFigure(n: L, g: L): boolean {
+  const w = n.width * (g.h / n.height), x = g.cx - w / 2;
+  if (near(n.height, g.h) && near(n.x, x) && near(n.y, g.top)) return false;
+  n.resize(w, g.h); n.x = x; n.y = g.top; return true;
+}
+/** Una copia di sola lettura di una figura, scurita e sfocata come nel gioco. */
+function shadedCopy(src: L, pre: L, g: L, name: string): L {
+  // Le copie non si chiamano come il campo da cui vengono: altrimenti la lettura delle modifiche le prenderebbe per campi.
+  const a = src.clone(), parts: L[] = [a]; pre.appendChild(a); a.name = 'figura'; a.effects = []; placeFigure(a, g);
+  if (g.light < 1) { const m = src.clone(); pre.appendChild(m); m.name = 'sagoma'; m.effects = []; placeFigure(m, g); m.isMask = true; const r = figma.createRectangle(); pre.appendChild(r); r.resize(a.width, a.height); r.x = a.x; r.y = a.y; r.fills = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 }, opacity: 1 - g.light }]; parts.unshift(m); parts.push(r); }
+  const grp = figma.group(parts, pre); grp.name = name;
+  if (g.blur) grp.effects = [{ type: 'LAYER_BLUR', radius: g.blur, visible: true }];
+  return grp;
+}
+async function libraryComponent(setName: string, variant: string): Promise<L> {
+  for (const p of await gamePages()) { const set = p.findOne((n: L) => n.type === 'COMPONENT_SET' && n.name === setName); if (set) return set.children.find((c: L) => c.name === variant) || null; }
+  const lib = figma.root.children.find((p: L) => p.name.startsWith('10 · Libreria')); if (!lib) return null;
+  await lib.loadAsync(); const set = lib.findOne((n: L) => n.type === 'COMPONENT_SET' && n.name === setName);
+  return set ? set.children.find((c: L) => c.name === variant) || null : null;
+}
+/** Fascia del dettaglio sul viso (o mezza fascia del confronto) con la posa ingrandita, come nel gioco. */
+function cutIn(src: L, pre: L, side: string, half: boolean, dim: boolean, name: string): L {
+  const w = half ? 1100 : 2000, h = half ? 650 : 420, x = half ? (side === 'left' ? -40 : 860) : -40, y = half ? 80 : 200;
+  const band = figma.createFrame(); pre.appendChild(band); band.name = name; band.resize(w, h); band.x = x; band.y = y; band.clipsContent = true;
+  band.fills = [{ type: 'SOLID', color: { r: 1, g: 1, b: 1 } }];
+  const inner = figma.createFrame(); band.appendChild(inner); inner.resize(w, h - 18); inner.x = 0; inner.y = 9; inner.clipsContent = true;
+  inner.fills = [{ type: 'SOLID', color: { r: 1, g: .24, b: .5 } }];
+  const k = src.clone(), ih = half ? 2100 : 2500, face = 0.1; inner.appendChild(k); k.name = 'figura'; k.effects = [];
+  k.resize(k.width * (ih / k.height), ih); k.x = w * (half ? (side === 'left' ? .46 : .54) : (side === 'left' ? .44 : .56)) - k.width / 2; k.y = (half ? 300 - face * ih : 200 - face * ih) - y - 9;
+  if (dim) { const r = figma.createRectangle(); inner.appendChild(r); r.resize(w, h); r.fills = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 }, opacity: .28 }]; }
+  band.locked = true; return band;
+}
+/** Il tono del riquadro (normale, urlo, sussurro, pensiero) sul fumetto della vignetta. */
+function toneBubble(b: L, tone: string) {
+  if (!b) return;
+  let base: L = null; try { base = JSON.parse(b.getSharedPluginData('gigigta', 'tono') || 'null'); } catch { base = null; }
+  if (!base) { base = { r: b.cornerRadius, s: b.strokes, w: b.strokeWeight, d: b.dashPattern, f: b.fills }; b.setSharedPluginData('gigigta', 'tono', JSON.stringify(base)); }
+  const was = b.locked; b.locked = false;
+  b.cornerRadius = tone === 'pensiero' ? 70 : base.r; b.strokes = base.s; b.strokeWeight = tone === 'urlo' || tone === 'pensiero' ? 5 : base.w; b.fills = base.f;
+  b.dashPattern = tone === 'sussurro' ? [18, 10] : tone === 'pensiero' ? [3, 9] : base.d;
+  if (tone === 'urlo') b.strokes = [{ type: 'SOLID', color: { r: 1, g: .82, b: .25 } }];
+  if (tone === 'sussurro') b.opacity = .82; else b.opacity = 1;
+  if (tone === 'pensiero') b.fills = [{ type: 'SOLID', color: { r: 1, g: 1, b: 1 }, opacity: .9 }];
+  b.locked = was;
+}
+/** Impagina una vignetta come la mostra il gioco. `all`: le vignette della sequenza, in ordine. Torna true se ha cambiato qualcosa. */
+async function layoutVignette(V: L, all: L[], cfg: L, cfgSig: string, bubble: L, node: string): Promise<boolean> {
   const pre = V.children.find((n: L) => n.name === 'anteprima'); if (!pre) return false;
+  const i = all.indexOf(V), side = sideOf(V), other = side === 'left' ? 'right' : 'left';
+  const shot = SHOTS_FIG[variantOf(fieldOf(V, 'shot'))] || 'a-due', fx = FX_FIG[variantOf(fieldOf(V, 'fx'))] || '';
+  const emote = variantOf(fieldOf(V, 'emote')), tone = variantOf(fieldOf(V, 'tone')) || 'normale';
+  const pose = pre.children.find((n: L) => n.name === V.name + '.pose');
+  // Ogni lato mostra chi ci ha parlato per ultimo (o chi ci parlerà): se nessuno, ascolta da lì chi gioca, con la posa della prima scelta.
+  const options = V.findAll((n: L) => isItem(n) && /\.options\.\d+$/.test(n.name)), choosing = options.length > 0;
+  const playerPose = options.length ? options[0].findOne((n: L) => n.name === options[0].name + '.pose') : null;
+  // Chi gioca: la posa della prima scelta di questa battuta o, se non ne ha, di una qualunque scelta della sequenza.
+  const playerAny = playerPose || all.map((x: L) => x.findOne((n: L) => n.type === 'INSTANCE' && /\.options\.\d+\.pose$/.test(n.name))).find(Boolean) || null;
+  const bySide = (s: string) => all.slice(0, i + 1).reverse().find((x: L) => sideOf(x) === s) || all.find((x: L) => sideOf(x) === s);
+  const from = bySide(other), fromPose = from ? from.findOne((n: L) => n.name === from.name + '.pose' && n.type === 'INSTANCE') : null;
+  const playerSet = async (n: L) => { const m = n && await n.getMainComponentAsync(); return m && m.parent ? m.parent.id : ''; };
+  const isPlayer = !!fromPose && !!playerAny && (await playerSet(fromPose)) === (await playerSet(playerAny));
+  const listener = fromPose ? (isPlayer && choosing ? playerPose : fromPose) : playerAny;
+  const listenerActive = !!listener && choosing && (listener === playerPose || isPlayer);
+  const keyOf = async (n: L) => { const m = n && await n.getMainComponentAsync(); return m ? m.id : ''; };
+  const sig = [cfgSig, shot, side, fx, emote, await keyOf(pose), await keyOf(listener), listenerActive].join('|');
+  const posto = (s: string) => cfg.children.find((c: L) => c.name === (s === 'right' ? 'Posto a destra nel dialogo' : 'Posto a sinistra nel dialogo'));
   let changed = false;
-  const ref = pre.children.find((n: L) => n.name === STORY_REF);
-  if (!ref || V.getSharedPluginData('gigigta', 'cfg') !== sig) {
-    if (ref) ref.remove();
-    const clones = cfg.children.filter((c: L) => c.type === 'INSTANCE' && c.visible && !/^Posto /.test(c.name)).map((c: L) => { const k = c.clone(); pre.appendChild(k); k.locked = false; k.x = c.x; k.y = c.y; return k; });
-    if (clones.length) { const g = figma.group(clones, pre, 0); g.name = STORY_REF; g.locked = true; }
+  if (V.getSharedPluginData('gigigta', 'cfg') !== sig || !pre.children.some((n: L) => n.name === STORY_REF)) {
+    for (const n of pre.children.slice()) if (/solo riferimento/.test(n.name)) { n.locked = false; n.remove(); }
+    // Sfondo: fondale e personaggi della configurazione, con l'inquadratura del piano.
+    const [s, blur, light] = WORLD[shot], world = figma.createFrame(); pre.insertChild(0, world);
+    world.name = STORY_REF; world.resize(1920, 1080); world.fills = []; world.clipsContent = false;
+    for (const c of cfg.children) if (c.type === 'INSTANCE' && c.visible && !/^Posto /.test(c.name)) { const k = c.clone(); world.appendChild(k); k.locked = false; k.x = c.x; k.y = c.y; }
+    if (light < 1) { const r = figma.createRectangle(); world.appendChild(r); r.name = 'luce'; r.resize(1920, 1080); r.fills = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 }, opacity: 1 - light }]; }
+    world.rescale(s); world.x = 960 - 960 * s + (side === 'right' ? -26 : 26); world.y = 669.6 - 669.6 * s;
+    world.effects = blur ? [{ type: 'LAYER_BLUR', radius: blur * s, visible: true }] : [];
+    world.locked = true;
+    let at = 1;
+    if (fx) { const comp = await libraryComponent('Anteprima / Effetto di fondo', 'Effetto=' + fx + (fx === 'cupo' || fx === 'velocità' ? '' : ' · ' + (side === 'left' ? 'sinistra' : 'destra')) + (shot === 'primo-piano' && (fx === 'linee' || fx === 'shock') ? ' · primo piano' : ''));
+      if (comp) { const e = comp.createInstance(); pre.insertChild(at++, e); e.name = 'effetto di fondo (solo riferimento)'; e.x = 0; e.y = 0; e.locked = true; } }
+    const gl = figureAt(shot, other, listenerActive, posto(other));
+    if (listener && gl.show) { const g = shadedCopy(listener, pre, gl, (listenerActive ? 'chi gioca' : 'chi ascolta') + ' (solo riferimento)'); pre.insertChild(at++, g); g.locked = true; }
+    const gs = figureAt(shot, side, true, posto(side));
+    if (pose && gs.light < 1) { const g = shadedCopy(pose, pre, gs, 'ombra di chi parla (solo riferimento)'); pre.insertChild(pre.children.indexOf(pose) + 1, g); g.locked = true; }
+    if (pose && (shot === 'dettaglio' || shot === 'confronto')) {
+      const top = pre.children.findIndex((n: L) => n.name.startsWith('fumetto'));
+      const a = cutIn(pose, pre, side, shot === 'confronto', false, 'dettaglio sul viso (solo riferimento)'); pre.insertChild(top, a);
+      if (shot === 'confronto' && listener) { const b = cutIn(listener, pre, other, true, true, 'confronto · chi ascolta (solo riferimento)'); pre.insertChild(top, b); }
+    }
+    if (emote && emote !== 'nessuno') { const comp = await libraryComponent('Anteprima / Simbolo sopra la testa', 'Simbolo=' + emote);
+      if (comp) { const e = comp.createInstance(); pre.insertChild(pre.children.findIndex((n: L) => n.name.startsWith('fumetto')), e); e.name = 'simbolo (solo riferimento)'; e.x = gs.cx - (side === 'left' ? -1 : 1) * 190 - e.width / 2; e.y = gs.top - 10; e.locked = true; } }
+    toneBubble(pre.children.find((n: L) => n.name.startsWith('fumetto')), tone);
     V.setSharedPluginData('gigigta', 'cfg', sig); changed = true;
   }
-  const side = V.findOne((n: L) => n.name === V.name + '.side'), right = !!side && /destra|right/i.test(valueOf(side));
-  const posto = cfg.children.find((c: L) => c.name === (right ? 'Posto a destra nel dialogo' : 'Posto a sinistra nel dialogo'));
-  const pose = pre.children.find((n: L) => n.name === V.name + '.pose');
-  if (pose && posto) {
-    const h = posto.height, w = pose.width * (h / pose.height), x = posto.x + (posto.width - w) / 2;
-    if (!near(pose.height, h) || !near(pose.width, w)) { pose.resize(w, h); changed = true; }
-    if (!near(pose.x, x) || !near(pose.y, posto.y)) { pose.x = x; pose.y = posto.y; changed = true; }
+  if (pose) {
+    const g = figureAt(shot, side, true, posto(side));
+    if (placeFigure(pose, g)) changed = true;
+    const blurNow = (pose.effects.find((e: L) => e.type === 'LAYER_BLUR') || { radius: 0 }).radius;
+    if (!near(blurNow, g.blur) || pose.effects.length > (g.blur ? 1 : 0)) { pose.effects = g.blur ? [{ type: 'LAYER_BLUR', radius: g.blur, visible: true }] : []; changed = true; }
   }
   const k = bubble.w / 1400, place = (n: L, x: number, y: number) => { if (n && (!near(n.x, x) || !near(n.y, y))) { const was = n.locked; n.locked = false; n.x = x; n.y = y; n.locked = was; changed = true; } };
   place(pre.children.find((n: L) => n.name.startsWith('fumetto')), bubble.x, bubble.y);
@@ -612,6 +713,12 @@ async function layoutVignette(V: L, cfg: L, sig: string, bubble: L): Promise<boo
   place(t, bubble.x + 70 * k, bubble.y + 58);
   const nome = pre.children.find((n: L) => n.name === 'nome');
   if (nome) place(nome, bubble.x + 44, bubble.y - 32 + (57 - nome.height) / 2);
+  // «Prova nel gioco»: apre il gioco su questa battuta (quella inviata: le modifiche non ancora inviate non ci sono).
+  const link = V.children.find((n: L) => n.name === 'prova nel gioco');
+  if (link && node) {
+    const url = `${SITE}/?mode=show&from=${encodeURIComponent(node)}&line=${i + 1}`, now = link.getRangeHyperlink(0, link.characters.length);
+    if (!now || now.value !== url) { try { for (const sg of link.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(sg.fontName); link.setRangeHyperlink(0, link.characters.length, { type: 'URL', value: url }); changed = true; } catch { /* font non installato qui */ } }
+  }
   return changed;
 }
 /** Ridisegna le vignette che non sono più allineate alla loro configurazione. Torna quante ne ha toccate. */
@@ -621,7 +728,8 @@ async function layoutStoryboards(onlyCurrent = false): Promise<number> {
     const cfg = await figma.getNodeByIdAsync(W.getSharedPluginData('gigigta', 'config'));
     if (!cfg || (cfg as L).removed) continue;
     const sig = await configSignature(cfg);
-    for (const V of W.children) if (isItem(V) && await layoutVignette(V, cfg, sig, bubble)) n++;
+    const all = W.children.filter((V: L) => isItem(V) && V.visible), node = W.getSharedPluginData('gigigta', 'node');
+    for (const V of all) if (await layoutVignette(V, all, cfg, sig, bubble, node)) n++;
   }
   for (const page of onlyCurrent ? [figma.currentPage] : await gamePages()) for (const t of page.findAllWithCriteria({ types: ['TEXT'] })) if (t.name.startsWith('@') && t.getSharedPluginData('gigigta', 'over') && await overlay(t)) n++;
   // Nel negozio il nome di un oggetto è una copia: segue il campo «@items/<id>#name» della scheda dell'oggetto.
