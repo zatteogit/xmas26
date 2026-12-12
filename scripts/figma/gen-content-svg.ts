@@ -2,12 +2,14 @@
 // Importando l'SVG in Figma, l'id di ogni <text> diventa il nome del livello: è il puntatore al campo (vedi src/figma/contentMap.ts).
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { type Entry } from '../../src/figma/contentMap';
-import { BOARDS, OUT, allEntries } from './lib';
+import { BOARDS, allEntries } from '../../src/figma/applyDump';
+import { OUT, loadBag } from './lib';
+const bag = loadBag();
 import { keyLabel } from '../../src/editor/labels';
 
 mkdirSync(OUT, { recursive: true });
 const NAMES: Record<string, string> = { game: 'Gioco', themes: 'Tema', nodes: 'Scena', dialogues: 'Dialogo', choices: 'Scelta', quizzes: 'Quiz', puzzles: 'Puzzle', trials: 'Prova', shops: 'Negozio', rewards: 'Premio',
-  items: 'Oggetto', characters: 'Persona', galleries: 'Galleria', music: 'Musica', cities: 'Città', routes: 'Percorso', layouts: 'Scena · testi', timelines: 'Filmato · sottotitoli' };
+  items: 'Oggetto', characters: 'Persona', galleries: 'Galleria', music: 'Musica', cities: 'Città', routes: 'Percorso', layouts: 'Testi in scena', timelines: 'Sottotitoli' };
 // Etichette in italiano per i campi che l'editor non nomina: sulle tavole si leggono al posto delle chiavi del JSON.
 const IT: Record<string, string> = { questions: 'Domande', options: 'Risposte', text: 'Testo', entries: 'Voci', title: 'Titolo', correct: 'Giusta (sì/no)', lines: 'Battute', race: 'Gara', stock: 'Pezzi disponibili',
   description: 'Descrizione', role: 'Ruolo', targetDurationSec: 'Durata prevista (s)', label: 'Etichetta', challenges: 'Sfide', rewardEffects: 'Premi', lockedText: 'Testo se bloccato', source: 'Fonte', explain: 'Spiegazione',
@@ -25,9 +27,9 @@ const label = (e: Entry) => e.path.map((k) => (typeof k === 'number' ? String(k 
 let total = 0;
 BOARDS.forEach(([title, parts], bi) => {
   const cards: { name: string; rows: { label: string; pointer: string; value: string }[] }[] = [];
-  for (const { collection: c, doc: d, entries: es } of allEntries(parts)) {
+  for (const { collection: c, doc: d, entries: es } of allEntries(bag, parts)) {
     if (c === '@sequence') cards.push({ name: 'Scaletta · una riga per scena, si riordina spostando le righe', rows: [{ label: 'Ordine delle scene', pointer: es[0].pointer, value: es[0].value }] });
-    else if (es.length) cards.push({ name: `${NAMES[c]} · ${d.title ?? d.name ?? d.id}  (${c === 'game' ? 'game' : c + '/' + d.id})`, rows: es.map((e) => ({ label: label(e), pointer: e.pointer, value: e.value })) });
+    else if (es.length) cards.push({ name: `${c === 'game' ? NAMES[c] : NAMES[c] + ' · ' + d.id}  (${c === 'game' ? 'game' : c + '/' + d.id})`, rows: es.map((e) => ({ label: label(e), pointer: e.pointer, value: e.value })) });
   }
   let y = 0; const body: string[] = [];
   for (const card of cards) {

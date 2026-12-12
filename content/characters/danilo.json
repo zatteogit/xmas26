@@ -8,5 +8,6 @@
     "braccia-incrociate": "char.danilo.pose.braccia-incrociate",
     "occhiali": "char.danilo.pose.occhiali"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "group": "design"
 }

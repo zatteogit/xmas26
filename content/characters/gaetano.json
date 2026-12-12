@@ -8,5 +8,6 @@
     "braccia-incrociate": "char.gaetano.pose.braccia-incrociate",
     "saluto": "char.gaetano.pose.saluto"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "group": "design"
 }

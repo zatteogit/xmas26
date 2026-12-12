@@ -6,6 +6,7 @@ import { sfx } from '../../ui/sfx';
 import { useAfter, useClock } from '../useClock';
 import { useKey } from '../useKey';
 import type { StageProps } from './types';
+import { Slot, slotsOf } from '../../render/slots';
 
 /** Disposizione come sul joypad: X e Y sopra, A e B sotto. */
 export const SLOTS: PadButton[] = ['x', 'y', 'a', 'b'];
@@ -56,18 +57,19 @@ export function Questions({ project, trial, auto, paused, seed, slotMs, live, fi
   useKey((e) => { const n = Number(e.key), k2 = KEYS2.indexOf(e.key); if (live && k2 >= 0 && k2 < q.options.length && !e.repeat) answer(q.options[k2].id, 1); else if (!picked && n >= 1 && n <= q.options.length && !(live && n > 4)) answer(q.options[n - 1].id); else if (shown && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); } });
 
   const left = shown ? 0 : Math.max(0, 1 - t / limit);
+  const Q = slotsOf(project, 'questions');
   return (
-    <div className={`quizshow ${live ? 'duel' : ''}`} data-testid="trial-questions">
-      <header>
+    <div className={`quizshow ${live ? 'duel' : ''} ${Q ? 'templated' : ''}`} data-testid="trial-questions">
+      <Slot at={Q?.intestazione}><header>
         <span className="count">{fillNodes(T.count, { testo: T.question, n: <b>{i + 1}</b>, totale: list.length })}</span>
         <div className="dots">{list.map((x, k) => <i key={x.id} className={k < i ? 'done' : k === i ? 'now' : ''} />)}</div>
         {!live && streak >= 2 && <span className="streak" key={streak}>{streak} {T.streak}</span>}
         {live ? <span className="tally two" data-testid="trial-score"><b className={picked ? 'in' : ''}>{me?.name ?? T.liveP1} {right}</b><i>{T.dash}</i><b className={`p2 ${picked2 ? 'in' : ''}`}>{right2} {who?.name ?? T.liveP2}</b></span>
           : <span className="tally" data-testid="trial-score">{right} {T.score}</span>}
-      </header>
-      <div className={`timer ${left < 0.3 && !shown ? 'hurry' : ''}`}><i style={{ transform: `scaleX(${left})` }} /></div>
-      <h2 key={q.id} data-testid="trial-question">{q.text}</h2>
-      <div className={`answers n${q.options.length}`}>
+      </header></Slot>
+      <Slot at={Q?.tempo}><div className={`timer ${left < 0.3 && !shown ? 'hurry' : ''}`}><i style={{ transform: `scaleX(${left})` }} /></div></Slot>
+      <Slot at={Q?.domanda}><h2 key={q.id} data-testid="trial-question">{q.text}</h2></Slot>
+      <Slot at={Q?.risposte}><div className={`answers n${q.options.length}`}>
         {q.options.map((o, k) => (
           <button key={o.id} disabled={!!picked} data-testid={`answer-${o.id}`} onClick={() => answer(o.id)}
             className={`answer slot-${SLOTS[k]} ${shown ? (o.correct ? 'ok' : picked === o.id || picked2 === o.id ? 'ko' : 'out') : ''}`}>
@@ -76,13 +78,13 @@ export function Questions({ project, trial, auto, paused, seed, slotMs, live, fi
             {live && shown && (picked === o.id || picked2 === o.id) && <em className="who">{picked === o.id && <b>{me?.name ?? T.liveP1}</b>}{picked2 === o.id && <b className="p2">{who?.name ?? T.liveP2}</b>}</em>}
           </button>
         ))}
-      </div>
+      </div></Slot>
       {shown && (
-        <div className={`verdict ${picked === correct.id ? 'ok' : 'ko'}`} data-testid="trial-verdict">
+        <Slot at={Q?.verdetto}><div className={`verdict ${picked === correct.id ? 'ok' : 'ko'}`} data-testid="trial-verdict">
           <b>{picked === '@tempo' ? T.timeUp : picked === correct.id ? T.right : T.wrong}</b>
           <span>{q.explain}</span>
           <button className="btn" onClick={next} data-testid="trial-next"><Glyph pad="a" kbd={project.game.ui.pad.enter} />{T.next}</button>
-        </div>
+        </div></Slot>
       )}
     </div>
   );

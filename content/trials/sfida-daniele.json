@@ -1,6 +1,6 @@
 {
   "id": "sfida-daniele",
-  "title": "Il ring di Daniele",
+  "title": "Il ring di {nome}",
   "topic": "sport",
   "kind": "pugilato",
   "challenger": "daniele",

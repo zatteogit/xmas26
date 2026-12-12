@@ -8,5 +8,6 @@
     "braccia-incrociate": "char.maria-antonietta.pose.braccia-incrociate",
     "saluto": "char.maria-antonietta.pose.saluto"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "group": "copy"
 }

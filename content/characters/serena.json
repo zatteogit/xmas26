@@ -2,7 +2,7 @@
   "id": "serena",
   "name": "Serena",
   "role": "",
-  "group": "social",
+  "group": "analytics",
   "avatar": "char.serena.avatar",
   "poses": {
     "rilassata": "char.serena.pose.rilassata",

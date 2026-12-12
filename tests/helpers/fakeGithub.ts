@@ -39,6 +39,7 @@ export function fakeGithub(start: Files, branch = 'main') {
       if (state.failNextRefUpdate > 0 || commits[body.sha].parents[0] !== state.head) { state.failNextRefUpdate--; return json({ message: 'Update is not a fast forward' }, 422); }
       state.head = body.sha; return json({ object: { sha: state.head } });
     }
+    if (/\/commits$/.test(p) && method === 'GET') { const out: unknown[] = []; for (let c = state.head; c; c = commits[c].parents[0]) out.push({ sha: c, commit: { message: commits[c].message } }); return json(out); }
     if ((m = /\/contents\/(.+)$/.exec(p)) && method === 'GET') {
       const ref = u.searchParams.get('ref') ?? ''; const tree = commits[ref] ? trees[commits[ref].tree] : files(); const text = tree[m[1]];
       if (text === undefined) return json({ message: 'Not Found' }, 404);

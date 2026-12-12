@@ -1,6 +1,6 @@
 {
   "id": "garage",
-  "title": "Garage di Marta",
+  "title": "Garage di {nome}",
   "keeper": "marta",
   "greeting": "Con la 500 di serie il Gran Premio Lundquist non lo vinci. E dalla polizia non scappi. Cosa montiamo?",
   "entries": [
@@ -106,5 +106,6 @@
     }
   ],
   "keeperPose": "braccia-incrociate",
-  "sign": "Elaborazioni dal 1957"
+  "sign": "Elaborazioni dal 1957",
+  "exitLabel": "Inizia a correre"
 }

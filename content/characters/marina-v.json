@@ -8,5 +8,6 @@
     "braccia-incrociate": "char.marina-v.pose.braccia-incrociate",
     "spallaccio": "char.marina-v.pose.spallaccio"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "group": "design"
 }

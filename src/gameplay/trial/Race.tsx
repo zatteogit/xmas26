@@ -203,18 +203,12 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
   const safeSpeed = Math.min(m.top, m.track.limitAhead(me.d, me.speed * .60));
   const needsBrake = me.speed > safeSpeed * 1.04;
   const gates = cfg.challenges.filter((c) => c.lap === s.lap);
-  return (
-    <div className={`race ${cfg.night ? 'night' : ''}`} data-testid="trial-race" data-place={s.place} data-lap={s.lap} data-phase={s.phase}>
+  // Il circuito non cambia durante la gara: si disegna una volta sola.
+  const circuit = useMemo(() => (
       <svg viewBox="0 0 1920 1080" className="circuit" aria-hidden>
         <defs>
           <radialGradient id="lamp"><stop offset="0" stopColor="#ffd98a" stopOpacity=".95" /><stop offset=".25" stopColor="#ffb84d" stopOpacity=".4" /><stop offset="1" stopColor="#ffb84d" stopOpacity="0" /></radialGradient>
-          <radialGradient id="beam" cx=".2" cy=".5" r=".8">
-            <stop offset="0" stopColor="#fff0cc" stopOpacity=".52" />
-            <stop offset=".46" stopColor="#ffde9e" stopOpacity=".17" />
-            <stop offset="1" stopColor="#ffde9e" stopOpacity="0" />
-          </radialGradient>
           <mask id="lit-tarmac"><path d={m.track.path} fill="none" stroke="white" strokeWidth="168" strokeLinejoin="round" /></mask>
-          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
           <pattern id="flag" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#fff" /><rect width="12" height="12" fill="#111" /><rect x="12" y="12" width="12" height="12" fill="#111" /></pattern>
         </defs>
         {bg && <image href={bg} width="1920" height="1080" preserveAspectRatio="xMidYMid slice" />}
@@ -224,6 +218,20 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
           <g mask="url(#lit-tarmac)">{lamps.map((l, i) => <ellipse key={i} cx={l.x} cy={l.y} rx="185" ry="125" fill="url(#lamp)" className="lamp-reflection" />)}</g>
           {lamps.map((l, i) => <g key={i}><circle cx={l.x} cy={l.y} r="104" fill="url(#lamp)" className="lamp" /><circle cx={l.x} cy={l.y} r="5" fill="#fff2cf" /></g>)}
         </>}
+      </svg>
+  ), [m, bg, cfg.night, start.x, start.y, start.a, lamps]);
+  return (
+    <div className={`race ${cfg.night ? 'night' : ''}`} data-testid="trial-race" data-place={s.place} data-lap={s.lap} data-phase={s.phase}>
+      {circuit}
+      {/* Le auto stanno in un livello a parte, senza filtri né fusioni: su Firefox, filtri e mix-blend-mode ridisegnati a ogni fotogramma facevano sfarfallare la griglia di partenza. */}
+      <svg viewBox="0 0 1920 1080" className="circuit cars" aria-hidden>
+        <defs>
+          <radialGradient id="beam" cx=".2" cy=".5" r=".8">
+            <stop offset="0" stopColor="#fff0cc" stopOpacity=".52" />
+            <stop offset=".46" stopColor="#ffde9e" stopOpacity=".17" />
+            <stop offset="1" stopColor="#ffde9e" stopOpacity="0" />
+          </radialGradient>
+        </defs>
         {gates.map((g) => { const p = m.track.at(g.at * m.track.length, -3.6); const passed = me.d > (g.lap - 1 + g.at) * m.track.length; return (
           <g key={g.id} className={`gate ${passed ? 'done' : ''} kind-${g.kind}`} transform={`translate(${p.x} ${p.y})`}>
             <rect x="-24" y="-24" width="48" height="48" rx="10" />
@@ -235,10 +243,11 @@ export function Race({ project, trial, auto, paused, seed, live, car, finish }: 
           <g key={c.id} className={`racer ${mine ? 'me' : ''} ${c.boost > 0 ? 'boost' : ''}`} transform={`translate(${p.x} ${p.y}) rotate(${(p.a * 180) / Math.PI})`}>
             {cfg.night && <g className="beam">{[-12, 12].map(y => <ellipse key={y} cx={CAR / 2 + 84} cy={y} rx="96" ry="24" fill="url(#beam)" />)}</g>}
             {c.boost > 0 && <path d={`M${-CAR / 2} -8 L${-CAR / 2 - 70} 0 L${-CAR / 2} 8Z`} className="flame" />}
+            {mine && <ellipse rx={CAR / 2 + 12} ry="30" fill="#fff" opacity=".22" />}
             {mine && sprite ? <g transform="rotate(90)"><image href={sprite} x="-21" y={-CAR / 2} width="42" height={CAR} />{car.paint && <rect x="-21" y={-CAR / 2} width="42" height={CAR} rx="15" fill={car.paint} style={{ mixBlendMode: 'multiply' }} />}</g>
               : rivalArt[i] ? <image href={rivalArt[i]} x={-CAR / 2 - 6} y="-21" width={CAR + 12} height="42" preserveAspectRatio="xMidYMid meet" />
               : <><rect x={-CAR / 2} y="-20" width={CAR} height="40" rx="14" fill={col} stroke="#0b0b12" strokeWidth="4" /><rect x="2" y="-14" width="14" height="28" rx="5" fill="#0b0b12" opacity=".7" /></>}
-            <rect x={-CAR / 2 - 2} y="-17" width="5" height="9" fill="#ff2b2b" filter="url(#glow)" /><rect x={-CAR / 2 - 2} y="8" width="5" height="9" fill="#ff2b2b" filter="url(#glow)" />
+            {[-17, 8].map(y => <g key={y}><rect x={-CAR / 2 - 7} y={y - 5} width="15" height="19" rx="7" fill="#ff2b2b" opacity=".3" /><rect x={-CAR / 2 - 2} y={y} width="5" height="9" fill="#ff2b2b" /></g>)}
             {mine && <g transform={`rotate(${(-p.a * 180) / Math.PI})`}><path className="racer-marker" d="M-12 -51 H12 L0 -34Z" /></g>}
           </g>
         ); })}

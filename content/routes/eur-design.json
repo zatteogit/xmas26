@@ -173,7 +173,7 @@
       "at": 0.52,
       "offset": 1.3,
       "character": "daniele",
-      "label": "Daniele ti sfida in bici",
+      "label": "{nome} ti sfida in bici",
       "outcome": "sfida"
     }
   ]

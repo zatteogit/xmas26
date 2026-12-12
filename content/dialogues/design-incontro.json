@@ -1,6 +1,6 @@
 {
   "id": "design-incontro",
-  "title": "Gang Grafica e Markup · Daniele al Laghetto",
+  "title": "Gang Grafica e Markup · Incontro",
   "lines": [
     {
       "id": "l1",
@@ -10,17 +10,35 @@
       "text": "*Gang Grafica e Markup.* Qui i pixel si allineano a pugni.",
       "durationMs": 3600,
       "shot": "campo-lungo",
-      "enter": "scatto"
-    },
-    {
-      "id": "l2",
-      "speaker": "luigi",
-      "pose": "posa-5",
-      "side": "left",
-      "text": "Ho il cappello di Babbo Natale e l’outfit da ring. Sono pronto.",
-      "durationMs": 3400,
-      "shot": "a-due",
-      "emote": "sudore"
+      "enter": "scatto",
+      "options": [
+        {
+          "id": "ring",
+          "text": "«Ho il cappello di Babbo Natale e l’outfit da ring. Sono pronto.»",
+          "pose": "posa-5",
+          "reply": "Il cappello è fuori griglia di due pixel. Per stavolta passi.",
+          "replyPose": "saluto",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "id": "occhio",
+          "text": "«Io allineo a occhio. Funziona sempre.»",
+          "pose": "posa-1",
+          "reply": "A occhio. Ecco perché qui si usano i guantoni.",
+          "replyPose": "saluto",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "l3",

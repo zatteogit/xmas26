@@ -1,29 +1,48 @@
 {
   "id": "copy-incontro",
-  "title": "Gang Copy · David all’Obelisco",
+  "title": "Gang Copy · Incontro",
   "lines": [
     {
       "id": "l1",
-      "speaker": "david",
+      "speaker": "antonella",
       "pose": "braccia-incrociate",
       "side": "right",
       "text": "Benvenuto al *Circuito Formula P*. La Gang Copy non scrive: sorpassa.",
       "durationMs": 3800,
       "shot": "campo-lungo",
-      "enter": "scatto"
-    },
-    {
-      "id": "l2",
-      "speaker": "luigi",
-      "pose": "posa-4",
-      "side": "left",
-      "text": "La 500 è appena uscita dal garage di Marta.",
-      "durationMs": 2700,
-      "shot": "a-due"
+      "enter": "scatto",
+      "options": [
+        {
+          "id": "garage",
+          "text": "«La 500 è appena uscita dal garage di Marta.»",
+          "pose": "posa-4",
+          "reply": "Bella. Ma qui non vince chi ha l’auto: vince chi arriva prima al punto.",
+          "replyPose": "saluto",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "id": "interim",
+          "text": "«Ad interim scrivo anche i testi.»",
+          "pose": "posa-1",
+          "reply": "Ad interim. Vediamo se tieni la curva senza un refuso.",
+          "replyPose": "saluto",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "l3",
-      "speaker": "david",
+      "speaker": "antonella",
       "pose": "saluto",
       "side": "right",
       "text": "Gran Premio Lundquist. Chi vince si prende il Gigi che scrive.",

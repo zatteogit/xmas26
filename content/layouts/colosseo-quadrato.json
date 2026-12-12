@@ -28,13 +28,13 @@
       "flipX": false
     },
     {
-      "id": "manolo",
-      "name": "Manolo",
+      "id": "serena",
+      "name": "Serena",
       "kind": "image",
-      "assetId": "char.manolo.pose.saluto",
+      "assetId": "char.serena.pose.saluto",
       "x": 1130,
       "y": 930,
-      "width": 249,
+      "width": 202,
       "height": 470,
       "anchorX": 0.5,
       "anchorY": 1,

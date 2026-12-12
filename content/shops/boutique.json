@@ -1,10 +1,10 @@
 {
   "id": "boutique",
-  "title": "Boutique di Pierpaolo",
+  "title": "Boutique di {nome}",
   "keeper": "pierpaolo",
   "keeperPose": "accoglienza",
   "sign": "Outfit del giorno",
-  "greeting": "Ogni dicembre a quasi poveri ragazzi fai mettere il cappellino di Babbo Natale su Poste.it. Quest’anno tocca a te. E ricorda... per il ring di Daniele ti serve una canotta.",
+  "greeting": "Ogni dicembre a questi poveri ragazzi fai mettere il cappellino di Babbo Natale su Poste.it. Quest’anno tocca a te. E ricorda... per il ring di Daniele ti serve una canotta.",
   "kind": "boutique",
   "model": "luigi",
   "required": [
@@ -205,5 +205,8 @@
       "Indossato. Ferma così, faccio la story.",
       "Outfit approvato."
     ]
-  }
+  },
+  "welcomeTitle": "Benvenuto Gigi",
+  "welcomeText": "alla boutique dello stile Postale.",
+  "exitLabel": "Vai al ring"
 }

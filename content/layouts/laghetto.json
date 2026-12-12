@@ -40,13 +40,13 @@
       "locked": false
     },
     {
-      "id": "andrea-s",
-      "name": "Andrea S",
+      "id": "andrea-m",
+      "name": "Andrea M",
       "kind": "image",
-      "assetId": "char.andrea-s.pose.saluto",
+      "assetId": "char.andrea-m.pose.tre-quarti",
       "x": 1090,
       "y": 820,
-      "width": 269,
+      "width": 181,
       "height": 520,
       "rotation": 0,
       "opacity": 1,

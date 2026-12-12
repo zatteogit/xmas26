@@ -128,5 +128,17 @@
       "trial": "sfida"
     }
   },
-  "player": "luigi"
+  "player": "luigi",
+  "trials": {
+    "templates": {
+      "versus": "modello-vs",
+      "questions": "modello-quiz",
+      "interface": "modello-interfaccia",
+      "shop": "modello-negozio",
+      "radio": "modello-autoradio",
+      "gallery": "modello-tributo",
+      "title": "modello-inizio",
+      "end": "modello-fine"
+    }
+  }
 }

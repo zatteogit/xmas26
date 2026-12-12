@@ -3,16 +3,16 @@
   "title": "Botta e risposta",
   "topic": "lavoro",
   "kind": "domande",
-  "challenger": "sabrina",
+  "challenger": "fabio",
   "challengerPose": "braccia-incrociate",
   "player": "luigi",
   "intro": "Ai commenti rispondiamo in un’ora. Tu hai otto secondi.",
   "questionsFrom": "lavoro",
-  "rosterGroup": "social",
+  "rosterGroup": "",
   "roster": [
     {
-      "id": "sabrina",
-      "character": "sabrina",
+      "id": "fabio",
+      "character": "fabio",
       "pose": "braccia-incrociate",
       "intro": "Ai commenti rispondiamo in un’ora. Tu hai otto secondi."
     },
@@ -21,6 +21,26 @@
       "character": "gianluca",
       "intro": "Dici sempre che sei un fisico. Vediamo.",
       "from": "fisica"
+    },
+    {
+      "id": "andrea-s",
+      "character": "andrea-s",
+      "intro": ""
+    },
+    {
+      "id": "cristina-t",
+      "character": "cristina-t",
+      "intro": ""
+    },
+    {
+      "id": "david",
+      "character": "david",
+      "intro": ""
+    },
+    {
+      "id": "edoardo",
+      "character": "edoardo",
+      "intro": ""
     }
   ],
   "ask": 2,

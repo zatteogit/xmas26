@@ -1,4 +1,6 @@
 /** Validazione semantica: riferimenti, grafo, budget. Gli schemi li verifica buildProject. */
+import { nameProblems } from './links';
+import { missingSlots, SLOTS, type TemplateKind } from './templates';
 import { CAMERA_TARGET, NODE_CONTENT, type Effect, type Project } from '../../schemas';
 import { fileOf, type Issue } from './project';
 import { exitsOf, pathDurations, END } from '../engine/graph';
@@ -11,6 +13,7 @@ export function validateProject(p: Project): Issue[] {
   const err = (file: string, message: string) => issues.push({ level: 'error', file, message });
   const warn = (file: string, message: string) => issues.push({ level: 'warning', file, message });
   if (!p.game) return [{ level: 'error', file: 'game.json', message: 'File mancante o non valido' }];
+  for (const n of nameProblems(p)) err(n.file, n.message);
 
   /** `used`: l'asset compare davvero in scena, quindi lo stato «da sistemare» merita un avviso. */
   const asset = (file: string, id: string | undefined, what: string, used = true) => {
@@ -32,6 +35,11 @@ export function validateProject(p: Project): Issue[] {
   has('game.json', 'themes', p.game.theme, 'Tema');
   has('game.json', 'music', p.game.audio.title, 'Musica iniziale');
   has('game.json', 'layouts', p.game.titleLayout, 'Layout iniziale');
+  for (const kind of Object.keys(SLOTS) as TemplateKind[]) {
+    has('game.json', 'layouts', p.game.trials.templates[kind], 'Modello della schermata');
+    const missing = missingSlots(p, kind);
+    if (missing.length) err(fileOf('layouts', p.game.trials.templates[kind]!), `Modello: mancano i posti ${missing.map((m) => '«' + m + '»').join(', ')} (ID degli elementi)`);
+  }
   for (const [type, id] of Object.entries(p.game.audio.scenes)) has('game.json', 'music', id, `Musica delle scene «${type}»`);
   for (const station of p.game.audio.radio) has('game.json', 'music', station.music, `Musica di «${station.label}»`);
   for (const city of Object.values(p.cities)) {
@@ -92,6 +100,8 @@ export function validateProject(p: Project): Issue[] {
     const f = fileOf('dialogues', d.id); has(f, 'characters', l.speaker, `Battuta «${l.id}»`);
     const ch = p.characters[l.speaker];
     if (ch && l.pose && !ch.poses[l.pose]) warn(f, `Battuta «${l.id}»: ${ch.name} non ha la posa «${l.pose}», verrà usata quella predefinita`);
+    const pc = p.characters[p.game.player ?? ''];
+    for (const o of l.options) if (pc && o.pose && !pc.poses[o.pose]) warn(f, `Battuta «${l.id}», scelta «${o.id}»: ${pc.name} non ha la posa «${o.pose}», verrà usata quella predefinita`);
   }
   for (const q of Object.values(p.quizzes)) {
     const f = fileOf('quizzes', q.id);

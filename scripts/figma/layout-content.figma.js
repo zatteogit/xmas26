@@ -51,19 +51,20 @@ for (const src of raw) {
   out.push({ id: board.id, name, cards: board.children.length - 1, fields, height: Math.round(board.height) });
 }
 // Istruzioni in testa alla pagina (ricreate a ogni giro).
+// Dopo questo script vanno lanciati group-items.figma.js (voci in riquadri) e scaletta-titles.figma.js (scaletta a righe, titoli in variabili).
 const HOW = ['Doppio clic su un testo bianco e scrivi: quello è il contenuto del gioco. Le etichette grigie sono bloccate.',
-  'Non rinominare i livelli che iniziano con @: è l’indirizzo del campo nel gioco.',
-  'Caselle: «sì» o «no». Valori: solo il numero. Campo vuoto: ∅. A capo: Invio.',
-  'Scaletta (tavola 2): una riga per scena; sposta le righe per cambiare l’ordine, non toccare la parte prima del trattino.',
-  'Colori e misure del tema: variabili «Tema · default» (i campioni sulla tavola 1 le seguono). Caratteri: stili «Gioco/…».',
-  'Per riportare le modifiche nel gioco: «npm run figma:pull» nel repo, oppure chiedilo a Claude o Codex.',
-  'Aggiungere o togliere domande, oggetti, scene e battute si fa nello Studio; poi «npm run figma:push» rigenera queste tavole.'];
+  'Battute, risposte, domande, oggetti, effetti: ogni voce è un riquadro. Trascinalo per cambiare l’ordine, ⌘D per duplicarlo, Canc per toglierlo. L’ordine in Figma è l’ordine nel gioco.',
+  'Scaletta (tavola 2): una riga per tappa — filmati, guide in mappa, dialoghi, minigiochi, negozi, premi. Trascina le righe per cambiare l’ordine.',
+  'Titoli delle tappe e dei dialoghi: variabili «Testi del gioco». Li cambi una volta e si aggiornano sia nella scaletta sia nelle schede.',
+  'Caselle: «sì» o «no». Valori: solo il numero. Campo vuoto: ∅. A capo: Invio. Non rinominare i livelli che iniziano con @: sono l’indirizzo del campo nel gioco.',
+  'Colori e misure del tema: variabili «Tema · default». Caratteri: stili «Gioco/…».',
+  'Per riportare le modifiche nel gioco: plugin «GigiGTA · Invia al gioco», oppure chiedilo a Claude o Codex. Tappe o personaggi nuovi: chiedilo a Claude o Codex.'];
 const prev = page.children.find((c) => c.name === 'Come si modifica'); if (prev) prev.remove();
 const how = figma.createAutoLayout('VERTICAL', { name: 'Come si modifica', itemSpacing: 16 });
 how.paddingLeft = how.paddingRight = how.paddingTop = how.paddingBottom = PAD; how.fills = paint('surface'); how.cornerRadius = 32;
 how.resize(W, 100); how.primaryAxisSizingMode = 'AUTO'; how.counterAxisSizingMode = 'FIXED'; how.x = 200; how.y = 120; page.insertChild(0, how);
 how.appendChild(await text('Contenuti del gioco · come si modifica', 'Tavole/Titolo tavola', 'accent'));
-for (const [i, line] of HOW.entries()) { const t = await text(`${i + 1}.  ${line}`, 'Tavole/Nota', 'text'); how.appendChild(t); fill(t); t.textAutoResize = 'HEIGHT'; }
+for (const line of HOW) { const t = await text(`•  ${line}`, 'Tavole/Nota', 'text'); how.appendChild(t); fill(t); t.textAutoResize = 'HEIGHT'; }
 // Impronte dei testi così come sono ora: diff-content.figma.js le usa per trovare ciò che è cambiato da questo momento.
 const fingerprint = (name, t) => { let h = 0x811c9dc5; const s = name + '\u0000' + t; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); };
 const marks = page.findAllWithCriteria({ types: ['TEXT'] }).filter((t) => t.name.startsWith('@')).map((t) => fingerprint(t.name, t.characters));

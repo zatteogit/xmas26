@@ -172,6 +172,7 @@ export const TONES = ['normale', 'urlo', 'sussurro', 'pensiero'] as const;
 export const DialogueOption = z.object({
   id: Id,
   text: z.string().meta(title('Scelta')),
+  pose: z.string().optional().meta({ title: 'Posa di chi gioca mentre sceglie', widget: 'pose' }),
   reply: z.string().default('').meta(title('Risposta di chi ha chiesto (facoltativa)')),
   replyPose: z.string().optional().meta({ title: 'Posa nella risposta', widget: 'pose' }),
   goto: z.string().optional().meta(title('Poi salta alla battuta (ID; vuoto = la successiva)')),
@@ -385,6 +386,7 @@ export const Choice = z.object({
   options: z.array(z.object({
     id: Id,
     text: z.string().meta(title('Scelta')),
+    pose: z.string().optional().meta({ title: 'Posa di chi gioca mentre sceglie', widget: 'pose' }),
     reply: z.string().default('').meta(title('Reazione')),
     effects: z.array(Effect).default([]).meta(title('Effetti')),
   })).min(2).meta(title('Scelte (l’ID è l’outcome)')),
@@ -418,6 +420,9 @@ export const Shop = z.object({
   model: ref('characters', 'Boutique: chi prova gli abiti').optional(),
   required: z.array(ref('items', 'Capo')).default([]).meta(title('Capi da ritirare prima di uscire')),
   requiredText: z.string().default('').meta(title('Cosa dice il negoziante a chi prova a uscire senza')),
+  exitLabel: z.string().default('').meta(title('Pulsante per uscire, in evidenza (es. «Inizia a correre»; vuoto = «Esci» piccolo)')),
+  welcomeTitle: z.string().default('').meta(title('Benvenuto: titolo grande prima di entrare (vuoto = niente benvenuto)')),
+  welcomeText: longText('Benvenuto: testo sotto il titolo').default(''),
   vehicle: asset('Auto mostrata nel garage').optional(),
   entries: z.array(z.object({
     item: ref('items', 'Oggetto'),
@@ -1184,7 +1189,7 @@ export const Game = z.object({
     parts: z.string().default('Ricambi').meta(title('Nome del reparto dei ricambi (quando sono pochi stanno tutti insieme)')),
     labels: z.object({
       buy: z.string().default('Compra'), fit: z.string().default('Monta'), buyFit: z.string().default('Compra e monta'), fitted: z.string().default('Montato'),
-      owned: z.string().default('Ne hai'), soldOut: z.string().default('Esaurito'), locked: z.string().default('Bloccato'), sell: z.string().default('Vendi'), exit: z.string().default('Esci'), aisle: z.string().default('Reparto'), wallet: z.string().default('Portafoglio'), fittedNow: z.string().default('Montato adesso'), empty: z.string().default('Posto libero'), price: z.string().default('Prezzo'), free: z.string().default('Gratis'), wear: z.string().default('Indossa'), unwear: z.string().default('Togli'), buyWear: z.string().default('Compra e indossa'), worn: z.string().default('Addosso'), wornNow: z.string().default('Addosso adesso'), must: z.string().default('Da indossare'), nothing: z.string().default('Niente'), credits: z.string().default('crediti'), discount: z.string().default('sui prezzi'), pickup: z.string().default('crediti alla guida'),
+      owned: z.string().default('Ne hai'), soldOut: z.string().default('Esaurito'), locked: z.string().default('Bloccato'), sell: z.string().default('Vendi'), exit: z.string().default('Esci'), enter: z.string().default('Entra'), aisle: z.string().default('Reparto'), wallet: z.string().default('Portafoglio'), fittedNow: z.string().default('Montato adesso'), empty: z.string().default('Posto libero'), price: z.string().default('Prezzo'), free: z.string().default('Gratis'), wear: z.string().default('Indossa'), unwear: z.string().default('Togli'), buyWear: z.string().default('Compra e indossa'), worn: z.string().default('Addosso'), wornNow: z.string().default('Addosso adesso'), must: z.string().default('Da indossare'), nothing: z.string().default('Niente'), credits: z.string().default('crediti'), discount: z.string().default('sui prezzi'), pickup: z.string().default('crediti alla guida'),
       offer: label('−{n}% {nome}', 'Sconto attivo, accanto al portafoglio ({n} = percentuale, {nome} = chi lo dà)'),
       discountChip: label('−{n}% {testo}', 'Etichetta «sconto» di un oggetto ({n} = percentuale, {testo} = «sui prezzi»)'),
       pickupChip: label('+{n}% {testo}', 'Etichetta «bonus raccolta» di un oggetto ({n} = percentuale, {testo} = «crediti alla guida»)'),
@@ -1199,6 +1204,16 @@ export const Game = z.object({
     }).prefault({}).meta(title('Scritte dei tasti')),
   }).prefault({}).meta(title('Negozi e garage: nomi e scritte')),
   trials: z.object({
+    templates: z.object({
+      versus: ref('layouts', 'Modello della presentazione (VS): scena con i posti di figure, nomi, titolo, VS, frase, scelta, pulsante').optional(),
+      questions: ref('layouts', 'Modello delle domande: scena con i posti di intestazione, tempo, domanda, risposte, verdetto').optional(),
+      interface: ref('layouts', 'Modello dell’interfaccia: dove stanno barra in alto, fumetto del dialogo, pannello del premio e sottotitoli').optional(),
+      shop: ref('layouts', 'Modello del negozio: dove stanno insegna, portafoglio, vetrina, scaffale, scheda, comandi e uscita').optional(),
+      radio: ref('layouts', 'Modello dell’autoradio: dove stanno la console e la riga dei comandi').optional(),
+      gallery: ref('layouts', 'Modello del tributo: dove stanno la scheda dell’avatar, le frecce e la barra di avanzamento').optional(),
+      title: ref('layouts', 'Modello della schermata iniziale: dove stanno titolo, sottotitolo, pulsanti e riga dei tasti').optional(),
+      end: ref('layouts', 'Modello della fine: dove sta il pulsante «Ricomincia»').optional(),
+    }).prefault({}).meta(title('Modelli delle schermate (si modificano in Figma, pagina «Modelli»)')),
     topics: z.object(Object.fromEntries(TOPICS.map((k) => [k, z.string().default(TOPIC_TITLES[k])])) as Record<Topic, z.ZodDefault<z.ZodString>>).prefault({}).meta(title('Nomi degli argomenti')),
     labels: z.object({
       versus: z.string().default('VS'), accept: z.string().default('Accetta la sfida'), start: z.string().default('Via!'), next: z.string().default('Avanti'),

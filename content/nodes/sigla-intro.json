@@ -1,6 +1,6 @@
 {
   "id": "sigla-intro",
-  "title": "Intro · Titoli di apertura",
+  "title": "Intro · Sigla",
   "type": "cutscene",
   "targetDurationSec": 7,
   "layout": "sigla-intro",

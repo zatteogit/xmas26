@@ -185,7 +185,7 @@
       "at": 0.5,
       "offset": 1.3,
       "character": "matteo",
-      "label": "Matteo ti sfida",
+      "label": "{nome} ti sfida",
       "outcome": "sfida"
     }
   ]

@@ -84,7 +84,7 @@ test('Show: intro, prima tappa a mano con lo sfidante scelto, regia e checkpoint
 
   // Si sceglie chi sfidare tra quelli della gang: cambia lo sfidante e la sua battuta, le domande restano quelle della prova.
   await expect(page.getByTestId('trial-challenger')).toHaveText('Gianni');
-  await expect(page.getByTestId('trial-pick-manolo')).toBeVisible(); // chi ha «Gruppo: Analisi» sulla scheda entra da solo nell'elenco
+  await expect(page.getByTestId('trial-pick-serena')).toBeVisible(); // ogni scheda del selettore in Figma è uno sfidante
   await page.getByTestId('trial-pick-riccardo').click();
   await expect(page.getByTestId('trial-challenger')).toHaveText('Riccardo');
   await expect(page.getByTestId('trial-intro')).toContainText('pivot');
@@ -104,7 +104,7 @@ test('Show: intro, prima tappa a mano con lo sfidante scelto, regia e checkpoint
 
   // Checkpoint: si torna al dialogo con lo stato di allora.
   const checkpoint = page.getByTestId('dir-checkpoint');
-  const gianniCheckpoint = await checkpoint.locator('option').filter({ hasText: '1 Analisi · Gianni e la gang' }).getAttribute('value');
+  const gianniCheckpoint = await checkpoint.locator('option').filter({ hasText: 'Analisi · Dialogo' }).getAttribute('value');
   await checkpoint.selectOption(gianniCheckpoint!);
   expect(await node(page)).toBe('analytics-dialogo');
   expect((await game(page)).completedMissions).toEqual([]);
@@ -229,7 +229,10 @@ test('Guida libera: si guida a mano, si urta senza bloccarsi, il GPS porta comun
   const moving = await pos();
   expect(moving.kmh).toBeGreaterThan(7);
   expect(moving.kmh).toBeLessThan(20);
-  expect(Math.hypot(moving.x - start.x, moving.y - start.y)).toBeGreaterThan(1);
+  // In 2 s, partendo da fermo, l'auto fa circa un'unità di mappa: lo spostamento si misura dopo un altro secondo.
+  await page.waitForTimeout(1000);
+  const later = await pos();
+  expect(Math.hypot(later.x - start.x, later.y - start.y)).toBeGreaterThan(1);
   await page.keyboard.down('ArrowRight'); await page.waitForTimeout(4000); await page.keyboard.up('ArrowRight'); await page.keyboard.up('ArrowUp');
   expect(await node(page)).toBe('copy-guida'); // nessun traino in Play: decide chi gioca
   expect((await pos()).x).not.toBe(start.x);
@@ -268,6 +271,19 @@ test('Guida libera: si guida a mano, si urta senza bloccarsi, il GPS porta comun
   await expect.poll(() => node(page), { timeout: 15_000 }).toBe('copy-garage');
   expect((await game(page)).elapsedSec).toBeLessThan(26);
   expect(problems).toEqual([]);
+});
+
+test('Anteprima di una vignetta: il gioco parte dalla battuta scelta, con Gigi già in scena dall\'altro lato', async ({ page }) => {
+  await page.goto('/?mode=show&from=analytics-dialogo&line=l3');
+  await expect(page.locator('.vn-box')).toContainText('Chi sbaglia rifà il report');
+  // In primo piano chi ascolta esce di campo, ma è in scena: Gigi a sinistra, Gianni a destra.
+  await expect(page.getByTestId('actor-left').locator('img').first()).toHaveAttribute('src', /luigi/);
+  await expect(page.getByTestId('actor-right').locator('img').first()).toBeVisible();
+  await page.getByTestId('dialogue-next').click(); await page.getByTestId('dialogue-next').click();
+  await expect.poll(() => node(page)).not.toBe('analytics-dialogo');
+  // Il link delle vignette usa il numero della battuta.
+  await page.goto('/?mode=show&from=analytics-dialogo&line=2');
+  await expect(page.locator('.vn-box')).toContainText('Chi sbaglia rifà il report');
 });
 
 test('Audio: la musica della scena suona, non satura e il muto la spegne', async ({ page }) => {
@@ -322,9 +338,9 @@ test('Sfida di strada e prova a domande, tutto da joypad', async ({ page }) => {
   expect(await node(page)).toBe('copy-garage'); // dopo la sfida si riprende la tappa
   expect((await game(page)).credits).toBe(before + 40);
 
-  // Sfidante scelto con la croce: destra passa al secondo della gang, che porta le sue domande (fisica).
+  // Sfidante scelto con la croce: destra passa al secondo dell'elenco, l'ospite, che porta le sue domande (fisica).
   await page.goto('/?mode=play&from=social-sfida'); await expect(page.getByTestId('trial-roster')).toBeVisible();
-  await expect(page.getByTestId('trial-challenger')).toHaveText('Sabrina');
+  await expect(page.getByTestId('trial-challenger')).toHaveText('Fabio');
   await press('right');
   await expect(page.getByTestId('trial-challenger')).toHaveText('Gianluca');
   await press('a');
@@ -362,6 +378,11 @@ test('Daniele: sul ring a mani ferme si perde senza bloccarsi; in bici per strad
 test('Boutique: i cappelli si prendono e si tolgono indipendentemente dagli outfit', async ({ page }) => {
   const problems = watch(page);
   await page.goto('/?mode=play&from=design-boutique'); await expect(page.getByTestId('shop')).toBeVisible();
+  // Prima il benvenuto di Pierpaolo (testo nei contenuti); Invio entra senza comprare nulla.
+  await expect(page.getByTestId('shop-welcome')).toContainText('Benvenuto Gigi');
+  await page.keyboard.press('Enter'); await expect(page.getByTestId('shop-welcome')).toBeHidden();
+  expect((await game(page)).wear.Testa).toBeUndefined();
+  await expect(page.getByTestId('shop-exit')).toContainText('Vai al ring');
   await page.keyboard.press('Escape');
   expect(await node(page)).toBe('design-boutique'); // la porta resta chiusa
   await expect(page.getByTestId('shop-line')).toContainText('cappello');
@@ -395,7 +416,7 @@ test('Gran Premio Lundquist: in scaletta Gigi vince comunque; la gara vera a due
   const problems = watch(page);
   // In scaletta la vittoria è garantita («Vittoria garantita» sulla scheda della prova): anche a mani ferme si arriva primi.
   await page.goto('/?mode=play&from=copy-gp&speed=4');
-  await expect(page.getByTestId('trial-challenger')).toHaveText('David');
+  await expect(page.getByTestId('trial-challenger')).toHaveText('Antonella');
   await page.getByTestId('trial-start').click();
   await expect(page.getByTestId('trial-race')).toBeVisible();
   await expect(page.getByTestId('trial-result')).toHaveAttribute('data-passed', 'true', { timeout: 40_000 });

@@ -8,5 +8,6 @@
     "braccia-incrociate": "char.cristina-m.pose.braccia-incrociate",
     "saluto": "char.cristina-m.pose.saluto"
   },
-  "defaultPose": "rilassata"
+  "defaultPose": "rilassata",
+  "group": "copy"
 }

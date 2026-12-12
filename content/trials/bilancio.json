@@ -227,7 +227,7 @@
     }
   ],
   "challengerPose": "braccia-incrociate",
-  "rosterGroup": "analytics",
+  "rosterGroup": "",
   "roster": [
     {
       "id": "gianni",
@@ -239,6 +239,11 @@
       "id": "riccardo",
       "character": "riccardo",
       "intro": "Io li ho anche in pivot. Vediamo se li hai in testa."
+    },
+    {
+      "id": "serena",
+      "character": "serena",
+      "intro": ""
     }
   ]
 }

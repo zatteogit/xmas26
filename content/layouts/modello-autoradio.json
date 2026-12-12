@@ -1,0 +1,29 @@
+{
+  "id": "modello-autoradio",
+  "title": "Modello · Autoradio",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "console",
+      "name": "Console dell’autoradio",
+      "kind": "rect",
+      "x": 960,
+      "y": 497,
+      "width": 618,
+      "height": 119,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    {
+      "id": "comandi",
+      "name": "Comandi dell’autoradio",
+      "kind": "rect",
+      "x": 960,
+      "y": 756,
+      "width": 618,
+      "height": 66,
+      "anchorX": 0,
+      "anchorY": 0
+    }
+  ]
+}

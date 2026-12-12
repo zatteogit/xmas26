@@ -21,6 +21,7 @@ import { Trial } from '../gameplay/Trial';
 import type { ModuleProps } from '../gameplay/types';
 import { useAfter, useClock } from '../gameplay/useClock';
 import { FitBox, Stage } from '../render/Stage';
+import { uiPlace } from '../render/slots';
 import { Director } from './Director';
 import { duckMusic, setLevels, setMusic, setMuted, sfx } from './audio';
 import { assetUrl } from '../render/theme';
@@ -37,7 +38,7 @@ function Scene({ runner }: { runner: StoryRunner }) {
   if (!node) return <div className="panel">{fill(project.game.ui.player.missing, { scena: s.game.currentNode })}</div>;
   if (s.ended || node.type === 'end') return (
     <Stage project={project} layoutId={node.layout}>
-      <div className="end-actions"><button className="btn" data-testid="restart" onClick={() => runner.restartGame()}>{project.game.ui.player.restart}</button></div>
+      <div className="end-actions" style={uiPlace(project, 'ricomincia', 'end')}><button className="btn" data-testid="restart" onClick={() => runner.restartGame()}>{project.game.ui.player.restart}</button></div>
     </Stage>
   );
   const Module = MODULES[node.type];
@@ -64,7 +65,7 @@ function Hud({ runner }: { runner: StoryRunner }) {
   const items = Object.values(g.inventory).reduce((a, b) => a + b, 0);
   const p = runner.project, T = p.game.ui.player, score = carScore(p, g), homes = Object.keys(g.inventory).filter((id) => p.items[id]?.kind === 'casa');
   return (
-    <div className="hud" data-testid="hud">
+    <div className="hud" data-testid="hud" style={uiPlace(p, 'barra')}>
       {mission && <span className="chip mission">{mission.title}</span>}
       <span className="chip pips" title={T.missions}>{runner.project.game.missions.map((m) => <i key={m.id} className={g.completedMissions.includes(m.id) ? 'done' : m.id === mission?.id ? 'now' : ''} />)}</span>
       <span className="chip" data-testid="hud-credits">{fill(T.credits, { n: g.credits })}</span>

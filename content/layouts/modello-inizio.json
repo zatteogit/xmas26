@@ -1,0 +1,51 @@
+{
+  "id": "modello-inizio",
+  "title": "Modello · Schermata iniziale",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "titolo",
+      "name": "Titolo del gioco",
+      "kind": "rect",
+      "x": 160,
+      "y": 254,
+      "width": 1600,
+      "height": 225,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    {
+      "id": "sottotitolo",
+      "name": "Sottotitolo",
+      "kind": "rect",
+      "x": 160,
+      "y": 505,
+      "width": 1600,
+      "height": 61,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    {
+      "id": "pulsanti",
+      "name": "Pulsanti Gioca, Show, Autoplay",
+      "kind": "rect",
+      "x": 160,
+      "y": 612,
+      "width": 1600,
+      "height": 76,
+      "anchorX": 0,
+      "anchorY": 0
+    },
+    {
+      "id": "tasti",
+      "name": "Riga dei tasti",
+      "kind": "rect",
+      "x": 160,
+      "y": 744,
+      "width": 1600,
+      "height": 52,
+      "anchorX": 0,
+      "anchorY": 0
+    }
+  ]
+}
