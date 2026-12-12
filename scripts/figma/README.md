@@ -39,9 +39,21 @@ Ogni immagine del gioco che si può scegliere è una **variante** di un componen
 La pagina «7 · Mappa e guida» ha il frame «Mappa · eur (corsia 12)» in coordinate della mappa del gioco (1 px = 1 unità della mappa), con la mappa vera come sfondo. Ci sono i luoghi («luogo:<id>», livello «Luoghi») e un livello per percorso di guida («percorso:<id>») con partenza, arrivo, meta a piedi, crediti («credito:<id>») e sfide per strada («incontro:<id>»). Si trascinano; il plugin confronta con «impronte mappa (non toccare)» e manda al gioco solo ciò che è stato spostato.
 
 - Nel gioco (mappa vettoriale dell'EUR) la strada si calcola sulle vie vere fra partenza e arrivo: i punti intermedi del percorso non contano, per questo in Figma non si toccano. Il «tracciato» colorato è quella strada calcolata, bloccato: serve a rileggere crediti e sfide come avanzamento (0–1) e lato della strada. Sulla mappa lo scostamento laterale è esagerato (1 = una corsia) per vederlo.
-- Dopo aver spostato partenza o arrivo il tracciato in Figma è quello vecchio finché un agente non rilancia `scripts/figma/map.figma.js` (con in testa `const DATA = <npx tsx scripts/figma/map-data.ts>` e il contenuto di `scripts/figma/map-read.js`): rifà il frame tenendo lo sfondo e rifà l'impronta.
+- **Strada ricalcolata dal vivo**: con il plugin aperto, appena si lascia una partenza o un arrivo il plugin ridisegna il «tracciato» con la stessa ricerca stradale del gioco (`roadDirections` in `tools/figma-plugin/code.ts`, porting di `eurDirections`; `tests/unit/pluginRoads.test.ts` verifica che sui 5 percorsi dia gli stessi punti) e sposta crediti e sfide allo stesso avanzamento e lato. Lo fa anche prima di «Controlla le modifiche». Le strade le scarica la prima volta dal repo pubblico (`eur-vettoriale.json`, nessuna credenziale) e le tiene in `figma.clientStorage`. Se un punto è troppo lontano da una via, avvisa con ⚠ e non ridisegna. Gli estremi già ricalcolati stanno nello shared plugin data `gigigta/ends` del tracciato.
+- Per rifare il frame da zero resta `scripts/figma/map.figma.js` (con in testa `const DATA = <npx tsx scripts/figma/map-data.ts>` e il contenuto di `scripts/figma/map-read.js`): tiene lo sfondo e rifà l'impronta.
+- La scheda «Guida: tempi, crediti e sfide» accanto alla mappa ha per ogni percorso la durata (`@routes/<id>#durationSec`), i crediti di ogni raccolta (`#pickups.N.credits`) e chi sfida per strada (`#quests.0.character`, scritto come nome del personaggio: «Matteo», non l'id). Un nome che non è un personaggio viene rifiutato.
 - Nomi dei luoghi, titoli dei percorsi, arrivo e meta a piedi sono variabili «Luoghi/…» e «Percorsi/…» della collezione «Testi del gioco», legate sia alle card sia alle etichette sulla mappa.
 - Le strade del gioco vengono dal rilievo vettoriale (`assets/sorgenti-gioco/eur-vettoriale.json`), non da Figma.
+
+### Campi collegati: {nome}
+
+Dove un testo nomina il personaggio dello stesso oggetto (sfidante, negoziante, chi sfida per strada) nel JSON c'è `{nome}`: «{nome} ti sfida», «Garage di {nome}», «Il ring di {nome}». Il gioco lo riempie con il nome del personaggio (`src/content/links.ts`, `withLinkedNames`), così cambiando lo sfidante cambia anche il titolo. Le chiavi che indicano il personaggio sono `character`, `challenger`, `keeper`, `speaker`, `target`; sotto `ui` le graffe restano segnaposto dell'interfaccia. La validazione segnala un `{nome}` senza personaggio.
+
+In Figma lo sfidante e il negoziante si cambiano con Swap instance sulla riga della posa (come chi parla nelle battute): `swapKey` in `src/figma/applyDump.ts` dice quale chiave cambia. Dopo un invio, «Prendi le novità dal gioco» riporta in Figma i testi cambiati nel gioco, solo dove in Figma nessuno li ha toccati; gli altri li elenca come conflitti.
+
+### Etichette sulle pagine dei capitoli
+
+Sopra ogni elemento dei capitoli c'è una pillola: verde «SI MODIFICA · …» per schede, scene e filmati che tornano nel gioco; grigia «SOLO RIFERIMENTO» per le catture delle schermate (semitrasparenti e bloccate). In cima a ogni pagina c'è la legenda «Come si legge questa pagina». La pagina «Inizia qui» ha l'indice di che cosa si cambia dove e di che cosa serve ancora un agente.
 
 ### Regia delle battute: tendine
 
