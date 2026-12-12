@@ -747,6 +747,7 @@ async function layoutStoryboards(onlyCurrent = false): Promise<number> {
     try { for (const s of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(s.fontName); t.characters = want; n++; } catch { /* font non installato qui */ }
   }
   n += await syncQuizPreviews(onlyCurrent);
+  n += await syncShopPreviews(onlyCurrent);
   return n;
 }
 /**
@@ -772,6 +773,40 @@ async function syncQuizPreviews(onlyCurrent = false): Promise<number> {
       if (t.characters === want) continue;
       try { for (const sg of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(sg.fontName); t.characters = want; n++; } catch { /* font del gioco non installato qui */ }
     }
+  }
+  return n;
+}
+/**
+ * Negozio: nell'anteprima («kind» shop-preview) lo scaffale mostra gli oggetti di questo negozio, nell'ordine delle voci.
+ * Ogni riga è una copia di «riga selezionata (modello)» (la prima) o «riga (modello)»: icona, nome e prezzo vengono dalla voce.
+ */
+async function syncShopPreviews(onlyCurrent = false): Promise<number> {
+  let n = 0;
+  const setText = async (t: L, want: string) => { if (!t || t.characters === want) return; try { for (const sg of t.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(sg.fontName); t.characters = want; n++; } catch { /* font del gioco non installato qui */ } };
+  for (const page of onlyCurrent ? [figma.currentPage] : await gamePages()) for (const P of page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.getSharedPluginData('gigigta', 'kind') === 'shop-preview')) {
+    const list = P.getSharedPluginData('gigigta', 'list');
+    const entries = page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => shown(f) && isItem(f) && listName(f.name) === list);
+    const first = P.children.find((c: L) => c.name === 'riga selezionata (modello)'), other = P.children.find((c: L) => c.name === 'riga (modello)');
+    if (!first || !other) continue;
+    const step = Number(P.getSharedPluginData('gigigta', 'step')) || 113, used = new Set<string>();
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i], tpl = i === 0 ? first : other;
+      let row = P.children.find((c: L) => c.getSharedPluginData('gigigta', 'entry') === e.id && c.getSharedPluginData('gigigta', 'tpl') === tpl.id && !used.has(c.id));
+      if (!row) { row = tpl.clone(); P.appendChild(row); row.visible = true; row.name = 'oggetto (copia della voce)'; row.setSharedPluginData('gigigta', 'entry', e.id); row.setSharedPluginData('gigigta', 'tpl', tpl.id); row.locked = true; n++; }
+      used.add(row.id);
+      const y = first.y + i * step; if (!near(row.x, tpl.x) || !near(row.y, y)) { row.x = tpl.x; row.y = y; n++; }
+      const img = e.findOne((x: L) => x.type === 'INSTANCE' && x.name === 'immagine'), main = img && await img.getMainComponentAsync(), slot = row.findOne((x: L) => x.name === 'icona');
+      let icon = row.findOne((x: L) => x.name === 'icona (copia)');
+      if (main && slot && (!icon || icon.getSharedPluginData('gigigta', 'icon') !== main.id)) {
+        if (icon) icon.remove();
+        icon = main.createInstance(); row.appendChild(icon); icon.name = 'icona (copia)'; icon.setSharedPluginData('gigigta', 'icon', main.id);
+        const k = Math.min(slot.width / icon.width, slot.height / icon.height); icon.resize(icon.width * k, icon.height * k); icon.x = slot.x + (slot.width - icon.width) / 2; icon.y = slot.y + (slot.height - icon.height) / 2; slot.visible = false; n++;
+      }
+      const name = e.findOne((x: L) => x.type === 'TEXT' && x.getSharedPluginData('gigigta', 'item')), price = e.findOne((x: L) => x.type === 'TEXT' && x.name === e.name + '.price');
+      if (name) await setText(row.findOne((x: L) => x.type === 'TEXT' && x.name === 'nome'), name.characters);
+      if (price) await setText(row.findOne((x: L) => x.type === 'TEXT' && x.name === 'prezzo'), price.characters + ' ●');
+    }
+    for (const c of P.children.slice()) if (c.getSharedPluginData('gigigta', 'entry') && !used.has(c.id)) { c.locked = false; c.remove(); n++; }
   }
   return n;
 }
