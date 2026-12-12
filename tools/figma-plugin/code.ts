@@ -617,13 +617,13 @@ function shadedCopy(src: L, pre: L, g: L, name: string): L {
   const a = src.clone(), parts: L[] = [a]; pre.appendChild(a); a.name = 'figura'; a.effects = []; placeFigure(a, g);
   if (g.light < 1) { const m = src.clone(); pre.appendChild(m); m.name = 'sagoma'; m.effects = []; placeFigure(m, g); m.isMask = true; const r = figma.createRectangle(); pre.appendChild(r); r.resize(a.width, a.height); r.x = a.x; r.y = a.y; r.fills = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 }, opacity: 1 - g.light }]; parts.unshift(m); parts.push(r); }
   const grp = figma.group(parts, pre); grp.name = name;
-  if (g.blur) grp.effects = [{ type: 'LAYER_BLUR', radius: g.blur, visible: true }];
+  if (g.blur) grp.effects = [{ type: 'LAYER_BLUR', blurType: 'NORMAL', radius: g.blur, visible: true }];
   return grp;
 }
 async function libraryComponent(setName: string, variant: string): Promise<L> {
   for (const p of await gamePages()) { const set = p.findOne((n: L) => n.type === 'COMPONENT_SET' && n.name === setName); if (set) return set.children.find((c: L) => c.name === variant) || null; }
   const lib = figma.root.children.find((p: L) => p.name.startsWith('10 · Libreria')); if (!lib) return null;
-  await lib.loadAsync(); const set = lib.findOne((n: L) => n.type === 'COMPONENT_SET' && n.name === setName);
+  await lib.loadAsync(); const set: L = lib.findOne((n: L) => n.type === 'COMPONENT_SET' && n.name === setName);
   return set ? set.children.find((c: L) => c.name === variant) || null : null;
 }
 /** Fascia del dettaglio sul viso (o mezza fascia del confronto) con la posa ingrandita, come nel gioco. */
@@ -681,7 +681,7 @@ async function layoutVignette(V: L, all: L[], cfg: L, cfgSig: string, bubble: L,
     for (const c of cfg.children) if (c.type === 'INSTANCE' && c.visible && !/^Posto /.test(c.name)) { const k = c.clone(); world.appendChild(k); k.locked = false; k.x = c.x; k.y = c.y; }
     if (light < 1) { const r = figma.createRectangle(); world.appendChild(r); r.name = 'luce'; r.resize(1920, 1080); r.fills = [{ type: 'SOLID', color: { r: 0, g: 0, b: 0 }, opacity: 1 - light }]; }
     world.rescale(s); world.x = 960 - 960 * s + (side === 'right' ? -26 : 26); world.y = 669.6 - 669.6 * s;
-    world.effects = blur ? [{ type: 'LAYER_BLUR', radius: blur * s, visible: true }] : [];
+    world.effects = blur ? [{ type: 'LAYER_BLUR', blurType: 'NORMAL', radius: blur * s, visible: true }] : [];
     world.locked = true;
     let at = 1;
     if (fx) { const comp = await libraryComponent('Anteprima / Effetto di fondo', 'Effetto=' + fx + (fx === 'cupo' || fx === 'velocità' ? '' : ' · ' + (side === 'left' ? 'sinistra' : 'destra')) + (shot === 'primo-piano' && (fx === 'linee' || fx === 'shock') ? ' · primo piano' : ''));
@@ -704,7 +704,7 @@ async function layoutVignette(V: L, all: L[], cfg: L, cfgSig: string, bubble: L,
     const g = figureAt(shot, side, true, posto(side));
     if (placeFigure(pose, g)) changed = true;
     const blurNow = (pose.effects.find((e: L) => e.type === 'LAYER_BLUR') || { radius: 0 }).radius;
-    if (!near(blurNow, g.blur) || pose.effects.length > (g.blur ? 1 : 0)) { pose.effects = g.blur ? [{ type: 'LAYER_BLUR', radius: g.blur, visible: true }] : []; changed = true; }
+    if (!near(blurNow, g.blur) || pose.effects.length > (g.blur ? 1 : 0)) { pose.effects = g.blur ? [{ type: 'LAYER_BLUR', blurType: 'NORMAL', radius: g.blur, visible: true }] : []; changed = true; }
   }
   const k = bubble.w / 1400, place = (n: L, x: number, y: number) => { if (n && (!near(n.x, x) || !near(n.y, y))) { const was = n.locked; n.locked = false; n.x = x; n.y = y; n.locked = was; changed = true; } };
   place(pre.children.find((n: L) => n.name.startsWith('fumetto')), bubble.x, bubble.y);
