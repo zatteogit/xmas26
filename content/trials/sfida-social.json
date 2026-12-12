@@ -8,7 +8,7 @@
   "player": "luigi",
   "intro": "Ai commenti rispondiamo in un’ora. Tu hai otto secondi.",
   "questionsFrom": "lavoro",
-  "rosterGroup": "social",
+  "rosterGroup": "",
   "roster": [
     {
       "id": "fabio",
@@ -21,6 +21,26 @@
       "character": "gianluca",
       "intro": "Dici sempre che sei un fisico. Vediamo.",
       "from": "fisica"
+    },
+    {
+      "id": "andrea-s",
+      "character": "andrea-s",
+      "intro": ""
+    },
+    {
+      "id": "cristina-t",
+      "character": "cristina-t",
+      "intro": ""
+    },
+    {
+      "id": "david",
+      "character": "david",
+      "intro": ""
+    },
+    {
+      "id": "edoardo",
+      "character": "edoardo",
+      "intro": ""
     }
   ],
   "ask": 2,

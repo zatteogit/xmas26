@@ -237,3 +237,32 @@ describe('rientro da Figma: mappa e guida', () => {
     expect(applyDump(bag, { maps: [{ city: 'eur', routes: { 'eur-copy': { start: { x: 590, y: 300 } } } }] }, parse).changes).toEqual([]);
   });
 });
+
+describe('rientro da Figma: il selettore degli sfidanti', () => {
+  it('ogni sfidante del gioco è una scheda in Figma: niente sfidanti aggiunti di nascosto da un gruppo', () => {
+    const bag = loadBag();
+    for (const id of ['bilancio', 'sfida-social']) {
+      const t = bag.trials[id];
+      expect(t.rosterGroup ?? '').toBe('');
+      expect(t.roster.length).toBeGreaterThan(1);
+    }
+  });
+
+  it('duplicare una scheda e scambiare il personaggio aggiunge uno sfidante; cancellarla lo toglie', () => {
+    const bag = loadBag(), roster = bag.trials.bilancio.roster, n = roster.length;
+    const add = applyDump(bag, {
+      ops: [{ op: 'order', pointer: '@trials/bilancio#roster', order: [...roster.map((_: unknown, i: number) => i), n - 1], size: n }],
+      poses: [[`@trials/bilancio#roster.${n}.pose`, 'saluto', 'david']],
+      texts: [[`@trials/bilancio#roster.${n}.intro`, 'Anche io so i numeri']],
+    }, parse);
+    expect(add.problems).toEqual([]);
+    expect(roster).toHaveLength(n + 1);
+    expect(roster[n]).toMatchObject({ character: 'david', pose: 'saluto', intro: 'Anche io so i numeri' });
+    expect(new Set(roster.map((r: { id: string }) => r.id)).size).toBe(n + 1);
+    expect(() => parse('trials', bag.trials.bilancio)).not.toThrow();
+    const drop = applyDump(bag, { ops: [{ op: 'order', pointer: '@trials/bilancio#roster', order: roster.slice(1).map((_: unknown, i: number) => i + 1), size: n + 1 }] }, parse);
+    expect(drop.problems).toEqual([]);
+    expect(roster).toHaveLength(n);
+    expect(roster[n - 1].character).toBe('david');
+  });
+});

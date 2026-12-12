@@ -60,6 +60,15 @@ La presentazione della sfida (VS) e le domande del quiz non sono più impaginate
 - I testi del modello hanno nello shared plugin data `gigigta/font` il font del gioco che usano (`display` = Pricedown, `heading` / `body` = GTA Art Deco): «Applica i font del gioco» rispetta quello.
 - Un posto nuovo (un pezzo di schermata che oggi non c'è) è lavoro da agente: va in `SLOTS`, nel componente e nel modello.
 
+### Sfidanti a scelta: il selettore
+
+Nelle prove con più sfidanti (Analisi `bilancio`, Social `sfida-social`) il passo della sfida ha, sotto la card della scena, il frame «Sfidanti a scelta · <prova>»: è il selettore della schermata VS. Ogni scheda è una voce dell'elenco `roster` (`@trials/<prova>#roster.N`) con l'istanza del personaggio (`….pose`) e la battuta di sfida (`….intro`, `∅` = quella della prova). Le schede che ci sono in Figma sono gli sfidanti del gioco, in quell'ordine:
+
+- **aggiungere**: seleziona una scheda, ⌘D, poi nel pannello a destra scambia l'istanza con un altro «Personaggio / …» e scegli la posa. Il rientro (`applyDump`) vede la copia come voce duplicata e lo scambio come cambio di `character` (test in `tests/unit/figmaApplyDump.test.ts`);
+- **togliere**: cancella la scheda; **riordinare**: trascina le schede nell'«elenco».
+
+Il testo «nome» sotto l'avatar non è un campo: lo riscrive il plugin (all'apertura, a ogni scambio d'istanza con il pannello aperto e prima di «Controlla le modifiche»). Per avere in Figma tutti gli sfidanti, `rosterGroup` di queste prove è vuoto e i personaggi che prima arrivavano dal gruppo sono elencati uno per uno (stesso ordine di prima). `organize.figma.js` rimette il selettore sotto la card della scena. Se si rigenerano le tavole dei contenuti, le schede del roster tornano dentro la card della prova: vanno rimesse nel selettore.
+
 ### Etichette sulle pagine dei capitoli
 
 Sopra ogni elemento dei capitoli c'è una pillola verde «SI MODIFICA · …», allineata a destra sopra il frame così non copre il nome del frame (è un gruppo, quindi non ha un titolo suo). Le catture delle schermate del gioco sono state tolte dal file. In cima a ogni capitolo c'è la legenda «Come si legge questa pagina». La pagina «Inizia qui» ha l'indice di che cosa si cambia dove e di che cosa serve ancora un agente.

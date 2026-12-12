@@ -29,7 +29,7 @@ const NAME = { nodes: 'Scena', layouts: 'Testi in scena', timelines: 'Sottotitol
 for (const p of figma.root.children) for (const f of p.findAllWithCriteria({ types: ['FRAME'] })) {
   if (f.layoutMode === 'VERTICAL' && f.parent && (f.parent.type === 'PAGE' || /^\d+ · /.test(f.parent.name))) {
     const field = f.findOne((n) => n.name.startsWith('@')), m = field && field.name.match(/^@([a-z]+)(?:\/([^#]+))?#/);
-    if (m && !f.name.startsWith('@') && !/^\d+ · /.test(f.name)) { const key = m[2] ? m[1] + '/' + m[2] : m[1]; if (!cards.has(key)) { cards.set(key, f); if (NAME[m[1]]) f.name = NAME[m[1]] + ' · ' + m[2]; } }
+    if (m && !f.name.startsWith('@') && !/^\d+ · /.test(f.name) && !f.name.startsWith('Sfidanti a scelta · ')) { const key = m[2] ? m[1] + '/' + m[2] : m[1]; if (!cards.has(key)) { cards.set(key, f); if (NAME[m[1]]) f.name = NAME[m[1]] + ' · ' + m[2]; } }
   }
 }
 for (const p of figma.root.children) for (const f of p.children.filter((n) => n.type === 'FRAME')) {
@@ -65,6 +65,8 @@ for (const ch of DATA.chapters) {
       }
       it.x = x; it.y = top; x += it.width + 80; h = Math.max(h, it.height); placed.add(it.id); moved.push(it.id);
     }
+    // il selettore degli sfidanti sta sotto la prima card del passo (la scena)
+    for (const name of s.pickers || []) { const f = frames.get(name), first = items[0]; if (!f || !first) continue; if (f.parent !== page) page.appendChild(f); f.x = first.x; f.y = top + first.height + 140; h = Math.max(h, first.height + 140 + f.height); placed.add(f.id); moved.push(f.id); }
     y = top + h + 260;
   }
   bottom[ch.page] = y;

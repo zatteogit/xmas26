@@ -39,7 +39,7 @@ for (const id of seq) {
   if (n.timeline) cards.push(...take('timelines/' + n.timeline));
   const frames = n.layout && bag.layouts[n.layout] ? take('frame:' + bag.layouts[n.layout].title).map((k) => k.slice(6)) : [];
   const motions = n.timeline && bag.timelines[n.timeline] ? take('motion:' + bag.timelines[n.timeline].title).map((k) => 'Motion · ' + k.slice(7)) : [];
-  chapters[ch < 0 ? chapters.length - 1 : ch].steps.push({ id, title: n.title, branch: !bag.game.sequence.includes(id), cards, frames, motions, route: c === 'routes' ? n.content : undefined });
+  chapters[ch < 0 ? chapters.length - 1 : ch].steps.push({ id, title: n.title, branch: !bag.game.sequence.includes(id), cards, frames, motions, route: c === 'routes' ? n.content : undefined, pickers: c === 'trials' && bag.trials[n.content]?.roster?.length ? ['Sfidanti a scelta · ' + n.content] : [] });
 }
 // Card rimaste fuori (quiz e puzzle di riserva, scelte): nel capitolo del loro prefisso, in fondo.
 const PREFIX: [RegExp, number][] = [[/^analytics-/, 1], [/^copy-/, 2], [/^design-/, 3], [/^social-/, 4]];

@@ -84,7 +84,7 @@ test('Show: intro, prima tappa a mano con lo sfidante scelto, regia e checkpoint
 
   // Si sceglie chi sfidare tra quelli della gang: cambia lo sfidante e la sua battuta, le domande restano quelle della prova.
   await expect(page.getByTestId('trial-challenger')).toHaveText('Gianni');
-  await expect(page.getByTestId('trial-pick-serena')).toBeVisible(); // chi ha «Gruppo: Analisi» sulla scheda entra da solo nell'elenco
+  await expect(page.getByTestId('trial-pick-serena')).toBeVisible(); // ogni scheda del selettore in Figma è uno sfidante
   await page.getByTestId('trial-pick-riccardo').click();
   await expect(page.getByTestId('trial-challenger')).toHaveText('Riccardo');
   await expect(page.getByTestId('trial-intro')).toContainText('pivot');

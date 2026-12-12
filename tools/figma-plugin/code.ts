@@ -533,7 +533,26 @@ async function redrawRoutes(log: string[]): Promise<number> {
 /** Mentre il pannello è aperto: appena si lascia una partenza o un arrivo, la strada si ridisegna. */
 let watched: L = null, redrawTimer: L = 0;
 const isEnd = (n: L) => { for (let x = n, i = 0; x && i < 3; x = x.parent, i++) if (x.name === 'partenza' || x.name === 'arrivo') return true; return false; };
+// —— Schede con un personaggio (es. il selettore degli sfidanti): il testo «nome» accanto all'istanza segue il personaggio ——
+const PERSON = /^Personaggio \/ /;
+/** Rimette il nome del personaggio nel testo «nome» delle schede le cui istanze sono state scambiate. Torna quanti ne ha cambiati. */
+async function syncNames(nodes: L[]): Promise<number> {
+  let n = 0;
+  for (const inst of nodes) {
+    if (!inst || inst.removed || inst.type !== 'INSTANCE' || !POINTER.test(inst.name) || !inst.parent) continue;
+    const label = inst.parent.children.find((c: L) => c.type === 'TEXT' && c.name === 'nome'); if (!label) continue;
+    const m = await inst.getMainComponentAsync(), set = m && m.parent && m.parent.type === 'COMPONENT_SET' ? m.parent : null;
+    if (!set || !PERSON.test(set.name)) continue;
+    const name = set.name.replace(PERSON, '');
+    if (label.characters === name) continue;
+    try { for (const seg of label.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(seg.fontName); label.characters = name; n++; } catch { /* font non installato qui */ }
+  }
+  return n;
+}
+const namedCards = () => flat(figma.currentPage.findAllWithCriteria({ types: ['TEXT'] }).filter((t: L) => t.name === 'nome' && t.parent), (t: L) => t.parent.children.filter((c: L) => c.type === 'INSTANCE'));
 function onPageChange(event: L) {
+  const swapped = (event.nodeChanges || []).map((c: L) => c.node).filter((x: L) => x && !x.removed && x.type === 'INSTANCE');
+  if (swapped.length) syncNames(swapped).catch(() => { /* niente */ });
   if (!(event.nodeChanges || []).some((c: L) => c.node && !c.node.removed && isEnd(c.node))) return;
   clearTimeout(redrawTimer);
   redrawTimer = setTimeout(async () => {
@@ -553,6 +572,7 @@ figma.on('currentpagechange', watchPage);
 (async () => {
   const log: string[] = [];
   try { await redrawRoutes(log); } catch (e) { log.push('Strade non ricalcolate: ' + (e instanceof Error ? e.message : String(e))); }
+  try { const k = await syncNames(namedCards()); if (k) log.push(`Nomi aggiornati: ${k}`); } catch { /* niente */ }
   if (log.length) figma.ui.postMessage({ type: 'info', text: log.join(' · ') });
 })();
 
@@ -692,6 +712,7 @@ figma.ui.onmessage = async (message: L) => {
     if (message.type === 'scan' || message.type === 'send') {
       figma.ui.postMessage({ type: 'busy', text: 'Leggo il file…' });
       const pre: string[] = [];
+      try { const k = await syncNames(flat(await gamePages(), (p: L) => p.findAllWithCriteria({ types: ['TEXT'] }).filter((t: L) => t.name === 'nome' && t.parent).map((t: L) => t.parent.children.filter((c: L) => c.type === 'INSTANCE')).reduce((a: L[], b: L[]) => a.concat(b), []))); if (k) pre.push(`Nomi aggiornati: ${k}`); } catch { /* niente */ }
       try { await redrawRoutes(pre); } catch (e) { pre.push(`⚠ Strade non ricalcolate (${e instanceof Error ? e.message : String(e)}): nel gioco la strada si calcola comunque`); }
       const { dump, log } = await scan({ content: true, scenes: true, motions: true });
       log.unshift(...pre);
