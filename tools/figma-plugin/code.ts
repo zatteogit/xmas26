@@ -656,7 +656,9 @@ async function applyGameFonts() {
       try {
         // Nelle scene conta la larghezza (il gioco la conosce): il testo va a capo invece di allargarsi.
         if (!missingHere.length && inScene(t) && t.textAutoResize === 'WIDTH_AND_HEIGHT') t.textAutoResize = 'HEIGHT';
-        for (const g of segs) if (wrong(g.fontName)) t.setRangeFontName(g.start, g.end, target(t.name, g.fontName, g.fontSize));
+        // I testi dei modelli dicono quale font del gioco usano (display, heading, body): vale quello.
+        const hint = t.getSharedPluginData('gigigta', 'font'), fixedFont = hint === 'display' ? TITLE : hint === 'heading' ? STRONG : hint === 'body' ? BODY : null;
+        for (const g of segs) if (wrong(g.fontName)) t.setRangeFontName(g.start, g.end, fixedFont || target(t.name, g.fontName, g.fontSize));
         texts++;
       } catch { skipped++; }
     }

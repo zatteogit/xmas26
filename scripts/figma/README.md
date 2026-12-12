@@ -51,6 +51,16 @@ Dove un testo nomina il personaggio dello stesso oggetto (sfidante, negoziante, 
 
 In Figma lo sfidante e il negoziante si cambiano con Swap instance sulla riga della posa (come chi parla nelle battute): `swapKey` in `src/figma/applyDump.ts` dice quale chiave cambia. Dopo un invio, «Prendi le novità dal gioco» riporta in Figma i testi cambiati nel gioco, solo dove in Figma nessuno li ha toccati; gli altri li elenca come conflitti.
 
+### Modelli delle schermate: VS e quiz
+
+La presentazione della sfida (VS) e le domande del quiz non sono più impaginate solo dal CSS: seguono due layout-modello, `content/layouts/modello-vs.json` e `content/layouts/modello-quiz.json`, indicati in `content/game.json` → `trials.templates.versus` / `.questions`. In Figma sono i frame «Modello · VS» e «Modello · Quiz» della pagina «Modelli · VS e quiz», e tornano nel gioco come le scene (stessa impronta «impronte scene (non toccare)»).
+
+- Ogni elemento del modello è un **posto**: l'id è fisso (l'elenco è `SLOTS` in `src/content/templates.ts`), il contenuto lo mette il gioco sfida per sfida. VS: `chi-gioca`, `nome-chi-gioca`, `sfidante`, `nome-sfidante`, `argomento`, `titolo`, `vs`, `frase`, `scelta`, `via`, `dal-vivo`. Quiz: `intestazione`, `tempo`, `domanda`, `risposte`, `verdetto`. I testi nel frame sono esempi: le parole vere restano nelle schede delle sfide.
+- Di ogni posto tornano nel gioco posizione, larghezza, altezza (nei testi a riquadro fisso), rotazione, opacità e corpo del testo (`fontSize`). I colori sono le variabili del tema. Le figure sono istanze della libreria: conta dove poggiano i piedi.
+- Nel gioco `<Slot>` (`src/render/slots.tsx`) mette ogni pezzo nel suo riquadro; senza modello resta l'impaginazione CSS di prima. La validazione segnala un modello a cui manca un posto.
+- I testi del modello hanno nello shared plugin data `gigigta/font` il font del gioco che usano (`display` = Pricedown, `heading` / `body` = GTA Art Deco): «Applica i font del gioco» rispetta quello.
+- Un posto nuovo (un pezzo di schermata che oggi non c'è) è lavoro da agente: va in `SLOTS`, nel componente e nel modello.
+
 ### Etichette sulle pagine dei capitoli
 
 Sopra ogni elemento dei capitoli c'è una pillola: verde «SI MODIFICA · …» per schede, scene e filmati che tornano nel gioco; grigia «SOLO RIFERIMENTO» per le catture delle schermate (semitrasparenti e bloccate). In cima a ogni pagina c'è la legenda «Come si legge questa pagina». La pagina «Inizia qui» ha l'indice di che cosa si cambia dove e di che cosa serve ancora un agente.

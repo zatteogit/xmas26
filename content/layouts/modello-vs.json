@@ -40,8 +40,7 @@
       "height": 900,
       "anchorX": 0.5,
       "anchorY": 1,
-      "assetId": "char.gianni.pose.braccia-incrociate",
-      "flipX": true
+      "assetId": "char.gianni.pose.braccia-incrociate"
     },
     {
       "id": "nome-sfidante",
