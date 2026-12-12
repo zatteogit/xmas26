@@ -343,7 +343,8 @@ figma.showUI(__html__, { width: PANEL_WIDTH, height: 260 });
 try { figma.root.setRelaunchData({ 'a259b712-9ddb-48f9-9a0f-3e57c21e3b11': 'Controlla che cosa è cambiato e invialo al gioco' }); } catch { /* file in sola lettura */ }
 
 const stamp = () => new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
-const who = () => (figma.currentUser && figma.currentUser.name ? figma.currentUser.name : 'qualcuno');
+// Il nome di chi invia: serve il permesso «currentuser», che il manifest di questo plugin non ha (e non si può aggiungere da qui).
+const who = () => { try { return figma.currentUser && figma.currentUser.name ? figma.currentUser.name : 'qualcuno'; } catch { return 'qualcuno in Figma'; } };
 /** Il pacchetto è nel gioco: Figma riparte da lì. */
 async function landed(pack: L) {
   const n = countOf(pack.dump);
