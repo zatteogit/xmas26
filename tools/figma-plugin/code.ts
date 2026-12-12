@@ -646,7 +646,8 @@ async function overlay(t: L): Promise<boolean> {
   if (ph.characters !== t.characters) {
     try { for (const s of ph.getStyledTextSegments(['fontName'])) await figma.loadFontAsync(s.fontName); ph.characters = t.characters; changed = true; } catch { return false; /* font del gioco non installato qui: resta com'è */ }
   }
-  const b = ph.absoluteBoundingBox, o = t.parent.absoluteTransform, x = b.x - o[0][2], y = b.y - o[1][2];
+  const b = ph.absoluteBoundingBox; if (!b) return changed;
+  const o = t.parent.absoluteTransform, x = b.x - o[0][2], y = b.y - o[1][2];
   if (!near(t.width, b.width)) { t.resize(b.width, t.height); changed = true; }
   if (!near(t.x, x) || !near(t.y, y)) { t.x = x; t.y = y; changed = true; }
   return changed;
