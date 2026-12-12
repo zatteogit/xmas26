@@ -1,5 +1,6 @@
 /** Validazione semantica: riferimenti, grafo, budget. Gli schemi li verifica buildProject. */
 import { nameProblems } from './links';
+import { missingSlots } from './templates';
 import { CAMERA_TARGET, NODE_CONTENT, type Effect, type Project } from '../../schemas';
 import { fileOf, type Issue } from './project';
 import { exitsOf, pathDurations, END } from '../engine/graph';
@@ -34,6 +35,11 @@ export function validateProject(p: Project): Issue[] {
   has('game.json', 'themes', p.game.theme, 'Tema');
   has('game.json', 'music', p.game.audio.title, 'Musica iniziale');
   has('game.json', 'layouts', p.game.titleLayout, 'Layout iniziale');
+  for (const kind of ['versus', 'questions'] as const) {
+    has('game.json', 'layouts', p.game.trials.templates[kind], 'Modello della schermata');
+    const missing = missingSlots(p, kind);
+    if (missing.length) err(fileOf('layouts', p.game.trials.templates[kind]!), `Modello: mancano i posti ${missing.map((m) => '«' + m + '»').join(', ')} (ID degli elementi)`);
+  }
   for (const [type, id] of Object.entries(p.game.audio.scenes)) has('game.json', 'music', id, `Musica delle scene «${type}»`);
   for (const station of p.game.audio.radio) has('game.json', 'music', station.music, `Musica di «${station.label}»`);
   for (const city of Object.values(p.cities)) {

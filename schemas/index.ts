@@ -1204,6 +1204,10 @@ export const Game = z.object({
     }).prefault({}).meta(title('Scritte dei tasti')),
   }).prefault({}).meta(title('Negozi e garage: nomi e scritte')),
   trials: z.object({
+    templates: z.object({
+      versus: ref('layouts', 'Modello della presentazione (VS): scena con i posti di figure, nomi, titolo, VS, frase, scelta, pulsante').optional(),
+      questions: ref('layouts', 'Modello delle domande: scena con i posti di intestazione, tempo, domanda, risposte, verdetto').optional(),
+    }).prefault({}).meta(title('Modelli delle schermate (si modificano in Figma, pagina «Modelli»)')),
     topics: z.object(Object.fromEntries(TOPICS.map((k) => [k, z.string().default(TOPIC_TITLES[k])])) as Record<Topic, z.ZodDefault<z.ZodString>>).prefault({}).meta(title('Nomi degli argomenti')),
     labels: z.object({
       versus: z.string().default('VS'), accept: z.string().default('Accetta la sfida'), start: z.string().default('Via!'), next: z.string().default('Avanti'),

@@ -894,3 +894,20 @@ body.pad .fitbox [data-pad="focus"] button:focus, .fitbox [data-pad="focus"] but
 .store-welcome .welcome-go { margin-top: 18px; display: flex; align-items: center; gap: 14px; padding: 12px 34px 12px 14px; border: 0; background: var(--c-accent); color: #fff; font: 800 38px var(--f-heading); text-transform: uppercase; transform: skewX(-8deg); box-shadow: 8px 8px 0 #0008; cursor: pointer; }
 @keyframes fadeWelcome { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .store-exit.go, .store-welcome, .store-welcome .welcome-keeper { animation: none; } }
+
+/* Modelli delle schermate (src/render/slots.tsx): ogni contenuto sta nel riquadro del suo posto, disegnato in Figma. */
+.slot { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; text-align: center; }
+.slot.k-image { z-index: 1; align-items: flex-end; }
+.slot > * { margin: 0; }
+.templated .slot[data-size] > * { font-size: inherit; }
+.templated .slot[data-color] > * { color: inherit; }
+.versus.templated { display: block; }
+.versus.templated .vs-side, .versus.templated .vs-mid { display: contents; }
+.versus.templated .slot.k-image > img, .versus.templated .slot.k-image > .dressed { height: 100%; margin-bottom: 0; }
+.versus.templated .slot > b { position: static; }
+.versus.templated .slot > .live-join { width: 100%; }
+.quizshow.templated { display: block; padding: 0; }
+.quizshow.templated::after { display: none; }
+.quizshow.templated .slot { flex-direction: column; align-items: stretch; text-align: left; }
+.quizshow.templated .slot > * { align-self: stretch; }
+.quizshow.templated .slot > h2 { align-self: center; width: 100%; }

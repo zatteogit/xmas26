@@ -202,9 +202,12 @@ async function scanScenes(out: L, log: string[]) {
         if (asset && asset !== b.asset) { set.assetId = asset; now = (await aspectOf(m)) || was; }
       }
       const moved = Math.abs(x1 - x0) > 0.5 || Math.abs(y1 - y0) > 0.5;
-      if (c.type === 'TEXT') { // l'altezza del testo in Figma è automatica: conta il bordo alto
-        if (moved || Math.abs(w1 - w0) > 0.5) { set.x = Math.round(ex + (x1 - x0) + ax * (w1 - w0)); set.y = Math.round(ey + (y1 - y0)); }
+      if (c.type === 'TEXT') { // l'altezza del testo in Figma di solito è automatica: conta il bordo alto (nei modelli il riquadro è fisso: conta anche l'altezza)
+        const fixed = c.textAutoResize === 'NONE' && b.size !== undefined, dh = fixed ? h1 - h0 : 0;
+        if (moved || Math.abs(w1 - w0) > 0.5 || Math.abs(dh) > 0.5) { set.x = Math.round(ex + (x1 - x0) + ax * (w1 - w0)); set.y = Math.round(ey + (y1 - y0) + ay * dh); }
         if (Math.abs(w1 - w0) > 0.5) set.width = Math.round(ew + (w1 - w0));
+        if (Math.abs(dh) > 0.5) set.height = Math.round(eh + dh);
+        if (b.size !== undefined && typeof c.fontSize === 'number' && Math.abs(c.fontSize - b.size) > 0.5) set.fontSize = Math.round(c.fontSize);
         if (b.text !== undefined && c.characters !== b.text) set.text = c.characters;
       } else if (turn(rot0) && turn(rot1)) {
         const [fx0, fy0, fw0, fh0] = fitted(x0, y0, w0, h0, was), [fx1, fy1, fw1, fh1] = fitted(x1, y1, w1, h1, now);
@@ -304,7 +307,7 @@ async function realign(dump: L) {
   if (sbf && (dump.scenes || []).length) {
     const BASE = JSON.parse(sbf.node.characters), AT: L = { x: 0, y: 1, width: 2, height: 3, rotation: 4, opacity: 5 };
     for (const s of dump.scenes) for (const scene of Object.values(BASE) as L[]) if (scene.id === s.layout) for (const b of Object.values(scene.els) as L[]) if (b.id === s.element) {
-      for (const [k, v] of Object.entries(s.set) as [string, L][]) { if (k === 'text') b.text = v; else if (k === 'assetId') b.asset = v; else if (k in AT) b.el[AT[k]] = v; }
+      for (const [k, v] of Object.entries(s.set) as [string, L][]) { if (k === 'text') b.text = v; else if (k === 'assetId') b.asset = v; else if (k === 'fontSize') b.size = v; else if (k in AT) b.el[AT[k]] = v; }
       if (s.fig) b.fig = s.fig;
     }
     await hiddenText(sbf.page, SCENE_BASE, JSON.stringify(BASE));

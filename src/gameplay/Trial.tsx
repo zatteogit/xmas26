@@ -15,6 +15,7 @@ import { rosterOf, withOpponent } from '../engine/trial';
 import { carMods, carPaint } from '../engine/state';
 import { Dressed, figureOf } from '../render/look';
 import type { ModuleProps } from './types';
+import { Slot, slotsOf } from '../render/slots';
 import { useAfter, useClock } from './useClock';
 import { useKey } from './useKey';
 
@@ -52,15 +53,16 @@ export function Trial({ project, node, runner, complete, auto, paused }: ModuleP
   useKey((e) => { if ((e.key === 'Enter' || e.key === ' ') && (step === -1 || step >= stages.length)) { e.preventDefault(); act(); } else if (e.key.toLowerCase() === 'k' && !e.repeat) join(); else if (step === -1 && roster.length > 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); choose(pick + (e.key === 'ArrowLeft' ? -1 : 1)); } });
   const slotMs = Math.max(4000, (node.targetDurationSec * 1000 - INTRO_MS - OUTRO_MS) / stages.length);
   const Current = stages[step];
+  const V = slotsOf(project, 'versus');
   return (
     <Stage project={project} layoutId={node.layout}>
       <div className={`trial topic-${trial.topic} kind-${trial.kind}`} data-testid="trial" data-step={step} data-pad="keys">
         {step === -1 && (
-          <div className="versus" onClick={begin} data-testid="trial-intro">
-            <div className="vs-side a"><Dressed fig={figureOf(project, game.wear, me)} /><b>{me?.name}</b></div>
-            <div className="vs-mid"><small>{T.topics[trial.topic]}</small><h1>{trial.title}</h1><strong>{T.labels.versus}</strong>{trial.intro && <p key={pick}>{fill(L.quote, { testo: trial.intro })}</p>}
+          <div className={`versus ${V ? 'templated' : ''}`} onClick={begin} data-testid="trial-intro">
+            <div className="vs-side a"><Slot at={V?.['chi-gioca']}><Dressed fig={figureOf(project, game.wear, me)} /></Slot><Slot at={V?.['nome-chi-gioca']}><b>{me?.name}</b></Slot></div>
+            <div className="vs-mid"><Slot at={V?.argomento}><small>{T.topics[trial.topic]}</small></Slot><Slot at={V?.titolo}><h1>{trial.title}</h1></Slot><Slot at={V?.vs}><strong>{T.labels.versus}</strong></Slot>{trial.intro && <Slot at={V?.frase}><p key={pick}>{fill(L.quote, { testo: trial.intro })}</p></Slot>}
               {roster.length > 1 && (
-                <div className="vs-roster" data-testid="trial-roster" onClick={(e) => e.stopPropagation()}>
+                <Slot at={V?.scelta}><div className="vs-roster" data-testid="trial-roster" onClick={(e) => e.stopPropagation()}>
                   <em>{L.pick}</em>
                   <div>
                     <button className="arrow" aria-label={L.pickPrev} onClick={() => choose(pick - 1)}><Glyph pad="left" kbd={K.left} /></button>
@@ -70,11 +72,11 @@ export function Trial({ project, node, runner, complete, auto, paused }: ModuleP
                       </button>); })}
                     <button className="arrow" aria-label={L.pickNext} onClick={() => choose(pick + 1)}><Glyph pad="right" kbd={K.right} /></button>
                   </div>
-                </div>
+                </div></Slot>
               )}
-              <button className="btn" data-testid="trial-start"><Glyph pad="a" kbd={K.enter} />{T.labels.start}</button>
-              {canLive && <div className={`live-join ${live ? 'on' : ''}`} data-testid="trial-live" data-live={live} onClick={(e) => { e.stopPropagation(); join(); }}>{live ? <><i>{L.liveDot}</i> {fill(L.liveBanner, { stato: L.liveOn, nome: who?.name, giocatore: L.liveP2 })}</> : <>{T.labels.liveJoin} <span>{T.labels.liveKey}</span></>}</div>}</div>
-            <div className={`vs-side b ${live ? 'live' : ''}`} key={who?.id}>{pose(who, trial.challengerPose) && <img src={pose(who, trial.challengerPose)} alt="" />}<b data-testid="trial-challenger">{who?.name}</b></div>
+              <Slot at={V?.via}><button className="btn" data-testid="trial-start"><Glyph pad="a" kbd={K.enter} />{T.labels.start}</button></Slot>
+              {canLive && <Slot at={V?.['dal-vivo']}><div className={`live-join ${live ? 'on' : ''}`} data-testid="trial-live" data-live={live} onClick={(e) => { e.stopPropagation(); join(); }}>{live ? <><i>{L.liveDot}</i> {fill(L.liveBanner, { stato: L.liveOn, nome: who?.name, giocatore: L.liveP2 })}</> : <>{T.labels.liveJoin} <span>{T.labels.liveKey}</span></>}</div></Slot>}</div>
+            <div className={`vs-side b ${live ? 'live' : ''}`} key={who?.id}>{pose(who, trial.challengerPose) && <Slot at={V?.sfidante}><img src={pose(who, trial.challengerPose)} alt="" /></Slot>}<Slot at={V?.['nome-sfidante']}><b data-testid="trial-challenger">{who?.name}</b></Slot></div>
           </div>
         )}
         {Current && <Current key={step} project={project} trial={trial} auto={auto} paused={paused} seed={game.visit} slotMs={slotMs} live={live && LIVE_OK.has(Current)} car={{ paint: carPaint(project, game), mods: carMods(project, game) }}

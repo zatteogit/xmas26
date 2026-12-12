@@ -1,0 +1,66 @@
+{
+  "id": "modello-quiz",
+  "title": "Modello · Quiz",
+  "background": "token:bg",
+  "elements": [
+    {
+      "id": "intestazione",
+      "name": "Intestazione",
+      "kind": "rect",
+      "x": 960,
+      "y": 151,
+      "width": 1600,
+      "height": 61,
+      "anchorX": 0.5,
+      "anchorY": 0.5
+    },
+    {
+      "id": "tempo",
+      "name": "Barra del tempo",
+      "kind": "rect",
+      "x": 960,
+      "y": 213,
+      "width": 1600,
+      "height": 16,
+      "anchorX": 0.5,
+      "anchorY": 0.5
+    },
+    {
+      "id": "domanda",
+      "name": "Testo della domanda",
+      "kind": "text",
+      "x": 960,
+      "y": 426,
+      "width": 1600,
+      "height": 240,
+      "anchorX": 0.5,
+      "anchorY": 0.5,
+      "text": "Ricavi del Gruppo Poste Italiane nel 2025?",
+      "fontSize": 64,
+      "fontToken": "heading",
+      "align": "center"
+    },
+    {
+      "id": "risposte",
+      "name": "Risposte",
+      "kind": "rect",
+      "x": 960,
+      "y": 765,
+      "width": 1600,
+      "height": 270,
+      "anchorX": 0.5,
+      "anchorY": 0.5
+    },
+    {
+      "id": "verdetto",
+      "name": "Verdetto",
+      "kind": "rect",
+      "x": 960,
+      "y": 966,
+      "width": 1600,
+      "height": 108,
+      "anchorX": 0.5,
+      "anchorY": 0.5
+    }
+  ]
+}

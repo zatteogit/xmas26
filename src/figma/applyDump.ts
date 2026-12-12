@@ -191,8 +191,8 @@ export function applyDump(bag: Bag, dump: Dump, parse: (collection: string, doc:
     theme[group][key] = next; note('themes', 'default', `${group}.${key}: ${old} → ${next} (variabile)`);
   }
 
-  // 3 · scene: posizione, misure, rotazione, opacità, testo e immagine (posa, fondale, oggetto) di un elemento
-  const SCENE = new Set(['x', 'y', 'width', 'height', 'rotation', 'opacity', 'text', 'assetId']);
+  // 3 · scene (e modelli delle schermate): posizione, misure, rotazione, opacità, testo, corpo del testo e immagine (posa, fondale, oggetto) di un elemento
+  const SCENE = new Set(['x', 'y', 'width', 'height', 'rotation', 'opacity', 'text', 'assetId', 'fontSize']);
   for (const s of dump.scenes ?? []) {
     const el = bag.layouts?.[s.layout]?.elements?.find((e: any) => e.id === s.element);
     if (!el) { problems.push(`Scena ${s.layout}: l'elemento «${s.element}» non c'è più`); continue; }
