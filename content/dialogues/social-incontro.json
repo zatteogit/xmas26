@@ -10,16 +10,35 @@
       "text": "*Gang Social*, sotto il Fungo. Rispondiamo a tutti, sempre. Anche a te.",
       "durationMs": 3500,
       "shot": "campo-lungo",
-      "enter": "scatto"
-    },
-    {
-      "id": "l2",
-      "speaker": "luigi",
-      "pose": "posa-6",
-      "side": "left",
-      "text": "Mi manca l’ultimo Gigi. Quello che risponde.",
-      "durationMs": 2600,
-      "shot": "a-due"
+      "enter": "scatto",
+      "options": [
+        {
+          "id": "ultimo",
+          "text": "«Mi manca l’ultimo Gigi. Quello che risponde.»",
+          "pose": "posa-6",
+          "reply": "Qui si risponde entro un’ora. Tu sei già in ritardo.",
+          "replyPose": "gesto",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "id": "emoji",
+          "text": "«La risposta ce l’ho già. Manca solo l’emoji.»",
+          "pose": "posa-1",
+          "reply": "L’emoji giusta è metà del lavoro. L’altra metà è non sbagliarla.",
+          "replyPose": "gesto",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "l3",

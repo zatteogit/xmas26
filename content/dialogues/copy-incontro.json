@@ -10,16 +10,35 @@
       "text": "Benvenuto al *Circuito Formula P*. La Gang Copy non scrive: sorpassa.",
       "durationMs": 3800,
       "shot": "campo-lungo",
-      "enter": "scatto"
-    },
-    {
-      "id": "l2",
-      "speaker": "luigi",
-      "pose": "posa-4",
-      "side": "left",
-      "text": "La 500 è appena uscita dal garage di Marta.",
-      "durationMs": 2700,
-      "shot": "a-due"
+      "enter": "scatto",
+      "options": [
+        {
+          "id": "garage",
+          "text": "«La 500 è appena uscita dal garage di Marta.»",
+          "pose": "posa-4",
+          "reply": "Bella. Ma qui non vince chi ha l’auto: vince chi arriva prima al punto.",
+          "replyPose": "saluto",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        },
+        {
+          "id": "interim",
+          "text": "«Ad interim scrivo anche i testi.»",
+          "pose": "posa-1",
+          "reply": "Ad interim. Vediamo se tieni la curva senza un refuso.",
+          "replyPose": "saluto",
+          "effects": [
+            {
+              "type": "addXp",
+              "amount": 5
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "l3",
