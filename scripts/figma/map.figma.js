@@ -3,8 +3,8 @@
 // e dal contenuto di scripts/figma/map-read.js. Rifà il frame da zero: lo sfondo si carica dopo con upload_assets sul nodo «sfondo».
 const COLORS = [[0.95, 0.3, 0.25], [0.2, 0.6, 1], [0.95, 0.7, 0.1], [0.65, 0.35, 0.95], [0.2, 0.8, 0.45], [1, 0.45, 0.75]];
 const rgb = ([r, g, b]) => ({ r, g, b });
-let page = figma.root.children.find((p) => p.name === 'Mappa e guida');
-if (!page) { page = figma.createPage(); page.name = 'Mappa e guida'; const i = figma.root.children.findIndex((p) => p.name.includes('Contenuti del gioco')); figma.root.insertChild(i + 1, page); }
+let page = figma.root.children.find((p) => p.name.includes('Mappa e guida'));
+if (!page) { page = figma.createPage(); page.name = 'Mappa e guida'; const i = figma.root.children.findIndex((p) => /Scaletta e comuni|Contenuti del gioco/.test(p.name)); figma.root.insertChild(i + 1, page); }
 await figma.setCurrentPageAsync(page);
 for (const f of [{ family: 'Inter', style: 'Regular' }, { family: 'Inter', style: 'Bold' }]) await figma.loadFontAsync(f);
 const C = DATA.city, title = `${MAP_PREFIX}${C.id} (corsia ${C.laneWidth})`;

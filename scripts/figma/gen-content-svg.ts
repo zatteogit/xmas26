@@ -9,7 +9,7 @@ import { keyLabel } from '../../src/editor/labels';
 
 mkdirSync(OUT, { recursive: true });
 const NAMES: Record<string, string> = { game: 'Gioco', themes: 'Tema', nodes: 'Scena', dialogues: 'Dialogo', choices: 'Scelta', quizzes: 'Quiz', puzzles: 'Puzzle', trials: 'Prova', shops: 'Negozio', rewards: 'Premio',
-  items: 'Oggetto', characters: 'Persona', galleries: 'Galleria', music: 'Musica', cities: 'Città', routes: 'Percorso', layouts: 'Scena · testi', timelines: 'Filmato · sottotitoli' };
+  items: 'Oggetto', characters: 'Persona', galleries: 'Galleria', music: 'Musica', cities: 'Città', routes: 'Percorso', layouts: 'Testi in scena', timelines: 'Sottotitoli' };
 // Etichette in italiano per i campi che l'editor non nomina: sulle tavole si leggono al posto delle chiavi del JSON.
 const IT: Record<string, string> = { questions: 'Domande', options: 'Risposte', text: 'Testo', entries: 'Voci', title: 'Titolo', correct: 'Giusta (sì/no)', lines: 'Battute', race: 'Gara', stock: 'Pezzi disponibili',
   description: 'Descrizione', role: 'Ruolo', targetDurationSec: 'Durata prevista (s)', label: 'Etichetta', challenges: 'Sfide', rewardEffects: 'Premi', lockedText: 'Testo se bloccato', source: 'Fonte', explain: 'Spiegazione',

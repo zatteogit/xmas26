@@ -14,12 +14,16 @@ const turn = (a: number) => Math.abs(((a % 180) + 180) % 180) < 0.5 || Math.abs(
 // riconoscere la voce, non dice dove sta. Il nome «di adesso» di un campo usa invece le posizioni attuali.
 const FIELD = ['TEXT', 'INSTANCE'];
 const ITEM = /\.(\d+)$/;
-const isItem = (n: L) => n.type === 'FRAME' && n.name.startsWith('@') && ITEM.test(n.name);
+// un campo si chiama come il suo puntatore: @raccolta/id#percorso (o @game#…); altri testi con la @ (es. un handle social) no
+const POINTER = /^@[a-z]+(\/[^#\s]+)?#\S+$/;
+const isItem = (n: L) => n.type === 'FRAME' && POINTER.test(n.name) && ITEM.test(n.name);
 const listName = (name: string) => name.replace(ITEM, '');
+/** Come flatMap (la build del plugin in Figma non lo conosce). */
+const flat = (list: L[], f: (x: L) => L[]): L[] => ([] as L[]).concat(...list.map(f));
 const shown = (n: L) => { for (let x = n; x && x.type !== 'PAGE'; x = x.parent) if (!x.visible) return false; return true; };
 // La scaletta è un frame con una riga per tappa del gioco («tappa:<id>»): l'ordine delle righe è l'ordine nel gioco.
 const SEQUENCE = '@game#sequence';
-const fieldsOf = (page: L): L[] => [...page.findAllWithCriteria({ types: FIELD }).filter((t: L) => t.name.startsWith('@')), ...page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.name === SEQUENCE)];
+const fieldsOf = (page: L): L[] => [...page.findAllWithCriteria({ types: FIELD }).filter((t: L) => POINTER.test(t.name)), ...page.findAllWithCriteria({ types: ['FRAME'] }).filter((f: L) => f.name === SEQUENCE)];
 const stepsOf = (f: L): string => f.children.filter((c: L) => c.visible && c.name.startsWith('tappa:')).map((c: L) => { const t = c.findOne((x: L) => x.type === 'TEXT' && x.name === 'titolo'); return c.name.slice(6) + ' — ' + (t ? t.characters : ''); }).join('\n');
 const itemsOf = (page: L): L[] => page.findAllWithCriteria({ types: ['FRAME'] }).filter(isItem);
 const valueOf = (t: L): string => { if (t.type === 'TEXT') return t.characters; if (t.type === 'FRAME') return stepsOf(t); const props = t.componentProperties || {}; for (const k of Object.keys(props)) if (props[k].type === 'VARIANT') return String(props[k].value); return ''; };
@@ -32,8 +36,8 @@ function nowName(n: L): string {
 }
 const identity = (order: number[], size?: number) => (size === undefined || order.length === size) && order.every((i, k) => i === k);
 /** Gli elenchi che non sono più come all'ultimo allineamento: ordine, copie, voci tolte. `lengths`: quante voci avevano. */
-function orderOps(page: L, lengths: Map<string, number>): L[] {
-  const done = new Set<string>(), out: L[] = [], items = itemsOf(page).filter(shown), live = new Set(items.map((g: L) => listName(g.name)));
+function orderOps(all: L[], lengths: Map<string, number>): L[] {
+  const done = new Set<string>(), out: L[] = [], items = all.filter(shown), live = new Set(items.map((g: L) => listName(g.name)));
   for (const g of items) {
     const key = g.parent.id + ' ' + listName(g.name);
     if (done.has(key)) continue;
@@ -53,12 +57,10 @@ const lengthsOf = (tokens: string[]) => new Map(tokens.filter((t) => t.startsWit
 const describe = (o: L) => { const gone = Array.from({ length: o.size ?? 0 }, (_, i) => i).filter((i) => !o.order.includes(i)), twice = o.order.filter((i: number, k: number) => o.order.indexOf(i) !== k); return [gone.length ? `tolte ${gone.map((i) => i + 1).join(', ')}` : '', twice.length ? `duplicate ${twice.map((i: number) => i + 1).join(', ')}` : '', o.order.length ? `ordine ${o.order.map((i: number) => i + 1).join(' · ')}` : 'vuoto'].filter(Boolean).join('; '); };
 
 async function scanContent(out: L, log: string[]) {
-  const page = await pageNamed('Contenuti del gioco');
-  if (!page) { log.push('✗ Non trovo la pagina «Contenuti del gioco»'); return; }
-  const base = page.children.find((c: L) => c.name === 'impronte (non toccare)');
+  const pages = await gamePages(), found = hidden(pages, CONTENT_BASE), base = found && found.node;
   if (!base || base.type !== 'TEXT') { log.push('✗ Contenuti: manca il livello «impronte (non toccare)»: le tavole vanno rigenerate'); return; }
   const tokens = base.characters.split(' '), known = new Set(tokens);
-  const layers = fieldsOf(page).filter(shown), changed = layers.filter((t: L) => !known.has(fingerprint(t.name, valueOf(t))));
+  const layers = flat(pages, fieldsOf).filter(shown), changed = layers.filter((t: L) => !known.has(fingerprint(t.name, valueOf(t))));
   out.count = layers.filter((t: L) => t.type !== 'INSTANCE').length;
   out.texts = changed.filter((t: L) => t.type !== 'INSTANCE').map((t: L) => [nowName(t), valueOf(t)]);
   // Pose: la variante scelta e il personaggio del component set (in una battuta un altro personaggio vuol dire «parla lui»).
@@ -69,7 +71,7 @@ async function scanContent(out: L, log: string[]) {
     if (desc.startsWith('regia:')) out.picks.push([nowName(t), valueOf(t)]); else out.poses.push([nowName(t), valueOf(t), desc]);
   }
   // Voci spostate, duplicate o cancellate: lo stato sta nei livelli, così Annulla funziona.
-  out.ops = orderOps(page, lengthsOf(tokens));
+  out.ops = orderOps(flat(pages, itemsOf), lengthsOf(tokens));
   const col = (await figma.variables.getLocalVariableCollectionsAsync()).find((c: L) => c.name === 'Tema · default');
   out.variables = {};
   if (col) for (const v of await figma.variables.getLocalVariablesAsync()) if (v.variableCollectionId === col.id) out.variables[v.name] = v.valuesByMode[col.modes[0].modeId];
@@ -119,6 +121,10 @@ async function gamePages(): Promise<L[]> {
   for (const p of figma.root.children) { if (p.name.startsWith('———')) { on = /GIOCO/.test(p.name); continue; } if (on) { await p.loadAsync(); out.push(p); } }
   return out;
 }
+/** Una memoria nascosta del file («… (non toccare)»), in qualunque pagina del gioco: { page, node }. */
+function hidden(pages: L[], name: string): L { for (const page of pages) { const node = page.children.find((c: L) => c.name === name && c.type === 'TEXT'); if (node) return { page, node }; } return null; }
+/** I frame di primo livello di tutte le pagine del gioco (scene, filmati). */
+const topFrames = (pages: L[]): L[] => flat(pages, (p: L) => p.children.filter((n: L) => n.type === 'FRAME'));
 /** Le mappe e la loro impronta (quella della pagina in cui stanno). */
 async function mapsWithBase(): Promise<L[]> {
   const out: L[] = [];
@@ -171,13 +177,11 @@ async function aspectOf(component: L): Promise<number> {
 }
 
 async function scanScenes(out: L, log: string[]) {
-  const page = await pageNamed('Scene e filmati');
-  if (!page) { log.push('✗ Non trovo la pagina «Scene e filmati»'); return; }
-  const base = page.children.find((c: L) => c.name === 'impronte scene (non toccare)');
+  const pages = await gamePages(), frames = topFrames(pages), found = hidden(pages, SCENE_BASE), base = found && found.node;
   if (!base || base.type !== 'TEXT') { log.push('✗ Scene: manca il livello «impronte scene (non toccare)»'); return; }
   const BASE = JSON.parse(base.characters); out.scenes = [];
   for (const [title, scene] of Object.entries(BASE) as [string, L][]) {
-    const f = page.children.find((n: L) => n.type === 'FRAME' && n.name === title);
+    const f = frames.find((n: L) => n.name === title);
     if (!f) { log.push(`✗ Scene: non trovo il frame «${title}» (rinominato?)`); continue; }
     for (const [name, b] of Object.entries(scene.els) as [string, L][]) {
       const c = f.children.find((x: L) => x.name === name);
@@ -219,10 +223,9 @@ const CONTENT_BASE = 'impronte (non toccare)', SCENE_BASE = 'impronte scene (non
 
 /** Tempi e sottotitoli di ogni frame «Motion · …», così come sono ora in Figma. */
 async function readMotions(): Promise<L> {
-  const page = await pageNamed('Scene e filmati'), all: L = {};
-  if (!page) return all;
-  for (const f of page.children) {
-    if (f.type !== 'FRAME' || !f.name.startsWith('Motion · ')) continue;
+  const all: L = {};
+  for (const f of topFrames(await gamePages())) {
+    if (!f.name.startsWith('Motion · ')) continue;
     const world = f.children.find((c: L) => c.name === 'Mondo (camera)'), nodes: L = {};
     const times = (n: L): number[] => { const all: number[] = []; const tracks = n.manualKeyframeTracks || {}; for (const k of Object.keys(tracks)) { const b = tracks[k]; if (b && b.keyframes) for (const kf of b.keyframes) all.push(r3(kf.timelinePosition)); } return Array.from(new Set(all)).sort((a: L, b: L) => a - b); };
     if (world) { const t = times(world); if (t.length) nodes['@camera'] = t; }
@@ -249,9 +252,7 @@ async function hiddenText(page: L, name: string, text: string) {
 }
 
 async function scanMotions(out: L, log: string[]) {
-  const page = await pageNamed('Scene e filmati');
-  if (!page) return;
-  const base = page.children.find((c: L) => c.name === MOTION_BASE), BASE = base && base.type === 'TEXT' ? JSON.parse(base.characters) : null, all = await readMotions();
+  const found = hidden(await gamePages(), MOTION_BASE), base = found && found.node, BASE = base && base.type === 'TEXT' ? JSON.parse(base.characters) : null, all = await readMotions();
   out.motions = [];
   for (const [title, m] of Object.entries(all) as [string, L][]) if (!BASE || JSON.stringify(BASE[title]) !== JSON.stringify(m)) out.motions.push({ title, d: m.d, nodes: m.nodes, captions: m.captions });
   if (!BASE) log.push(`Filmati: ${out.motions.length} letti (manca il confronto: le differenze le calcola il gioco)`);
@@ -282,34 +283,31 @@ async function readPackage(): Promise<L> {
  * Usa solo ciò che c'era nel pacchetto: quello che è stato toccato dopo l'invio resta da inviare.
  */
 async function realign(dump: L) {
-  const page = await pageNamed('Contenuti del gioco'), base = page ? page.children.find((c: L) => c.name === CONTENT_BASE) : null;
+  const pages = await gamePages(), found = hidden(pages, CONTENT_BASE), base = found && found.node;
   if (base && base.type === 'TEXT' && ((dump.texts || []).length || (dump.poses || []).length || (dump.picks || []).length || (dump.ops || []).length)) {
     const tokens = base.characters.split(' '), known = new Set(tokens), sent = new Map<string, string>([...(dump.texts || []), ...(dump.poses || []).map((p: L) => [p[0], p[1]]), ...(dump.picks || [])]);
-    const fields = fieldsOf(page).filter(shown), items = itemsOf(page), next = new Map<L, string>();
+    const fields = flat(pages, fieldsOf).filter(shown), items = flat(pages, itemsOf), next = new Map<L, string>();
     for (const n of [...items.filter(shown), ...fields]) next.set(n, nowName(n));
     const fps: string[] = [], lens = new Map<string, number>();
     for (const t of fields) { const now = next.get(t)!, v = sent.has(now) ? sent.get(now) : known.has(fingerprint(t.name, valueOf(t))) ? valueOf(t) : undefined; if (v !== undefined) fps.push(fingerprint(now, v)); }
     for (const g of items.filter(shown)) { const k = listName(next.get(g)!); lens.set(k, (lens.get(k) || 0) + 1); }
     for (const [n, name] of next) if (n.name !== name) n.name = name;
     for (const g of items) if (!g.removed && !g.visible) g.remove(); // voci nascoste: tolte anche nel gioco
-    await hiddenText(page, CONTENT_BASE, [...fps, ...Array.from(lens, ([k, n]) => `len:${k}=${n}`)].join(' '));
+    await hiddenText(found.page, CONTENT_BASE, [...fps, ...Array.from(lens, ([k, n]) => `len:${k}=${n}`)].join(' '));
   }
-  const stage = await pageNamed('Scene e filmati');
-  if (stage && (dump.scenes || []).length) {
-    const sb = stage.children.find((c: L) => c.name === SCENE_BASE);
-    if (sb && sb.type === 'TEXT') {
-      const BASE = JSON.parse(sb.characters), AT: L = { x: 0, y: 1, width: 2, height: 3, rotation: 4, opacity: 5 };
-      for (const s of dump.scenes) for (const scene of Object.values(BASE) as L[]) if (scene.id === s.layout) for (const b of Object.values(scene.els) as L[]) if (b.id === s.element) {
-        for (const [k, v] of Object.entries(s.set) as [string, L][]) { if (k === 'text') b.text = v; else if (k === 'assetId') b.asset = v; else if (k in AT) b.el[AT[k]] = v; }
-        if (s.fig) b.fig = s.fig;
-      }
-      await hiddenText(stage, SCENE_BASE, JSON.stringify(BASE));
+  const all = await gamePages(), sbf = hidden(all, SCENE_BASE), mbf = hidden(all, MOTION_BASE);
+  if (sbf && (dump.scenes || []).length) {
+    const BASE = JSON.parse(sbf.node.characters), AT: L = { x: 0, y: 1, width: 2, height: 3, rotation: 4, opacity: 5 };
+    for (const s of dump.scenes) for (const scene of Object.values(BASE) as L[]) if (scene.id === s.layout) for (const b of Object.values(scene.els) as L[]) if (b.id === s.element) {
+      for (const [k, v] of Object.entries(s.set) as [string, L][]) { if (k === 'text') b.text = v; else if (k === 'assetId') b.asset = v; else if (k in AT) b.el[AT[k]] = v; }
+      if (s.fig) b.fig = s.fig;
     }
+    await hiddenText(sbf.page, SCENE_BASE, JSON.stringify(BASE));
   }
-  if (stage && (dump.motions || []).length) {
-    const mb = stage.children.find((c: L) => c.name === MOTION_BASE), BASE = mb && mb.type === 'TEXT' && mb.characters ? JSON.parse(mb.characters) : {};
+  if ((dump.motions || []).length) {
+    const BASE = mbf && mbf.node.characters ? JSON.parse(mbf.node.characters) : {};
     for (const m of dump.motions) BASE[m.title] = { d: m.d, nodes: m.nodes, captions: m.captions };
-    await hiddenText(stage, MOTION_BASE, JSON.stringify(BASE));
+    await hiddenText(mbf ? mbf.page : (sbf ? sbf.page : all[0]), MOTION_BASE, JSON.stringify(BASE));
   }
   if ((dump.maps || []).length) await realignMaps(dump.maps);
   await hiddenText(await pageNamed('Inizia qui'), PACKAGE, '');
@@ -364,6 +362,8 @@ readPackage().then((p: L) => { if (p && p.id) figma.ui.postMessage({ type: 'wait
 // poi ogni testo che ha ancora Inter o Anton, o uno stile che la nuova famiglia non ha, passa al font del gioco.
 const NOT_GAME = /^(Cast|Grafiche|Foto sorgente|Menu console|Backup)$/;
 const OLD_FONT = /^(Inter|Anton)$/;
+// Le scene sono frame di primo livello grandi quanto lo schermo del gioco (1920 × 1080).
+const inScene = (n: L) => { let top = n; while (top.parent && top.parent.type !== 'PAGE') top = top.parent; return top !== n && top.type === 'FRAME' && top.width === 1920 && top.height === 1080 && top.layoutMode === 'NONE'; };
 const insideInstance = (n: L) => { for (let p = n.parent; p && p.type !== 'PAGE'; p = p.parent) if (p.type === 'INSTANCE') return true; return false; };
 async function applyGameFonts() {
   const all = (await figma.listAvailableFontsAsync()).map((f: L) => f.fontName);
@@ -403,7 +403,7 @@ async function applyGameFonts() {
       if (insideInstance(t)) { skipped++; continue; } // cambia nel component, non nell'istanza
       if (segs.some((g: L) => failed.has(g.fontName.family + ' ' + g.fontName.style))) { skipped++; continue; } // font non installato qui: non si può toccare
       // Nelle scene conta la larghezza (il gioco la conosce): il testo va a capo invece di allargarsi.
-      if (page.name.includes('Scene e filmati') && t.textAutoResize === 'WIDTH_AND_HEIGHT') t.textAutoResize = 'HEIGHT';
+      if (inScene(t) && t.textAutoResize === 'WIDTH_AND_HEIGHT') t.textAutoResize = 'HEIGHT';
       for (const g of segs) if (wrong(g.fontName)) t.setRangeFontName(g.start, g.end, target(t.name, g.fontName, g.fontSize));
       texts++;
     }

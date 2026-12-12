@@ -7,22 +7,27 @@ Qui ci sono gli strumenti che li portano su Figma e li riportano indietro. La pa
 
 | Pagina Figma | Che cosa contiene | Torna nel gioco? |
 | --- | --- | --- |
-| 1 · Contenuti del gioco | 7 tavole con tutti i testi e i valori (1232 campi): messaggi, dialoghi, quiz e risposte, prezzi, scaletta, sottotitoli, tema. Più 31 righe «posa»: un'istanza del personaggio per ogni battuta, risposta, sfidante e negoziante | **Sì**: testi con `npm run figma:pull` o col plugin, pose col plugin |
-| 2 · Scene e filmati | Le 17 scene a 1920×1080 e i 10 filmati «Motion · …» con la timeline di Figma | Asset (`npm run sync:figma`), posizioni, misure, opacità, **posa / fondale / oggetto** (variante dell'istanza), tempi dei fotogrammi chiave e sottotitoli **sì**, col plugin |
-| 3 · Schermate di gioco | 51 schermate vere del gioco come livelli modificabili, per tappa | No: servono per ridisegnare l'interfaccia, poi si porta nel codice |
-| 4 · Prove interattive | Livelli di codice (il gioco dal repo, l'autoradio) | No |
-| 6 · Libreria (component e variant) | Un component set per personaggio con la proprietà «Posa» (32 set, 110 pose), più «Fondale» (Luogo, 23) e «Oggetto di scena» (Oggetto, 6) | È da qui che scene e tavole prendono le immagini: non si modifica a mano |
+| 0 · Scaletta e comuni | La scaletta (`@game#sequence`), le card che valgono per tutto il gioco (gioco, tema, personaggi, gang…) e le impronte nascoste che il plugin usa per capire cosa è cambiato | **Sì**, col plugin o `npm run figma:pull` |
+| 1 · Intro … 6 · Finale | Un capitolo per pagina, nell'ordine del gioco. Ogni passo della scaletta (e ogni diramazione) è una riga con il suo titolo e accanto tutto ciò che usa: card dei contenuti (1232 campi in tutto, con pose e regia), scena 1920×1080, filmato «Motion · …», copia delle schermate. In fondo «Altro di questo capitolo»: contenuti che oggi non sono in scaletta | Testi, pose, regia, ordine delle voci, scene (posizioni, misure, opacità, posa / fondale / oggetto) e filmati (tempi e sottotitoli) **sì**, col plugin; le copie delle schermate no |
+| 7 · Mappa e guida | La mappa dell'EUR con luoghi, percorsi, crediti e incontri | **Sì**, col plugin |
+| 8 · Prove interattive | Livelli di codice (il gioco dal repo, l'autoradio) | No |
+| 10 · Libreria (component e variant) | Un component set per personaggio con la proprietà «Posa» (32 set, 110 pose), più «Fondale» (Luogo, 23) e «Oggetto di scena» (Oggetto, 6) | È da qui che scene e tavole prendono le immagini: non si modifica a mano |
+| Catture originali delle schermate | Le 51 schermate catturate dal gioco, come livelli (sotto il separatore «CATTURE») | No: servono per ridisegnare l'interfaccia, poi si porta nel codice |
 | Variabili «Tema · default», stili «Gioco/…» | Colori, misure e caratteri del tema | Colori e misure **sì**, con `figma:pull` |
 
 Ogni voce di un elenco (battuta, risposta, domanda, effetto, oggetto in vendita…) è un riquadro `@collezione/id#elenco.N` con dentro i suoi campi: si trascina per cambiare l'ordine, si duplica con ⌘D, si cancella. L'ordine dei riquadri è l'ordine nel gioco; le etichette non hanno numeri. Il plugin manda l'ordine come operazione `order` (`src/figma/applyDump.ts`), che il rientro applica ai JSON e rifiuta se nel frattempo l'elenco nel repo ha un numero diverso di voci. Dopo il rientro il plugin rinomina i riquadri con le posizioni nuove. Gli elenchi con voci senza testi da mostrare (gli effetti dei premi) restano piatti: da Figma non si riordinano.
 
 La scaletta (tavola 2) è un frame `@game#sequence` con una riga `tappa:<id>` per ogni tappa (filmati, guide, dialoghi, minigiochi, negozi, premi), senza numeri: l'ordine delle righe è l'ordine del gioco. I titoli delle tappe e dei dialoghi sono variabili della raccolta «Testi del gioco» (`Tappe/<id>`, `Dialoghi/<id>`), agganciate sia alla scaletta sia al campo «Titolo» delle schede: si cambiano una volta. I titoli sono neutri (tappa · tipo): niente persone o luoghi, che possono cambiare.
 
+Il plugin non guarda il nome delle pagine: legge tutte quelle fra il separatore «——— GIOCO» e il separatore successivo, quindi pagine e righe si possono riordinare o spostare liberamente. L'ordine del gioco lo decide solo la scaletta.
+
+Le schermate che usano caratteri non installati dove gira l'agente (Pricedown, Courier New) Figma non le lascia spostare: nei capitoli c'è una copia-immagine bloccata «cattura · …», l'originale sta in «Catture originali delle schermate». Se `organize.figma.js` gira dal computer che ha i font, sposta gli originali.
+
 Le tavole si rigenerano con `layout-content.figma.js`, poi `group-items.figma.js` (riquadri delle voci, nota sulle pose come unica annotazione) e `scaletta-titles.figma.js` (scaletta a righe e variabili dei titoli, con in testa i dati `const DATA = …`).
 
 ### Pose, fondali, oggetti: component e variant
 
-Ogni immagine del gioco che si può scegliere è una **variante** di un component della pagina «6 · Libreria». Nelle scene gli elementi immagine sono istanze; sulle tavole ogni campo posa è una riga con l'istanza del personaggio. Per cambiare posa (o fondale, o oggetto) si seleziona l'istanza e si sceglie la variante nel pannello di destra di Figma: il plugin la riporta nel gioco come le altre modifiche.
+Ogni immagine del gioco che si può scegliere è una **variante** di un component della pagina «10 · Libreria». Nelle scene gli elementi immagine sono istanze; sulle tavole ogni campo posa è una riga con l'istanza del personaggio. Per cambiare posa (o fondale, o oggetto) si seleziona l'istanza e si sceglie la variante nel pannello di destra di Figma: il plugin la riporta nel gioco come le altre modifiche.
 
 - La descrizione di ogni variante è l'ID dell'asset (`char.gianni.pose.saluto`); la descrizione del set è l'ID del personaggio. Sono le chiavi del rientro: non vanno cambiate.
 - Dentro un set tutte le varianti hanno lo stesso riquadro e l'immagine ci sta adattata: così cambiando variante Figma non sposta né ridimensiona nulla. Nel gioco l'elemento è l'immagine, non il riquadro: il plugin calcola larghezza e altezza dalle proporzioni vere dell'immagine scelta.
@@ -31,7 +36,7 @@ Ogni immagine del gioco che si può scegliere è una **variante** di un componen
 
 ### Mappa e guida
 
-La pagina «Mappa e guida» ha il frame «Mappa · eur (corsia 12)» in coordinate della mappa del gioco (1 px = 1 unità della mappa), con la mappa vera come sfondo. Ci sono i luoghi («luogo:<id>», livello «Luoghi») e un livello per percorso di guida («percorso:<id>») con partenza, arrivo, meta a piedi, crediti («credito:<id>») e sfide per strada («incontro:<id>»). Si trascinano; il plugin confronta con «impronte mappa (non toccare)» e manda al gioco solo ciò che è stato spostato.
+La pagina «7 · Mappa e guida» ha il frame «Mappa · eur (corsia 12)» in coordinate della mappa del gioco (1 px = 1 unità della mappa), con la mappa vera come sfondo. Ci sono i luoghi («luogo:<id>», livello «Luoghi») e un livello per percorso di guida («percorso:<id>») con partenza, arrivo, meta a piedi, crediti («credito:<id>») e sfide per strada («incontro:<id>»). Si trascinano; il plugin confronta con «impronte mappa (non toccare)» e manda al gioco solo ciò che è stato spostato.
 
 - Nel gioco (mappa vettoriale dell'EUR) la strada si calcola sulle vie vere fra partenza e arrivo: i punti intermedi del percorso non contano, per questo in Figma non si toccano. Il «tracciato» colorato è quella strada calcolata, bloccato: serve a rileggere crediti e sfide come avanzamento (0–1) e lato della strada. Sulla mappa lo scostamento laterale è esagerato (1 = una corsia) per vederlo.
 - Dopo aver spostato partenza o arrivo il tracciato in Figma è quello vecchio finché un agente non rilancia `scripts/figma/map.figma.js` (con in testa `const DATA = <npx tsx scripts/figma/map-data.ts>` e il contenuto di `scripts/figma/map-read.js`): rifà il frame tenendo lo sfondo e rifà l'impronta.
@@ -40,7 +45,7 @@ La pagina «Mappa e guida» ha il frame «Mappa · eur (corsia 12)» in coordina
 
 ### Regia delle battute: tendine
 
-Ogni battuta ha la riga «Regia» con sei istanze dei component set «Regia / Lato · Piano · Ingresso · Effetto · Simbolo · Tono» (pagina «6 · Libreria», descrizione `regia:<campo>`): si seleziona la pillola e si sceglie il valore nel pannello di destra, come per le pose. «come il gioco» lascia il campo vuoto (vale la regia generale del tema). Sotto c'è «Durata in Autoplay (ms)», un testo normale. Le scene «scelta» hanno la tendina «Piano». Le etichette e il loro significato stanno in `src/figma/direction.ts`.
+Ogni battuta ha la riga «Regia» con sei istanze dei component set «Regia / Lato · Piano · Ingresso · Effetto · Simbolo · Tono» (pagina «10 · Libreria», descrizione `regia:<campo>`): si seleziona la pillola e si sceglie il valore nel pannello di destra, come per le pose. «come il gioco» lascia il campo vuoto (vale la regia generale del tema). Sotto c'è «Durata in Autoplay (ms)», un testo normale. Le scene «scelta» hanno la tendina «Piano». Le etichette e il loro significato stanno in `src/figma/direction.ts`.
 - Un personaggio o una posa nuovi: prima nel gioco (asset e `characters/*.json`), poi `npm run figma:library` e gli script qui sotto.
 
 Restano lavoro da agente nei JSON: nuovi documenti interi (una scena, un negozio, un quiz nuovo), nuovi elementi dentro una scena, nuovi fotogrammi chiave.
@@ -66,10 +71,12 @@ Caricare in Figma passa dal connettore Figma di Claude o Codex: non serve nessun
 | `layout-content.figma.js` | Dopo aver caricato i `contenuti-N.svg` (upload_assets) nella pagina dei contenuti: li impagina in schede, lega colori e stili, salva le impronte di partenza. |
 | `diff-content.figma.js` | Restituisce solo i testi cambiati dall'ultima impaginazione e le variabili del tema: è l'ingresso di `figma:pull -- --from`. |
 | `apply-motion.figma.js` | Dopo aver caricato `motion-data.svg` nella pagina delle scene: crea i frame «Motion · …» con timeline e sottotitoli. |
-| `library.figma.js` | Con `library.json`: crea o aggiorna la pagina «6 · Libreria». Torna le varianti nuove ancora senza immagine: si caricano con `upload_assets` (`nodeIds`, `scaleMode: FIT`) dai file di `library-files.json`; gli SVG vanno prima convertiti in PNG, le immagini oltre 4096 px ridotte. |
+| `library.figma.js` | Con `library.json`: crea o aggiorna la pagina «10 · Libreria». Torna le varianti nuove ancora senza immagine: si caricano con `upload_assets` (`nodeIds`, `scaleMode: FIT`) dai file di `library-files.json`; gli SVG vanno prima convertiti in PNG, le immagini oltre 4096 px ridotte. |
 | `scene-instances.figma.js` | Con `scene-assets.json`: trasforma gli elementi immagine delle scene in istanze della libreria e ne annota l'asset nelle impronte. Non tocca i frame «Motion · …». |
 | `pose-rows.figma.js` | Con `poses.json`: aggiunge alle tavole le righe «posa» e le loro impronte. Da rilanciare dopo aver rigenerato le tavole. |
 | `regia.figma.js` | Con in testa `const DATA = <npx tsx scripts/figma/regia-data.ts>`: aggiunge a battute e scelte le tendine di regia, la durata e la posa di chi gioca, con le loro impronte. Rilanciabile: fa solo ciò che manca. I component set «Regia / …» devono già esserci in Libreria. |
+| `organize.figma.js` | Con in testa `const DATA = <npx tsx scripts/figma/organize-data.ts>` (il piano dei capitoli, dalla scaletta): una pagina per capitolo e una riga per passo con tutto ciò che usa. Rilanciabile; trova le cose per contenuto, ovunque siano. Va rilanciato dopo gli script di bootstrap qui sopra, che lavorano ancora sulla pagina dei contenuti e sulla vecchia pagina delle scene. |
+| `map.figma.js` | Con in testa `const DATA = <npx tsx scripts/figma/map-data.ts>` e `map-read.js`: rifà il frame della mappa (tiene lo sfondo) e la sua impronta. |
 | `arrange-screens.figma.js` | Dà nome e posto alle schermate importate con `html_to_figma`. |
 
 Di contorno: `capture.mjs` (fotografa le schermate del gioco con Playwright, serve `npm run dev` sulla porta 5199), `build.mjs` (le compone in documenti HTML per `html_to_figma`), `check.mjs` (anteprima locale), `data-svg.mjs` (impacchetta un JSON in un SVG, per dare dati grandi a uno script Figma senza incollarli), `lib.ts` (elenco dei campi esposti; le regole stanno in `src/figma/contentMap.ts`).
@@ -102,7 +109,7 @@ Il sorgente del plugin è in `tools/figma-plugin/` (`code.ts`, `ui.html`): si pu
 
 ## Caratteri
 
-Nella raccolta «Tema · default» ci sono tre variabili di testo: `fonts/display`, `fonts/heading`, `fonts/body`. Vi sono agganciati 695 livelli della pagina «3 · Schermate di gioco» e gli stili «Gioco/…»: cambiando il valore («Pricedown» per display, «GTAArtDeco» per titoli ed etichette: sono i file della cartella `font/`) cambia tutto. Il connettore non ha quei caratteri: li applica il pulsante «Applica i font del gioco» del plugin, dal computer che li ha installati (variabili, stili e tutti i testi delle pagine del gioco). Dopo, gli agenti da remoto non possono più modificare quei testi: le modifiche si fanno in Figma o rigenerando le tavole. Non rientrano nel gioco: i caratteri del gioco stanno in `content/themes/default.json`.
+Nella raccolta «Tema · default» ci sono tre variabili di testo: `fonts/display`, `fonts/heading`, `fonts/body`. Vi sono agganciati 695 livelli delle schermate catturate e gli stili «Gioco/…»: cambiando il valore («Pricedown» per display, «GTAArtDeco» per titoli ed etichette: sono i file della cartella `font/`) cambia tutto. Il connettore non ha quei caratteri: li applica il pulsante «Applica i font del gioco» del plugin, dal computer che li ha installati (variabili, stili e tutti i testi delle pagine del gioco). Dopo, gli agenti da remoto non possono più modificare quei testi: le modifiche si fanno in Figma o rigenerando le tavole. Non rientrano nel gioco: i caratteri del gioco stanno in `content/themes/default.json`.
 
 ## Limiti noti
 
